@@ -1,0 +1,61 @@
+## Arquitetura do SVG Generator
+
+**svg-generator** é um **Cloudflare Worker** (`wrangler deploy`), **sem browser/Playwright** — toda a renderização é feita com `renderToString` (react-dom/server) e a altura é calculada estaticamente por plugin.
+
+**Fluxo de geração** (`POST /` — ver `src/worker.ts`):
+
+```
+HTTP POST /                                        # só via service binding — sem rota pública
+  → getUserEssentialConfigs(env.DB, userId)       # busca segredos no D1 via binding (se userId fornecido)
+  → withAppCredentials()                           # injeta credenciais da aplicação (ex: STEAM_API_KEY)
+  → validateRequiredConfig()                      # valida secrets/campos obrigatórios
+  → renderPlugins()                                # PluginManager → React → fetchData de cada plugin
+  → calculateTotalHeight()                         # soma calculateHeight() de cada seção (sem browser)
+  → createSvgContainer()                           # embala em SVG com dimensões corretas
+  → retorna { success, svg, width, height }
+```
+
+**Acesso ao D1:** binding `DB` definido em `svg-generator/wrangler.toml` (mesmo banco `weebprofile-db` do dashboard), sem REST API/credenciais separadas. Se o D1 estiver inacessível, o endpoint responde `503 { code: "D1_UNREACHABLE" }` quando `userId` é informado.
+
+**Imagens:** `weeb-plugins/src/utils/image-to-base64.ts` embute os bytes exatos da imagem como data URI — **sem decode, resize ou recompressão**. Não usa Photon nem Sharp (a doc afirmava o contrário até 08/2026). Valida MIME, magic bytes e `maxBytes` antes de aceitar.
+
+**Autenticação:** o gerador não tem rota pública (`workers_dev = false`). O dashboard chega nele pelo service binding `SVG_GENERATOR`. Cron Triggers e service bindings não dependem de rota.
+
+**Dev local:** `pnpm dev:generator` (= `wrangler dev`).
+
+**Testes:** o bundle do Worker lê `@weeb/weeb-plugins` do `src` (paths do `tsconfig.json`), e o `svg-generator/vitest.config.ts` faz os testes lerem do mesmo lugar. Sem ele, o vitest caía no `dist` pelos `exports` do pacote, e um teste podia passar com o `src` quebrado até o próximo `pnpm build:deps`. Para exercitar o caminho de produção, gere sem `dev` e simule só o `fetch` (ver o bloco "Dev.to sem dev" em `worker.test.ts`).
+
+### Deploy do gerador
+
+Pelo **Workers Builds**, a integração git da Cloudflare para Workers (o dashboard usa a do Pages). A Cloudflare clona o repo e gera o próprio token de deploy na conta: nada de `CLOUDFLARE_API_TOKEN` no GitHub. O job de deploy que existia no CI dependia desse secret, que não estava cadastrado, e falhou nos 19 pushes na main entre 15/08 e 13/11/2026.
+
+Configuração em Workers & Pages → `weeb-svg-generator` → Settings → Builds:
+
+| Campo                       | Valor                                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Branch de produção          | `main`                                                                                                                       |
+| Diretório raiz              | `svg-generator`                                                                                                              |
+| Comando de build            | `pnpm install --frozen-lockfile && pnpm -w build:deps && pnpm --filter @weeb/weeb-plugins --filter @weeb/svg-generator test` |
+| Comando de deploy           | `npx wrangler deploy`                                                                                                        |
+| Variáveis de build          | `SKIP_DEPENDENCY_INSTALL=1`, `PNPM_VERSION=10.24.0`, `NODE_VERSION=24.19.0`                                                  |
+| Build watch paths (incluir) | `svg-generator/*`, `weeb-plugins/*`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package.json`                                 |
+| Preview builds              | desligados: o gerador não tem ambiente de preview                                                                            |
+
+- **Testes no comando de build:** o Workers Builds não espera o CI do GitHub. Teste vermelho para o build antes do `wrangler deploy`.
+- **Install explícito:** com o diretório raiz em `svg-generator/`, o lockfile e o `packageManager` ficam um nível acima. `SKIP_DEPENDENCY_INSTALL` desliga a detecção automática e o comando instala o workspace inteiro com a versão de pnpm e Node do repo (`package.json` e `.nvmrc`).
+- **Secrets do Worker** (`STEAM_API_KEY`, `BATTLENET_CLIENT_ID`, `BATTLENET_CLIENT_SECRET`, `CRON_SECRET`, `SECRETS_ENCRYPTION_KEY`) não são tocados pelo deploy. Sem o client da Battle.net, o card do WoW Forever falha com "no Battle.net client configured"; o resto do gerador segue.
+- **Log dos builds:** no painel do Worker e como check run no commit do GitHub.
+- **Voltar uma versão:** `pnpm exec wrangler rollback <version-id>` em `svg-generator/` (`wrangler deployments list` mostra as versões).
+
+### Plano e limites da Cloudflare
+
+A conta está no **Workers Paid**. Os Workers da conta e o projeto Pages (produção e preview) usam o modelo de uso `standard`, sem `limits` customizado (conferido em 15/11/2026). As Pages Functions são cobradas e limitadas como Workers.
+
+| Limite (por invocação)    | Paid (nosso)                      | Free  |
+| ------------------------- | --------------------------------- | ----- |
+| Subrequests               | 10.000                            | 50    |
+| CPU por request HTTP      | 5 min (padrão 30 s)               | 10 ms |
+| CPU no cron (`7 3 * * *`) | 15 min (intervalo de 1 h ou mais) | 10 ms |
+
+- **Por que importa:** a seção Code Habits do GitHub sozinha faz uns 115 subrequests para um usuário ativo (events, um `compare` por push, um `getCommit` por commit até 200, uma query GraphQL de linguagens). No Free, ou num Worker que ainda esteja no modelo legado `bundled`, o teto é 50: o fetch para no `Too many subrequests` e o card sai sem estatísticas.
+- **Worker novo:** conferir o `usage_model` dele antes de contar com esses limites.
