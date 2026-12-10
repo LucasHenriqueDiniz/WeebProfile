@@ -1,5 +1,5 @@
 /**
- * PLUGIN_NAME Plugin Metadata
+ * __TITLE__ Plugin Metadata
  *
  * This file defines all sections, configurations and options for the plugin.
  * It's used to automatically generate the centralized metadata.ts.
@@ -12,9 +12,9 @@
  * 3. metadata.ts will be updated automatically
  */
 
-export const PLUGIN_NAMEPluginMetadata = {
-  displayName: "PLUGIN_NAME",
-  description: "PLUGIN_NAME plugin description",
+export const __CAMEL__PluginMetadata = {
+  displayName: "__TITLE__",
+  description: "__TITLE__ plugin description",
   category: "coding" as const, // one of PLUGIN_CATEGORIES in src/plugins/categories.ts
   icon: "IconName", // lucide-react icon name (e.g., "Github", "Music", "BookOpen")
   requiredFields: ["username"], // Required fields

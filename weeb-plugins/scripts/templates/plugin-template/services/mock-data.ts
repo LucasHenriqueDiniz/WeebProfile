@@ -4,12 +4,12 @@
  * Use this file to create example data during development
  */
 
-import type { PLUGIN_NAMEData } from "../types"
+import type { __PASCAL__Data } from "../types"
 
 /**
  * Generates mock data for the plugin
  */
-export function getMockPLUGIN_NAMEData(): PLUGIN_NAMEData {
+export function getMock__PASCAL__Data(): __PASCAL__Data {
   return {
     // Return example data here
     // Example:
@@ -18,5 +18,5 @@ export function getMockPLUGIN_NAMEData(): PLUGIN_NAMEData {
     //   { id: '2', name: 'Example Item 2' },
     // ],
     // total: 2,
-  } as PLUGIN_NAMEData
+  } as __PASCAL__Data
 }
