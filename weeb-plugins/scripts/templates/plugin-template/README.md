@@ -1,239 +1,43 @@
-# Plugin Template
+# Plugin template
 
-This is the template/base for creating new plugins in WeebProfile.
+The files `pnpm create-plugin` copies into `src/plugins/<name>/`. This README stays here; it is not copied.
 
-## Structure
-
-```
-plugin-template/
-├── index.tsx              # Main plugin definition
-├── types.ts               # Plugin-specific types
-├── plugin.metadata.ts     # Plugin metadata and configuration
-├── services/
-│   ├── fetchData.ts       # Data fetching logic
-│   └── mock-data.ts       # Mock data for development
-├── components/
-│   └── RenderPLUGIN_NAME.tsx  # Render component
-├── heights.ts             # ⚠️ DEPRECATED - No longer required
-└── README.md              # This file
-```
-
-## How to Use
-
-### 1. Use the create-plugin script (Recommended)
+## Usage
 
 ```bash
-pnpm create-plugin my-plugin
+pnpm --filter @weeb/weeb-plugins create-plugin <name>
 ```
 
-This will automatically create:
+`<name>` is lowercase snake_case starting with a letter (`spotify`, `github_repo`), the rule in `src/plugins/shared/plugin-name.ts`. The name is the plugin's key in D1 (`plugin_secrets.plugin`), in every saved `plugins_config` and in `weeb-dashboard/messages/plugins/`, so it cannot be renamed later without a data migration. The script refuses any other shape, and `plugin-name.test.ts` fails if a registered plugin breaks it.
 
-- New folder `src/plugins/my-plugin/`
-- All files with placeholders replaced
-- Plugin registered in PluginManager
-- i18n keys generated in `weeb-dashboard/messages/plugins/my-plugin/`
+The script:
 
-### 2. Manually
-
-1. Copy `scripts/templates/plugin-template/` to `src/plugins/{plugin-name}/`
-2. Replace all placeholders:
-   - `PLUGIN_NAME` → plugin name (ex: "spotify")
-   - `PluginName` → PascalCase (ex: "Spotify")
-   - `PLUGIN_NAME_UPPER` → UPPER_CASE (ex: "SPOTIFY")
-3. Implement logic in `services/fetchData.ts`
-4. Implement components in `components/`
-5. Register plugin in `src/plugins/manager.ts`
-6. Run `pnpm generate-metadata` to create i18n keys
+- copies the files below with the placeholders replaced
+- imports and registers `<camel>Plugin` in `src/plugins/manager.ts` and exports it from `src/plugins/index.ts`
+- runs `pnpm generate-metadata`, which writes `metadata.ts` and the i18n files in `weeb-dashboard/messages/plugins/<name>/`
 
 ## Placeholders
 
-- `PLUGIN_NAME` - Plugin name in kebab-case (ex: "spotify")
-- `PluginName` - Plugin name in PascalCase (ex: "Spotify")
-- `PLUGIN_NAME_UPPER` - Plugin name in UPPER_CASE (ex: "SPOTIFY")
+| Placeholder  | Becomes, for `github_repo` | Used for                                                        |
+| ------------ | -------------------------- | --------------------------------------------------------------- |
+| `__NAME__`   | `github_repo`              | the `name` string and the root `<section id>`                   |
+| `__CAMEL__`  | `githubRepo`               | exported values: `githubRepoPlugin`, `githubRepoPluginMetadata` |
+| `__PASCAL__` | `GithubRepo`               | types and components: `GithubRepoConfig`, `RenderGithubRepo`    |
+| `__TITLE__`  | `Github Repo`              | comments and the placeholder `displayName`                      |
 
-## Height Calculation
-
-⚠️ **IMPORTANT**: Height calculation is now done automatically using Playwright.
-
-- The `heights.ts` file is **DEPRECATED** and can be safely deleted
-- Heights are measured dynamically during SVG generation
-- See: `svg-generator/src/layout/measure-height.ts`
-
-## Internationalization (i18n)
-
-All plugin strings are automatically internationalized:
-
-### 1. Metadata Structure
-
-All user-facing strings in `plugin.metadata.ts` are automatically extracted:
-
-- `displayName` and `description`
-- Section `name` and `description`
-- All config option `label`, `description`, `tooltip`, `placeholder`
-- Select option labels
-
-### 2. Automatic i18n Key Generation
-
-When you run `pnpm generate-metadata`, it creates:
+## Files
 
 ```
-weeb-dashboard/messages/plugins/{plugin-name}/
-├── en.json    # English (required)
-├── pt.json    # Portuguese (optional)
-└── es.json    # Spanish (optional)
+index.tsx                     # the Plugin object: fetchData, render, calculateHeight
+types.ts                      # config and data types
+plugin.metadata.ts            # sections, config options, essential keys
+services/fetchData.ts         # real fetch; returns the mock when dev is true
+services/mock-data.ts         # static mock for dev and previews
+components/Render__PASCAL__.tsx  # root component, receives { config, data, style, size }
 ```
 
-### 3. Translation Process
+## After scaffolding
 
-1. **English (en.json)**: Always generated - contains the original strings
-2. **Other languages**: Generated if they exist, preserving existing translations
-3. **Missing translations**: `validate-plugins` will warn about missing translations
-
-### 4. i18n Key Format
-
-Keys follow this pattern:
-
-```json
-{
-  "displayName": "Plugin Name",
-  "description": "Plugin description",
-  "sections": {
-    "section_id": {
-      "name": "Section Name",
-      "description": "Section description",
-      "config": {
-        "option_key": {
-          "label": "Option Label",
-          "description": "Option description",
-          "tooltip": "Option tooltip",
-          "placeholder": "Enter value..."
-        }
-      }
-    }
-  }
-}
-```
-
-### 5. Best Practices
-
-- **Always write metadata in English** - this becomes the source of truth
-- **Keep strings concise** - they're used in UI forms
-- **Use descriptive labels** - users should understand what each option does
-- **Provide helpful descriptions** - explain what each configuration does
-- **Add tooltips for complex options** - provide additional context
-
-## Essential vs Non-Essential Configurations
-
-### Essential (EssentialConfig)
-
-- API keys, tokens, credentials
-- Stored in `essentialConfigs` in database
-- Accessed via `essentialConfig` parameter in `fetchData`
-- Defined in `essentialConfigKeys` in plugin
-
-### Non-Essential (NonEssentialConfig)
-
-- User preferences (max_items, titles, etc)
-- Stored in `pluginsConfig` in database
-- Accessed via `config.nonEssential`
-
-## Implementation Example
-
-### 1. Define types (`types.ts`)
-
-```typescript
-export interface SpotifyNonEssentialConfig extends NonEssentialPluginConfig {
-  max_tracks?: number
-  show_artists?: boolean
-}
-
-export interface SpotifyConfig extends BasePluginConfig {
-  nonEssential?: SpotifyNonEssentialConfig
-}
-
-export interface SpotifyData {
-  tracks: Array<{ name: string; artist: string }>
-}
-```
-
-### 2. Implement fetch (`services/fetchData.ts`)
-
-```typescript
-export async function fetchSpotifyData(
-  config: SpotifyConfig,
-  dev = false,
-  essentialConfig?: EssentialPluginConfig
-): Promise<SpotifyData> {
-  if (dev) {
-    return getMockSpotifyData()
-  }
-
-  const apiKey = requireApiKey(essentialConfig?.apiKey, "apiKey")
-
-  const response = await fetchJson<SpotifyData>(`https://api.spotify.com/v1/me/tracks?api_key=${apiKey}`)
-
-  return response
-}
-```
-
-### 3. Implement rendering (`components/RenderSpotify.tsx`)
-
-```typescript
-export function RenderSpotify({ config, data, style, size }: RenderSpotifyProps) {
-  return (
-    <section id="spotify-plugin">
-      <RenderBasedOnStyle
-        style={style}
-        defaultComponent={<DefaultList data={data.tracks} />}
-        terminalComponent={<TerminalList data={data.tracks} />}
-      />
-    </section>
-  )
-}
-```
-
-## Shared Utils
-
-Use utils in `shared/utils/`:
-
-- `api.ts` - `fetchJson`, `requireApiKey`, `fetchWithRetry`
-- `errors.ts` - `PluginError`, `ApiError`, `ConfigError`
-- `validation.ts` - `isValidUsername`, `isValidApiKey`
-- `formatting.ts` - `formatNumber`, `abbreviateNumber`, `formatRelativeTime`
-
-## Shared Constants
-
-Use constants in `shared/constants/`:
-
-- `sections.ts` - Common sections
-- `limits.ts` - Default limits
-- `intervals.ts` - Time intervals
-
-## Validation
-
-The `validate-plugins` script checks:
-
-- All required fields are present
-- i18n keys exist for all languages
-- Plugin structure is correct
-- Metadata matches plugin implementation
-
-Run it with:
-
-```bash
-pnpm validate-plugins
-```
-
-## Checklist
-
-- [ ] Replace all placeholders
-- [ ] Define plugin-specific types
-- [ ] Implement `fetchData` with essentialConfig validation
-- [ ] Create mock data for development
-- [ ] Implement render components
-- [ ] Register plugin in PluginManager
-- [ ] Run `pnpm generate-metadata` to create i18n keys
-- [ ] Test in dev mode (mock)
-- [ ] Test with real data
-- [ ] Verify all translations are complete
-- [ ] Run `validate-plugins` to check for issues
+- Implement `fetchData`, the components and `calculateHeight`. The generator has no browser, so `calculateHeight` is the SVG height; measure it with `pnpm --filter @weeb/svg-generator audit:heights -- --plugin=<name> --variants --engine=all`. Until the sections are real, `calculate-height.test.ts` fails for the new plugin.
+- Translate `pt.json` and `es.json` in `weeb-dashboard/messages/plugins/<name>/`; `generate-metadata` fills them with the English text.
+- Run `pnpm generate-metadata` again after every change to `plugin.metadata.ts`, then `pnpm --filter @weeb/weeb-plugins validate`.

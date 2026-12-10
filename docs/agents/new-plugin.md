@@ -2,6 +2,10 @@
 
 ### 1. Criar a estrutura de arquivos
 
+`pnpm --filter @weeb/weeb-plugins create-plugin <nome>` gera a estrutura abaixo, registra no `PluginManager` e roda o `generate-metadata` (detalhes em `weeb-plugins/scripts/templates/plugin-template/README.md`).
+
+**Nome:** snake_case minúsculo começando por letra (`github_repo`), regra em `weeb-plugins/src/plugins/shared/plugin-name.ts`. O nome é a chave do plugin no D1 (`plugin_secrets.plugin`), nos `plugins_config` salvos e em `messages/plugins/`, então renomear depois é migração de dados. O script recusa outro formato e o `plugin-name.test.ts` reprova plugin registrado fora dele (exceção histórica: `16personalities`).
+
 ```
 weeb-plugins/src/plugins/{nome}/
 ├── index.tsx              # Implementação da interface Plugin

@@ -1,12 +1,12 @@
 /**
- * PLUGIN_NAME plugin data fetch service
+ * __TITLE__ plugin data fetch service
  *
  * Implement data fetching logic here
  */
 
-import type { PLUGIN_NAMEConfig, PLUGIN_NAMEData } from "../types"
+import type { __PASCAL__Config, __PASCAL__Data } from "../types"
 import type { EssentialPluginConfig } from "../../shared/types/base"
-import { getMockPLUGIN_NAMEData } from "./mock-data"
+import { getMock__PASCAL__Data } from "./mock-data"
 import { requireApiKey, fetchJson } from "../../shared/utils/api"
 import { ConfigError } from "../../shared/utils/errors"
 
@@ -17,14 +17,14 @@ import { ConfigError } from "../../shared/utils/errors"
  * @param dev - Development mode (uses mock data)
  * @param essentialConfig - Essential configurations (API keys, tokens) from profile
  */
-export async function fetchPLUGIN_NAMEData(
-  config: PLUGIN_NAMEConfig,
+export async function fetch__PASCAL__Data(
+  config: __PASCAL__Config,
   dev = false,
   essentialConfig?: EssentialPluginConfig
-): Promise<PLUGIN_NAMEData> {
+): Promise<__PASCAL__Data> {
   // Development mode - return mock data
   if (dev) {
-    return getMockPLUGIN_NAMEData()
+    return getMock__PASCAL__Data()
   }
 
   // Validate required essential configurations
@@ -33,11 +33,11 @@ export async function fetchPLUGIN_NAMEData(
 
   // TODO: Implement real API fetch
   // Example:
-  // const response = await fetchJson<PLUGIN_NAMEData>(
+  // const response = await fetchJson<__PASCAL__Data>(
   //   `https://api.example.com/data?api_key=${apiKey}`
   // )
   // return response
 
   // For now return mock
-  return getMockPLUGIN_NAMEData()
+  return getMock__PASCAL__Data()
 }

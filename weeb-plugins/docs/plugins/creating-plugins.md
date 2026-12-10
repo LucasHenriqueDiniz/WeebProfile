@@ -38,10 +38,10 @@ src/plugins/<plugin-name>/
 Use the scaffolder:
 
 ```bash
-pnpm create-plugin <kebab-case-name>
+pnpm --filter @weeb/weeb-plugins create-plugin <snake_case_name>
 ```
 
-If you don’t have the script, copy an existing plugin folder and rename it carefully.
+The name rule and what the script generates are in `scripts/templates/plugin-template/README.md`.
 
 ## Step 2 — Define types
 
