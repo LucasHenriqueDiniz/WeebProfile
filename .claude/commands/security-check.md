@@ -7,7 +7,7 @@ Audit $ARGUMENTS, or the current diff when nothing is given, for security issues
 
 - `essentialConfig` values being serialized or returned in HTTP responses
 - API keys or tokens in `requiredFields` instead of `essentialConfigKeys`
-- Any `CLERK_SECRET_KEY`, `CRON_SECRET`, `INTERNAL_SECRET`, `SECRETS_ENCRYPTION_KEY`, `STEAM_API_KEY`, `plugin_secrets` value, or other credential being logged or exposed
+- Any `CLERK_SECRET_KEY`, `CRON_SECRET`, `SECRETS_ENCRYPTION_KEY`, `STEAM_API_KEY`, `plugin_secrets` value, or other credential being logged or exposed
 - `essentialConfig` being passed to client-side code or stored in public config
 - Missing sanitization in new endpoints in `svg-generator/src/worker.ts`
 

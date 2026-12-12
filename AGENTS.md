@@ -60,7 +60,7 @@ pnpm generate-previews --force                            # Regera SVGs de previ
 **NUNCA** expor ou logar as seguintes informações:
 
 - `CLERK_SECRET_KEY` (autenticação do dashboard)
-- `CRON_SECRET` / `INTERNAL_SECRET` (autenticam endpoints internos)
+- `CRON_SECRET` (autentica o endpoint do cron)
 - `SECRETS_ENCRYPTION_KEY` (cifra os `plugin_secrets`), `STEAM_API_KEY` e `BATTLENET_CLIENT_ID`/`BATTLENET_CLIENT_SECRET` (credenciais da aplicação no gerador)
 - Tokens e API keys de plugins dos usuários (o `pat` do GitHub, a key do LastFM etc.)
 - Qualquer valor de `essentialConfig` passado aos plugins
