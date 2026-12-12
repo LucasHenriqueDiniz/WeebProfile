@@ -90,6 +90,7 @@ export const onRequestPut: PagesFunction<CloudflareEnv> = async ({ request, env,
         pluginsOrder: body.pluginsOrder !== undefined ? body.pluginsOrder || null : existingSvg.pluginsOrder,
         pluginsConfig: nextPluginsConfig,
         uiConfig: body.uiConfig !== undefined ? body.uiConfig : existingSvg.uiConfig,
+        isPaused: body.isPaused !== undefined ? body.isPaused : existingSvg.isPaused,
       })
       .where(eq(svgs.id, id))
       .returning()
