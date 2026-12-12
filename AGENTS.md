@@ -23,21 +23,20 @@ Gerenciador de pacotes: **pnpm workspaces**. Nunca usar `npm` ou `yarn`.
 ## Comandos essenciais
 
 ```bash
-# Desenvolvimento completo (dashboard + svg-generator em paralelo)
+# SPA + svg-generator em paralelo (o Vite não serve /api: para as Functions, pnpm dev:pages)
 pnpm dev
 
 # Pacotes individuais
 pnpm dev:dashboard       # Vite dev server (weeb-dashboard)
-pnpm dev:generator       # SVG Generator (wrangler dev, Cloudflare Worker)
-pnpm dev:debug-tool      # Debug tool (frontend :5000, backend :5001)
+pnpm dev:generator       # SVG Generator (wrangler dev, porta 8787)
+pnpm --filter @weeb/debug-tool dev   # Debug tool (frontend :5000, backend :5001)
 
 # weeb-dashboard — Cloudflare Pages local (Functions + D1 + R2)
 cd weeb-dashboard
 pnpm dev:pages           # wrangler pages dev dist (NÃO usar --d1, ver "Pontos de atenção")
 pnpm db:generate         # gera migration Drizzle (drizzle-kit generate)
-pnpm db:migrate          # aplica migration (drizzle-kit migrate)
-pnpm db:studio           # Drizzle Studio
-pnpm deploy              # wrangler pages deploy dist
+pnpm exec wrangler d1 migrations apply weebprofile-db --local   # aplica no D1 local (produção: ver "Pontos de atenção")
+pnpm run deploy          # deploy manual; o normal é a integração git do Pages (sem o "run", o pnpm roda o comando dele)
 
 # Build
 pnpm build               # weeb-dashboard (Vite build → Cloudflare Pages)
@@ -47,11 +46,11 @@ pnpm deploy:generator    # deploy manual do gerador (o normal é o Workers Build
 pnpm typecheck
 pnpm lint
 pnpm format:check
-pnpm check               # os três acima juntos
+pnpm check               # os três acima + os testes (pnpm test)
 
 # Geração de assets (rodar após alterar plugins)
 pnpm --filter @weeb/weeb-plugins run generate-metadata   # Regera metadata.ts centralizado
-pnpm generate-previews                                    # Regera SVGs de preview
+pnpm generate-previews --force                            # Regera SVGs de preview (exige o gerador na porta 3001, ver .claude/commands/generate-previews.md)
 ```
 
 ---
@@ -84,7 +83,7 @@ Os `.env.example` (`svg-generator/` e `weeb-dashboard/`) contêm apenas placehol
 ## Pontos de atenção (valem para toda tarefa)
 
 - **Migrations do D1 não rodam no deploy.** Aplicar à mão, de `weeb-dashboard/`: `pnpm exec wrangler d1 migrations apply weebprofile-db --remote`, antes do merge que depende delas. A `0004_generation_starts.sql` é exigida pela regeração manual (`POST /api/svgs/:id/generate`): sem ela essa rota responde 500 (registrado no `error_log`); o resto do dashboard não usa a tabela.
-- **svg-generator não usa mais Playwright/Chromium** — a altura do SVG é calculada estaticamente somando `calculateHeight()` de cada seção. Qualquer mudança de layout que afete altura precisa atualizar essa função no plugin correspondente.
+- **O svg-generator não usa browser** — a altura do SVG é calculada estaticamente somando `calculateHeight()` de cada seção. Qualquer mudança de layout que afete altura precisa atualizar essa função no plugin correspondente.
 - **Deploys de preview usam os dados de produção:** o `[env.preview]` do `wrangler.toml` aponta para o mesmo D1, o mesmo R2 e o mesmo gerador. Com `CLERK_SECRET_KEY` no ambiente de preview (`pnpm --filter weeb-dashboard exec wrangler pages secret put CLERK_SECRET_KEY --env preview`), dá para entrar num preview e testar logado, mas o código do branch lê e grava nos dados reais. Testar lendo; salvar, gerar ou excluir num preview é fazer isso em produção. A `SECRETS_ENCRYPTION_KEY` fica fora do preview: a Cloudflare não devolve o valor de produção, e outra chave gravaria no D1 compartilhado chaves de plugin que produção não decifra. Sem ela, as rotas de chaves de plugin respondem 500 no preview.
 - **Dev local do dashboard com D1:** usar `pnpm dev:pages` (= `wrangler pages dev dist`, **sem** `--d1`). Passar `--d1 DB=weebprofile-db` cria um banco SQLite local **diferente** do resolvido via `wrangler.toml`, e não terá as migrations aplicadas.
 - **metadata.ts é singleton:** o `PluginManager.register` recusa plugin sem entrada em `PLUGINS_METADATA`, então esquecer o `generate-metadata` faz o gerador lançar erro na inicialização. O `pnpm validate` (no CI) confere o mesmo nos dois sentidos, e o `pnpm validate-config-options` (no CI, reprova) acusa opção de config que nenhum componente lê.
@@ -93,13 +92,14 @@ Os `.env.example` (`svg-generator/` e `weeb-dashboard/`) contêm apenas placehol
 
 - `weeb-plugins/src/plugins/metadata.ts` — não editar, rodar `generate-metadata`
 - `weeb-plugins/src/plugins/generated-types.ts` — não editar
-- Previews SVG em `plugins/*/previews/` — gerados por `generate-previews`
+- Previews SVG em `plugins/*/previews/`, a cópia deles em `weeb-dashboard/public/previews/` e o `weeb-dashboard/lib/config/section-previews.ts` — gerados por `generate-previews`
+- `docs/plugins.md` — gerado por `pnpm generate-plugins-doc`
 
 ---
 
 ## Documentação por tema (ler sob demanda)
 
-O detalhe que antes ficava aqui foi movido, sem cortes, para `docs/agents/`. Abra o arquivo antes de mexer no tema:
+O detalhe de cada tema fica em `docs/agents/`. Abra o arquivo antes de mexer no tema:
 
 - [docs/agents/new-plugin.md](docs/agents/new-plugin.md) — ler ao criar um plugin ou mudar `index.tsx`, `plugin.metadata.ts`, `calculateHeight()` ou o registro no `PluginManager`
 - [docs/agents/svg-generator.md](docs/agents/svg-generator.md) — ler ao mexer em `svg-generator/` (fluxo do `POST /`, D1, imagens, testes), no deploy pelo Workers Builds ou ao contar subrequests/CPU da Cloudflare
@@ -109,3 +109,4 @@ O detalhe que antes ficava aqui foi movido, sem cortes, para `docs/agents/`. Abr
 - [docs/agents/error-logs.md](docs/agents/error-logs.md) — ler ao investigar erro em produção ou mexer em log (`log.ts`, `error_log`, `serverError`)
 - [docs/agents/pitfalls.md](docs/agents/pitfalls.md) — ler ao mexer em tiles/websites, print de página, star history do `github_repo`, WakaTime, rate limit de regeração, opções de seção, `Cache-Control` do `/svg`, opção tipo `image`, imagens base64 ou `SVG_GENERATOR_URL`
 - [docs/agents/file-reference.md](docs/agents/file-reference.md) — ler para achar o arquivo certo de uma mudança (tabela "o que mudar → arquivo")
+- [docs/public-preview.md](docs/public-preview.md) — ler ao mexer no preview público da landing (`/api/preview`, `preview: true` no gerador)

@@ -22,30 +22,11 @@ weeb-plugins/src/plugins/{nome}/
 
 ### 2. Implementar `index.tsx`
 
-```typescript
-import type { Plugin } from '../shared/types/plugin'
-import type { PluginConfig, PluginData } from '../../types/index'
-import type { EssentialPluginConfig } from '../shared/types/base'
-import type { MinhaConfig, MeusDados } from './types'
-import { RenderMeuPlugin } from './components/RenderMeuPlugin'
-import { fetchMeuPlugin } from './services/fetchData'
+O template já traz o objeto `Plugin` pronto para preencher; `steam/index.tsx` é a referência.
 
-export const meuPlugin: Plugin<PluginConfig & MinhaConfig, PluginData & MeusDados> = {
-  name: 'meuplugin',                         // snake_case, único
-  essentialConfigKeys: ['apiKey'],           // chaves armazenadas em plugin_secrets (D1)
-  config: { enabled: false, sections: [] } as PluginConfig & MinhaConfig,
-
-  fetchData: async (config, dev = false, essentialConfig?: EssentialPluginConfig, previewMode = false) => {
-    return await fetchMeuPlugin(config, dev, essentialConfig?.apiKey, previewMode)
-  },
-
-  render: (config, data) => {
-    const style = ((config as any).style || 'default') as 'default' | 'terminal'
-    const size  = ((config as any).size  || 'half')    as 'half'    | 'full'
-    return <RenderMeuPlugin config={config} data={data} style={style} size={size} />
-  },
-}
-```
+- `essentialConfigKeys`: as chaves guardadas em `plugin_secrets` (D1). Iguais às do `plugin.metadata.ts`; se divergirem, o `pnpm validate` só avisa, não reprova.
+- `fetchData(config, dev, essentialConfig, previewMode)`: com `dev`, devolve o mock sem chamada externa. Se a API falhar, lançar erro com o nome do provedor e o status, nunca devolver o mock: o gerador trataria como sucesso e o card bom do usuário seria trocado.
+- `render(config, data)`: `style` e `size` vêm do config.
 
 ### 3. Implementar `plugin.metadata.ts`
 
@@ -58,20 +39,13 @@ Ver `steam/plugin.metadata.ts` como referência canônica. Campos obrigatórios:
 - `essentialConfigKeysMetadata` — descrição de cada segredo para o dashboard
 - `sections[]` — cada seção com `id`, `name`, `description`, `configOptions[]`
 
-### 4. Registrar no `PluginManager`
+### 4. Conferir o registro
 
-Arquivo: `weeb-plugins/src/plugins/manager.ts`
+O `create-plugin` já registra em `weeb-plugins/src/plugins/manager.ts` e exporta em `weeb-plugins/src/plugins/index.ts`. Só mexer à mão se o plugin não veio do script.
 
-```typescript
-import { meuPlugin } from "./meuplugin/index"
+### 5. Implementar `calculateHeight()`
 
-// No construtor:
-this.register(meuPlugin)
-```
-
-### 5. Implementar `calculateHeight()` (se aplicável)
-
-A altura do SVG é calculada **estaticamente** somando o `calculateHeight()` de cada seção habilitada (sem browser/Playwright). Se o plugin tiver seções com altura variável (listas, grids), garanta que `calculateHeight()` reflita o layout real renderizado.
+A altura do SVG é calculada **estaticamente** somando o `calculateHeight()` de cada seção habilitada (sem browser). A função é obrigatória na interface `Plugin`, e o `0` que o template traz faz o `calculate-height.test.ts` falhar até ser trocado. Se o plugin tiver seções com altura variável (listas, grids), garanta que `calculateHeight()` reflita o layout real renderizado.
 
 **O header do terminal (32px, `TERMINAL_HEADER_HEIGHT`) não entra no `calculateHeight()`.** Ele é desenhado uma vez por SVG, acima de todos os plugins, e o `generateSvg` soma os 32px uma vez quando o estilo é terminal e o header está visível. Até 11/2026, 53 seções terminais tinham o header embutido na própria altura (o `audit:heights` media com o header desenhado): um card com três seções do Stack Overflow saía com 96px de terminal vazio com o header desligado, que é o padrão. Outras não contavam, e um card do Dev.to com o header ligado perdia os últimos 8px. O `audit:heights` mede sem o header, então ele compara exatamente o que a seção desenha.
 
@@ -83,4 +57,16 @@ Para medir: `pnpm --filter @weeb/svg-generator audit:heights -- --plugin=<nome> 
 pnpm --filter @weeb/weeb-plugins run generate-metadata
 ```
 
-`metadata.ts` é **auto-gerado** — nunca editar manualmente.
+Rodar de novo a cada mudança no `plugin.metadata.ts` e traduzir as chaves novas de `pt.json` e `es.json` em `weeb-dashboard/messages/plugins/{nome}/`. `metadata.ts` é **auto-gerado** — nunca editar manualmente.
+
+### 7. Arquivos fora da pasta do plugin
+
+O script não mexe nestes:
+
+- `weeb-dashboard/lib/plugin-icons.ts`: ícone do plugin (`plugin-icons.test.ts` reprova sem ele)
+- `weeb-dashboard/public/locales/{en,pt,es}/translation.json`: descrição em `landing.plugins.descriptions`
+- `weeb-dashboard/lib/landing/landing-plugins.ts`: posição no grid da landing (opcional, sem ela o plugin aparece no fim) e `NOT_A_PLATFORM`, se não for uma plataforma própria
+- `weeb-plugins/src/plugins/upstream-failure.test.ts` e `upstream-timeouts.test.ts`: um caso do plugin, se ele chama API externa
+- `svg-generator/src/db/app-credentials.ts`: só se a credencial for da aplicação, como Steam e Battle.net
+- `README.md`: linha na tabela de plugins
+- Previews e `docs/plugins.md`: `pnpm generate-previews` (exige o gerador na porta 3001, ver `.claude/commands/generate-previews.md`) e depois `pnpm generate-plugins-doc`
