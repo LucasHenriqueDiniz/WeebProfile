@@ -17,11 +17,11 @@ HTTP POST /                                        # só via service binding —
 
 **Acesso ao D1:** binding `DB` definido em `svg-generator/wrangler.toml` (mesmo banco `weebprofile-db` do dashboard), sem REST API/credenciais separadas. Se o D1 estiver inacessível, o endpoint responde `503 { code: "D1_UNREACHABLE" }` quando `userId` é informado.
 
-**Imagens:** `weeb-plugins/src/utils/image-to-base64.ts` embute os bytes exatos da imagem como data URI — **sem decode, resize ou recompressão**. Não usa Photon nem Sharp (a doc afirmava o contrário até 08/2026). Valida MIME, magic bytes e `maxBytes` antes de aceitar.
+**Imagens:** `weeb-plugins/src/utils/image-to-base64.ts` embute os bytes exatos da imagem como data URI — **sem decode, resize ou recompressão**. Não usa Photon nem Sharp. Valida MIME, magic bytes e `maxBytes` antes de aceitar.
 
 **Autenticação:** o gerador não tem rota pública (`workers_dev = false`). O dashboard chega nele pelo service binding `SVG_GENERATOR`. Cron Triggers e service bindings não dependem de rota.
 
-**Dev local:** `pnpm dev:generator` (= `wrangler dev`).
+**Dev local:** `pnpm dev:generator` (= `wrangler dev`, porta 8787). Os scripts de preview e o `SVG_GENERATOR_URL` do dashboard esperam a 3001: `pnpm --filter @weeb/svg-generator dev --port 3001`.
 
 **Testes:** o bundle do Worker lê `@weeb/weeb-plugins` do `src` (paths do `tsconfig.json`), e o `svg-generator/vitest.config.ts` faz os testes lerem do mesmo lugar. Sem ele, o vitest caía no `dist` pelos `exports` do pacote, e um teste podia passar com o `src` quebrado até o próximo `pnpm build:deps`. Para exercitar o caminho de produção, gere sem `dev` e simule só o `fetch` (ver o bloco "Dev.to sem dev" em `worker.test.ts`).
 
@@ -43,7 +43,7 @@ Configuração em Workers & Pages → `weeb-svg-generator` → Settings → Buil
 
 - **Testes no comando de build:** o Workers Builds não espera o CI do GitHub. Teste vermelho para o build antes do `wrangler deploy`.
 - **Install explícito:** com o diretório raiz em `svg-generator/`, o lockfile e o `packageManager` ficam um nível acima. `SKIP_DEPENDENCY_INSTALL` desliga a detecção automática e o comando instala o workspace inteiro com a versão de pnpm e Node do repo (`package.json` e `.nvmrc`).
-- **Secrets do Worker** (`STEAM_API_KEY`, `BATTLENET_CLIENT_ID`, `BATTLENET_CLIENT_SECRET`, `CRON_SECRET`, `SECRETS_ENCRYPTION_KEY`) não são tocados pelo deploy. Sem o client da Battle.net, o card do WoW Forever falha com "no Battle.net client configured"; o resto do gerador segue.
+- **Secrets do Worker** (`STEAM_API_KEY`, `BATTLENET_CLIENT_ID`, `BATTLENET_CLIENT_SECRET`, `GITHUB_PREVIEW_TOKEN`, `CRON_SECRET`, `SECRETS_ENCRYPTION_KEY`) não são tocados pelo deploy. Sem o client da Battle.net, o card do WoW Forever falha com "no Battle.net client configured"; sem o `GITHUB_PREVIEW_TOKEN`, só o preview público do GitHub fica indisponível. O resto do gerador segue.
 - **Log dos builds:** no painel do Worker e como check run no commit do GitHub.
 - **Voltar uma versão:** `pnpm exec wrangler rollback <version-id>` em `svg-generator/` (`wrangler deployments list` mostra as versões).
 

@@ -1,4 +1,9 @@
-Audit the current diff or specified files for security issues specific to this project:
+---
+description: Audit the current diff, or the files given, for this project's own secret-handling rules. Use before merging changes to secrets, plugin fetchers, logging, or API routes.
+argument-hint: [files]
+---
+
+Audit $ARGUMENTS, or the current diff when nothing is given, for security issues specific to this project:
 
 - `essentialConfig` values being serialized or returned in HTTP responses
 - API keys or tokens in `requiredFields` instead of `essentialConfigKeys`

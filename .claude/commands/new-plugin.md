@@ -1,41 +1,12 @@
-Scaffold a new WeebProfile plugin named: $ARGUMENTS
+---
+description: Create a new WeebProfile plugin, from scaffold to passing tests. Use when asked to add a platform or data source as a card.
+argument-hint: <snake_case_name>
+---
 
-Follow the checklist from CLAUDE.md exactly, using `steam` as the canonical reference:
+Create the plugin `$ARGUMENTS`. Without a name, derive one from the platform asked for (lowercase snake_case). The name is the plugin's key in D1 and in every saved card, so renaming it later is a data migration.
 
-### Step 1 — Create file structure
+Read `docs/agents/new-plugin.md` first: it has the scaffold command, what each file needs, and the files outside the plugin folder that a new plugin touches. `steam` is the reference plugin.
 
-```
-weeb-plugins/src/plugins/$ARGUMENTS/
-├── index.tsx
-├── plugin.metadata.ts
-├── types.ts
-├── components/
-│   ├── Render{Name}.tsx      # receives { config, data, style, size }
-│   └── {Section}.tsx         # one component per section
-├── services/
-│   ├── fetchData.ts          # real API calls
-│   └── mock-data.ts          # static mock data for dev/preview
-└── previews/                 # auto-generated, leave empty
-```
+**Security rule:** API keys and tokens go in `essentialConfigKeys` (stored encrypted in D1, `plugin_secrets`), never in `requiredFields`, which is saved in the public card config.
 
-### Step 2 — Implement `index.tsx`
-
-Copy the pattern from `weeb-plugins/src/plugins/steam/index.tsx`.
-
-### Step 3 — Implement `plugin.metadata.ts`
-
-Copy the pattern from `weeb-plugins/src/plugins/steam/plugin.metadata.ts`.
-Required fields: `displayName`, `description`, `category`, `icon`, `requiredFields`, `essentialConfigKeys`, `essentialConfigKeysMetadata`, `sections[]`.
-
-### Step 4 — Register in PluginManager
-
-Add import and `this.register(...)` in `weeb-plugins/src/plugins/manager.ts`.
-
-### Step 5 — Regenerate metadata and verify
-
-```bash
-pnpm --filter @weeb/weeb-plugins run generate:metadata
-pnpm typecheck
-```
-
-**Security rule:** API keys and tokens MUST go in `essentialConfigKeys` (stored in Supabase), never in `requiredFields` (public config).
+Done when `audit:heights` is exact for every section, the previews exist, and `pnpm check` passes.

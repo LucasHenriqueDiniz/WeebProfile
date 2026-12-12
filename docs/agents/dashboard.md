@@ -8,12 +8,12 @@
 - DB: **Drizzle ORM** sobre **Cloudflare D1** (SQLite)
 - Storage de SVGs: **Cloudflare R2** (bucket `weebprofile-svgs`, binding `SVGS_BUCKET`)
 - API: **Cloudflare Pages Functions** (`functions/api/**`)
-- Deploy: **Cloudflare Pages** (`wrangler pages deploy dist`)
+- Deploy: **Cloudflare Pages**, pela integração git. À mão: `pnpm run deploy` (= `wrangler pages deploy dist`)
 - Brand/design system: ver [`weeb-dashboard/BRAND.md`](../../weeb-dashboard/BRAND.md)
 
 As Pages Functions chamam o `svg-generator` pelo service binding `SVG_GENERATOR` via `functions/api/_shared/svg-generation.ts` (`generateSvgViaService`), que inclui retry com backoff exponencial e traduz os erros do gerador. O código de erro de D1 (`D1_UNREACHABLE`) fica numa constante lá; o teste de `svgs/[id]/generate` cobre o contrato.
 
-**Bindings/config Cloudflare:** definidos em `weeb-dashboard/wrangler.toml` ([[d1_databases]], [[r2_buckets]], [vars]). Secrets (`CLERK_SECRET_KEY`, `CRON_SECRET`, `INTERNAL_SECRET`) são configurados via `wrangler pages secret put <KEY>` — não ficam no `wrangler.toml`.
+**Bindings/config Cloudflare:** definidos em `weeb-dashboard/wrangler.toml` ([[d1_databases]], [[r2_buckets]], [vars]). Secrets (`CLERK_SECRET_KEY`, `CRON_SECRET`, `INTERNAL_SECRET`, `SECRETS_ENCRYPTION_KEY`) são configurados via `wrangler pages secret put <KEY>` — não ficam no `wrangler.toml`.
 
 ---
 
@@ -32,6 +32,8 @@ R2_PUBLIC_URL=https://pub-xxxx.r2.dev
 SVG_GENERATOR_URL=http://localhost:3001
 CRON_SECRET=...
 ```
+
+O `SVG_GENERATOR_URL` aponta para a porta 3001, mas o `wrangler dev` do gerador sobe na 8787: suba com `pnpm --filter @weeb/svg-generator dev --port 3001`.
 
 O `NEXT_PUBLIC_` do nome é resto do Next.js, mas a variável está viva: as Functions leem ela, e o valor de produção está no `[vars]` do `wrangler.toml`.
 
