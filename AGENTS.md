@@ -18,11 +18,16 @@ WeebProfile/
 
 Gerenciador de pacotes: **pnpm workspaces**. Nunca usar `npm` ou `yarn`.
 
+As regras da casa (arquitetura, nomes, git, testes) são skills do plugin `hexagram` do Claude Code (`imgabrieldev/hexagram`), instalado em cada máquina. Onde elas diferem deste repositório, valem as instruções daqui.
+
 ---
 
 ## Comandos essenciais
 
 ```bash
+# Uma vez por clone: liga o hook que tira a atribuição a IA das mensagens de commit
+git config core.hooksPath .githooks
+
 # SPA + svg-generator em paralelo (o Vite não serve /api: para as Functions, pnpm dev:pages)
 pnpm dev
 
