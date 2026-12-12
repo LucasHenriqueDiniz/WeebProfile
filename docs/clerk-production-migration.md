@@ -193,25 +193,28 @@ para preview. Hoje os dois têm a mesma `pk_test_` literal.
 - [ ] `weeb-dashboard/wrangler.toml:45` — `[env.preview]` **continua** com `pk_test_`
 - [ ] Pages, produção: `CLERK_SECRET_KEY` → `sk_live_` (passo 5)
 - [ ] Pages, produção: `VITE_CLERK_PUBLISHABLE_KEY` → `pk_live_` (passo 5) — fora do repo, fácil de esquecer
+- [ ] Pages, preview: `VITE_CLERK_PUBLISHABLE_KEY` → `pk_test_` (ver "Preview" abaixo)
 
 Se o domínio mudar junto, estes apontam para `pages.dev` e ficam obsoletos:
 
-- [ ] `svg-generator/wrangler.toml:61` — `DASHBOARD_URL`
-- [ ] `weeb-dashboard/.env.example:34` e `AGENTS.md:242` — `NEXT_PUBLIC_SITE_URL`
+- [ ] `svg-generator/wrangler.toml:81` — `DASHBOARD_URL`
 - [ ] `README.md:19` e `docs/plugins.md:8`
 - [ ] `scripts/generate-plugins-doc.ts:87` — regenera `docs/plugins.md`, mudar aqui também
-- [ ] `weeb-plugins/src/plugins/websites/services/site-meta.ts:15` — User-Agent
+- [ ] `weeb-plugins/src/utils/user-agent.ts` — User-Agent
 
 ### Preview
 
-O ambiente de preview do Pages (cada PR) não tem `CLERK_SECRET_KEY` nem
-`VITE_CLERK_PUBLISHABLE_KEY`, então login nunca funcionou lá — as páginas públicas
-funcionam desde o PR #12. Ele também usa o **mesmo D1 de produção**: um PR com bug de
-escrita mexe em dados reais. Nenhum dos dois muda com esta migração; ficam anotados.
+Sem `VITE_CLERK_PUBLISHABLE_KEY` no ambiente, o build usa a chave do `[vars]` do
+`wrangler.toml` (`vite.config.ts`, desde 16/11/2026), e isso vale para o preview (cada
+PR). Depois da virada o `[vars]` tem a `pk_live_`, que só aceita o domínio de produção,
+enquanto as Functions do preview seguem na `pk_test_`: o login do preview para. Para ele
+continuar, cadastrar `VITE_CLERK_PUBLISHABLE_KEY` com a `pk_test_` no ambiente de preview.
 
-Não precisa mexer: `functions/api/_shared/return-to.ts` compara **origin** em vez de
-prefixo, então acompanha o domínio novo sozinho. O `steam-openid.ts` monta as URLs a
-partir do request. Ambos já têm teste.
+O preview também usa o **mesmo D1 de produção**: um PR com bug de escrita mexe em dados
+reais. Isso não muda com esta migração.
+
+Não precisa mexer: `weeb-dashboard/lib/return-to.ts` compara **origin** em vez de
+prefixo, então acompanha o domínio novo sozinho. Já tem teste.
 
 ---
 

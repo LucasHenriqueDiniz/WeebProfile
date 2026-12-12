@@ -22,12 +22,7 @@
     "test": "vitest run",
     "test:generator": "tsx scripts/test-svg-generator.ts",
     "audit:heights": "tsx scripts/audit-section-heights.ts",
-    "audit:list-scaling": "tsx scripts/audit-list-scaling.ts",
-    "generate:previews": "tsx scripts/generate-section-previews.ts",
-    "generate:previews:force": "tsx scripts/generate-section-previews.ts --force",
-    "generate:previews:png": "tsx scripts/generate-section-previews.ts --png",
-    "watch:previews": "tsx scripts/watch-previews.ts",
-    "watch:previews:all": "tsx scripts/watch-previews.ts --all"
+    "audit:list-scaling": "tsx scripts/audit-list-scaling.ts"
   },
   "dependencies": {
     "@weeb/weeb-plugins": "workspace:*",

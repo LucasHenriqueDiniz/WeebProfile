@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { encryptSecret, decryptSecret, isEncrypted } from "./secret-crypto"
+import { encryptSecret, decryptSecret } from "./secret-crypto"
 
 const newKey = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64")
 
@@ -13,7 +13,6 @@ describe("secret-crypto", () => {
   it("marks output with the version prefix", async () => {
     const stored = await encryptSecret("value", newKey())
     expect(stored.startsWith("v1.")).toBe(true)
-    expect(isEncrypted(stored)).toBe(true)
   })
 
   it("does not leave the plaintext in the stored value", async () => {
@@ -64,9 +63,5 @@ describe("secret-crypto", () => {
     const key = newKey()
     const stored = await encryptSecret("value", key)
     await expect(decryptSecret(stored.slice(0, -4) + "AAAA", key)).rejects.toThrow()
-  })
-
-  it("does not treat a plain string as encrypted", () => {
-    expect(isEncrypted("nope")).toBe(false)
   })
 })

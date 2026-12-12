@@ -131,10 +131,35 @@ describe("template routes on a real D1", { timeout: 60_000 }, () => {
       expect(await getOne()).toMatchObject({ likesCount: 1, userLiked: false })
       clerk.userId = "user_fan"
       expect(await getOne()).toMatchObject({ likesCount: 1, userLiked: true })
+      expect(await list()).toMatchObject({ likesCount: 1, userLiked: true })
       clerk.userId = "user_someone_else"
       expect(await getOne()).toMatchObject({ likesCount: 1, userLiked: false })
+      expect(await list("?public=true")).toMatchObject({ likesCount: 1, userLiked: false })
     } finally {
       await env.DB.prepare("DELETE FROM template_likes WHERE id = 'like-1'").run()
+    }
+  })
+
+  it("GET /api/templates?public=true returns the newest ones, at most 100 whatever the limit says", async () => {
+    const day = (n: number) => new Date(Date.UTC(2030, 0, n)).toISOString()
+    await env.DB.batch(
+      Array.from({ length: 101 }, (_, i) =>
+        env.DB.prepare(
+          "INSERT INTO templates (id, user_id, name, plugins_config, ui_config, is_public, created_at) VALUES (?, 'user_many', 'Many', '{}', '{}', 1, ?)"
+        ).bind(`many-${i + 1}`, day(i + 1))
+      )
+    )
+    const ids = async (query: string) => {
+      const { onRequestGet } = await import("./index")
+      const request = new Request(`http://local/api/templates?public=true${query}`)
+      const response = await onRequestGet({ request, env } as never)
+      return ((await response.json()) as { templates: { id: string }[] }).templates.map((t) => t.id)
+    }
+    try {
+      for (const query of ["", "&limit=abc", "&limit=-1", "&limit=5000"]) expect(await ids(query)).toHaveLength(100)
+      expect(await ids("&limit=2")).toEqual(["many-101", "many-100"])
+    } finally {
+      await env.DB.prepare("DELETE FROM templates WHERE user_id = 'user_many'").run()
     }
   })
 

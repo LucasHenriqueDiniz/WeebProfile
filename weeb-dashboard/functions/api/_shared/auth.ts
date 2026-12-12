@@ -15,7 +15,6 @@ export interface CloudflareEnv {
   SVG_GENERATOR?: Fetcher
   SVG_GENERATOR_URL?: string
   CRON_SECRET?: string
-  INTERNAL_SECRET?: string
   // Required in every deployed environment: both the write path (profile) and the
   // generator's read path now refuse to run without it, rather than falling back
   // to plain text. Kept as a plain string so a missing binding is a type error at

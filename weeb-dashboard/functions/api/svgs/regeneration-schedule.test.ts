@@ -131,6 +131,27 @@ describe("the next refresh after a manual regeneration, on a real D1", { timeout
     expect.soft(rendered).toContain(userId)
   })
 
+  it("a paused SVG is left out of the night until it is resumed", async () => {
+    const userId = "user_paused"
+    const id = await seedSvg(userId)
+    auth.userId = userId
+    const { onRequestPut } = await import("./[id]")
+    const setPaused = (isPaused: boolean) => {
+      const request = new Request(`http://local/api/svgs/${id}`, { method: "PUT", body: JSON.stringify({ isPaused }) })
+      return onRequestPut({ request, env, params: { id } } as never)
+    }
+
+    at("2026-11-17T03:07:04.000Z")
+    expect((await setPaused(true)).status).toBe(200)
+    rendered.length = 0
+    await runCron()
+    expect(rendered).not.toContain(userId)
+
+    expect((await setPaused(false)).status).toBe(200)
+    await runCron()
+    expect(rendered).toContain(userId)
+  })
+
   it("the page shows the night the cron then schedules, after a cron run", async () => {
     const id = await seedSvg("user_cron_only")
     at("2026-11-17T03:07:04.000Z")

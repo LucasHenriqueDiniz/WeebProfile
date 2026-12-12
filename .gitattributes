@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# A CRLF shebang keeps git from running the hook on a Windows checkout
+.githooks/* text eol=lf

@@ -1,5 +1,6 @@
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import type { PluginMetadata, SectionConfigOption } from "@weeb/weeb-plugins/plugins/metadata"
+import { selfContainedCss } from "./template-css"
 
 /**
  * What a template shares with whoever uses it: which plugins and sections are on, and
@@ -143,6 +144,7 @@ export function templateUiLayout(uiConfig: unknown): TemplateUiLayout {
 interface TemplateRow {
   userId: string
   svgId?: string | null
+  customCss?: string | null
   pluginsConfig?: unknown
   uiConfig?: unknown
 }
@@ -150,7 +152,7 @@ interface TemplateRow {
 /**
  * A template row as the given viewer may see it. Its owner gets it whole; anyone else
  * gets the layout, without the author's Clerk id, the id of the SVG it was made from,
- * or anything typed into it.
+ * or anything typed into it. The CSS goes along only when it fetches nothing.
  */
 export function templateForViewer<T extends TemplateRow>(
   template: T,
@@ -161,6 +163,7 @@ export function templateForViewer<T extends TemplateRow>(
   const { userId: _author, svgId: _sourceSvg, ...shared } = template
   return {
     ...shared,
+    customCss: selfContainedCss(template.customCss),
     pluginsConfig: templateLayout(template.pluginsConfig),
     uiConfig: templateUiLayout(template.uiConfig),
   }

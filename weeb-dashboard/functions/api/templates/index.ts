@@ -2,10 +2,11 @@ import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../_shared/auth"
 import { getAuthUserId, unauthorized, serverError } from "../_shared/auth"
 import { getDb, queryInChunks } from "../_shared/db"
+import { likesByTemplate, likesOf, type TemplateLikes } from "../_shared/template-likes"
 import { parseBody, templateCreateSchema } from "../_shared/validation"
-import { templates, templateLikes, svgs } from "../../../lib/db/schema"
+import { templates, svgs } from "../../../lib/db/schema"
 import { templateForViewer } from "../../../lib/templates/template-layout"
-import { eq, and, inArray, ne } from "drizzle-orm"
+import { eq, and, desc, inArray, ne } from "drizzle-orm"
 
 async function withPreviewUrls<T extends { svgId: string | null }>(
   db: ReturnType<typeof getDb>,
@@ -43,59 +44,50 @@ function setTerminalConfigs(
 }
 
 /**
+ * The most public templates one listing returns, newest first. Anyone can ask for the
+ * list, signed in or not, so its size cannot follow the size of the table.
+ */
+const MAX_PUBLIC_TEMPLATES = 100
+
+/** `?limit=`: what was asked for up to the maximum, and the maximum for anything that is not a count. */
+function publicLimit(param: string | null): number {
+  const asked = parseInt(param ?? "", 10)
+  return asked > 0 ? Math.min(asked, MAX_PUBLIC_TEMPLATES) : MAX_PUBLIC_TEMPLATES
+}
+
+/** The rows as the viewer may see them, with the preview image and the likes of each. */
+async function listed(db: ReturnType<typeof getDb>, rows: (typeof templates.$inferSelect)[], viewerId: string | null) {
+  // The gallery still opens if the likes cannot be read; they only show as zero.
+  const likes = await likesByTemplate(
+    db,
+    rows.map((t) => t.id),
+    viewerId
+  ).catch((error) => {
+    console.error("Could not read the template likes:", error)
+    return new Map<string, TemplateLikes>()
+  })
+  return (await withPreviewUrls(db, rows)).map((t) => ({ ...templateForViewer(t, viewerId), ...likesOf(likes, t.id) }))
+}
+
+/**
  * GET /api/templates - List templates (user's own + public)
  * Supports ?public=true for unauthenticated public listing
  */
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env }) => {
   try {
     const { searchParams } = new URL(request.url)
-    const publicOnly = searchParams.get("public") === "true"
-    const limitParam = searchParams.get("limit")
-    const limit = limitParam ? parseInt(limitParam) : undefined
-
     const userId = await getAuthUserId(request, env)
     const db = getDb(env)
 
-    if (publicOnly) {
-      const publicTemplates = await (limit && limit > 0
-        ? db.select().from(templates).where(eq(templates.isPublic, true)).limit(limit)
-        : db.select().from(templates).where(eq(templates.isPublic, true)))
+    if (searchParams.get("public") === "true") {
+      const publicTemplates = await db
+        .select()
+        .from(templates)
+        .where(eq(templates.isPublic, true))
+        .orderBy(desc(templates.createdAt))
+        .limit(publicLimit(searchParams.get("limit")))
 
-      const publicTemplateIds = publicTemplates.map((t) => t.id)
-      let likesData: Record<string, { count: number; userLiked: boolean }> = {}
-
-      if (publicTemplateIds.length > 0) {
-        try {
-          const likes = await queryInChunks(publicTemplateIds, (chunk) =>
-            db
-              .select({ templateId: templateLikes.templateId, userId: templateLikes.userId })
-              .from(templateLikes)
-              .where(inArray(templateLikes.templateId, chunk))
-          )
-
-          publicTemplateIds.forEach((templateId) => {
-            const tl = likes.filter((l) => l.templateId === templateId)
-            likesData[templateId] = {
-              count: tl.length,
-              userLiked: userId ? tl.some((l) => l.userId === userId) : false,
-            }
-          })
-        } catch {
-          publicTemplateIds.forEach((templateId) => {
-            likesData[templateId] = { count: 0, userLiked: false }
-          })
-        }
-      }
-
-      const publicTemplatesWithPreviews = await withPreviewUrls(db, publicTemplates)
-
-      return Response.json({
-        templates: publicTemplatesWithPreviews.map((t) => ({
-          ...templateForViewer(t, userId),
-          likesCount: likesData[t.id]?.count || 0,
-          userLiked: likesData[t.id]?.userLiked || false,
-        })),
-      })
+      return Response.json({ templates: await listed(db, publicTemplates, userId) })
     }
 
     if (!userId) return unauthorized()
@@ -105,42 +97,10 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
       .select()
       .from(templates)
       .where(and(eq(templates.isPublic, true), ne(templates.userId, userId)))
+      .orderBy(desc(templates.createdAt))
+      .limit(MAX_PUBLIC_TEMPLATES)
 
-    const allTemplateIds = [...userTemplates, ...publicTemplates].map((t) => t.id)
-    let likesData: Record<string, { count: number; userLiked: boolean }> = {}
-
-    if (allTemplateIds.length > 0) {
-      try {
-        const likes = await queryInChunks(allTemplateIds, (chunk) =>
-          db
-            .select({ templateId: templateLikes.templateId, userId: templateLikes.userId })
-            .from(templateLikes)
-            .where(inArray(templateLikes.templateId, chunk))
-        )
-
-        allTemplateIds.forEach((templateId) => {
-          const tl = likes.filter((l) => l.templateId === templateId)
-          likesData[templateId] = {
-            count: tl.length,
-            userLiked: tl.some((l) => l.userId === userId),
-          }
-        })
-      } catch {
-        allTemplateIds.forEach((templateId) => {
-          likesData[templateId] = { count: 0, userLiked: false }
-        })
-      }
-    }
-
-    const combinedWithPreviews = await withPreviewUrls(db, [...userTemplates, ...publicTemplates])
-
-    return Response.json({
-      templates: combinedWithPreviews.map((t) => ({
-        ...templateForViewer(t, userId),
-        likesCount: likesData[t.id]?.count || 0,
-        userLiked: likesData[t.id]?.userLiked || false,
-      })),
-    })
+    return Response.json({ templates: await listed(db, [...userTemplates, ...publicTemplates], userId) })
   } catch (e) {
     return serverError(e)
   }

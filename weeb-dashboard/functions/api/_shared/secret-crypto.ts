@@ -92,7 +92,3 @@ export async function decryptSecret(stored: string, keyB64: string): Promise<str
   )
   return new TextDecoder().decode(plaintext)
 }
-
-export function isEncrypted(stored: string): boolean {
-  return stored.startsWith(VERSION_PREFIX)
-}

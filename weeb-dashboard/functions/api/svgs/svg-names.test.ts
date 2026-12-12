@@ -122,6 +122,24 @@ describe("SVG names on a real D1", () => {
     )
   })
 
+  it("lists a card without its uploaded images, which the card itself keeps", async () => {
+    auth.userId = "user_uploads"
+    const { id } = await create("Sites", ["statistics"])
+    const item = { url: "https://example.com", image: "data:image/png;base64,iVBORw0KGgo=" }
+    const websites = { enabled: true, sections: ["websites"], sectionConfigs: { websites: { websites_items: [item] } } }
+    await env.DB.prepare("UPDATE svgs SET plugins_config = ? WHERE id = ?").bind(JSON.stringify({ websites }), id).run()
+
+    const request = new Request("http://local/api/svgs")
+    const list = await (await import("./index")).onRequestGet({ request, env } as never)
+    const listed = ((await list.json()) as { svgs: { pluginsConfig: unknown }[] }).svgs[0]!
+    expect(listed.pluginsConfig).toEqual({
+      websites: { ...websites, sectionConfigs: { websites: { websites_items: [{ ...item, image: "" }] } } },
+    })
+
+    const one = await (await import("./[id]")).onRequestGet({ request, env, params: { id } } as never)
+    expect(((await one.json()) as { svg: { pluginsConfig: unknown } }).svg.pluginsConfig).toEqual({ websites })
+  })
+
   // The cap was 3 until 11/2026, which stopped a profile at three cards.
   it(`lets a user keep ${MAX_SVGS_FREE_TIER} SVGs and refuses one more`, async () => {
     expect(MAX_SVGS_FREE_TIER).toBe(20)

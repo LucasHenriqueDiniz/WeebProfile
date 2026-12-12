@@ -130,9 +130,19 @@ describe("templateForViewer", () => {
       expect(templateForViewer(row, viewer)).toEqual({
         id: "t1",
         name: "Mine",
+        customCss: null,
         pluginsConfig: { github: { enabled: true, sections: ["profile"], sectionConfigs: {} } },
         uiConfig: {},
       })
     }
+  })
+
+  it("shares the CSS that needs nothing from elsewhere, and leaves any other with its author", () => {
+    const own = { ...row, customCss: "#svg-main { border-radius: 12px }" }
+    const remote = { ...row, customCss: "#svg-main { background: url(https://example.com/a.png) }" }
+
+    expect(templateForViewer(own, null).customCss).toBe(own.customCss)
+    expect(templateForViewer(remote, null).customCss).toBeNull()
+    expect(templateForViewer(remote, "user_author").customCss).toBe(remote.customCss)
   })
 })
