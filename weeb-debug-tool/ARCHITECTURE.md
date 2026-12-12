@@ -35,10 +35,10 @@ weeb-debug-tool/
 ├── src/                    # Frontend React
 │   ├── App.tsx            # Componente principal
 │   ├── components/        # Componentes React
-│   │   ├── ReactPreview.tsx
-│   │   ├── SvgPreview.tsx
-│   │   ├── ElementInspector.tsx
-│   │   └── ...
+│   │   ├── TopBar/        # Escolha de plugin, section e estilo
+│   │   ├── workspace/     # Previews React e SVG, lado a lado
+│   │   ├── inspector/     # Elemento, estilos, variáveis e diff
+│   │   └── config/        # Opções da section
 │   └── lib/
 │       └── api.ts         # Cliente API HTTP
 │
