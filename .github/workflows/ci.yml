@@ -104,7 +104,7 @@ jobs:
 
   # Sem job de deploy: o dashboard sobe pela integração git do Cloudflare Pages e o
   # gerador pelo Workers Builds, a mesma integração para Workers (configuração no
-  # AGENTS.md, seção "Deploy do gerador"). O job que existia aqui rodava o
+  # docs/agents/svg-generator.md, seção "Deploy do gerador"). O job que existia aqui rodava o
   # wrangler-action e dependia de um CLOUDFLARE_API_TOKEN nos secrets do repo, que
   # não estava cadastrado: falhou nos 19 pushes na main entre 15/08 e 13/11/2026,
   # sem nenhum sucesso, e o gerador ficou esse tempo todo sem receber código.

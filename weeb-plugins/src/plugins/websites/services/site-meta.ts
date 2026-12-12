@@ -10,10 +10,10 @@
 
 import { decodeHtmlEntities } from "../../../utils/html-entities"
 import { assertSafePublicUrl } from "../../../utils/url-guard"
+import { USER_AGENT } from "../../../utils/user-agent"
 
 const HTML_MAX_BYTES = 256_000
 const HTML_TIMEOUT_MS = 8_000
-const USER_AGENT = "WeebProfile/1.0 (+https://weebprofile.pages.dev)"
 
 export interface SiteMeta {
   /** URL final, após redirects — base para resolver caminhos relativos. */
