@@ -2,6 +2,7 @@ import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { Svg } from "@/lib/db/schema"
 import { svgApi } from "@/lib/api"
+import { withoutUploadedImages } from "@/lib/utils/uploaded-images"
 
 interface SvgStore {
   // Lista de SVGs
@@ -180,31 +181,18 @@ export const useSvgStore = create<SvgStore>()(
     }),
     {
       name: "svg-storage",
+      // Só a lista, sem as imagens enviadas. O svgCache fica na memória: ele precisa das
+      // imagens (é dele que o wizard abre o card), e com elas passava dos ~5 MB do
+      // localStorage. Aí a gravação lançava erro dentro do getSvg e o card não abria.
       partialize: (state) => ({
-        svgs: state.svgs,
-        svgCache: state.svgCache,
+        svgs: withoutUploadedImages(state.svgs),
         lastFetchTime: state.lastFetchTime,
         // _hasHydrated NÃO deve ser persistido - é apenas flag de runtime
       }),
-      // Limpar apenas cache expirado na rehydratação, mas manter SVGs salvos
       onRehydrateStorage: () => (state) => {
         if (state) {
-          const now = Date.now()
-          const validCache: Record<string, { svg: Svg; timestamp: number }> = {}
-
-          // Manter apenas cache válido (mas não remover SVGs da lista - eles são dados reais)
-          Object.entries(state.svgCache).forEach(([id, cached]) => {
-            const age = now - cached.timestamp
-            if (age < state.cacheMaxAge) {
-              validCache[id] = cached
-            }
-          })
-
-          // NÃO limpar SVGs da lista - eles são dados reais salvos do usuário
-          // Apenas limpar cache de SVGs individuais expirado
-          state.svgCache = validCache
-          // state.svgs permanece intacto - são dados reais, não cache
-
+          // Quem usou o site antes ainda tem um svgCache gravado
+          state.svgCache = {}
           // Marcar como reidratado
           state._hasHydrated = true
         }

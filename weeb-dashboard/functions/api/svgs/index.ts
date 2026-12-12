@@ -8,6 +8,7 @@ import { assertPluginsMatchEntityType } from "../_shared/artifact-types"
 import { parseBody, svgCreateSchema } from "../_shared/validation"
 import { uniqueSvgName } from "../_shared/svg-name"
 import { MAX_SVGS_FREE_TIER } from "../../../lib/config/plan"
+import { withoutUploadedImages } from "../../../lib/utils/uploaded-images"
 
 function setTerminalConfigs(
   uiConfig: Record<string, any>,
@@ -30,7 +31,8 @@ function setTerminalConfigs(
 }
 
 /**
- * GET /api/svgs - List user SVGs
+ * GET /api/svgs - List user SVGs, without the images uploaded into each (GET
+ * /api/svgs/[id] has them)
  */
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env }) => {
   try {
@@ -40,7 +42,9 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
     const db = getDb(env)
     const userSvgs = await db.select().from(svgs).where(eq(svgs.userId, userId))
 
-    return Response.json({ svgs: userSvgs })
+    return Response.json({
+      svgs: userSvgs.map((svg) => ({ ...svg, pluginsConfig: withoutUploadedImages(svg.pluginsConfig) })),
+    })
   } catch (e) {
     return serverError(e)
   }
