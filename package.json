@@ -29,7 +29,7 @@
   "dependencies": {
     "@octokit/graphql": "^8.1.1",
     "@octokit/rest": "^21.0.2",
-    "cheerio": "^1.0.0",
+    "cheerio": "^1.2.0",
     "date-fns": "^4.1.0",
     "dotenv": "^16.4.5",
     "react": "^19",
