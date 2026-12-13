@@ -5,7 +5,8 @@
 # Vite puts a content hash in every file name under /assets/, so a name never gets
 # new content. Pages sends max-age=0, must-revalidate by default, and every visit
 # asked again for each chunk. Detach and set again is how Pages replaces a
-# Cache-Control value (Pages docs, Headers > Detach a header).
+# Cache-Control value (Pages docs, Headers > Detach a header). A name the deploy does
+# not have never gets this: functions/assets/[[path]].ts answers it 404, no-store.
 /assets/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
