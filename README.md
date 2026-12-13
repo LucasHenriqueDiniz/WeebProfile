@@ -25,25 +25,27 @@ Your SVG refreshes automatically on a schedule, and you can trigger a manual ref
 
 ## 📦 Available plugins
 
-| Plugin                                             | Category | Description                                             |
-| -------------------------------------------------- | -------- | ------------------------------------------------------- |
-| [GitHub](docs/plugins.md#github)                   | Coding   | Repositories, activity, contribution calendar, and more |
-| [Codeforces](docs/plugins.md#codeforces)           | Coding   | Competitive programming rating and stats                |
-| [Codewars](docs/plugins.md#codewars)               | Coding   | Kata solving stats and rank                             |
-| [LeetCode](docs/plugins.md#leetcode)               | Coding   | Problems solved, skills, languages, recent submissions  |
-| [Stack Overflow](docs/plugins.md#stackoverflow)    | Coding   | Reputation, badges, and activity                        |
-| [WakaTime](docs/plugins.md#wakatime)               | Coding   | Coding time by language, project, editor, and OS        |
-| [Duolingo](docs/plugins.md#duolingo)               | Coding   | Streaks, XP, and languages being learned                |
-| [16Personalities](docs/plugins.md#16personalities) | Coding   | Personality type badge                                  |
-| [LastFM](docs/plugins.md#lastfm)                   | Music    | Recent tracks, top artists/albums/tracks                |
-| [MyAnimeList](docs/plugins.md#myanimelist)         | Anime    | Anime/manga stats, favorites, and recent activity       |
-| [GitHub Repository](docs/plugins.md#github_repo)   | Coding   | Repository banner, stars, languages, and insights       |
-| [Websites](docs/plugins.md#websites)               | Coding   | Showcase your own sites with thumbnails                 |
-| [About me](docs/plugins.md#about)                  | Profile  | Neofetch-style intro and link badges                    |
-| [Steam](docs/plugins.md#steam)                     | Gaming   | Recent and most-played games, stats                     |
-| [WoW Forever](docs/plugins.md#wow_forever)         | Gaming   | World of Warcraft: Forever character, gear, attributes  |
-| [Chess](docs/plugins.md#chess)                     | Gaming   | Lichess or Chess.com ratings, results, recent games     |
-| [Lyfta](docs/plugins.md#lyfta)                     | Gaming   | Workout stats and recent exercises                      |
+| Plugin                                             | Category   | Description                                                  |
+| -------------------------------------------------- | ---------- | ------------------------------------------------------------ |
+| [GitHub](docs/plugins.md#github)                   | Coding     | Repositories, activity, contribution calendar, and more      |
+| [Codeforces](docs/plugins.md#codeforces)           | Coding     | Competitive programming rating and stats                     |
+| [Codewars](docs/plugins.md#codewars)               | Coding     | Kata solving stats and rank                                  |
+| [LeetCode](docs/plugins.md#leetcode)               | Coding     | Problems solved, skills, languages, recent submissions       |
+| [Stack Overflow](docs/plugins.md#stackoverflow)    | Coding     | Reputation, badges, and activity                             |
+| [WakaTime](docs/plugins.md#wakatime)               | Coding     | Coding time by language, project, editor, and OS             |
+| [Dev.to](docs/plugins.md#devto)                    | Coding     | Profile, recent articles, and top tags                       |
+| [LastFM](docs/plugins.md#lastfm)                   | Music      | Recent tracks, top artists/albums/tracks                     |
+| [MyAnimeList](docs/plugins.md#myanimelist)         | Anime      | Anime/manga stats, favorites, and recent activity            |
+| [AniList](docs/plugins.md#anilist)                 | Anime      | Stats, favorites, and currently watching (suspended for now) |
+| [Steam](docs/plugins.md#steam)                     | Gaming     | Recent and most-played games, stats                          |
+| [WoW Forever](docs/plugins.md#wow_forever)         | Gaming     | World of Warcraft: Forever character, gear, attributes       |
+| [Chess](docs/plugins.md#chess)                     | Gaming     | Lichess or Chess.com ratings, results, recent games          |
+| [About me](docs/plugins.md#about)                  | Profile    | Neofetch-style intro and link badges                         |
+| [Websites](docs/plugins.md#websites)               | Profile    | Showcase your own sites with thumbnails                      |
+| [16Personalities](docs/plugins.md#16personalities) | Profile    | Personality type badge                                       |
+| [Lyfta](docs/plugins.md#lyfta)                     | Fitness    | Workout stats and recent exercises                           |
+| [Duolingo](docs/plugins.md#duolingo)               | Languages  | Streaks, XP, and languages being learned                     |
+| [Repository](docs/plugins.md#github_repo)          | Repository | Repository banner, stars, languages, and insights            |
 
 See the [plugin gallery](docs/plugins.md) for a full preview of every section, in both `default` and `terminal` styles.
 
@@ -58,7 +60,7 @@ If you are interested in contributing, the following resources may interest you:
 - [🤖 Agent/architecture guide](/AGENTS.md) — monorepo layout, how plugins work, and conventions
 - [📜 License](/LICENSE)
 
-Use [`💬 discussions`](https://github.com/LucasHenriqueDiniz/WeebProfile/discussions) for feedback, feature suggestions, bug reports, or help.
+Use [`💬 issues`](https://github.com/LucasHenriqueDiniz/WeebProfile/issues) for feedback, feature suggestions, bug reports, or help.
 
 ## 📜 License
 

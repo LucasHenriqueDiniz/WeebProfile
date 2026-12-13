@@ -31,6 +31,8 @@ Pra usar de verdade, acesse o [dashboard](https://weebprofile-dashboard.pages.de
 
 ---
 
+<a id="16personalities"></a>
+
 <details close>
   <summary><b>16Personalities</b></summary>
 
@@ -63,6 +65,8 @@ Display your 16Personalities type with emoji and link
   </table>
 
 </details>
+
+<a id="about"></a>
 
 <details close>
   <summary><b>About me</b></summary>
@@ -104,6 +108,8 @@ An intro in the style of neofetch and link badges, from what you type in. Nothin
   </table>
 
 </details>
+
+<a id="anilist"></a>
 
 <details close>
   <summary><b>AniList</b></summary>
@@ -153,6 +159,8 @@ Show your AniList anime and manga statistics
   </table>
 
 </details>
+
+<a id="chess"></a>
 
 <details close>
   <summary><b>Chess</b></summary>
@@ -211,6 +219,8 @@ Show your Lichess or Chess.com profile, ratings, results and recent games
 
 </details>
 
+<a id="codeforces"></a>
+
 <details close>
   <summary><b>Codeforces</b></summary>
 
@@ -267,6 +277,8 @@ Show your Codeforces competitive programming statistics
   </table>
 
 </details>
+
+<a id="codewars"></a>
 
 <details close>
   <summary><b>Codewars</b></summary>
@@ -325,6 +337,8 @@ Show your Codewars kata solving statistics
 
 </details>
 
+<a id="devto"></a>
+
 <details close>
   <summary><b>Dev.to</b></summary>
 
@@ -374,6 +388,8 @@ Show your Dev.to profile and recent articles
 
 </details>
 
+<a id="duolingo"></a>
+
 <details close>
   <summary><b>Duolingo</b></summary>
 
@@ -422,6 +438,8 @@ Show your Duolingo learning statistics
   </table>
 
 </details>
+
+<a id="github"></a>
 
 <details close>
   <summary><b>GitHub</b></summary>
@@ -632,6 +650,8 @@ Show your GitHub statistics
 
 </details>
 
+<a id="github_repo"></a>
+
 <details close>
   <summary><b>Repository</b></summary>
 
@@ -713,6 +733,8 @@ Show a card with stats for a single GitHub repository
 
 </details>
 
+<a id="lastfm"></a>
+
 <details close>
   <summary><b>LastFM</b></summary>
 
@@ -778,6 +800,8 @@ Show your LastFM music statistics
 
 </details>
 
+<a id="leetcode"></a>
+
 <details close>
   <summary><b>LeetCode</b></summary>
 
@@ -834,6 +858,8 @@ Show your LeetCode problems solved, skills, languages and recent submissions
   </table>
 
 </details>
+
+<a id="lyfta"></a>
 
 <details close>
   <summary><b>Lyfta</b></summary>
@@ -899,6 +925,8 @@ Show your workout statistics from Lyfta
   </table>
 
 </details>
+
+<a id="myanimelist"></a>
 
 <details close>
   <summary><b>MyAnimeList</b></summary>
@@ -997,6 +1025,8 @@ Display your anime and manga statistics from MyAnimeList
 
 </details>
 
+<a id="stackoverflow"></a>
+
 <details close>
   <summary><b>Stack Overflow</b></summary>
 
@@ -1054,6 +1084,8 @@ Show your Stack Overflow reputation and activity statistics
 
 </details>
 
+<a id="steam"></a>
+
 <details close>
   <summary><b>Steam</b></summary>
 
@@ -1102,6 +1134,8 @@ Show your Steam gaming statistics
   </table>
 
 </details>
+
+<a id="wakatime"></a>
 
 <details close>
   <summary><b>WakaTime</b></summary>
@@ -1168,6 +1202,8 @@ Show the time you spent coding, by language, project, editor and operating syste
 
 </details>
 
+<a id="websites"></a>
+
 <details close>
   <summary><b>Websites</b></summary>
 
@@ -1200,6 +1236,8 @@ Showcase your own websites, with thumbnails pulled from each page
   </table>
 
 </details>
+
+<a id="wow_forever"></a>
 
 <details close>
   <summary><b>WoW Forever</b></summary>
