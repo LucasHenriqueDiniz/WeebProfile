@@ -1,0 +1,8 @@
+# The signed-in app, the sign-in pages and the API have nothing to index.
+User-agent: *
+Disallow: /dashboard
+Disallow: /login
+Disallow: /signup
+Disallow: /api/
+
+Sitemap: https://weebprofile-dashboard.pages.dev/sitemap.xml

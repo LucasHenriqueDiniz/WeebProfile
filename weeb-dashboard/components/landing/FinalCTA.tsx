@@ -47,7 +47,7 @@ export function FinalCTA() {
             </span>
             ?
           </h2>
-          <p className="mt-5 text-lg font-medium leading-relaxed text-slate-700">{t("subtitle")}</p>
+          <p className="mt-5 text-lg font-medium leading-relaxed text-slate-700">{t("subtitle", { max: MAX_SVGS_FREE_TIER })}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
             <Link
               href="/signup"

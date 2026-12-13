@@ -201,6 +201,8 @@ Se o domínio mudar junto, estes apontam para `pages.dev` e ficam obsoletos:
 - [ ] `README.md:19` e `docs/plugins.md:8`
 - [ ] `scripts/generate-plugins-doc.ts:87` — regenera `docs/plugins.md`, mudar aqui também
 - [ ] `weeb-plugins/src/utils/user-agent.ts` — User-Agent
+- [ ] `weeb-dashboard/public/robots.txt` e `weeb-dashboard/public/sitemap.xml` — URLs absolutas
+- [ ] `weeb-dashboard/index.html` — `og:image`
 
 ### Preview
 

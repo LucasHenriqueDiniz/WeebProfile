@@ -29,7 +29,8 @@ export function LandingFooter() {
       links: [
         { label: t("footer.repo"), href: GITHUB_REPO_URL, external: true },
         { label: t("footer.gallery"), href: "/plugins" },
-        { label: t("footer.discussions"), href: `${GITHUB_REPO_URL}/discussions`, external: true },
+        // Issues, not Discussions: Discussions are off on the repo, and that link was a 404.
+        { label: t("footer.discussions"), href: `${GITHUB_REPO_URL}/issues`, external: true },
       ],
     },
   ]

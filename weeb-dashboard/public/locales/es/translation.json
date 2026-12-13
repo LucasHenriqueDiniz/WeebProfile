@@ -958,7 +958,7 @@
       "soon": "próximamente",
       "pluggable": "plugable",
       "soonTitle": "Nuevos estilos en camino",
-      "soonBody": "Los estilos son plugables: el mismo contenido, otra piel. Sugiere el próximo en las discusiones.",
+      "soonBody": "Los estilos son plugables: el mismo contenido, otra piel. Sugiere el próximo en un issue.",
       "check1": "9 temas de color + CSS propio",
       "check2": "415px u 830px de ancho",
       "check3": "Opciones por sección: orden, cantidad, detalle"
@@ -998,7 +998,7 @@
     "cta": {
       "title": "¿Listo para elevar tu",
       "titleHighlight": "perfil",
-      "subtitle": "Primera tarjeta en menos de 2 minutos. Tres SVGs en el plan gratis, sin tarjeta.",
+      "subtitle": "Primera tarjeta en menos de 2 minutos. {{max}} SVGs en el plan gratis, sin tarjeta.",
       "primary": "Crear mi SVG gratis",
       "secondary": "Ver en GitHub"
     },
@@ -1009,7 +1009,7 @@
       "legal": "LEGAL",
       "repo": "Repositorio",
       "gallery": "Galería de plugins",
-      "discussions": "Discusiones",
+      "discussions": "Ideas y errores",
       "terms": "Términos",
       "privacy": "Privacidad",
       "license": "Licencia"
@@ -1106,5 +1106,10 @@
     "reasons": {
       "anilist": "Suspendido por ahora: AniList está rechazando las llamadas de nuestro servidor. Las tarjetas de AniList no se generan hasta que se resuelva."
     }
+  },
+  "notFoundPage": {
+    "title": "Página no encontrada",
+    "description": "Esta dirección no lleva a ninguna parte en WeebProfile. El enlace puede ser antiguo o estar mal escrito.",
+    "backHome": "Volver al inicio"
   }
 }
