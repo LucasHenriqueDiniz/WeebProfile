@@ -302,7 +302,7 @@ export function LandingHero() {
                     autoComplete="off"
                     spellCheck={false}
                     maxLength={120}
-                    className="h-full min-w-0 flex-1 bg-transparent font-mono text-[14px] text-slate-900 outline-none placeholder:text-slate-400"
+                    className="h-full min-w-0 flex-1 bg-transparent font-mono text-[14px] text-slate-900 outline-none placeholder:text-slate-500"
                   />
                 </div>
                 <button
