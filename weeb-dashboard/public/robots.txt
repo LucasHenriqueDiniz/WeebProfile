@@ -1,5 +1,9 @@
-# The signed-in app, the sign-in pages and the API have nothing to index.
+# The signed-in app, the sign-in pages and the API have nothing to index. The two
+# API routes allowed first are what the public pages (/, /templates, /templates/<id>)
+# load their content and fonts from; without them a crawler renders those pages empty.
 User-agent: *
+Allow: /api/templates
+Allow: /api/fonts/
 Disallow: /dashboard
 Disallow: /login
 Disallow: /signup
