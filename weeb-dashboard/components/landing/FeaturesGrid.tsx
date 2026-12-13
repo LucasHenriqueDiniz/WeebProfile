@@ -67,7 +67,7 @@ export function FeaturesGrid() {
             </div>
             <pre className="mt-5 whitespace-pre-wrap rounded-lg border-2 border-foreground bg-background px-4 py-3 font-mono text-xs leading-relaxed">
               <code className="[overflow-wrap:anywhere]">
-                <span className="text-muted-foreground/70"># README.md</span>
+                <span className="text-muted-foreground"># README.md</span>
                 {"\n"}
                 <span className="text-pink-500">![</span>
                 <span className="text-foreground">WeebProfile</span>

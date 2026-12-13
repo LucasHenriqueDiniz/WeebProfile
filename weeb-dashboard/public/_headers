@@ -1,4 +1,12 @@
+# Static files only: the card route (/svg/*) and the API are Pages Functions, which
+# set their own headers, so nothing here reaches the images in READMEs.
+# Pages already adds X-Content-Type-Options: nosniff and
+# Referrer-Policy: strict-origin-when-cross-origin to every static file.
+# HSTS without includeSubDomains: .dev is HSTS-preloaded anyway, and a future own
+# domain's subdomains are not this file's call. Payment and clipboard stay allowed.
 /*
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
 
