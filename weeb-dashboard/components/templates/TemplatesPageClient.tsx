@@ -6,6 +6,7 @@ import { LandingTemplateCard, LandingTemplateCardSkeleton } from "@/components/l
 import { HALFTONE, BUTTON_PRIMARY, BUTTON_SECONDARY, STICKER } from "@/components/landing/sticker"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAuth } from "@/hooks/useAuth"
+import { useDocumentTitle } from "@/hooks/useDocumentTitle"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { templateApi } from "@/lib/api"
@@ -45,6 +46,7 @@ async function fetchPublicTemplates(): Promise<Template[]> {
 export function TemplatesPageClient() {
   const t = useTranslations("templatesPage")
   const tLanding = useTranslations("landing")
+  useDocumentTitle(t("title"))
   const { user, loading: authLoading } = useAuth()
   const [{ templates, loading, failed }, setGallery] = useState<GalleryState>({
     templates: [],

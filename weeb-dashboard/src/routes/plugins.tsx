@@ -14,6 +14,7 @@ import { catalogSearchTexts, describeSection, groupByCategory } from "@/lib/plug
 import { pluginMatchesQuery } from "@/lib/plugins/plugin-search"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
 import { cn } from "@/lib/utils"
+import { useDocumentTitle } from "@/hooks/useDocumentTitle"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 
@@ -49,6 +50,7 @@ function pluginFromHash(): string {
 export default function PluginsGalleryPage() {
   const t = useTranslations("landing.pluginsPage")
   const tCat = useTranslations("landing.plugins.categories")
+  useDocumentTitle(t("title"))
   const { tWithFallback } = usePluginI18n()
   const [style, setStyle] = useState<StyleId>("default")
   const [activeId, setActiveId] = useState(pluginFromHash)

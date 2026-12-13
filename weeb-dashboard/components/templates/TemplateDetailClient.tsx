@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, BarChart3, Check, Heart, Share2, SquareTerminal 
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CHIP, STICKER, TILE } from "@/components/landing/sticker"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useAuth } from "@/hooks/useAuth"
+import { useDocumentTitle } from "@/hooks/useDocumentTitle"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { templateApi } from "@/lib/api"
@@ -66,6 +67,7 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   const [loaded, setTemplate] = useState<LoadedTemplate | null>(null)
   // Moving from one template to another, the previous one is not this page's.
   const template = loaded?.id === templateId ? loaded : null
+  useDocumentTitle(template?.name)
   // Which fetch last settled, so "not found" waits for the one that matters.
   const [settled, setSettled] = useState<string | null>(null)
   const [shareCopied, setShareCopied] = useState(false)
