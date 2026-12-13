@@ -1,19 +1,20 @@
-# WeebProfile - Web Client (Novo)
+# WeebProfile - Dashboard
 
-Projeto Next.js 16 limpo e configurado do zero.
+O site do WeebProfile: a SPA onde o usuário monta os cards (Vite + TanStack Router) e a API
+em Cloudflare Pages Functions. Comandos e regras do monorepo inteiro: [`AGENTS.md`](../AGENTS.md).
 
 ## 🚀 Setup
 
 1. **Instalar dependências:**
 
 ```bash
-pnpm install
+pnpm install   # na raiz do monorepo: o pnpm instala todos os pacotes
 ```
 
 2. **Configurar variáveis de ambiente:**
 
 ```bash
-cp .env.local.example .env.local
+cp .env.example .env.local
 ```
 
 Preencha as variáveis no `.env.local`:
@@ -29,17 +30,19 @@ Preencha as variáveis no `.env.local`:
 3. **Banco de dados (Cloudflare D1, SQLite):**
 
 ```bash
-pnpm db:generate                                      # gera migration Drizzle
-npx wrangler d1 migrations apply weebprofile-db --remote
+pnpm db:generate                                                # gera migration Drizzle
+pnpm exec wrangler d1 migrations apply weebprofile-db --local   # aplica no D1 local
 ```
 
 > As migrations reais vivem em `drizzle/`. Não existe `db:push` — isso era do
-> tempo do Postgres.
+> tempo do Postgres. Em produção (`--remote`) elas **não** rodam no deploy: aplicar à
+> mão antes do merge que depende delas (ver "Pontos de atenção" no `AGENTS.md`).
 
 4. **Rodar em desenvolvimento:**
 
 ```bash
-pnpm dev
+pnpm dev         # só a SPA (Vite); não serve /api
+pnpm build && pnpm dev:pages   # SPA + Functions + D1/R2 locais (wrangler pages dev dist, sem --d1)
 ```
 
 ## 📁 Estrutura
@@ -69,18 +72,12 @@ weeb-dashboard/
 - **Tailwind CSS** + shadcn/ui
 - **react-i18next** — pt, en, es
 
-## 🔄 Próximos passos
-
-1. Migrar componentes do projeto antigo conforme necessário
-2. Adicionar API routes para SVGs
-3. Integrar com workspace `source` (plugins)
-4. Adicionar geração de SVGs
-
 ## 📝 Scripts
 
-- `pnpm dev` - Desenvolvimento com Turbopack
-- `pnpm build` - Build de produção
-- `pnpm start` - Rodar produção
-- `pnpm db:generate` - Gerar migrations
-- `pnpm db:push` - Aplicar schema (dev)
-- `pnpm db:studio` - Abrir Drizzle Studio
+- `pnpm dev` - SPA no Vite dev server
+- `pnpm dev:pages` - `wrangler pages dev dist`: SPA já buildada + Functions, D1 e R2 locais
+- `pnpm build` - builda o `@weeb/weeb-plugins` e depois a SPA
+- `pnpm typecheck` / `pnpm lint` / `pnpm test` - tipos (SPA e Functions), ESLint, Vitest
+- `pnpm db:generate` - gera migration Drizzle a partir de `lib/db/schema.ts`
+- `pnpm run deploy` - deploy manual (o normal é a integração git do Cloudflare Pages)
+- `pnpm logs:errors` - últimos 30 registros do `error_log` em produção (só leitura)

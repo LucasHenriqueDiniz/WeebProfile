@@ -48,7 +48,7 @@ function main() {
   const tocEntries = pluginNames
     .map((name) => {
       const displayName = (PLUGINS_METADATA as Record<string, any>)[name]?.displayName || name
-      return `- [${displayName}](#${name.toLowerCase()})`
+      return `- [${displayName}](#${name})`
     })
     .join("\n")
 
@@ -59,7 +59,11 @@ function main() {
       const description = metadata?.description || ""
       const sections = Object.keys(SECTION_PREVIEWS[pluginName])
 
-      return `<details close>
+      // The anchor the contents list and the README link to. A <details> block has no
+      // heading of its own, so without it every #<plugin> link went nowhere.
+      return `<a id="${pluginName}"></a>
+
+<details close>
   <summary><b>${displayName}</b></summary>
 
 ${description ? `${description}\n` : ""}
