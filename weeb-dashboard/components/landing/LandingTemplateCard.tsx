@@ -1,7 +1,6 @@
 "use client"
 
-import { useState } from "react"
-import { TemplatePreview } from "@/components/templates/TemplatePreview"
+import { lazy, Suspense, useState } from "react"
 import { Link } from "@/i18n/navigation"
 import { getPluginIcon } from "@/lib/plugin-icons"
 import type { Template } from "@/types/template"
@@ -17,6 +16,14 @@ const ELEVATOR =
 // The image fills the 196px window; the live preview sits 12px in from each edge.
 const ELEVATOR_IMAGE = `${ELEVATOR} group-hover:[transform:translateY(min(0px,calc(196px-100%)))]`
 const ELEVATOR_LIVE = `${ELEVATOR} group-hover:[transform:translateY(min(0px,calc(172px-100%)))]`
+
+// The live preview brings the renderer and every plugin with it, about 1 MB of JS
+// (250 KB gzipped). Imported directly, it was part of the home route's own chunk
+// graph, and the landing could not paint its hero until all of it had downloaded
+// and run. Loaded here on its own, it arrives with the cards, below the fold.
+const TemplatePreview = lazy(() =>
+  import("@/components/templates/TemplatePreview").then((module) => ({ default: module.TemplatePreview }))
+)
 
 /**
  * Template card in the landing's sticker look, on the home and in the gallery. The
@@ -49,7 +56,10 @@ export function LandingTemplateCard({ template, href }: { template: Template; hr
           />
         ) : (
           <div className="pointer-events-none p-3">
-            <TemplatePreview template={template} className={ELEVATOR_LIVE} />
+            {/* The window keeps its 196px while the chunk loads, so nothing below moves. */}
+            <Suspense fallback={<div className="h-[172px] animate-pulse rounded-md bg-muted/60" />}>
+              <TemplatePreview template={template} className={ELEVATOR_LIVE} />
+            </Suspense>
           </div>
         )}
       </div>

@@ -1,3 +1,11 @@
 /*
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
+
+# Vite puts a content hash in every file name under /assets/, so a name never gets
+# new content. Pages sends max-age=0, must-revalidate by default, and every visit
+# asked again for each chunk. Detach and set again is how Pages replaces a
+# Cache-Control value (Pages docs, Headers > Detach a header).
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
