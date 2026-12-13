@@ -60,7 +60,7 @@ If you are interested in contributing, the following resources may interest you:
 - [🤖 Agent/architecture guide](/AGENTS.md) — monorepo layout, how plugins work, and conventions
 - [📜 License](/LICENSE)
 
-Use [`💬 discussions`](https://github.com/LucasHenriqueDiniz/WeebProfile/discussions) for feedback, feature suggestions, bug reports, or help.
+Use [`💬 issues`](https://github.com/LucasHenriqueDiniz/WeebProfile/issues) for feedback, feature suggestions, bug reports, or help.
 
 ## 📜 License
 
