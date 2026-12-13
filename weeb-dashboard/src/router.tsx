@@ -28,6 +28,7 @@ const SettingsPage = Lazy(() => import("./routes/dashboard.settings"))
 const TemplatesPage = Lazy(() => import("./routes/templates"))
 const PluginsGalleryPage = Lazy(() => import("./routes/plugins"))
 const TemplateDetailPage = Lazy(() => import("./routes/templates.$id"))
+const NotFoundPage = Lazy(() => import("@/components/layout/NotFoundPage"))
 
 // Root layout
 const rootRoute = createRootRoute({
@@ -151,6 +152,8 @@ const routeTree = rootRoute.addChildren([
 export const router = createRouter({
   routeTree,
   defaultPreload: "intent",
+  // Any address no route matches. The default was a bare "Not Found" with no way back.
+  defaultNotFoundComponent: NotFoundPage,
   scrollRestoration: true,
 })
 
