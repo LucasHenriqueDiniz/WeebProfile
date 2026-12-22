@@ -1,9 +1,8 @@
 import React from "react"
 import ReactDOM from "react-dom/client"
 import { RouterProvider } from "@tanstack/react-router"
-import { ClerkProvider } from "@clerk/react"
-import { ptBR } from "@clerk/localizations"
 import { I18nextProvider } from "react-i18next"
+import { LocalizedClerkProvider } from "@/components/auth/LocalizedClerkProvider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/toaster"
 import i18n from "@/i18n/setup"
@@ -46,15 +45,15 @@ window.addEventListener("vite:preloadError", (event) => {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <I18nextProvider i18n={i18n}>
-      <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY ?? ""} afterSignOutUrl="/" localization={ptBR}>
+      <LocalizedClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY ?? ""}>
         <TooltipProvider>
           <RouterProvider router={router} />
           {/* toast() only writes to a module-level store; this is what renders it. Without
-              it, every toast in the app -- "Configuração salva", an invalid secret, a failed
+              it, every toast in the app -- a saved setting, an invalid secret, a failed
               SVG generation -- was a silent no-op. At the root so every route gets it. */}
           <Toaster />
         </TooltipProvider>
-      </ClerkProvider>
+      </LocalizedClerkProvider>
     </I18nextProvider>
   </React.StrictMode>
 )

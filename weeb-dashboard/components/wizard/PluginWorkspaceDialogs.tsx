@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useTranslations } from "@/i18n/use-translations"
 import { ProfileConfigModal } from "./ProfileConfigModal"
 import type { PluginWorkspace } from "./usePluginWorkspace"
 
@@ -24,6 +25,7 @@ export function PluginWorkspaceDialogs({ workspace }: { workspace: PluginWorkspa
     confirmUnlock,
     refreshSecretsPresence,
   } = workspace
+  const t = useTranslations("wizard.secrets")
 
   return (
     <>
@@ -39,18 +41,15 @@ export function PluginWorkspaceDialogs({ workspace }: { workspace: PluginWorkspa
       <Dialog open={!!unlockDialog} onOpenChange={(open) => !open && setUnlockDialog(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Desbloquear Configuração</DialogTitle>
-            <DialogDescription>
-              Esta configuração já possui um valor salvo. Ao desbloquear, você poderá alterá-la, mas o valor atual será
-              substituído. Deseja continuar?
-            </DialogDescription>
+            <DialogTitle>{t("unlockTitle")}</DialogTitle>
+            <DialogDescription>{t("unlockDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setUnlockDialog(null)}>
-              Cancelar
+              {t("cancel")}
             </Button>
             <Button variant="destructive" onClick={confirmUnlock}>
-              Desbloquear e Alterar
+              {t("unlockConfirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

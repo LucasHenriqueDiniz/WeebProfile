@@ -17,9 +17,11 @@ import { selectEnabledPluginNames, selectMissingConfigs } from "@/stores/wizard-
 import { profileApi } from "@/lib/api/client"
 import { useToast } from "@/hooks/use-toast"
 import { useWizardUIState } from "@/hooks/useWizardUIState"
+import { useTranslations } from "@/i18n/use-translations"
 
 export function usePluginWorkspace() {
   const { toast } = useToast()
+  const t = useTranslations("wizard.secrets")
   const { plugins, pluginsOrder, style } = useWizardStore(
     useShallow((state) => ({
       plugins: state.plugins,
@@ -130,15 +132,15 @@ export function usePluginWorkspace() {
       const canSave = !exists || isUnlocked
       if (!canSave) {
         toast({
-          title: "Campo bloqueado",
-          description: "Clique em 'Editar' para desbloquear o campo antes de salvar",
+          title: t("lockedTitle"),
+          description: t("lockedDescription"),
           variant: "destructive",
         })
         return
       }
 
       if (!value.trim()) {
-        toast({ title: "Valor vazio", description: "Digite um valor antes de salvar", variant: "destructive" })
+        toast({ title: t("emptyTitle"), description: t("emptyDescription"), variant: "destructive" })
         return
       }
 
@@ -148,7 +150,7 @@ export function usePluginWorkspace() {
       try {
         await profileApi.updateEssentialConfig(plugin, key, value)
         setSavedConfigs((prev) => new Set(prev).add(configKey))
-        toast({ title: "Configuração salva", description: `${key} foi atualizado com sucesso` })
+        toast({ title: t("savedTitle"), description: t("savedDescription", { field: key }) })
         setTimeout(() => {
           setSavedConfigs((prev) => {
             const next = new Set(prev)
@@ -160,8 +162,8 @@ export function usePluginWorkspace() {
         console.error("Error saving essential config:", error)
         await refreshSecretsPresence()
         toast({
-          title: "Erro ao salvar",
-          description: "Não foi possível salvar a configuração",
+          title: t("errorTitle"),
+          description: t("errorDescription"),
           variant: "destructive",
         })
       } finally {
@@ -172,7 +174,7 @@ export function usePluginWorkspace() {
         })
       }
     },
-    [unlockedConfigs, secretsPresence, updateSecretsPresenceOptimistic, refreshSecretsPresence, toast]
+    [unlockedConfigs, secretsPresence, updateSecretsPresenceOptimistic, refreshSecretsPresence, toast, t]
   )
 
   const hasMissingEssential = missingConfigs.length > 0

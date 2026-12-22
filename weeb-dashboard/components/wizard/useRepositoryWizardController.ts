@@ -5,6 +5,7 @@ import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { ApiException, svgApi } from "@/lib/api"
 import { buildStyleUiConfig } from "@/lib/config/svg-config-helpers"
+import { useTranslations } from "@/i18n/use-translations"
 
 interface UseRepositoryWizardControllerProps {
   isEditMode?: boolean
@@ -17,6 +18,8 @@ export function useRepositoryWizardController({
 }: UseRepositoryWizardControllerProps = {}) {
   const router = useRouter()
   const { toast } = useToast()
+  const t = useTranslations("wizard.saveToast")
+  const tRepository = useTranslations("wizard.repository")
   const [isSaving, setIsSaving] = useState(false)
 
   const {
@@ -53,16 +56,16 @@ export function useRepositoryWizardController({
   const handleFinish = async () => {
     if (!hasContent) {
       toast({
-        title: "Missing repository",
-        description: "Enter a repository (owner/repo) before continuing",
+        title: t("incompleteTitle"),
+        description: tRepository("missing"),
         variant: "destructive",
       })
       return
     }
     if (hasMissingEssential) {
       toast({
-        title: "Missing configuration",
-        description: "Configure your GitHub token in Profile settings before continuing",
+        title: t("missingConfigTitle"),
+        description: t("missingConfigDescription", { fields: missingConfigs.map((config) => config.label).join(", ") }),
         variant: "destructive",
       })
       return
@@ -111,15 +114,15 @@ export function useRepositoryWizardController({
       const data = isEditMode && editSvgId ? await svgApi.update(editSvgId, svgData) : await svgApi.create(svgData)
       const svgId = data.svg.id
 
-      toast({ title: "Generating image...", description: "Please wait while we render your SVG" })
+      toast({ title: t("generatingTitle"), description: t("generatingDescription") })
 
       try {
         const generateData = await svgApi.generate(svgId)
 
         if (generateData.success && generateData.svg?.storageUrl) {
           toast({
-            title: "Success!",
-            description: `Repository card ${isEditMode ? "updated" : "created"} successfully!`,
+            title: t("doneTitle"),
+            description: t(isEditMode ? "updatedDescription" : "createdDescription"),
           })
           if (!isEditMode) reset()
           router.push(`/dashboard/${svgId}?url=${encodeURIComponent(generateData.svg.storageUrl)}`)
@@ -131,8 +134,8 @@ export function useRepositoryWizardController({
         if (!isEditMode) reset()
         console.error("Error generating repository card:", generateError)
         toast({
-          title: "Card created",
-          description: "The card was created, but generation had an issue. Check the details page.",
+          title: t("savedTitle"),
+          description: t("generationFailedDescription"),
         })
         router.push(`/dashboard/${svgId}`)
       }
@@ -143,8 +146,8 @@ export function useRepositoryWizardController({
           ? error.data.message || error.data.error || error.message
           : error instanceof Error
             ? error.message
-            : `Error ${isEditMode ? "updating" : "creating"} image`
-      toast({ title: "Error", description: errorMessage, variant: "destructive" })
+            : t(isEditMode ? "updateError" : "createError")
+      toast({ title: t("errorTitle"), description: errorMessage, variant: "destructive" })
     } finally {
       setIsSaving(false)
     }

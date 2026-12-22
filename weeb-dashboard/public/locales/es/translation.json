@@ -106,6 +106,31 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú"
   },
+  "auth": {
+    "back": "Volver",
+    "anime": "Anime y manga",
+    "music": "Música",
+    "error": "Error: {{error}}",
+    "login": {
+      "title": "Hola de nuevo",
+      "subtitle": "Entra para administrar tus tarjetas y mantener tu perfil de GitHub al día.",
+      "noAccount": "¿No tienes cuenta?",
+      "create": "Crear cuenta"
+    },
+    "signup": {
+      "title": "Crea tu cuenta",
+      "subtitle": "Crea tarjetas con tus estadísticas de código, anime y música en pocos minutos, gratis.",
+      "hasAccount": "¿Ya tienes cuenta?",
+      "signIn": "Entrar"
+    },
+    "unavailable": {
+      "login": "Inicio de sesión no disponible",
+      "signup": "Registro no disponible",
+      "notConfigured": "El inicio de sesión no está configurado en este entorno (falta VITE_CLERK_PUBLISHABLE_KEY en el build).",
+      "blocked": "No se pudo cargar el servicio de inicio de sesión. Suele ser un bloqueo de la red o de una extensión del navegador (bloqueador de anuncios, protección contra rastreo).",
+      "retry": "Intentar de nuevo"
+    }
+  },
   "homepage": {
     "comparison": {
       "features": [
@@ -663,7 +688,8 @@
       "on": "Sí",
       "off": "No",
       "select": "Seleccionar {{name}}",
-      "previewAlt": "Vista previa de {{name}}"
+      "previewAlt": "Vista previa de {{name}}",
+      "missing": "Escribe un repositorio (owner/repo) antes de continuar."
     },
     "order": {
       "tab": "Orden",
@@ -732,6 +758,58 @@
       "remove": "Quitar elemento",
       "missing": "Completa: {{fields}}",
       "count": "{{count}} de {{max}}"
+    },
+    "secrets": {
+      "unlockTitle": "Desbloquear configuración",
+      "unlockDescription": "Esta configuración ya tiene un valor guardado. Si la desbloqueas, el nuevo valor reemplaza al actual. ¿Quieres continuar?",
+      "unlockConfirm": "Desbloquear y cambiar",
+      "cancel": "Cancelar",
+      "help": "Ayuda con {{field}}",
+      "configured": "Configurado",
+      "unlock": "Desbloquear {{field}}",
+      "edit": "Editar",
+      "save": "Guardar",
+      "saveField": "Guardar {{field}}",
+      "updatedOn": "Actualizado el {{date}}",
+      "lockedTitle": "Campo bloqueado",
+      "lockedDescription": "Haz clic en \"Editar\" para desbloquear el campo antes de guardar.",
+      "emptyTitle": "Nada que guardar",
+      "emptyDescription": "Escribe un valor antes de guardar.",
+      "savedTitle": "Configuración guardada",
+      "savedDescription": "{{field}} se actualizó.",
+      "errorTitle": "No se pudo guardar",
+      "errorDescription": "La configuración no se guardó. Inténtalo de nuevo."
+    },
+    "profile": {
+      "title": "Configurar perfil",
+      "description": "Escribe las claves y los tokens de los plugins que activaste. Todas tus imágenes los usan.",
+      "username": "Nombre de usuario",
+      "usernamePlaceholder": "tu-usuario",
+      "keysTitle": "Claves y tokens de los plugins",
+      "connected": "Conectado",
+      "notConnected": "No conectado",
+      "howToGet": "¿Cómo se obtiene?",
+      "changePlaceholder": "Escribe para cambiarlo (el valor actual queda oculto)",
+      "fieldPlaceholder": "tu-{{field}}",
+      "alreadySet": "Ya hay un valor guardado. Escribe uno nuevo para reemplazarlo.",
+      "requiredHint": "Los campos marcados con {mark} son obligatorios para los plugins que activaste",
+      "mark": "*",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "loadErrorTitle": "Error",
+      "loadError": "No se pudo cargar el perfil",
+      "updatedTitle": "Perfil actualizado",
+      "updatedDescription": "Tu configuración se guardó.",
+      "saveErrorTitle": "No se pudo guardar",
+      "saveError": "No se pudo guardar el perfil",
+      "checkConnection": "{{error}}. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "preview": {
+      "loading": "Cargando vista previa...",
+      "pluginFailed": "No se pudo dibujar el plugin {{plugin}}",
+      "unknownError": "Error desconocido",
+      "retry": "Intentar de nuevo"
     }
   },
   "templatesPage": {

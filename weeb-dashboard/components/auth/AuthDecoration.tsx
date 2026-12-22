@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion"
 import { ArrowLeft, Sparkles } from "lucide-react"
 import { Link } from "@/i18n/navigation"
+import { useTranslations } from "@/i18n/use-translations"
 import type { ReactNode } from "react"
 
 // Deterministic stars configuration
@@ -88,8 +89,8 @@ const soraProps = [
 // Chips de features exibidos sob a Sora — dão contexto de produto na tela de auth.
 const featureChips = [
   { id: 1, label: "GitHub Stats" },
-  { id: 2, label: "Anime & Mangá" },
-  { id: 3, label: "Música" },
+  { id: 2, labelKey: "anime" },
+  { id: 3, labelKey: "music" },
   { id: 4, label: "Games" },
 ]
 
@@ -102,6 +103,7 @@ interface AuthDecorationProps {
 // Fundo decorativo compartilhado entre /login e /signup (estrelas, sparkles, mascote Sora).
 export function AuthDecoration({ title, subtitle, children }: AuthDecorationProps) {
   const reducedMotion = useReducedMotion()
+  const t = useTranslations("auth")
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16 lg:py-8 bg-background relative overflow-hidden">
@@ -117,7 +119,7 @@ export function AuthDecoration({ title, subtitle, children }: AuthDecorationProp
           className="group flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card/60 backdrop-blur-xl text-muted-foreground hover:text-cyan-300 hover:border-cyan-400/50 transition-all"
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-          <span className="text-sm font-medium">Voltar</span>
+          <span className="text-sm font-medium">{t("back")}</span>
         </Link>
       </motion.div>
 
@@ -263,7 +265,7 @@ export function AuthDecoration({ title, subtitle, children }: AuthDecorationProp
                 className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-border bg-card/60 backdrop-blur-sm text-[11px] font-medium text-muted-foreground"
               >
                 <Sparkles className="w-3 h-3 text-cyan-400/70" />
-                {chip.label}
+                {chip.labelKey ? t(chip.labelKey) : chip.label}
               </span>
             ))}
           </motion.div>
@@ -301,19 +303,6 @@ export function AuthDecoration({ title, subtitle, children }: AuthDecorationProp
               </div>
 
               {children}
-
-              {/* Footer */}
-              <p className="text-[11px] text-center text-muted-foreground mt-7 leading-relaxed">
-                Ao continuar, você concorda com nossos{" "}
-                {/* TODO: nao existe pagina de termos. Enquanto nao existir, isto e
-                    texto, nao link: href="#" anuncia um destino a quem usa leitor de
-                    tela e teclado, e nao leva a lugar nenhum. Quando a pagina existir,
-                    voltar a ser <a href="/termos">. */}
-                <span className="text-cyan-400 underline underline-offset-2 decoration-cyan-400/40">
-                  termos de serviço
-                </span>
-                .
-              </p>
             </div>
           </div>
         </motion.div>

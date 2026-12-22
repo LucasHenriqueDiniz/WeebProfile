@@ -1,6 +1,7 @@
 "use client"
 
 import React, { Component, ReactNode } from "react"
+import { useTranslations } from "@/i18n/use-translations"
 
 interface PluginErrorBoundaryProps {
   pluginName: string
@@ -47,46 +48,61 @@ export class PluginErrorBoundary extends Component<PluginErrorBoundaryProps, Plu
     const message = this.state.error?.message ?? reportedError
     if (this.state.hasError || reportedError) {
       return (
-        <div className="p-4 border border-red-200 dark:border-red-800 rounded-lg bg-red-50 dark:bg-red-950/20">
-          <div className="flex items-start gap-3">
-            <div className="flex-shrink-0">
-              <svg
-                className="w-5 h-5 text-red-600 dark:text-red-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
-                Plugin {this.props.pluginName} falhou ao renderizar
-              </h3>
-              {(this.state.error || reportedError) && (
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">{message || "Erro desconhecido"}</p>
-              )}
-              {/* Retrying re-renders the children; a reported error comes from the data and would only show again. */}
-              {this.state.hasError && (
-                <button
-                  type="button"
-                  onClick={this.handleRetry}
-                  className="mt-2 text-xs font-medium text-red-700 dark:text-red-300 hover:text-red-800 dark:hover:text-red-200 underline"
-                >
-                  Tentar novamente
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        <PluginFailure
+          pluginName={this.props.pluginName}
+          message={this.state.error || reportedError ? message : undefined}
+          // Retrying re-renders the children; a reported error comes from the data and would only show again.
+          onRetry={this.state.hasError ? this.handleRetry : undefined}
+        />
       )
     }
 
     return this.props.children
   }
+}
+
+/** A function of its own because a class component cannot use the translation hook. */
+function PluginFailure({
+  pluginName,
+  message,
+  onRetry,
+}: {
+  pluginName: string
+  message?: string
+  onRetry?: () => void
+}) {
+  const t = useTranslations("wizard.preview")
+  return (
+    <div className="p-4 border border-red-200 dark:border-red-800 rounded-lg bg-red-50 dark:bg-red-950/20">
+      <div className="flex items-start gap-3">
+        <div className="flex-shrink-0">
+          <svg className="w-5 h-5 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
+            {t("pluginFailed", { plugin: pluginName })}
+          </h3>
+          {message !== undefined && (
+            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{message || t("unknownError")}</p>
+          )}
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-2 text-xs font-medium text-red-700 dark:text-red-300 hover:text-red-800 dark:hover:text-red-200 underline"
+            >
+              {t("retry")}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
 }

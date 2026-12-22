@@ -4,8 +4,19 @@ import { motion, useReducedMotion } from "framer-motion"
 import { LoadingAnimation } from "./LoadingAnimation"
 
 // Loading text is hardcoded (not i18n) because this component can render as the router's
-// Suspense fallback, before i18next's HTTP backend has finished fetching translations.
-const LOADING_TEXT = "Carregando"
+// Suspense fallback, before i18next's HTTP backend has finished fetching translations. The
+// language is looked up where i18next's detector looks: the saved choice, then the browser.
+const LOADING_TEXT: Record<string, string> = { en: "Loading", es: "Cargando", pt: "Carregando" }
+
+function loadingText(): string {
+  let saved: string | null = null
+  try {
+    saved = localStorage.getItem("i18nextLng")
+  } catch {
+    // Storage blocked by the browser: its own language will do.
+  }
+  return LOADING_TEXT[(saved ?? navigator.language).slice(0, 2)] ?? LOADING_TEXT.en
+}
 
 // Same deterministic star field language as AuthDecoration, trimmed to a lighter set since
 // this screen mounts/unmounts on every route transition and shouldn't carry that much motion.
@@ -86,7 +97,7 @@ export default function LoadingScreen() {
         transition={{ delay: 0.15 }}
         className="relative z-10 flex items-center gap-2.5"
       >
-        <span className="font-heading text-sm font-medium tracking-wide text-muted-foreground">{LOADING_TEXT}</span>
+        <span className="font-heading text-sm font-medium tracking-wide text-muted-foreground">{loadingText()}</span>
         <div className="flex gap-1">
           {[0, 1, 2].map((i) => (
             <motion.div
