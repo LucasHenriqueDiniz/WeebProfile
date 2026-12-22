@@ -79,10 +79,6 @@ const DEFAULT_STYLE_CSS = `/* Default Style CSS */
   color: var(--default-color-muted-light) !important;
 }
 
-#svg-main .text-default-muted\\/70 {
-  color: color-mix(in srgb, var(--default-color-muted) 70%, transparent) !important;
-}
-
 #svg-main .text-default-highlight {
   color: var(--default-color-highlight) !important;
 }
@@ -113,6 +109,21 @@ const DEFAULT_STYLE_CSS = `/* Default Style CSS */
 
 #svg-main .bg-default-surface {
   background-color: var(--default-color-surface) !important;
+}
+
+/* A block with the theme's surface behind it. Its text answers to that surface, not to
+   the page: see withSurfaceText in themes/theme-utils.ts. */
+#svg-main .default-on-surface {
+  --default-color-default: var(--default-surface-text);
+  --default-color-raw: var(--default-surface-text);
+  --default-color-muted: var(--default-surface-muted);
+  --default-color-muted-light: var(--default-surface-muted-light);
+  background-color: var(--default-color-surface);
+}
+
+/* :where() so a class that colors the block wins, like text-white on the gradient banner. */
+:where(#svg-main .default-on-surface) {
+  color: var(--default-surface-text);
 }
 
 #svg-main .bg-default-muted {
