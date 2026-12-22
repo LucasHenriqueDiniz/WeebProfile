@@ -6,7 +6,9 @@
  */
 
 import {
+  customThemeBase,
   defaultDarkThemes,
+  defaultLightThemes,
   defaultThemes,
   terminalLightThemes,
   terminalThemes,
@@ -66,7 +68,10 @@ export const getDefaultThemeVariables = (
 
   // Get base theme variables - default theme is guaranteed to exist
   // Using non-null assertion because 'default' theme is always defined in defaultThemes
-  const baseTheme = defaultThemes[mappedTheme] ?? (defaultThemes["default"] as ThemeVariables)
+  const baseTheme =
+    mappedTheme === "custom"
+      ? customThemeBase
+      : (defaultThemes[mappedTheme] ?? (defaultThemes["default"] as ThemeVariables))
   let themeVariables: ThemeVariables = { ...baseTheme }
 
   // If custom theme, apply custom colors
@@ -93,24 +98,22 @@ export const getDefaultThemeVariables = (
 }
 
 /**
- * Color mode of a card. "fixed" is the theme as it always was: the default style is
- * light and the terminal style is dark. "auto" ships both palettes in one SVG and lets
- * `prefers-color-scheme` pick, which inside an <img> follows the color-scheme of the
- * page that embeds it (GitHub sets `color-scheme: dark` on its dark themes).
+ * Color mode of a card. "fixed" is one palette for every page: the default style is made to
+ * read on light and dark ones, and the terminal style is dark. "auto" ships both palettes in
+ * one SVG and lets `prefers-color-scheme` pick, which inside an <img> follows the
+ * color-scheme of the page that embeds it (GitHub sets `color-scheme: dark` on its dark
+ * themes).
  */
 export type ColorMode = "fixed" | "auto"
 export type ColorVariant = "light" | "dark"
 
 export const isAutoColorMode = (value: unknown): boolean => value === "auto"
 
-/** The variant a style draws in fixed mode. */
-const nativeVariant = (style: "default" | "terminal"): ColorVariant => (style === "terminal" ? "dark" : "light")
-
 /**
  * Theme variables for one variant of a theme.
  *
- * The native variant (light for default, dark for terminal) is exactly what fixed
- * mode draws. The other one is the theme's counterpart palette.
+ * The dark variant of the terminal is exactly what fixed mode draws. The default style has
+ * a palette for each variant: its fixed one is a compromise between the two pages.
  *
  * customThemeColors rule: custom colors are the light variant of the custom theme.
  * The dark variant keeps only the custom accent (`--default-color-highlight`), on top
@@ -123,14 +126,17 @@ export const getThemeVariantVariables = (
   customColors?: Record<string, string>
 ): Record<string, string> => {
   if (style === "terminal") {
-    if (variant === nativeVariant(style)) return getTerminalThemeVariables(theme)
+    if (variant === "dark") return getTerminalThemeVariables(theme)
     const name = theme in terminalLightThemes ? theme : "default"
     return { ...(terminalLightThemes[name] ?? (terminalLightThemes["default"] as TerminalThemeVariables)) }
   }
 
-  if (variant === nativeVariant(style)) return getDefaultThemeVariables(theme, customColors)
-
   const name = resolveDefaultThemeName(theme)
+  if (variant === "light") {
+    if (name === "custom") return getDefaultThemeVariables(theme, customColors)
+    return { ...(defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables)) }
+  }
+
   const dark: Record<string, string> = {
     ...(defaultDarkThemes[name] ?? (defaultDarkThemes["default"] as ThemeVariables)),
   }

@@ -512,6 +512,7 @@ color: transparent;
 
 - **Text on Background**: Minimum 4.5:1 (WCAG AA)
 - **Large Text**: Minimum 3:1 (WCAG AA)
+- **Cards in the default style, fixed mode**: Minimum 3.8:1 on both of GitHub's pages. The card is transparent, and no single color passes 4.35:1 on white and on `#0d1117`. Auto mode holds 4.5:1
 - **Interactive Elements**: Clear focus states
 
 ### Focus States

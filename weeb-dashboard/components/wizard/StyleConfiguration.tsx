@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   DEFAULT_THEME_VARIABLES,
   DEFAULT_THEME_VARIABLE_LABELS,
+  customThemeBase,
   defaultThemes as themesFromPlugins,
   terminalThemes,
 } from "@weeb/weeb-plugins/themes"
@@ -85,11 +86,8 @@ export function StyleConfiguration({
     setLocalColors(customThemeColors)
   }, [customThemeColors])
 
-  // Get default value for a theme variable
-  const getDefaultColor = (variable: string): string => {
-    const theme = themesFromPlugins.custom || themesFromPlugins.default
-    return theme[variable as keyof typeof theme] || "#000000"
-  }
+  // What the card draws for a variable its author has not picked
+  const getDefaultColor = (variable: string): string => customThemeBase[variable] || "#000000"
 
   // Debounce to update theme color
   const handleColorChange = useCallback(
