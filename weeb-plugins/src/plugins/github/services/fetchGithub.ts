@@ -1663,7 +1663,11 @@ async function processRecentActivityData(
   // Ordenar por data (mais recente primeiro) e limitar
   activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
   const shown = activities.slice(0, max)
-  await addActivityDetails(rest, shown, sources, { showPrivate: Boolean(config.repositories_use_private), budget })
+  await addActivityDetails(rest, shown, sources, {
+    login: username,
+    showPrivate: Boolean(config.repositories_use_private),
+    budget,
+  })
   data.recentActivity = shown
 }
 

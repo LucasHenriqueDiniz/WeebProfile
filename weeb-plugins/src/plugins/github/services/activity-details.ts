@@ -89,11 +89,21 @@ async function fetchRepositories(
   return repositories
 }
 
-/** The message of a push of one commit, or how many commits it had. */
+/**
+ * The message of a push of one commit, or how many commits it had. When some of them may be of
+ * someone else, the activity keeps "Pushed to main", with no numbers, because a comparison is
+ * not the push: it has every commit that `head` has and `before` does not.
+ * - After a rebase (`diverged`) that includes what the base branch received meanwhile.
+ * - So it does after a merge. The answer does not say which of the commits came with it, nor
+ *   tells a merge of main into the branch from one of the branch into main.
+ * - Without either, a branch moved forward to main, or a pull request merged with a squash,
+ *   has commits whose author is someone else.
+ */
 async function describePush(
   rest: Octokit,
   activity: Activity,
   { before, head }: { before?: string; head?: string },
+  login: string,
   signal: AbortSignal
 ): Promise<void> {
   if (!before || !head || NO_COMMIT.test(before)) return
@@ -101,8 +111,13 @@ async function describePush(
   const { data } = await rest.repos.compareCommits({ owner, repo, base: before, head, request: { signal } })
 
   const count = data.total_commits
-  // A force push to an older commit adds none
-  if (!count) return
+  // `behind` is a force push to an older commit. And past 250 commits the list is not complete
+  if (data.status !== "ahead" || data.commits.length < count) return
+  // A commit whose e-mail has no GitHub account has no author here, and may well be theirs
+  const isTheirs = ({ author, parents }: (typeof data.commits)[number]) =>
+    parents.length < 2 && (!author?.login || author.login.toLowerCase() === login.toLowerCase())
+  if (!data.commits.every(isTheirs)) return
+
   const message = count === 1 ? shortTitle(data.commits[0]?.commit.message ?? "") : ""
   activity.title = message || `${count} commit${count === 1 ? "" : "s"}`
   if (count > 1) activity.url = `https://github.com/${activity.repository}/compare/${before}...${head}`
@@ -139,7 +154,7 @@ export async function addActivityDetails(
   rest: Octokit,
   shown: Activity[],
   sources: Map<Activity, ActivitySource>,
-  { showPrivate, budget }: { showPrivate: boolean; budget: AbortSignal }
+  { login, showPrivate, budget }: { login: string; showPrivate: boolean; budget: AbortSignal }
 ): Promise<void> {
   const pending = shown.filter((activity) => sources.has(activity))
   const pullRequests = new Map<string, Set<number>>()
@@ -162,7 +177,7 @@ export async function addActivityDetails(
       if ("pullRequest" in source) {
         describePullRequest(activity, source.pullRequest, repository[`p${source.pullRequest}`])
       } else {
-        await describePush(rest, activity, source, signal).catch(() => {})
+        await describePush(rest, activity, source, login, signal).catch(() => {})
       }
     })
   )

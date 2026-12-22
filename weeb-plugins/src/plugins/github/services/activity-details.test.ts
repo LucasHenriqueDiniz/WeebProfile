@@ -27,12 +27,18 @@ const pull = (action: string, number = 12, repo = "acme/app"): Event => {
   return { type: "PullRequestEvent", repo, payload: { action, number, pull_request } }
 }
 
-const commit = (message: string) => ({ sha: HEAD, commit: { message } })
+/** `author` is null when the e-mail of the commit has no GitHub account. */
+const commit = (message: string, author: string | null = "Octocat", parents = 1) => ({
+  sha: HEAD,
+  commit: { message },
+  author: author === null ? null : { login: author },
+  parents: Array(parents).fill({ sha: BEFORE }),
+})
 const file = (additions: number, deletions: number) => ({ filename: "a.ts", additions, deletions })
-const comparison = (commits: string[], files = [file(107, 43)]) => ({
-  status: "ahead",
+const comparison = (commits: Array<string | ReturnType<typeof commit>>, files = [file(107, 43)]) => ({
+  status: commits.length > 0 ? "ahead" : "behind",
   total_commits: commits.length,
-  commits: commits.map(commit),
+  commits: commits.map((c) => (typeof c === "string" ? commit(c) : c)),
   files,
 })
 const denied = () => Response.json({ message: "Not Found" }, { status: 404 })
@@ -40,26 +46,30 @@ const denied = () => Response.json({ message: "Not Found" }, { status: 404 })
 interface Github {
   events: Event[]
   compare?: () => unknown
-  isPrivate?: boolean
+  /** The repositories made private after the events. */
+  madePrivate?: string[]
   /** GraphQL, for the repositories and pull requests it does not find */
   missing?: { repositories?: string[]; pullRequests?: number[] }
-  graphql?: () => Response
+  graphql?: (query: string) => Response | undefined
 }
 
 let asked: string[]
+/** The GraphQL queries among them. */
+let queries: string[]
 
 /** Answers what the query asks for: each `r0: repository` with its `p12: pullRequest`. */
-function graphqlAnswer(query: string, variables: Record<string, string>, { missing, isPrivate = false }: Github) {
+function graphqlAnswer(query: string, variables: Record<string, string>, { missing, madePrivate }: Github) {
   const errors: unknown[] = []
   const data: Record<string, Record<string, unknown> | null> = {}
   const notFound = (path: string[]) => errors.push({ type: "NOT_FOUND", path, message: "Could not resolve" })
   for (const [, alias, i, fields] of query.matchAll(/(r(\d+)): repository\([^)]*\) \{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
-    if (missing?.repositories?.includes(`${variables[`o${i}`]}/${variables[`n${i}`]}`)) {
+    const name = `${variables[`o${i}`]}/${variables[`n${i}`]}`
+    if (missing?.repositories?.includes(name)) {
       data[alias!] = null
       notFound([alias!])
       continue
     }
-    const repository: Record<string, unknown> = { isPrivate }
+    const repository: Record<string, unknown> = { isPrivate: madePrivate?.includes(name) ?? false }
     for (const [, pullAlias, number] of fields!.matchAll(/(p\d+): pullRequest\(number: (\d+)\)/g)) {
       const found = !missing?.pullRequests?.includes(Number(number))
       repository[pullAlias!] = found
@@ -74,6 +84,7 @@ function graphqlAnswer(query: string, variables: Record<string, string>, { missi
 
 function fakeGithub(github: Github) {
   asked = []
+  queries = []
   const events = github.events.map(({ type, repo = "acme/app", payload }, i) => ({
     type,
     payload,
@@ -88,7 +99,8 @@ function fakeGithub(github: Github) {
     if (pathname === "/users/octocat/events/public") return Response.json(events)
     if (pathname === "/graphql") {
       const { query, variables } = (await request.json()) as { query: string; variables: Record<string, string> }
-      return github.graphql?.() ?? graphqlAnswer(query, variables, github)
+      queries.push(query)
+      return github.graphql?.(query) ?? graphqlAnswer(query, variables, github)
     }
     const answer = pathname.includes("/compare/") ? github.compare?.() : undefined
     if (answer === undefined) throw new Error(`unexpected request: ${pathname}`)
@@ -103,7 +115,7 @@ const card = (options: Record<string, unknown> = {}) =>
 async function activity(github: Github, options: Record<string, unknown> = {}) {
   fakeGithub(github)
   const data = (await plugin().fetchData(card(options), false, { pat: "ghp_test" })) as never as {
-    recentActivity: Array<{ type: string; title: string; url: string; filesChanged?: unknown }>
+    recentActivity: Array<{ type: string; title: string; repository: string; url: string; filesChanged?: unknown }>
   }
   return data.recentActivity
 }
@@ -152,13 +164,37 @@ describe("recent activity, push", () => {
     ["the comparison fails", push(), { compare: denied }],
     ["a force push went back to an older commit", push(), { compare: () => comparison([], []) }],
     ["the repository is gone", push(), { missing: { repositories: ["acme/app"] } }],
-    ["the repository was made private", push(), { isPrivate: true }],
     ["the branch is new", push({ before: NEW_BRANCH }), {}],
     ["GraphQL is down", push(), { graphql: () => new Response("<html></html>", { status: 502 }) }],
   ])("says where it was pushed to when %s", async (_, event, github: Partial<Github>) => {
     expect(await activity({ events: [event], ...github })).toMatchObject([
       { type: "commit", title: "Pushed to main", url: `https://github.com/acme/app/commit/${HEAD}` },
     ])
+  })
+
+  /**
+   * A comparison has every commit that `head` has and `before` does not. After a rebase or a
+   * merge of main, "46 commits" and their lines were mostly the other people's.
+   */
+  it.each([
+    [
+      "a rebase brought the commits of the base branch along",
+      { ...comparison(["mine", commit("theirs", "hubot")]), status: "diverged" },
+    ],
+    ["a rebase left one commit", { ...comparison(["mine"]), status: "diverged" }],
+    ["main was merged into the branch", comparison(["theirs, unlinked", commit("Merge main", "octocat", 2)])],
+    ["the branch moved forward to main", comparison(["mine", commit("theirs", "hubot")])],
+    ["it merged the pull request of someone else", comparison([commit("Fix the build (#7)", "hubot")])],
+    ["GitHub does not list all of its commits", { ...comparison(["mine"]), total_commits: 251 }],
+  ])("says where it was pushed to, with no numbers, when %s", async (_, answer) => {
+    const [pushed] = await activity({ events: [push()], compare: () => answer })
+    expect(pushed).toMatchObject({ title: "Pushed to main", url: `https://github.com/acme/app/commit/${HEAD}` })
+    expect(pushed!.filesChanged).toBeUndefined()
+  })
+
+  it("counts a commit whose e-mail has no GitHub account", async () => {
+    const compare = () => comparison([commit("one", null), "two"])
+    expect(await activity({ events: [push()], compare })).toMatchObject([{ title: "2 commits" }])
   })
 
   it("keeps the slashes of the branch's name", async () => {
@@ -185,7 +221,6 @@ describe("recent activity, pull request", () => {
   it.each([
     ["it is gone", { missing: { pullRequests: [12] } }],
     ["the repository is gone", { missing: { repositories: ["acme/app"] } }],
-    ["the repository was made private", { isPrivate: true }],
     ["GraphQL is down", { graphql: () => new Response("<html></html>", { status: 502 }) }],
   ])("says what happened to it when %s", async (_, github: Partial<Github>) => {
     const events = [pull("merged"), pull("closed"), pull("opened")]
@@ -210,7 +245,8 @@ describe("recent activity, pull request", () => {
 
 describe("recent activity, details", () => {
   it("shows the details of a private repository when the card includes them", async () => {
-    const github = { events: [push(), pull("opened")], isPrivate: true, compare: () => comparison(["secret plan"]) }
+    const compare = () => comparison(["secret plan"])
+    const github = { events: [push(), pull("opened")], madePrivate: ["acme/app"], compare }
     expect((await activity(github, { repositories_use_private: true })).map((a) => a.title)).toEqual([
       "secret plan",
       "#12 Title of 12",
@@ -227,7 +263,9 @@ describe("recent activity, details", () => {
 
   it("asks for nothing when no activity needs it", async () => {
     const events = [{ type: "CreateEvent", payload: { ref_type: "branch", ref: "next" } }]
-    expect(await activity({ events })).toMatchObject([{ type: "branch", title: "next" }])
+    expect(await activity({ events })).toMatchObject([
+      { type: "branch", title: "next" },
+    ])
     expect(asked).toEqual(["/users/octocat/events/public"])
   })
 
