@@ -106,6 +106,31 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
+  "auth": {
+    "back": "Back",
+    "anime": "Anime & Manga",
+    "music": "Music",
+    "error": "Error: {{error}}",
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to manage your cards and keep your GitHub profile up to date.",
+      "noAccount": "No account yet?",
+      "create": "Create one"
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "Build cards with your coding, anime and music stats in a few minutes, for free.",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "unavailable": {
+      "login": "Sign-in unavailable",
+      "signup": "Sign-up unavailable",
+      "notConfigured": "Sign-in is not set up in this environment (VITE_CLERK_PUBLISHABLE_KEY is missing from the build).",
+      "blocked": "The sign-in service did not load. A network or browser extension block is the usual reason (ad blocker, tracking protection).",
+      "retry": "Try again"
+    }
+  },
   "homepage": {
     "comparison": {
       "features": [
@@ -430,7 +455,7 @@
   },
   "generationErrors": {
     "emptyCard": "The card came out empty: none of its sections had anything to show.",
-    "githubToken": "GitHub rejected the token: it is invalid, expired or revoked. Create a new classic token and update it in Settings.",
+    "githubToken": "GitHub rejected the token: it is invalid, expired or revoked. Create a new classic token and save it in the GitHub plugin, in the editor of a profile card.",
     "lastfmPro": "Last.fm only answers API keys whose owner has an active Last.fm Pro subscription, since December 1, 2026. Subscribe with the account that created this key, or use a key from an account that has Pro.",
     "missingFields": "A required field or key of one of the plugins is missing. Open Edit and fill it in.",
     "myanimelistRefused": "MyAnimeList refused the request, so there is no fresh data. Nothing to fix on your side: the card tries again on its own.",
@@ -663,7 +688,9 @@
       "on": "On",
       "off": "Off",
       "select": "Select {{name}}",
-      "previewAlt": "{{name}} preview"
+      "previewAlt": "{{name}} preview",
+      "missing": "Enter a repository (owner/repo) before continuing.",
+      "missingToken": "Before continuing, save a GitHub token in the GitHub plugin, in the editor of a profile card."
     },
     "order": {
       "tab": "Order",
@@ -732,6 +759,58 @@
       "remove": "Remove item",
       "missing": "Fill in: {{fields}}",
       "count": "{{count}} of {{max}}"
+    },
+    "secrets": {
+      "unlockTitle": "Unlock this setting",
+      "unlockDescription": "This setting already has a saved value. If you unlock it, the new value replaces the current one. Continue?",
+      "unlockConfirm": "Unlock and change",
+      "cancel": "Cancel",
+      "help": "Help with {{field}}",
+      "configured": "Configured",
+      "unlock": "Unlock {{field}}",
+      "edit": "Edit",
+      "save": "Save",
+      "saveField": "Save {{field}}",
+      "updatedOn": "Updated on {{date}}",
+      "lockedTitle": "Field locked",
+      "lockedDescription": "Click \"Edit\" to unlock the field before saving.",
+      "emptyTitle": "Nothing to save",
+      "emptyDescription": "Enter a value before saving.",
+      "savedTitle": "Setting saved",
+      "savedDescription": "{{field}} was updated.",
+      "errorTitle": "Could not save",
+      "errorDescription": "The setting was not saved. Try again."
+    },
+    "profile": {
+      "title": "Set up your profile",
+      "description": "Enter the keys and tokens of the plugins you turned on. All your images use them.",
+      "username": "Username",
+      "usernamePlaceholder": "your-username",
+      "keysTitle": "Plugin keys and tokens",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "howToGet": "How do I get it?",
+      "changePlaceholder": "Type to change it (the current value stays hidden)",
+      "fieldPlaceholder": "your-{{field}}",
+      "alreadySet": "A value is already saved. Type a new one to replace it.",
+      "requiredHint": "Fields marked with {mark} are required by the plugins you turned on",
+      "mark": "*",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "loadErrorTitle": "Error",
+      "loadError": "Could not load your profile",
+      "updatedTitle": "Profile updated",
+      "updatedDescription": "Your settings were saved.",
+      "saveErrorTitle": "Could not save",
+      "saveError": "Could not save your profile",
+      "checkConnection": "{{error}}. Check your connection and try again."
+    },
+    "preview": {
+      "loading": "Loading preview...",
+      "pluginFailed": "The {{plugin}} plugin could not be drawn",
+      "unknownError": "Unknown error",
+      "retry": "Try again"
     }
   },
   "templatesPage": {

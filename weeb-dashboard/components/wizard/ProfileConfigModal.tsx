@@ -35,7 +35,8 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
   const { user } = useAuth()
   const { toast } = useToast()
   const { tWithFallback } = usePluginI18n()
-  const t = useTranslations("wizard.plugins.requiredFields")
+  const t = useTranslations("wizard.profile")
+  const tRequired = useTranslations("wizard.plugins.requiredFields")
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [profile, setProfile] = useState<{
@@ -69,8 +70,8 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
     } catch (error) {
       console.error("Error fetching profile:", error)
       toast({
-        title: "Erro",
-        description: "Não foi possível carregar o perfil",
+        title: t("loadErrorTitle"),
+        description: t("loadError"),
         variant: "destructive",
       })
     } finally {
@@ -88,8 +89,8 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
         .join(", ")
 
       toast({
-        title: t("title"),
-        description: `${t("fillAllDescription")}: ${missingFieldsList}`,
+        title: tRequired("title"),
+        description: `${tRequired("fillAllDescription")}: ${missingFieldsList}`,
         variant: "destructive",
       })
       return
@@ -103,8 +104,8 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
       })
 
       toast({
-        title: "Perfil atualizado",
-        description: "Suas configurações foram salvas com sucesso",
+        title: t("updatedTitle"),
+        description: t("updatedDescription"),
       })
 
       onSave()
@@ -112,9 +113,7 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
     } catch (error) {
       console.error("Error saving profile:", error)
       const errorMessage =
-        error instanceof ApiException
-          ? error.data.message || error.data.error || error.message
-          : "Não foi possível salvar o perfil"
+        error instanceof ApiException ? error.data.message || error.data.error || error.message : t("saveError")
 
       const isNetworkError =
         errorMessage.toLowerCase().includes("network") ||
@@ -122,8 +121,8 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
         errorMessage.toLowerCase().includes("failed")
 
       toast({
-        title: "Erro ao salvar",
-        description: isNetworkError ? `${errorMessage}. Verifique sua conexão e tente novamente.` : errorMessage,
+        title: t("saveErrorTitle"),
+        description: isNetworkError ? t("checkConnection", { error: errorMessage }) : errorMessage,
         variant: "destructive",
       })
     } finally {
@@ -165,11 +164,8 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Configurar Perfil</DialogTitle>
-          <DialogDescription>
-            Configure as credenciais sensíveis dos plugins habilitados (API keys, tokens, etc.). Estas serão usadas em
-            todas as suas imagens SVG.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
@@ -180,12 +176,12 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
           <div className="space-y-6 py-4">
             {/* Username (sempre visível) */}
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">{t("username")}</Label>
               <Input
                 id="username"
                 value={profile.username || ""}
                 onChange={(e) => setProfile({ ...profile, username: e.target.value })}
-                placeholder="seu-username"
+                placeholder={t("usernamePlaceholder")}
                 className="font-mono"
               />
             </div>
@@ -195,7 +191,7 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
               <>
                 <Separator />
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold">Configurações Sensíveis dos Plugins</h3>
+                  <h3 className="text-sm font-semibold">{t("keysTitle")}</h3>
 
                   {enabledPlugins.map((pluginName) => {
                     const keys = getPluginEssentialConfigKeys(pluginName)
@@ -252,13 +248,13 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
                                   {isSet && (
                                     <Badge variant="outline" className="text-xs gap-1">
                                       <CheckCircle2 className="w-3 h-3 text-green-600" />
-                                      Conectado
+                                      {t("connected")}
                                     </Badge>
                                   )}
                                   {!isSet && (
                                     <Badge variant="outline" className="text-xs gap-1 border-yellow-300">
                                       <XCircle className="w-3 h-3 text-yellow-600" />
-                                      Não conectado
+                                      {t("notConnected")}
                                     </Badge>
                                   )}
                                 </div>
@@ -269,7 +265,7 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
                                     rel="noopener noreferrer"
                                     className="text-xs text-primary hover:underline"
                                   >
-                                    Como obter?
+                                    {t("howToGet")}
                                   </a>
                                 )}
                               </div>
@@ -281,15 +277,13 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
                                 onChange={(e) => updateEssentialConfig(pluginName, keyDef.key, e.target.value)}
                                 placeholder={
                                   isSet
-                                    ? "Digite para alterar (valor atual não é exibido por segurança)"
-                                    : configPlaceholder || `seu-${keyDef.key}`
+                                    ? t("changePlaceholder")
+                                    : configPlaceholder || t("fieldPlaceholder", { field: keyDef.key })
                                 }
                                 className="font-mono"
                               />
                               {isSet && !showValue && (
-                                <p className="text-xs text-muted-foreground">
-                                  ⚠️ Valor já configurado. Digite um novo valor para alterar.
-                                </p>
+                                <p className="text-xs text-muted-foreground">{t("alreadySet")}</p>
                               )}
 
                               {configDescription && (
@@ -309,8 +303,7 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
               <div className="p-3 bg-yellow-50 dark:bg-yellow-950/20 border border-yellow-200 dark:border-yellow-800 rounded-md flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400 mt-0.5" />
                 <p className="text-sm text-yellow-800 dark:text-yellow-200">
-                  Campos marcados com <span className="text-destructive">*</span> são obrigatórios para os plugins
-                  selecionados
+                  {t.rich("requiredHint", { mark: (mark) => <span className="text-destructive">{mark}</span> })}
                 </p>
               </div>
             )}
@@ -319,16 +312,16 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            Cancelar
+            {t("cancel")}
           </Button>
           <Button onClick={handleSave} disabled={saving || loading}>
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Salvando...
+                {t("saving")}
               </>
             ) : (
-              "Salvar"
+              t("save")
             )}
           </Button>
         </DialogFooter>

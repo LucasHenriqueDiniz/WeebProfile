@@ -106,6 +106,31 @@
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu"
   },
+  "auth": {
+    "back": "Voltar",
+    "anime": "Anime & Mangá",
+    "music": "Música",
+    "error": "Erro: {{error}}",
+    "login": {
+      "title": "Bem-vindo de volta",
+      "subtitle": "Entre para gerenciar seus cards e manter seu perfil do GitHub sempre atualizado.",
+      "noAccount": "Não tem conta?",
+      "create": "Criar conta"
+    },
+    "signup": {
+      "title": "Crie sua conta",
+      "subtitle": "Monte cards com seus stats de código, anime e música em poucos minutos, de graça.",
+      "hasAccount": "Já tem conta?",
+      "signIn": "Entrar"
+    },
+    "unavailable": {
+      "login": "Login indisponível",
+      "signup": "Cadastro indisponível",
+      "notConfigured": "Autenticação não configurada neste ambiente (VITE_CLERK_PUBLISHABLE_KEY ausente no build).",
+      "blocked": "Não foi possível carregar o serviço de autenticação. Isso costuma ser bloqueio de rede ou de extensão do navegador (bloqueador de anúncios, proteção de rastreamento).",
+      "retry": "Tentar de novo"
+    }
+  },
   "homepage": {
     "comparison": {
       "features": [
@@ -430,7 +455,7 @@
   },
   "generationErrors": {
     "emptyCard": "O card saiu vazio: nenhuma das seções tinha algo para mostrar.",
-    "githubToken": "O GitHub recusou o token: ele é inválido, venceu ou foi revogado. Crie um token clássico novo e atualize em Configurações.",
+    "githubToken": "O GitHub recusou o token: ele é inválido, venceu ou foi revogado. Crie um token clássico novo e salve no plugin GitHub, no editor de um card de perfil.",
     "lastfmPro": "Desde 1º de dezembro de 2026, o Last.fm só responde a chaves de API cujo dono tem assinatura ativa do Last.fm Pro. Assine com a conta que criou esta chave ou use a chave de uma conta que tenha o Pro.",
     "missingFields": "Falta um campo ou uma chave obrigatória de um dos plugins. Abra Editar e preencha.",
     "myanimelistRefused": "O MyAnimeList recusou o pedido, então não há dados novos. Você não precisa fazer nada: o card tenta de novo sozinho.",
@@ -663,7 +688,9 @@
       "on": "Sim",
       "off": "Não",
       "select": "Selecionar {{name}}",
-      "previewAlt": "Prévia de {{name}}"
+      "previewAlt": "Prévia de {{name}}",
+      "missing": "Informe um repositório (owner/repo) antes de continuar.",
+      "missingToken": "Antes de continuar, salve um token do GitHub no plugin GitHub, no editor de um card de perfil."
     },
     "order": {
       "tab": "Ordem",
@@ -732,6 +759,58 @@
       "remove": "Remover item",
       "missing": "Preencha: {{fields}}",
       "count": "{{count}} de {{max}}"
+    },
+    "secrets": {
+      "unlockTitle": "Desbloquear configuração",
+      "unlockDescription": "Esta configuração já tem um valor salvo. Se você desbloquear, o novo valor substitui o atual. Quer continuar?",
+      "unlockConfirm": "Desbloquear e alterar",
+      "cancel": "Cancelar",
+      "help": "Ajuda com {{field}}",
+      "configured": "Configurado",
+      "unlock": "Desbloquear {{field}}",
+      "edit": "Editar",
+      "save": "Salvar",
+      "saveField": "Salvar {{field}}",
+      "updatedOn": "Atualizado em {{date}}",
+      "lockedTitle": "Campo bloqueado",
+      "lockedDescription": "Clique em \"Editar\" para desbloquear o campo antes de salvar.",
+      "emptyTitle": "Nada para salvar",
+      "emptyDescription": "Digite um valor antes de salvar.",
+      "savedTitle": "Configuração salva",
+      "savedDescription": "{{field}} foi atualizado.",
+      "errorTitle": "Erro ao salvar",
+      "errorDescription": "A configuração não foi salva. Tente de novo."
+    },
+    "profile": {
+      "title": "Configurar perfil",
+      "description": "Preencha as chaves e os tokens dos plugins que você ligou. Todas as suas imagens usam esses valores.",
+      "username": "Nome de usuário",
+      "usernamePlaceholder": "seu-username",
+      "keysTitle": "Chaves e tokens dos plugins",
+      "connected": "Conectado",
+      "notConnected": "Não conectado",
+      "howToGet": "Como obter?",
+      "changePlaceholder": "Digite para alterar (o valor atual fica oculto)",
+      "fieldPlaceholder": "seu-{{field}}",
+      "alreadySet": "Já existe um valor salvo. Digite um novo para substituir.",
+      "requiredHint": "Os campos marcados com {mark} são obrigatórios para os plugins que você ligou",
+      "mark": "*",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "loadErrorTitle": "Erro",
+      "loadError": "Não foi possível carregar o perfil",
+      "updatedTitle": "Perfil atualizado",
+      "updatedDescription": "Suas configurações foram salvas.",
+      "saveErrorTitle": "Erro ao salvar",
+      "saveError": "Não foi possível salvar o perfil",
+      "checkConnection": "{{error}}. Verifique sua conexão e tente de novo."
+    },
+    "preview": {
+      "loading": "Carregando prévia...",
+      "pluginFailed": "Não foi possível desenhar o plugin {{plugin}}",
+      "unknownError": "Erro desconhecido",
+      "retry": "Tentar de novo"
     }
   },
   "templatesPage": {

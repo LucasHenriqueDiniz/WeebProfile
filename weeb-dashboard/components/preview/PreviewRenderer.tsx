@@ -1,6 +1,7 @@
 "use client"
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
+import { useTranslations } from "@/i18n/use-translations"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
@@ -96,6 +97,7 @@ export function PreviewRenderer({
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
   const { data, loading } = useMockPluginData({ plugins })
+  const t = useTranslations("wizard.preview")
 
   // Calcular largura: usar propWidth se fornecido, senão baseado no size
   const width = propWidth ?? (size === "half" ? 415 : 830)
@@ -277,7 +279,7 @@ export function PreviewRenderer({
         style={{ width: `${width}px`, minHeight: "200px" }}
       >
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-        <div className="text-sm text-muted-foreground">Carregando preview...</div>
+        <div className="text-sm text-muted-foreground">{t("loading")}</div>
       </div>
     )
   }

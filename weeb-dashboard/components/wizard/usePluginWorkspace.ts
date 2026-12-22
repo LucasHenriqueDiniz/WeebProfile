@@ -8,18 +8,37 @@
  */
 
 import { useMemo, useState, useEffect, useCallback } from "react"
+import type { i18n as I18n } from "i18next"
+import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { useProfileConfig } from "@/hooks/useProfileConfig"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-import { getPluginsGroupedByCategory, type PluginCategory } from "@weeb/weeb-plugins/plugins/metadata"
+import {
+  getPluginMetadata,
+  getPluginsGroupedByCategory,
+  type PluginCategory,
+} from "@weeb/weeb-plugins/plugins/metadata"
 import { useWizardStore } from "@/stores/wizard-store"
 import { selectEnabledPluginNames, selectMissingConfigs } from "@/stores/wizard-selectors"
 import { profileApi } from "@/lib/api/client"
 import { useToast } from "@/hooks/use-toast"
 import { useWizardUIState } from "@/hooks/useWizardUIState"
 
+/** The name the field has on screen: a key's id ("pat") appears nowhere else. */
+function keyLabel(plugin: string, key: string, i18n: I18n): string {
+  const field = getPluginMetadata(plugin)?.essentialConfigKeysMetadata.find((field) => field.key === key)
+  if (!field) return key
+  return field.i18nKey?.label ? i18n.t(field.i18nKey.label, { defaultValue: field.label }) : field.label
+}
+
 export function usePluginWorkspace() {
   const { toast } = useToast()
+  const { i18n } = useTranslation()
+  // Asks for the language when the toast shows: PluginCard's memo keeps an old save handler.
+  const t = useCallback(
+    (key: string, params?: Record<string, unknown>): string => i18n.t(`wizard.secrets.${key}`, params),
+    [i18n]
+  )
   const { plugins, pluginsOrder, style } = useWizardStore(
     useShallow((state) => ({
       plugins: state.plugins,
@@ -130,15 +149,15 @@ export function usePluginWorkspace() {
       const canSave = !exists || isUnlocked
       if (!canSave) {
         toast({
-          title: "Campo bloqueado",
-          description: "Clique em 'Editar' para desbloquear o campo antes de salvar",
+          title: t("lockedTitle"),
+          description: t("lockedDescription"),
           variant: "destructive",
         })
         return
       }
 
       if (!value.trim()) {
-        toast({ title: "Valor vazio", description: "Digite um valor antes de salvar", variant: "destructive" })
+        toast({ title: t("emptyTitle"), description: t("emptyDescription"), variant: "destructive" })
         return
       }
 
@@ -148,7 +167,7 @@ export function usePluginWorkspace() {
       try {
         await profileApi.updateEssentialConfig(plugin, key, value)
         setSavedConfigs((prev) => new Set(prev).add(configKey))
-        toast({ title: "Configuração salva", description: `${key} foi atualizado com sucesso` })
+        toast({ title: t("savedTitle"), description: t("savedDescription", { field: keyLabel(plugin, key, i18n) }) })
         setTimeout(() => {
           setSavedConfigs((prev) => {
             const next = new Set(prev)
@@ -160,8 +179,8 @@ export function usePluginWorkspace() {
         console.error("Error saving essential config:", error)
         await refreshSecretsPresence()
         toast({
-          title: "Erro ao salvar",
-          description: "Não foi possível salvar a configuração",
+          title: t("errorTitle"),
+          description: t("errorDescription"),
           variant: "destructive",
         })
       } finally {
@@ -172,7 +191,7 @@ export function usePluginWorkspace() {
         })
       }
     },
-    [unlockedConfigs, secretsPresence, updateSecretsPresenceOptimistic, refreshSecretsPresence, toast]
+    [unlockedConfigs, secretsPresence, updateSecretsPresenceOptimistic, refreshSecretsPresence, toast, t, i18n]
   )
 
   const hasMissingEssential = missingConfigs.length > 0
