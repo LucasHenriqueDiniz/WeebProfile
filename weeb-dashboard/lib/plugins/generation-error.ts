@@ -17,6 +17,7 @@ export interface GenerationErrorLine {
 const TRANSLATED: Array<{ plugins: string[] | null; phrase: RegExp; key: string }> = [
   { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro" },
   { plugins: ["github", "github_repo"], phrase: /401 Bad credentials/, key: "githubToken" },
+  { plugins: ["github"], phrase: /only lists who starred a repository/, key: "githubStargazers" },
   { plugins: ["myanimelist"], phrase: /refreshFailed|UPSTREAM_SUSPICIOUS/, key: "myanimelistRefused" },
   { plugins: ["steam"], phrase: /game details of this Steam account are private/, key: "steamPrivate" },
   { plugins: null, phrase: /^The card came out empty/, key: "emptyCard" },

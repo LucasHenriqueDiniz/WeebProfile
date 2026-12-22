@@ -6,6 +6,7 @@ const TEXTS: Record<string, string> = {
   "plugins.github.displayName": "GitHub",
   "generationErrors.lastfmPro": "A chave precisa ser de uma conta Pro.",
   "generationErrors.githubToken": "O GitHub recusou o token.",
+  "generationErrors.githubStargazers": "O GitHub só mostra quem deu estrela a quem administra o repositório.",
   "generationErrors.myanimelistRefused": "O MyAnimeList recusou o pedido.",
   "generationErrors.emptyCard": "O card saiu vazio.",
 }
@@ -33,6 +34,15 @@ describe("generationErrorText", () => {
     expect(
       generationErrorText("[EMPTY_CARD] The card came out empty: none of its sections had anything to show.", t)
     ).toBe("O card saiu vazio.")
+  })
+
+  // The text of processPeopleData (weeb-plugins, github), as it comes out of the generator
+  it("translates why People has no list for a repository of someone else", () => {
+    const github =
+      'GitHub request failed for the "people" section: GitHub only lists who starred a repository to an account that administers it, and the account of your token does not administer this one.'
+    expect(generationErrorText(failed({ github }), t)).toBe(
+      "GitHub: O GitHub só mostra quem deu estrela a quem administra o repositório."
+    )
   })
 
   it("keeps a message it does not know, one line per plugin, each with the plugin's name", () => {

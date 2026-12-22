@@ -430,6 +430,7 @@
   },
   "generationErrors": {
     "emptyCard": "O card saiu vazio: nenhuma das seções tinha algo para mostrar.",
+    "githubStargazers": "O GitHub só mostra quem deu estrela em um repositório para uma conta que o administra, e a conta do seu token não administra este. Abra Editar e escolha outro repositório, ou configure a seção Pessoas para mostrar seus seguidores.",
     "githubToken": "O GitHub recusou o token: ele é inválido, venceu ou foi revogado. Crie um token clássico novo e atualize em Configurações.",
     "lastfmPro": "Desde 1º de dezembro de 2026, o Last.fm só responde a chaves de API cujo dono tem assinatura ativa do Last.fm Pro. Assine com a conta que criou esta chave ou use a chave de uma conta que tenha o Pro.",
     "missingFields": "Falta um campo ou uma chave obrigatória de um dos plugins. Abra Editar e preencha.",
