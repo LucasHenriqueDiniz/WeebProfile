@@ -18,6 +18,8 @@
 
 O card é transparente, então no modo fixo a mesma cor cai nos dois fundos. O contraste de uma cor opaca no branco vezes o contraste dela no escuro dá sempre 18,9: nenhuma passa de 4,35 nos dois, e nenhuma é mais fraca que outra nos dois. Por isso o secundário é translúcido, puxando para o fundo que estiver embaixo; trocá-lo por uma cor opaca inverte a hierarquia num dos temas do GitHub.
 
+**Texto sobre a superfície do tema:** a superfície do modo fixo é opaca e clara em qualquer página, e ali os cinzas acima caem para 3,5. Bloco que pinta a superfície e tem texto dentro usa a classe `default-on-surface` (cards do `github_repo`, tiles do Code Habits), não `bg-default-surface`: ela pinta o fundo e troca o texto pelo do `auto` claro (`withSurfaceText` em `themes/theme-utils.ts`). Classe com opacidade, como `bg-default-surface/60`, não existe no CSS e não pinta nada.
+
 **Custom themes:** usuário pode sobrescrever qualquer variável `--default-color-*` via `customThemeColors: Record<string, string>` no wizard do dashboard. O worker e o preview só aceitam cor simples (`sanitizeCustomThemeColors`). Até 11/2026 o worker descartava o campo e o SVG gerado saía no tema base, embora o preview mostrasse as cores.
 
 O card salva só as cores que a pessoa escolheu. O resto vem de `customThemeBase`, os valores do tema default até 12/2026, para uma mudança nesse tema não repintar quem tem cores próprias.

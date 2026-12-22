@@ -212,7 +212,10 @@ describe("GET /api/preview, on a real D1", { timeout: 60_000 }, () => {
         "PREVIEW_PROFILE_PRIVATE",
         'The game details of this Steam account are private. On Steam, open Edit Profile > Privacy Settings and set "My profile" and "Game details" to Public.',
       ],
-      ["PREVIEW_USER_NOT_FOUND", "Steam account not found. Check the Steam ID in your profile settings."],
+      [
+        "PREVIEW_USER_NOT_FOUND",
+        "Steam account not found. Check the Steam ID in the Steam plugin, in the editor of this card.",
+      ],
     ])("answers %s for what the Steam plugin says", async (code, message) => {
       generator.reply = () =>
         Response.json({ success: true, svg: SVG, hasErrors: true, pluginErrors: { steam: message } })

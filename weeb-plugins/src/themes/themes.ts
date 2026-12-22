@@ -121,7 +121,7 @@ export const defaultThemes: Record<string, ThemeVariables> = {
  * shows: the same accents and surfaces with GitHub's own text grays. 4.5:1 or more on white
  * and on the theme's surface.
  */
-const lightText = {
+export const defaultLightText = {
   "--default-color-default": "#1f2328",
   "--default-color-muted": "#59636e",
   "--default-color-muted-light": "#656d76",
@@ -129,7 +129,7 @@ const lightText = {
 }
 
 export const defaultLightThemes: Record<string, ThemeVariables> = Object.fromEntries(
-  Object.entries(defaultThemes).map(([name, theme]) => [name, { ...theme, ...lightText }])
+  Object.entries(defaultThemes).map(([name, theme]) => [name, { ...theme, ...defaultLightText }])
 )
 
 /**

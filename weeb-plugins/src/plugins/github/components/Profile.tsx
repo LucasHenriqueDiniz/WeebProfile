@@ -9,6 +9,7 @@ import { useItemCascade, withCascade } from "../../../templates/animations"
 import { ImageComponent } from "../../../utils/image"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
+import { profileNameLines } from "../height"
 import type { GithubConfig, GithubData } from "../types"
 import { getCalendarColor } from "../utils"
 
@@ -25,6 +26,7 @@ const DefaultProfile = ({ data, size }: { data: GithubData["user"]; size: "half"
   const weeksToShow = isHalfMode ? 12 : 24
   const weeks = data.contributionCalendar.weeks.slice(-weeksToShow)
   const cascade = useItemCascade(weeks.length)
+  const nameLines = profileNameLines(data.name ?? "", size)
 
   return (
     <div className="flex flex-col">
@@ -37,8 +39,12 @@ const DefaultProfile = ({ data, size }: { data: GithubData["user"]; size: "half"
           height={45}
           className="rounded-full pb-0.5"
         />
-        <div>
-          <h2 className="text-lg font-semibold text-default-text">{data.name}</h2>
+        <div className="min-w-0">
+          <h2
+            className={`text-lg font-semibold text-default-text ${nameLines === 2 ? "line-clamp-2 break-words" : "truncate"}`}
+          >
+            {data.name}
+          </h2>
           <p className="text-default-muted text-sm">@{data.login}</p>
         </div>
       </div>

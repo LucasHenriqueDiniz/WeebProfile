@@ -60,7 +60,7 @@ describe("auto color mode CSS", () => {
   })
 
   it("falls back to the default palettes for an unknown theme", () => {
-    expect(getThemeVariantVariables("default", "nope", "dark")).toEqual(defaultDarkThemes.default)
+    expect(getThemeVariantVariables("default", "nope", "dark")).toMatchObject(defaultDarkThemes.default!)
     expect(getThemeVariantVariables("terminal", "nope", "light")).toEqual(terminalLightThemes.default)
   })
 
@@ -194,6 +194,34 @@ describe("default style text", () => {
       expect(weakest(theme, [...MAIN, ...SECONDARY], page)).toBeGreaterThanOrEqual(3.8)
     }
     expect(weakest(theme, MAIN, DARK)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // A github_repo card or a Code Habits tile paints the theme's surface, light on both pages
+  const ON_SURFACE = ["--default-surface-text", "--default-surface-muted", "--default-surface-muted-light"]
+  it.each(NAMES)("reads at 4.5:1 or more on the theme's own surface, %s", (name) => {
+    for (const theme of [getDefaultThemeVariables(name), getThemeVariantVariables("default", name, "light")]) {
+      const surface = channels(theme["--default-color-surface"]!)
+      expect(weakest(theme, ON_SURFACE, surface)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it("keeps an author's own text colors on the surface they picked", () => {
+    const picked = { "--default-color-surface": "#101010", "--default-color-default": "#fafafa" }
+
+    for (const theme of [
+      getDefaultThemeVariables("custom", picked),
+      getThemeVariantVariables("default", "custom", "light", picked),
+    ]) {
+      expect(theme["--default-surface-text"]).toBe("#fafafa")
+      expect(theme["--default-surface-muted"]).toBe(customThemeBase["--default-color-muted"])
+    }
+  })
+
+  it("uses the dark palette's text on its dark surface", () => {
+    const dark = getThemeVariantVariables("default", "purple", "dark")
+
+    expect(dark["--default-surface-text"]).toBe(dark["--default-color-default"])
+    expect(dark["--default-surface-muted"]).toBe(dark["--default-color-muted"])
   })
 
   it.each(NAMES)("reads at 4.5:1 or more in the light variant of auto, %s", (name) => {

@@ -12,6 +12,7 @@ HTTP POST /                                        # só via service binding —
   → renderPlugins()                                # PluginManager → React → fetchData de cada plugin
   → calculateTotalHeight()                         # soma calculateHeight() de cada seção (sem browser)
   → createSvgContainer()                           # embala em SVG com dimensões corretas
+  → renderSvgMarkup()                              # escreve o SVG (card e tiles) sem os caracteres que o XML proíbe
   → retorna { success, svg, width, height }
 ```
 

@@ -7,11 +7,11 @@
  */
 
 import React from "react"
-import { renderToString } from "react-dom/server"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
 import { animationTileStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import type { SvgConfig, SvgTile } from "../types/index.js"
 import { createSvgContainer } from "../renderer/template-renderer.js"
+import { renderSvgMarkup } from "../renderer/svg-markup.js"
 
 /**
  * The terminal style paints its background on the whole container and rounds its
@@ -46,7 +46,7 @@ export function renderTiles(
     const step = config.animations === true ? animationTimeline(config.style, [pluginTiles.length]).step : null
 
     pluginTiles.forEach((tile, index) => {
-      const svg = renderToString(
+      const svg = renderSvgMarkup(
         createSvgContainer({
           width: tile.width,
           height: tile.height,

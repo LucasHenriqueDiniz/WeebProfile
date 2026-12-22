@@ -8,6 +8,7 @@
 import {
   customThemeBase,
   defaultDarkThemes,
+  defaultLightText,
   defaultLightThemes,
   defaultThemes,
   terminalLightThemes,
@@ -53,6 +54,21 @@ const DEFAULT_THEME_NAMES: Record<string, string> = {
 const resolveDefaultThemeName = (theme: string): string => DEFAULT_THEME_NAMES[theme] || "default"
 
 /**
+ * Adds the text colors for a block that paints the theme's surface behind it
+ * (`.default-on-surface`, in styles/default/styles.css).
+ *
+ * In fixed mode the card's text is a compromise between GitHub's two pages, but a surface is
+ * opaque and light whatever the page: there the text of the light variant reads better. In
+ * every other palette the surface goes with the text it already has.
+ */
+const withSurfaceText = (variables: ThemeVariables, text: Record<string, string> = variables): ThemeVariables => ({
+  ...variables,
+  "--default-surface-text": text["--default-color-default"]!,
+  "--default-surface-muted": text["--default-color-muted"]!,
+  "--default-surface-muted-light": text["--default-color-muted-light"]!,
+})
+
+/**
  * Get default theme variables
  *
  * @param theme - Theme name (default, purple, pink, cyan, orange, blue, green, red, or custom)
@@ -94,7 +110,7 @@ export const getDefaultThemeVariables = (
     themeVariables["--default-color-highlight"] = primaryColor
   }
 
-  return themeVariables
+  return withSurfaceText(themeVariables, mappedTheme === "custom" ? themeVariables : defaultLightText)
 }
 
 /**
@@ -134,15 +150,15 @@ export const getThemeVariantVariables = (
   const name = resolveDefaultThemeName(theme)
   if (variant === "light") {
     if (name === "custom") return getDefaultThemeVariables(theme, customColors)
-    return { ...(defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables)) }
+    return withSurfaceText(defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables))
   }
 
-  const dark: Record<string, string> = {
+  const dark: ThemeVariables = {
     ...(defaultDarkThemes[name] ?? (defaultDarkThemes["default"] as ThemeVariables)),
   }
   const customAccent = customColors?.["--default-color-highlight"]
   if (name === "custom" && customAccent) dark["--default-color-highlight"] = customAccent
-  return dark
+  return withSurfaceText(dark)
 }
 
 // A theme value lands inside a <style> element of an SVG parsed as XML. Colors are

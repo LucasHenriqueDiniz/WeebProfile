@@ -13,7 +13,6 @@
  * which keeps this package deployable as a Cloudflare Worker.
  */
 
-import { renderToString } from "react-dom/server"
 import { log } from "../utils/log.js"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
 import { TERMINAL_HEADER_HEIGHT } from "@weeb/weeb-plugins/templates"
@@ -22,6 +21,7 @@ import { loadCss } from "./css-loader.js"
 import { renderPlugins } from "../renderer/react-renderer.js"
 import { PLUGIN_ERROR_HEIGHT } from "../components/PluginError.js"
 import { createSvgContainer } from "../renderer/template-renderer.js"
+import { renderSvgMarkup } from "../renderer/svg-markup.js"
 import { renderTiles } from "./tiles.js"
 
 /**
@@ -79,7 +79,7 @@ export async function generateSvg(config: SvgConfig): Promise<SvgGenerationResul
   })
 
   // 5. Render to string
-  const svg = renderToString(svgElement)
+  const svg = renderSvgMarkup(svgElement)
 
   const result: any = {
     svg,
