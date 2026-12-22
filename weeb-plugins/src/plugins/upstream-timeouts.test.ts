@@ -72,7 +72,7 @@ describe("stackoverflow URLs", () => {
     vi.mocked(globalThis.fetch).mockImplementation(async (input) => {
       const url = String(input instanceof Request ? input.url : input)
       urls.push(url)
-      return url.includes("/tags")
+      return url.includes("/top-tags")
         ? Response.json({ items: [{ tag_name: "c#", answer_score: 1, question_score: 1 }] })
         : Response.json({
             items: [
@@ -92,7 +92,7 @@ describe("stackoverflow URLs", () => {
       {}
     )
 
-    expect(urls.map((u) => new URL(u).pathname)).toEqual(["/2.3/users/1", "/2.3/users/1/tags"])
+    expect(urls.map((u) => new URL(u).pathname)).toEqual(["/2.3/users/1", "/2.3/users/1/top-tags"])
     expect(urls.every((u) => new URL(u).searchParams.get("site") === "stackoverflow")).toBe(true)
   })
 })
