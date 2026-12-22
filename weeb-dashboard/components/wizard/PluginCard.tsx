@@ -649,6 +649,9 @@ export const PluginCard = React.memo(
       prevProps.savingConfigs.size === nextProps.savingConfigs.size &&
       prevProps.savedConfigs.size === nextProps.savedConfigs.size &&
       prevProps.missingConfigs.length === nextProps.missingConfigs.length &&
+      // The list of saved keys arrives after the card is drawn, also for a plugin that is off.
+      prevProps.secretsPresence?.[prevProps.plugin.name] === nextProps.secretsPresence?.[nextProps.plugin.name] &&
+      prevProps.onEssentialConfigSave === nextProps.onEssentialConfigSave &&
       prevProps.style === nextProps.style
     )
   }

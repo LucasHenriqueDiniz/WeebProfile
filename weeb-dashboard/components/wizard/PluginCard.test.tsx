@@ -1,33 +1,35 @@
 // @vitest-environment jsdom
+import { act, type ComponentProps } from "react"
+import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { beforeAll, describe, expect, it } from "vitest"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { PluginCard } from "./PluginCard"
 
 const nothing = () => {}
 
+const props = (plugin: string): ComponentProps<typeof PluginCard> => ({
+  plugin: { name: plugin },
+  state: { enabled: false, sections: [], sectionConfigs: {}, fields: {} },
+  unlockedConfigs: new Set(),
+  savingConfigs: new Set(),
+  savedConfigs: new Set(),
+  essentialConfigs: {},
+  style: "default",
+  missingConfigs: [],
+  onTogglePlugin: nothing,
+  onToggleSection: nothing,
+  onEssentialConfigChange: nothing,
+  onEssentialConfigSave: async () => {},
+  onUnlockConfig: nothing,
+  onSetPluginRequiredField: nothing,
+  onSetSectionConfig: nothing,
+  onSetPluginSections: nothing,
+})
+
 function draw(plugin: string) {
   const page = document.createElement("div")
-  page.innerHTML = renderToStaticMarkup(
-    <PluginCard
-      plugin={{ name: plugin }}
-      state={{ enabled: false, sections: [], sectionConfigs: {}, fields: {} }}
-      unlockedConfigs={new Set()}
-      savingConfigs={new Set()}
-      savedConfigs={new Set()}
-      essentialConfigs={{}}
-      style="default"
-      missingConfigs={[]}
-      onTogglePlugin={nothing}
-      onToggleSection={nothing}
-      onEssentialConfigChange={nothing}
-      onEssentialConfigSave={async () => {}}
-      onUnlockConfig={nothing}
-      onSetPluginRequiredField={nothing}
-      onSetSectionConfig={nothing}
-      onSetPluginSections={nothing}
-    />
-  )
+  page.innerHTML = renderToStaticMarkup(<PluginCard {...props(plugin)} />)
   return page.textContent ?? ""
 }
 
@@ -45,5 +47,45 @@ describe("the notices about what MyAnimeList blocks", () => {
 
   it("stays out of the other plugins", () => {
     expect(draw("anilist")).not.toContain("not updating")
+  })
+})
+
+describe("the key field of a plugin that is off", () => {
+  afterEach(() => void vi.unstubAllGlobals())
+
+  it("takes another value once unlocked", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+    const save = vi.fn(async () => true)
+    const page = document.createElement("div")
+    const root = createRoot(page)
+    const card = { ...props("github"), secretsPresence: { github: { pat: { exists: true } } } }
+    await act(async () =>
+      root.render(<PluginCard {...card} unlockedConfigs={new Set(["github.pat"])} onEssentialConfigSave={save} />)
+    )
+
+    const field = page.querySelector<HTMLInputElement>('input[aria-label="GitHub Classic Token"]')!
+    await act(async () => {
+      // React tracks the value itself: the prototype's setter is the one it listens after.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "ghp_new")
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await act(async () => page.querySelector<HTMLElement>('button[aria-label="Save GitHub Classic Token"]')!.click())
+    expect(save.mock.calls).toEqual([["github", "pat", "ghp_new"]])
+    await act(async () => root.unmount())
+  })
+
+  it("locks when the list of saved keys arrives after the card", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+    const page = document.createElement("div")
+    const root = createRoot(page)
+    const card = props("github")
+    const field = () => page.querySelector<HTMLInputElement>('input[aria-label="GitHub Classic Token"]')!
+
+    await act(async () => root.render(<PluginCard {...card} secretsPresence={{}} />))
+    expect(field().disabled).toBe(false)
+    await act(async () => root.render(<PluginCard {...card} secretsPresence={{ github: { pat: { exists: true } } }} />))
+    expect(field().disabled).toBe(true)
+    expect(page.querySelector('button[aria-label="Unlock GitHub Classic Token"]')).not.toBeNull()
+    await act(async () => root.unmount())
   })
 })

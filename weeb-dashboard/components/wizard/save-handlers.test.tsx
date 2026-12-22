@@ -5,21 +5,35 @@ import i18n from "i18next"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
+import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { usePluginWorkspace } from "./usePluginWorkspace"
 import { useRepositoryWizardController } from "./useRepositoryWizardController"
 
 /** What the wizards send and say on save, when something changed since the handler was made. */
 
-const { toast, create } = vi.hoisted(() => ({ toast: vi.fn(), create: vi.fn() }))
+const { toast, create, saveKey } = vi.hoisted(() => ({ toast: vi.fn(), create: vi.fn(), saveKey: vi.fn() }))
 
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/hooks/useProfileConfig", () => ({ useProfileConfig: () => ({ profile: null, essentialConfigs: {} }) }))
-vi.mock("@/lib/api/client", () => ({ profileApi: { updateEssentialConfig: async () => {} } }))
+vi.mock("@/lib/api/client", () => ({ profileApi: { updateEssentialConfig: saveKey } }))
 vi.mock("@/lib/api", () => ({
   ApiException: class extends Error {},
   svgApi: { create, generate: async () => ({ success: false }) },
+  profileApi: { get: async () => ({ profile: null }) },
 }))
+
+/** GET /api/secrets/presence for an account that has a GitHub token, or none. */
+const presence = (saved: boolean) =>
+  Response.json({
+    presence: { github: { pat: { exists: saved } }, github_repo: { pat: { exists: saved } } },
+    missingSecrets: saved
+      ? []
+      : ["github", "github_repo"].map((pluginName) => ({
+          pluginName,
+          missingKeys: [{ key: "pat", label: "GitHub Classic Token" }],
+        })),
+  })
 
 let root: Root
 
@@ -27,6 +41,9 @@ beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   vi.clearAllMocks()
   create.mockResolvedValue({ svg: { id: "svg_1" } })
+  saveKey.mockResolvedValue({ success: true })
+  vi.stubGlobal("fetch", async () => presence(saveKey.mock.calls.length > 0))
+  useWizardBootstrapStore.getState().reset()
   await setUpEnglish()
   root = createRoot(document.body.appendChild(document.createElement("div")))
 })
@@ -67,7 +84,7 @@ describe("saving a repository card", () => {
 describe("saving a plugin key", () => {
   it("names the field as the screen does, in the language of the moment", async () => {
     const workspace = await mount(usePluginWorkspace)
-    // PluginCard's memo keeps the handler it got first.
+    // The same handler for both, as in a save under way when the language changes.
     const { handleEssentialConfigSave } = workspace()
     await act(async () => handleEssentialConfigSave("github", "pat", "a-token"))
     expect(toast).toHaveBeenLastCalledWith({
@@ -75,7 +92,31 @@ describe("saving a plugin key", () => {
       description: expect.stringMatching(/token was updated\.$/i),
     })
     await act(async () => void (await i18n.changeLanguage("es")))
-    await act(async () => handleEssentialConfigSave("github", "pat", "a-token"))
+    await act(async () => workspace().handleUnlockConfig("github", "pat"))
+    await act(async () => workspace().confirmUnlock())
+    await act(async () => workspace().handleEssentialConfigSave("github", "pat", "a-token"))
     expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ title: "Configuración guardada" }))
+  })
+
+  it("frees the repository card, which reads the same token", async () => {
+    await useWizardBootstrapStore.getState().bootstrap()
+    const both = await mount(() => ({ workspace: usePluginWorkspace(), repository: useRepositoryWizardController() }))
+    expect(both().repository.footerProps.hasMissingEssential).toBe(true)
+    await act(async () => both().workspace.handleEssentialConfigSave("github", "pat", "a-token"))
+    expect(both().repository.footerProps.hasMissingEssential).toBe(false)
+  })
+
+  it("does not replace a saved key while the list of saved keys is on its way", async () => {
+    let answer = (_: Response) => {}
+    vi.stubGlobal("fetch", () => new Promise<Response>((resolve) => (answer = resolve)))
+    const workspace = await mount(usePluginWorkspace)
+    let save = Promise.resolve()
+    await act(async () => void (save = workspace().handleEssentialConfigSave("github", "pat", "a-token")))
+    await act(async () => {
+      answer(presence(true))
+      await save
+    })
+    expect(saveKey).not.toHaveBeenCalled()
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ title: "Field locked" }))
   })
 })
