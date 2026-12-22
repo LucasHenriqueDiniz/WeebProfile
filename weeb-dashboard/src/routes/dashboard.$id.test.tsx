@@ -120,6 +120,31 @@ describe("a card that stopped updating", () => {
   })
 })
 
+describe("a new card that never got an image", () => {
+  const button = (text: string) => [...page.querySelectorAll("button")].find((b) => b.textContent === text)
+  const failed = (myanimelist: string) =>
+    card({
+      status: "failed",
+      storageUrl: null,
+      storagePath: null,
+      lastGeneratedAt: null,
+      lastError: `Plugin error(s): ${JSON.stringify({ myanimelist })}`,
+    })
+
+  it("offers the editor, not another try, when its favorites are blocked", async () => {
+    await open(failed("GET https://jikan-edge.example/v1/users/x/favorites HTTP 502 UPSTREAM_SUSPICIOUS: no copy"))
+    expect(page.textContent).toContain("turn its favorites sections off")
+    expect(page.textContent).not.toContain("UPSTREAM_SUSPICIOUS")
+    expect(button("Edit")).toBeDefined()
+    expect(button("Try Again")).toBeUndefined()
+  })
+
+  it("offers another try for a failure that can pass", async () => {
+    await open(failed("Jikan Edge request timed out"))
+    expect(button("Try Again")).toBeDefined()
+  })
+})
+
 describe("the regenerate button", () => {
   it("is ready again after a generation that worked", async () => {
     generate.mockResolvedValue({ success: true, svg: card({ lastGeneratedAt: "2026-12-22T12:00:00.000Z" }) })

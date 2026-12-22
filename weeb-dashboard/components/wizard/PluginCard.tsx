@@ -17,8 +17,10 @@ import { getSectionPreview, SECTION_PREVIEWS } from "@/lib/config/section-previe
 import { publicRequiredFields as requiredFieldsWithoutSecret } from "@/lib/plugins/required-fields"
 import { PluginConfigStatus } from "./PluginConfigStatus"
 import { SecretInput } from "./SecretInput"
+import { WizardNotice } from "./WizardNotice"
 import type { PluginConfig } from "@/stores/wizard-store"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
+import { SECTION_NOTICES } from "@/lib/plugins/suspended"
 import { useTranslations } from "@/i18n/use-translations"
 
 interface PluginCardProps {
@@ -71,6 +73,7 @@ export const PluginCard = React.memo(
     const { tWithFallback } = usePluginI18n()
     const t = useTranslations("wizard.plugins")
     const tSecrets = useTranslations("wizard.secrets")
+    const tNotice = useTranslations("pluginStatus.notices")
 
     const getSectionName = useCallback(
       (section: any) => {
@@ -532,6 +535,7 @@ export const PluginCard = React.memo(
             {metadata.sections.map((section) => {
               const isSelected = section && (state.sections?.includes(section.id) || false)
               const hasConfigs = section.configOptions && section.configOptions.length > 0
+              const notice = SECTION_NOTICES[plugin.name]?.[section.id]
               const sectionConfig = state.sectionConfigs?.[section.id] || {}
               const previewImage = getSectionPreview(plugin.name, section.id, style as "default" | "terminal")
               const previewSize =
@@ -539,88 +543,92 @@ export const PluginCard = React.memo(
                 SECTION_PREVIEWS[plugin.name]?.[section.id]?.default
 
               return (
-                // O controle acessivel desta linha e o input sr-only aninhado, que ja recebe
-                // foco e responde a teclado; este onClick apenas estende a area de clique do
-                // mouse para a linha inteira. Duplicar o handler no div criaria um segundo
-                // ponto de tabulacao para a mesma acao.
-                // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-                <div
-                  key={section.id}
-                  onClick={() => handleSectionToggle(section.id)}
-                  className={cn(
-                    "group flex cursor-pointer flex-col gap-2.5 rounded-xl border-2 p-3 transition-all",
-                    // O controle acessivel e o checkbox sr-only aninhado. Sem isto, quem
-                    // navega por teclado foca um input invisivel e nada muda na tela.
-                    "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
-                    isSelected
-                      ? "border-foreground bg-card text-foreground shadow-[4px_4px_0_0_hsl(var(--primary))]"
-                      : "border-foreground/20 bg-card text-muted-foreground hover:border-foreground/60"
+                <div key={section.id} className="flex flex-col gap-3">
+                  {notice && (
+                    <WizardNotice title={tNotice(`${notice}.title`)}>{tNotice(`${notice}.text`)}</WizardNotice>
                   )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <input
-                        type="checkbox"
-                        className="sr-only"
-                        checked={isSelected}
-                        onChange={() => handleSectionToggle(section.id)}
-                        onClick={(e) => e.stopPropagation()}
-                        aria-label={`${isSelected ? t("deselectSection") : t("selectSection")} ${getSectionName(section)}`}
-                      />
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 border-foreground",
-                          isSelected ? "bg-cyan-400 text-slate-950" : "bg-card"
-                        )}
-                      >
-                        {isSelected && <Check className="h-3.5 w-3.5" />}
-                      </span>
-                      <span className="text-sm font-medium truncate">{getSectionName(section)}</span>
-                    </div>
-                    {hasConfigs && isSelected && (
-                      // Fronteira de propagacao, nao um controle: impede que cliques nos filhos
-                      // subam ate a linha. Nao ha acao propria para expor ao teclado.
-                      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-                      <div onClick={(e) => e.stopPropagation()} className="flex-shrink-0">
-                        <SectionConfigDialog
-                          plugin={plugin.name}
-                          section={section}
-                          sectionConfig={sectionConfig}
-                          onConfigChange={(config) => handleSectionConfigChange(section.id, config)}
-                        />
-                      </div>
+                  {/* O controle acessivel desta linha e o input sr-only aninhado, que ja recebe
+                      foco e responde a teclado; este onClick apenas estende a area de clique do
+                      mouse para a linha inteira. Duplicar o handler no div criaria um segundo
+                      ponto de tabulacao para a mesma acao. */}
+                  {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+                  <div
+                    onClick={() => handleSectionToggle(section.id)}
+                    className={cn(
+                      "group flex flex-1 cursor-pointer flex-col gap-2.5 rounded-xl border-2 p-3 transition-all",
+                      // O controle acessivel e o checkbox sr-only aninhado. Sem isto, quem
+                      // navega por teclado foca um input invisivel e nada muda na tela.
+                      "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
+                      isSelected
+                        ? "border-foreground bg-card text-foreground shadow-[4px_4px_0_0_hsl(var(--primary))]"
+                        : "border-foreground/20 bg-card text-muted-foreground hover:border-foreground/60"
                     )}
-                  </div>
-                  {getSectionDescription(section) && (
-                    <p className="text-xs text-muted-foreground line-clamp-2">{getSectionDescription(section)}</p>
-                  )}
-                  {previewImage && (
-                    <button
-                      type="button"
-                      className="max-h-72 w-full overflow-hidden rounded-lg border-2 border-foreground/20 bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleSectionToggle(section.id)
-                      }}
-                    >
-                      {/* Real aspect, not a 16:9 box with object-contain: a 415x400 preview
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          checked={isSelected}
+                          onChange={() => handleSectionToggle(section.id)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${isSelected ? t("deselectSection") : t("selectSection")} ${getSectionName(section)}`}
+                        />
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 border-foreground",
+                            isSelected ? "bg-cyan-400 text-slate-950" : "bg-card"
+                          )}
+                        >
+                          {isSelected && <Check className="h-3.5 w-3.5" />}
+                        </span>
+                        <span className="text-sm font-medium truncate">{getSectionName(section)}</span>
+                      </div>
+                      {hasConfigs && isSelected && (
+                        // Fronteira de propagacao, nao um controle: impede que cliques nos filhos
+                        // subam ate a linha. Nao ha acao propria para expor ao teclado.
+                        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+                        <div onClick={(e) => e.stopPropagation()} className="flex-shrink-0">
+                          <SectionConfigDialog
+                            plugin={plugin.name}
+                            section={section}
+                            sectionConfig={sectionConfig}
+                            onConfigChange={(config) => handleSectionConfigChange(section.id, config)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    {getSectionDescription(section) && (
+                      <p className="text-xs text-muted-foreground line-clamp-2">{getSectionDescription(section)}</p>
+                    )}
+                    {previewImage && (
+                      <button
+                        type="button"
+                        className="max-h-72 w-full overflow-hidden rounded-lg border-2 border-foreground/20 bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleSectionToggle(section.id)
+                        }}
+                      >
+                        {/* Real aspect, not a 16:9 box with object-contain: a 415x400 preview
                           in that box came out at half the column's width. Taller ones stop at
                           max-h-72 and show their top. */}
-                      <img
-                        src={previewImage}
-                        alt={`${getSectionName(section)} ${t("preview")}`}
-                        width={previewSize?.[0]}
-                        height={previewSize?.[1]}
-                        className="block h-auto w-full pointer-events-none"
-                        draggable={false}
-                        onError={(e) => {
-                          const placeholderSvg = `data:image/svg+xml,${encodeURIComponent(`<svg width="600" height="300" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="300" fill="#f3f4f6"/><text x="300" y="150" text-anchor="middle" font-family="Arial" font-size="14" fill="#6b7280">${t("previewUnavailable")}</text></svg>`)}`
-                          e.currentTarget.src = placeholderSvg
-                        }}
-                      />
-                    </button>
-                  )}
+                        <img
+                          src={previewImage}
+                          alt={`${getSectionName(section)} ${t("preview")}`}
+                          width={previewSize?.[0]}
+                          height={previewSize?.[1]}
+                          className="block h-auto w-full pointer-events-none"
+                          draggable={false}
+                          onError={(e) => {
+                            const placeholderSvg = `data:image/svg+xml,${encodeURIComponent(`<svg width="600" height="300" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="300" fill="#f3f4f6"/><text x="300" y="150" text-anchor="middle" font-family="Arial" font-size="14" fill="#6b7280">${t("previewUnavailable")}</text></svg>`)}`
+                            e.currentTarget.src = placeholderSvg
+                          }}
+                        />
+                      </button>
+                    )}
+                  </div>
                 </div>
               )
             })}

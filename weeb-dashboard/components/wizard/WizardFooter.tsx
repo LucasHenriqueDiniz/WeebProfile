@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { AlertTriangle, Check } from "lucide-react"
 import { motion } from "framer-motion"
 import { useTranslations } from "@/i18n/use-translations"
+import { WizardNotice } from "./WizardNotice"
 
 export interface WizardFooterProps {
   onFinish: () => void
@@ -106,18 +107,14 @@ export function WizardFooter({
   return (
     <div>
       {hasMissingEssential && missingConfigs.length > 0 && (
-        <div className="mb-2 rounded-xl border-2 border-foreground bg-amber-300 px-3 py-2 text-slate-950">
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold">
-                {missingConfigs.length}{" "}
-                {missingConfigs.length === 1 ? t("missingConfigs.singular") : t("missingConfigs.plural")}
-              </p>
-              <p className="text-xs mt-0.5">{t("missingConfigs.fillRequired")}</p>
-            </div>
-          </div>
-        </div>
+        <WizardNotice
+          className="mb-2"
+          title={`${missingConfigs.length} ${
+            missingConfigs.length === 1 ? t("missingConfigs.singular") : t("missingConfigs.plural")
+          }`}
+        >
+          {t("missingConfigs.fillRequired")}
+        </WizardNotice>
       )}
       {button}
     </div>

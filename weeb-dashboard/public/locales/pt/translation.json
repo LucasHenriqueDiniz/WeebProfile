@@ -458,6 +458,7 @@
     "githubToken": "O GitHub recusou o token: ele é inválido, venceu ou foi revogado. Crie um token clássico novo e salve no plugin GitHub, no editor de um card de perfil.",
     "lastfmPro": "Desde 1º de dezembro de 2026, o Last.fm só responde a chaves de API cujo dono tem assinatura ativa do Last.fm Pro. Assine com a conta que criou esta chave ou use a chave de uma conta que tenha o Pro.",
     "missingFields": "Falta um campo ou uma chave obrigatória de um dos plugins. Abra Editar e preencha.",
+    "myanimelistFavorites": "O MyAnimeList bloqueia a página de favoritos para o nosso servidor, e não temos uma cópia guardada dos seus. Edite o card e desligue as seções de favoritos: sem elas, ele volta a atualizar.",
     "myanimelistRefused": "O MyAnimeList recusou o pedido, então não há dados novos. Você não precisa fazer nada: o card tenta de novo sozinho.",
     "steamPrivate": "Os detalhes dos jogos desta conta Steam são privados. Na Steam, abra Editar perfil > Configurações de privacidade e deixe \"Meu perfil\" e \"Detalhes dos jogos\" como Público."
   },
@@ -1199,6 +1200,16 @@
     "suspended": "Suspenso",
     "reasons": {
       "anilist": "Suspenso por enquanto: o AniList está recusando as chamadas do nosso servidor. Cards de AniList não geram até isso se resolver."
+    },
+    "notices": {
+      "myanimelistActivity": {
+        "title": "A última atividade não está atualizando",
+        "text": "Desde 7 de dezembro de 2026, o MyAnimeList bloqueia essa página para o nosso servidor. Quem já tem a seção no card continua com o que estava guardado. Quem liga agora pode ficar sem ela."
+      },
+      "myanimelistFavorites": {
+        "title": "Os favoritos não estão atualizando",
+        "text": "Desde 7 de dezembro de 2026, o MyAnimeList bloqueia a página de favoritos para o nosso servidor. Quem já tem favoritos no card continua com os últimos guardados. Quem liga agora pode ficar sem eles. As estatísticas seguem atualizando."
+      }
     }
   },
   "notFoundPage": {
