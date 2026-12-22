@@ -9,8 +9,9 @@ import { SectionHeading } from "./SectionHeading"
 type StyleId = "default" | "terminal"
 
 /**
- * One section in its two skins: the visitor flips the style and the same card (LastFM
- * top artists) changes with a crossfade, in a README frame like the hero's.
+ * One section in its two skins: the visitor flips the style and the same card (GitHub's
+ * isometric calendar) changes with a crossfade, in a README frame like the hero's. It is a
+ * card anyone can make for free: Last.fm, shown here before, needs a paid account.
  */
 export function StylesShowcase() {
   const t = useTranslations("landing.styles")
@@ -96,7 +97,7 @@ export function StylesShowcase() {
               {options.map((option) => (
                 <img
                   key={option.id}
-                  src={`/previews/lastfm/${option.id}/top_artists.svg`}
+                  src={`/previews/github/${option.id}/isocalendar.svg`}
                   alt=""
                   loading="lazy"
                   className={cn(

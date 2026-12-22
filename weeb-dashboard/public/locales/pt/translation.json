@@ -1004,7 +1004,7 @@
       },
       "descriptions": {
         "github": "Repositórios, atividade e calendário de contribuições.",
-        "lastfm": "Faixas recentes, top artistas, álbuns e músicas.",
+        "lastfm": "Faixas recentes, top artistas, álbuns e músicas. Precisa de uma conta Last.fm Pro, que é paga.",
         "myanimelist": "Estatísticas de anime e manga, favoritos e atividade.",
         "steam": "Jogos recentes, mais jogados e horas na biblioteca.",
         "codeforces": "Rating e estatísticas de programação competitiva.",
@@ -1195,7 +1195,7 @@
   },
   "templateDescriptions": {
     "24631805e9b581180f00b670638a0fe3": "Perfil de desenvolvedor com atividade, calendário e repositórios em destaque do GitHub.",
-    "eac59bb5481ce60dc57bf2090ef24c3b": "Combine estatísticas de anime do MyAnimeList com as faixas mais ouvidas no Last.fm.",
+    "eac59bb5481ce60dc57bf2090ef24c3b": "Combine estatísticas de anime do MyAnimeList com as faixas mais ouvidas no Last.fm (precisa de uma conta Last.fm Pro, que é paga).",
     "d7ed90cfffbbd466cec24ff05ba3abb9": "Estatísticas da Steam e desafios completados no Codewars."
   },
   "pluginStatus": {

@@ -29,7 +29,7 @@ const FALLBACK_TEMPLATES: Template[] = [
   {
     id: "fallback-anime",
     name: "Anime & Music",
-    description: "MyAnimeList statistics with your most played Last.fm artists.",
+    description: "MyAnimeList statistics with your most played Last.fm artists (needs a paid Last.fm Pro account).",
     preview: "/previews/myanimelist/default/statistics.svg",
     platforms: ["MyAnimeList", "LastFM"],
     style: "default",
@@ -40,13 +40,13 @@ const FALLBACK_TEMPLATES: Template[] = [
   {
     id: "fallback-terminal",
     name: "Terminal Feed",
-    description: "Recent tracks and code activity, terminal style.",
-    preview: "/previews/lastfm/terminal/recent_tracks.svg",
-    platforms: ["LastFM", "GitHub"],
+    description: "Contribution calendar and katas, terminal style.",
+    preview: "/previews/github/terminal/isocalendar.svg",
+    platforms: ["GitHub", "Codewars"],
     style: "terminal",
     theme: "default",
     size: "half",
-    pluginsOrder: "lastfm,github",
+    pluginsOrder: "github,codewars",
   },
 ]
 

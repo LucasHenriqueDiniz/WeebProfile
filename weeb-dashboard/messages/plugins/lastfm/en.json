@@ -1,5 +1,5 @@
 {
-  "description": "Show your LastFM music statistics",
+  "description": "Show your LastFM music statistics. Needs a paid Last.fm Pro account",
   "displayName": "LastFM",
   "essentialConfig": {
     "apiKey": {
