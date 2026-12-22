@@ -83,9 +83,11 @@ export async function fetchCodewarsData(config: CodewarsConfig, dev = false): Pr
       throw new ApiError("Invalid response from Codewars API", 500, "Codewars")
     }
 
-    // Buscar kata completados (limitado para performance)
+    // Buscar kata completados (limitado para performance). Only for the section that draws
+    // them, which has nothing without them: a failure there fails the card, and never a card
+    // that does not show the kata.
     let completedKata: CodewarsKata[] = []
-    try {
+    if (config.sections?.includes("completed_kata")) {
       const kataUrl = `${CODEWARS_API_BASE}/users/${encodeURIComponent(username)}/code-challenges/completed`
       const kataResponse = await fetchJson<CodewarsCompletedKataResponse>(kataUrl)
 
@@ -108,9 +110,6 @@ export async function fetchCodewarsData(config: CodewarsConfig, dev = false): Pr
           }
         })
       }
-    } catch (error) {
-      // Se falhar ao buscar kata, continua com lista vazia
-      console.warn("[Codewars] Failed to fetch completed kata:", error)
     }
 
     // Processar rank
