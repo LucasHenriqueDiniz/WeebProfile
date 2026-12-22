@@ -7,6 +7,8 @@
  * the language of whoever will read them. The ones listed here are translated on screen.
  */
 
+import { SECTION_NOTICES } from "./suspended"
+
 export interface GenerationErrorLine {
   /** Null when the failure was not a plugin's (a timeout, the database). */
   plugin: string | null
@@ -17,20 +19,29 @@ export interface GenerationErrorLine {
  * Recognized by a phrase the message always has. `key` lives in `generationErrors.*`.
  * `needsEdit`: trying again gives the same answer until the card itself changes.
  */
-const TRANSLATED: Array<{ plugins: string[] | null; phrase: RegExp; key: string; needsEdit?: true }> = [
+interface KnownError {
+  plugins: string[] | null
+  phrase: RegExp
+  key: string
+  needsEdit?: true
+}
+
+const BLOCKED_FAVORITES: KnownError = {
+  plugins: ["myanimelist"],
+  phrase: /\/favorites HTTP \d+ UPSTREAM_SUSPICIOUS/,
+  key: "myanimelistFavorites",
+  needsEdit: true,
+}
+
+const TRANSLATED: KnownError[] = [
   { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro" },
   { plugins: ["github", "github_repo"], phrase: /401 Bad credentials/, key: "githubToken" },
-  // Before the general refusal: only the favorites have no other source (lib/plugins/suspended.ts).
-  {
-    plugins: ["myanimelist"],
-    phrase: /\/favorites HTTP \d+ UPSTREAM_SUSPICIOUS/,
-    key: "myanimelistFavorites",
-    needsEdit: true,
-  },
+  // Before the general refusal, and only while MyAnimeList blocks them for good.
+  ...(SECTION_NOTICES.myanimelist ? [BLOCKED_FAVORITES] : []),
   { plugins: ["myanimelist"], phrase: /refreshFailed|UPSTREAM_SUSPICIOUS/, key: "myanimelistRefused" },
   { plugins: ["steam"], phrase: /game details of this Steam account are private/, key: "steamPrivate" },
   { plugins: null, phrase: /^The card came out empty/, key: "emptyCard" },
-  { plugins: null, phrase: /^Missing required (secrets|config)/i, key: "missingFields", needsEdit: true },
+  { plugins: null, phrase: /^Missing required (secrets|config)/i, key: "missingFields" },
 ]
 
 const PLUGIN_ERRORS = /Plugin error\(s\): (\{.*\})/s

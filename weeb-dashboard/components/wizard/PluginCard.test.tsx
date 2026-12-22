@@ -33,16 +33,17 @@ function draw(plugin: string) {
 
 beforeAll(setUpEnglish)
 
-describe("the notice about the MyAnimeList favorites", () => {
-  it("is above the first favorites section, once, with the plugin off or on", () => {
+describe("the notices about what MyAnimeList blocks", () => {
+  it("are above Last Activity and the favorites, once each, before anything is turned on", () => {
     const text = draw("myanimelist")
     expect(text.split("Favorites are not updating")).toHaveLength(2)
     expect(text).toContain("Since December 7, 2026")
+    expect(text).toMatch(/Last activity is not updating.*Last Activity/)
     expect(text.indexOf("Manga Bar")).toBeLessThan(text.indexOf("Favorites are not updating"))
     expect(text.indexOf("Favorites are not updating")).toBeLessThan(text.indexOf("Anime Favorites"))
   })
 
   it("stays out of the other plugins", () => {
-    expect(draw("anilist")).not.toContain("Favorites are not updating")
+    expect(draw("anilist")).not.toContain("not updating")
   })
 })

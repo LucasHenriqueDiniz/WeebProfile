@@ -1201,10 +1201,14 @@
     "reasons": {
       "anilist": "Suspendido por ahora: AniList está rechazando las llamadas de nuestro servidor. Las tarjetas de AniList no se generan hasta que se resuelva."
     },
-    "blocked": {
-      "myanimelist": {
+    "notices": {
+      "myanimelistActivity": {
+        "title": "La última actividad no se actualiza",
+        "text": "Desde el 7 de diciembre de 2026, MyAnimeList bloquea esta página para nuestro servidor. Las tarjetas que ya la muestran siguen con lo que estaba guardado. Si la activas ahora, puede que no aparezca."
+      },
+      "myanimelistFavorites": {
         "title": "Los favoritos no se actualizan",
-        "text": "Desde el 7 de diciembre de 2026, MyAnimeList bloquea la página de favoritos para nuestro servidor. Las tarjetas que ya muestran favoritos siguen con los últimos guardados. Si los activas ahora, puede que no aparezcan. La sección Última Actividad tiene el mismo problema. Las estadísticas siguen actualizándose."
+        "text": "Desde el 7 de diciembre de 2026, MyAnimeList bloquea la página de favoritos para nuestro servidor. Las tarjetas que ya muestran favoritos siguen con los últimos guardados. Si los activas ahora, puede que no aparezcan. Las estadísticas siguen actualizándose."
       }
     }
   },

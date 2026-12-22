@@ -99,6 +99,13 @@ describe("a card with favorites", () => {
     fakeJikanEdge({ favorites: answer(null, OLD_COPY) })
     await expect(fetchCard(["anime_favorites"])).rejects.toThrow("no favorites")
   })
+
+  it("reports the favorites when the statistics failed first, since only they need the card edited", async () => {
+    fakeJikanEdge({ statistics: answer(STATISTICS, OLD_COPY), favorites: botChallenge })
+    await expect(fetchCard(["statistics", "anime_favorites"])).rejects.toThrow(
+      "/favorites HTTP 502 UPSTREAM_SUSPICIOUS"
+    )
+  })
 })
 
 describe("last_activity", () => {

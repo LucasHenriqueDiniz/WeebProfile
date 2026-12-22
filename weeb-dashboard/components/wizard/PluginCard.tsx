@@ -20,7 +20,7 @@ import { SecretInput } from "./SecretInput"
 import { WizardNotice } from "./WizardNotice"
 import type { PluginConfig } from "@/stores/wizard-store"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
-import { BLOCKED_SECTIONS } from "@/lib/plugins/suspended"
+import { SECTION_NOTICES } from "@/lib/plugins/suspended"
 import { useTranslations } from "@/i18n/use-translations"
 
 interface PluginCardProps {
@@ -73,7 +73,7 @@ export const PluginCard = React.memo(
     const { tWithFallback } = usePluginI18n()
     const t = useTranslations("wizard.plugins")
     const tSecrets = useTranslations("wizard.secrets")
-    const tBlocked = useTranslations("pluginStatus.blocked")
+    const tNotice = useTranslations("pluginStatus.notices")
 
     const getSectionName = useCallback(
       (section: any) => {
@@ -139,8 +139,6 @@ export const PluginCard = React.memo(
     }, [])
 
     const activeSectionCount = state.sections?.length || 0
-    // Where the notice about sections without a source goes: above the first of them.
-    const firstBlocked = metadata?.sections.find((section) => BLOCKED_SECTIONS[plugin.name]?.includes(section.id))?.id
     const pluginMissingConfigs = missingConfigs.filter((m) => m.plugin === plugin.name)
 
     const handleTogglePlugin = useCallback(() => {
@@ -537,6 +535,7 @@ export const PluginCard = React.memo(
             {metadata.sections.map((section) => {
               const isSelected = section && (state.sections?.includes(section.id) || false)
               const hasConfigs = section.configOptions && section.configOptions.length > 0
+              const notice = SECTION_NOTICES[plugin.name]?.[section.id]
               const sectionConfig = state.sectionConfigs?.[section.id] || {}
               const previewImage = getSectionPreview(plugin.name, section.id, style as "default" | "terminal")
               const previewSize =
@@ -544,11 +543,9 @@ export const PluginCard = React.memo(
                 SECTION_PREVIEWS[plugin.name]?.[section.id]?.default
 
               return (
-                <React.Fragment key={section.id}>
-                  {section.id === firstBlocked && (
-                    <WizardNotice title={tBlocked(`${plugin.name}.title`)} className="col-span-full">
-                      {tBlocked(`${plugin.name}.text`)}
-                    </WizardNotice>
+                <div key={section.id} className="flex flex-col gap-3">
+                  {notice && (
+                    <WizardNotice title={tNotice(`${notice}.title`)}>{tNotice(`${notice}.text`)}</WizardNotice>
                   )}
                   {/* O controle acessivel desta linha e o input sr-only aninhado, que ja recebe
                       foco e responde a teclado; este onClick apenas estende a area de clique do
@@ -558,7 +555,7 @@ export const PluginCard = React.memo(
                   <div
                     onClick={() => handleSectionToggle(section.id)}
                     className={cn(
-                      "group flex cursor-pointer flex-col gap-2.5 rounded-xl border-2 p-3 transition-all",
+                      "group flex flex-1 cursor-pointer flex-col gap-2.5 rounded-xl border-2 p-3 transition-all",
                       // O controle acessivel e o checkbox sr-only aninhado. Sem isto, quem
                       // navega por teclado foca um input invisivel e nada muda na tela.
                       "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
@@ -632,7 +629,7 @@ export const PluginCard = React.memo(
                       </button>
                     )}
                   </div>
-                </React.Fragment>
+                </div>
               )
             })}
           </div>
