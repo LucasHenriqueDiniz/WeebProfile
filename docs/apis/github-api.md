@@ -1163,7 +1163,10 @@ GET /users/LucasHenriqueDiniz/events/public?per_page=30&page=1
 | `MemberEvent`                   | colaborador adicionado                |
 | `CommitCommentEvent`            | comentário em commit                  |
 
-O conteúdo de `payload` varia conforme `type`.
+O conteúdo de `payload` varia conforme `type`. Conferido em 22/12/2026, ele traz pouco mais que os ids:
+
+- `PushEvent`: `before`, `head`, `push_id`, `ref` e `repository_id`. Sem `commits` nem `size`; as mensagens vêm de `GET /repos/{owner}/{repo}/compare/{before}...{head}`. Num push que criou a branch, `before` é só zeros.
+- `PullRequestEvent`: em `pull_request`, só `base`, `head`, `id`, `number` e `url`. Sem `title`, `merged` nem `html_url`. Pull request aceito vem com `action: "merged"`, não `closed`.
 
 ## Não é tempo real
 
