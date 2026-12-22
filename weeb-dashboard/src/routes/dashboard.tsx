@@ -21,6 +21,7 @@ import {
 import { BUTTON_PRIMARY, BUTTON_SECONDARY_SM, CHIP, SEGMENTED, STICKER, segment } from "@/components/landing/sticker"
 import { useAuth } from "@/hooks/useAuth"
 import { useToast } from "@/hooks/use-toast"
+import { useCutOffCheck } from "@/hooks/useCutOffCheck"
 import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
 import { ApiException, svgApi } from "@/lib/api"
 import type { Svg } from "@/lib/db/schema"
@@ -28,6 +29,7 @@ import { useSvgStore } from "@/stores/svg-store"
 import { generateMarkdown } from "@/lib/utils/markdown"
 import { publicSvgUrl } from "@/lib/utils/svg-url"
 import { embedAltFor } from "@/lib/utils/embed-prefs"
+import { asShown } from "@/lib/utils/stuck-generation"
 import { cn } from "@/lib/utils"
 import { ArrowUpDown, Loader2, Plus } from "lucide-react"
 import { Link, useRouter } from "@/i18n/navigation"
@@ -70,7 +72,10 @@ export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
-  const { svgs, svgsLoading, fetchSvgs, removeSvg, updateSvg } = useSvgStore()
+  const { svgs: savedSvgs, lastFetchTime, svgsLoading, fetchSvgs, removeSvg, updateSvg } = useSvgStore()
+  // The counts, the filters, the order and the cards all read the status from this list.
+  const svgs = useMemo(() => savedSvgs.map((svg) => asShown(svg, lastFetchTime)), [savedSvgs, lastFetchTime])
+  useCutOffCheck(user ? savedSvgs : [], lastFetchTime, () => fetchSvgs(true))
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [generatingId, setGeneratingId] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all")
@@ -145,7 +150,7 @@ export default function DashboardPage() {
   const handleForceGenerate = async (svg: Svg) => {
     try {
       setGeneratingId(svg.id)
-      // With the moment it starts: the card's page counts from it whether it was cut off.
+      // With the moment it starts, from which it counts as cut off.
       updateSvg(svg.id, { status: "generating", updatedAt: new Date().toISOString() })
       const result = await svgApi.generate(svg.id, true)
       toast({ title: t("toast.generationStarted"), description: t("toast.generationStartedDescription") })
@@ -163,7 +168,7 @@ export default function DashboardPage() {
       setTimeout(() => fetchSvgs(true), 5000)
     } catch (error) {
       // Without this the card stayed "generating", with the action off, until the list expired
-      updateSvg(svg.id, { status: svg.status })
+      updateSvg(svg.id, { status: svg.status, updatedAt: svg.updatedAt })
       fetchSvgs(true)
       toast({
         title: t("toast.errorGenerating"),

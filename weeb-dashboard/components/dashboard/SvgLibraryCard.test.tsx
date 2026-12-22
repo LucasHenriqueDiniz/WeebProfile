@@ -40,14 +40,6 @@ describe("SvgLibraryCard of a card that is not ready", () => {
     }
   )
 
-  it.each([
-    ["failed", "more than 30 minutes ago", 31],
-    ["generating", "less than 30 minutes ago", 29],
-  ])("says %s when the generation started %s", (label, _, minutes) => {
-    const updatedAt = new Date(Date.now() - minutes * 60 * 1000).toISOString()
-    expect(draw({ status: "generating", updatedAt })).toContain(`status.${label}`)
-  })
-
   it("shows the empty frame when there never was an image", () => {
     const html = draw({ status: "failed", storageUrl: null })
     expect(html).not.toContain("<img")
