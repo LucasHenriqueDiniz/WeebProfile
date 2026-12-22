@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Lock, Unlock, Loader2, CheckCircle2, HelpCircle, Save } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useLocale, useTranslations } from "@/i18n/use-translations"
 import React from "react"
 
 interface SecretInputProps {
@@ -48,6 +49,9 @@ export function SecretInput({
   placeholder,
   type = "password",
 }: SecretInputProps) {
+  const t = useTranslations("wizard.secrets")
+  const tPlugins = useTranslations("wizard.plugins")
+  const locale = useLocale()
   const isLocked = exists && !unlocked
   const [localValue, setLocalValue] = React.useState(realValue || "")
 
@@ -118,7 +122,7 @@ export function SecretInput({
             rel="noopener noreferrer"
             className="text-primary hover:text-primary/80 transition-colors"
             onClick={(e) => e.stopPropagation()}
-            aria-label={`Ajuda para ${label}`}
+            aria-label={t("help", { field: label })}
           >
             <HelpCircle className="w-3 h-3" />
           </a>
@@ -138,7 +142,7 @@ export function SecretInput({
               isLocked && "bg-muted/50 text-muted-foreground italic cursor-not-allowed",
               isMissing && "border-destructive focus-visible:ring-destructive"
             )}
-            placeholder={isLocked ? "Configurado" : placeholder || `Digite ${label.toLowerCase()}`}
+            placeholder={isLocked ? t("configured") : placeholder || tPlugins("fieldPlaceholder", { field: label })}
             value={displayValue} // Sempre usar displayValue
             disabled={isLocked || saving}
             onChange={(e) => !isLocked && handleChange(e.target.value)}
@@ -167,10 +171,10 @@ export function SecretInput({
             size="sm"
             onClick={onUnlock}
             className="h-8 text-xs"
-            aria-label={`Desbloquear ${label}`}
+            aria-label={t("unlock", { field: label })}
           >
             <Unlock className="h-3 w-3 mr-1" />
-            Editar
+            {t("edit")}
           </Button>
         ) : (
           // Sempre mostrar botão Salvar quando não está locked
@@ -182,15 +186,17 @@ export function SecretInput({
             onClick={handleSave}
             disabled={saving || (!hasChanges && exists)}
             className="h-8 text-xs"
-            aria-label={`Salvar ${label}`}
+            aria-label={t("saveField", { field: label })}
           >
             {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
-            Salvar
+            {t("save")}
           </Button>
         )}
       </div>
       {exists && updatedAt && (
-        <p className="text-xs text-muted-foreground">Atualizado em {new Date(updatedAt).toLocaleDateString()}</p>
+        <p className="text-xs text-muted-foreground">
+          {t("updatedOn", { date: new Date(updatedAt).toLocaleDateString(locale) })}
+        </p>
       )}
     </div>
   )

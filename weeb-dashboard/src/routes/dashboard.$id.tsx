@@ -24,6 +24,7 @@ import {
 import { motion } from "framer-motion"
 import { useToast } from "@/hooks/use-toast"
 import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
+import { generationErrorNeedsEdit } from "@/lib/plugins/generation-error"
 import { useRouter } from "@/i18n/navigation"
 import { svgApi, ApiException } from "@/lib/api"
 import { useSvgStore } from "@/stores/svg-store"
@@ -505,17 +506,25 @@ export default function SvgViewPage() {
                       <p className="whitespace-pre-line break-words text-xs">{errorText(svg.lastError)}</p>
                     </div>
                   )}
-                  <p className="mb-4 text-sm text-muted-foreground">{t("preview.errorTryAgain")}</p>
-                  <Button variant="outline" onClick={handleRetryGenerate} disabled={generating}>
-                    {generating ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("toast.generating")}
-                      </>
-                    ) : (
-                      t("preview.tryAgain")
-                    )}
-                  </Button>
+                  {svg.lastError && generationErrorNeedsEdit(svg.lastError) ? (
+                    <Button variant="outline" onClick={() => router.push(`/dashboard/${svgId}/edit`)}>
+                      {t("edit")}
+                    </Button>
+                  ) : (
+                    <>
+                      <p className="mb-4 text-sm text-muted-foreground">{t("preview.errorTryAgain")}</p>
+                      <Button variant="outline" onClick={handleRetryGenerate} disabled={generating}>
+                        {generating ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {t("toast.generating")}
+                          </>
+                        ) : (
+                          t("preview.tryAgain")
+                        )}
+                      </Button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center p-12 text-center md:min-h-[420px]">

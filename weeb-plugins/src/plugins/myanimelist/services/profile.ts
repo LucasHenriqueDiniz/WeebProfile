@@ -112,11 +112,15 @@ async function fetchEdgeStatistics(user: string): Promise<MalProfileResponse["st
 export async function fetchFullProfile(username: string, sections: string[]): Promise<MalProfileResponse> {
   const user = encodeURIComponent(username)
   const wanted = profileResourcesFor(sections)
-  const [favorites, statistics] = await Promise.all([
+  const [favorites, statistics] = await Promise.allSettled([
     wanted.favorites ? fetchEdgeFavorites(user) : NO_FAVORITES,
     wanted.statistics ? fetchEdgeStatistics(user) : { anime: mapStatistics({}), manga: mapStatistics({}) },
   ])
-  return { favorites, statistics }
+  // The favorites first: when both fail, theirs is the one that will not pass by itself, and
+  // the dashboard tells the person to turn them off.
+  if (favorites.status === "rejected") throw favorites.reason
+  if (statistics.status === "rejected") throw statistics.reason
+  return { favorites: favorites.value, statistics: statistics.value }
 }
 
 /** Reads a single, caller-selected page. The plugin never fans this out into catalog requests. */

@@ -6,11 +6,14 @@ import { SignUp, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
 import LoadingScreen from "@/components/loading/LoadingScreen"
 import { AuthDecoration } from "@/components/auth/AuthDecoration"
+import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
+import { useTranslations } from "@/i18n/use-translations"
 
 export default function SignupPage() {
   const router = useRouter()
-  const { user, loading: authLoading } = useAuth()
+  const t = useTranslations("auth")
+  const { user, loading: authLoading, authUnavailable } = useAuth()
   // Same as the login page: where to go once the account exists.
   const [returnTo] = useState(() => readReturnTo(window.location))
 
@@ -25,14 +28,17 @@ export default function SignupPage() {
   // Mesmo guard do login: sem a key do Clerk, falha explicita em vez de loading eterno.
   if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
     return (
-      <AuthDecoration title="Cadastro indisponível">
+      <AuthDecoration title={t("unavailable.signup")}>
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-          <p className="text-sm text-amber-300">
-            Autenticação não configurada neste ambiente (VITE_CLERK_PUBLISHABLE_KEY ausente no build).
-          </p>
+          <p className="text-sm text-amber-300">{t("unavailable.notConfigured")}</p>
         </div>
       </AuthDecoration>
     )
+  }
+
+  // Same as the login page: Clerk did not load, and its form never will.
+  if (authUnavailable) {
+    return <AuthUnavailable title={t("unavailable.signup")} />
   }
 
   if (authLoading) {
@@ -40,10 +46,7 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthDecoration
-      title="Crie sua conta"
-      subtitle="Monte cards com seus stats de código, anime e música em poucos minutos — grátis."
-    >
+    <AuthDecoration title={t("signup.title")} subtitle={t("signup.subtitle")}>
       {/* Mesmo esqueleto do login: sem ele o card fica com um vão de segundos e
           depois salta quando o formulário do Clerk monta. */}
       <ClerkLoading>
@@ -75,12 +78,12 @@ export default function SignupPage() {
 
       {/* Switch to Login */}
       <p className="text-[13px] text-center text-muted-foreground mt-6">
-        Já tem conta?{" "}
+        {t("signup.hasAccount")}{" "}
         <Link
           href={withReturnTo("/login", returnTo)}
           className="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors"
         >
-          Entrar
+          {t("signup.signIn")}
         </Link>
       </p>
     </AuthDecoration>

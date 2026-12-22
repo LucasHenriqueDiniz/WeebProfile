@@ -6,11 +6,14 @@ import { SignIn, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
 import LoadingScreen from "@/components/loading/LoadingScreen"
 import { AuthDecoration } from "@/components/auth/AuthDecoration"
+import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
+import { useTranslations } from "@/i18n/use-translations"
 
 export default function LoginPage() {
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [authError, setAuthError] = useState<{ code: string; description: string | null } | null>(null)
   const router = useRouter()
+  const t = useTranslations("auth")
   const { user, loading: authLoading, authUnavailable } = useAuth()
   // Where the visitor was headed, e.g. the wizard with the card they previewed on the
   // landing page. Validated as same-origin; null means the usual /dashboard.
@@ -29,7 +32,7 @@ export default function LoginPage() {
     const errorDescription = params.get("error_description")
 
     if (error) {
-      setErrorMessage(errorDescription || `Erro: ${error}`)
+      setAuthError({ code: error, description: errorDescription })
       window.history.replaceState({}, "", withReturnTo("/login", returnTo))
     }
   }, [returnTo])
@@ -38,11 +41,9 @@ export default function LoginPage() {
   // loading infinito — falha explícita em vez de spinner eterno.
   if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
     return (
-      <AuthDecoration title="Login indisponível">
+      <AuthDecoration title={t("unavailable.login")}>
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-          <p className="text-sm text-amber-300">
-            Autenticação não configurada neste ambiente (VITE_CLERK_PUBLISHABLE_KEY ausente no build).
-          </p>
+          <p className="text-sm text-amber-300">{t("unavailable.notConfigured")}</p>
         </div>
       </AuthDecoration>
     )
@@ -52,23 +53,7 @@ export default function LoginPage() {
   // abaixo giraria para sempre -- trocaria um spinner eterno por outro. O usuário
   // não consegue resolver, mas precisa saber que o problema não é a senha dele.
   if (authUnavailable) {
-    return (
-      <AuthDecoration title="Login indisponível">
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-          <p className="text-sm text-amber-300">
-            Não foi possível carregar o serviço de autenticação. Isso costuma ser bloqueio de rede ou de extensão do
-            navegador (bloqueador de anúncios, proteção de rastreamento).
-          </p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="mt-3 text-sm font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
-          >
-            Tentar de novo
-          </button>
-        </div>
-      </AuthDecoration>
-    )
+    return <AuthUnavailable title={t("unavailable.login")} />
   }
 
   // Mostrar loading enquanto verifica autenticação
@@ -77,13 +62,10 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthDecoration
-      title="Bem-vindo de volta"
-      subtitle="Entre para gerenciar seus cards e manter seu perfil do GitHub sempre atualizado."
-    >
-      {errorMessage && (
+    <AuthDecoration title={t("login.title")} subtitle={t("login.subtitle")}>
+      {authError && (
         <div className="mb-3 px-2.5 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10">
-          <p className="text-xs text-red-300">{errorMessage}</p>
+          <p className="text-xs text-red-300">{authError.description || t("error", { error: authError.code })}</p>
         </div>
       )}
 
@@ -120,12 +102,12 @@ export default function LoginPage() {
 
       {/* Switch to Signup */}
       <p className="text-[13px] text-center text-muted-foreground mt-6">
-        Não tem conta?{" "}
+        {t("login.noAccount")}{" "}
         <Link
           href={withReturnTo("/signup", returnTo)}
           className="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors"
         >
-          Criar conta
+          {t("login.create")}
         </Link>
       </p>
     </AuthDecoration>

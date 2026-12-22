@@ -7,17 +7,38 @@
  * the language of whoever will read them. The ones listed here are translated on screen.
  */
 
+import { SECTION_NOTICES } from "./suspended"
+
 export interface GenerationErrorLine {
   /** Null when the failure was not a plugin's (a timeout, the database). */
   plugin: string | null
   message: string
 }
 
-/** Recognized by a phrase the message always has. `key` lives in `generationErrors.*`. */
-const TRANSLATED: Array<{ plugins: string[] | null; phrase: RegExp; key: string }> = [
+/**
+ * Recognized by a phrase the message always has. `key` lives in `generationErrors.*`.
+ * `needsEdit`: trying again gives the same answer until the card itself changes.
+ */
+interface KnownError {
+  plugins: string[] | null
+  phrase: RegExp
+  key: string
+  needsEdit?: true
+}
+
+const BLOCKED_FAVORITES: KnownError = {
+  plugins: ["myanimelist"],
+  phrase: /\/favorites HTTP \d+ UPSTREAM_SUSPICIOUS/,
+  key: "myanimelistFavorites",
+  needsEdit: true,
+}
+
+const TRANSLATED: KnownError[] = [
   { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro" },
   { plugins: ["github", "github_repo"], phrase: /401 Bad credentials/, key: "githubToken" },
-  { plugins: ["github"], phrase: /only lists who starred a repository/, key: "githubStargazers" },
+  { plugins: ["github"], phrase: /only lists who starred a repository/, key: "githubStargazers", needsEdit: true },
+  // Before the general refusal, and only while MyAnimeList blocks them for good.
+  ...(SECTION_NOTICES.myanimelist ? [BLOCKED_FAVORITES] : []),
   { plugins: ["myanimelist"], phrase: /refreshFailed|UPSTREAM_SUSPICIOUS/, key: "myanimelistRefused" },
   { plugins: ["steam"], phrase: /game details of this Steam account are private/, key: "steamPrivate" },
   { plugins: null, phrase: /^The card came out empty/, key: "emptyCard" },
@@ -47,6 +68,16 @@ export function generationErrorLines(raw: string): GenerationErrorLine[] {
   return errors.map(([plugin, message]) => ({ plugin, message }))
 }
 
+const known = ({ plugin, message }: GenerationErrorLine) =>
+  TRANSLATED.find(
+    ({ plugins, phrase }) => (plugin ? plugins?.includes(plugin) : plugins === null) && phrase.test(message)
+  )
+
+/** Whether only an edit gets the card going again, so "try again" would be bad advice. */
+export function generationErrorNeedsEdit(raw: string): boolean {
+  return generationErrorLines(raw).some((line) => known(line)?.needsEdit)
+}
+
 /**
  * The same as text, in the reader's language where the message is known. Each line starts
  * with the plugin's name: "API request failed: Forbidden" does not say whose key to look at.
@@ -54,11 +85,10 @@ export function generationErrorLines(raw: string): GenerationErrorLine[] {
  */
 export function generationErrorText(raw: string, t: (key: string, options?: { defaultValue: string }) => string) {
   return generationErrorLines(raw)
-    .map(({ plugin, message }) => {
-      const known = TRANSLATED.find(
-        ({ plugins, phrase }) => (plugin ? plugins?.includes(plugin) : plugins === null) && phrase.test(message)
-      )
-      const text = known ? t(`generationErrors.${known.key}`) : message
+    .map((line) => {
+      const { plugin, message } = line
+      const key = known(line)?.key
+      const text = key ? t(`generationErrors.${key}`) : message
       return plugin ? `${t(`plugins.${plugin}.displayName`, { defaultValue: plugin })}: ${text}` : text
     })
     .join("\n")
