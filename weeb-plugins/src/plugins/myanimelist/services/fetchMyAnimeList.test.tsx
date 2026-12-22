@@ -102,15 +102,16 @@ describe("a card with favorites", () => {
 })
 
 describe("last_activity", () => {
-  it("fails alone instead of publishing an empty card", async () => {
-    fakeJikanEdge({ userupdates: botChallenge })
-    await expect(fetchCard(["last_activity"])).rejects.toThrow("UPSTREAM_SUSPICIOUS")
-  })
-
-  it("is left out when another section still has something to draw", async () => {
-    fakeJikanEdge({ statistics: answer(STATISTICS), userupdates: botChallenge })
-    const data = await fetchCard(["statistics", "last_activity"])
-    expect(data.lastActivityStatus).toBe("unavailable")
-    expect(data.statistics.anime.completed).toBe(273)
-  })
+  // Alone it leaves a card of height 0, which the dashboard refuses to publish
+  // (svg-generation-validation.ts); next to other plugins the card goes on without it.
+  it.each([[["last_activity"]], [["statistics", "last_activity"]]])(
+    "is left out when it fails: %j",
+    async (sections) => {
+      fakeJikanEdge({ statistics: answer(STATISTICS), userupdates: botChallenge })
+      const data = await fetchCard(sections)
+      expect(data.lastActivityStatus).toBe("unavailable")
+      const height = myanimelist().calculateHeight!(card(sections) as never, data as never, "half")
+      expect(height > 0).toBe(sections.includes("statistics"))
+    }
+  )
 })

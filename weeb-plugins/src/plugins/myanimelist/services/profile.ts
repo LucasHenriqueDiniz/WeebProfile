@@ -77,7 +77,7 @@ const STATISTICS_SECTIONS = ["statistics", "statistics_simple", "anime_bar", "ma
 const NO_FAVORITES: EdgeFavorites = { anime: [], manga: [], characters: [], people: [] }
 
 /** Which of the two profile resources the card's sections draw. */
-export function profileResourcesFor(sections: string[]): { favorites: boolean; statistics: boolean } {
+function profileResourcesFor(sections: string[]): { favorites: boolean; statistics: boolean } {
   return {
     favorites: sections.some((section) => FAVORITES_SECTIONS.includes(section)),
     statistics: sections.some((section) => STATISTICS_SECTIONS.includes(section)),

@@ -4,7 +4,7 @@
 
 import type { MalLastUpdates, MyAnimeListConfig, MyAnimeListData } from "../types"
 import { getMockMyAnimeListData } from "./mock-data"
-import { fetchFullProfile, profileResourcesFor } from "./profile"
+import { fetchFullProfile } from "./profile"
 import { fetchFavorites } from "./favorites"
 import { jikanEdgeGet, JikanEdgeError } from "./api-client"
 import { transformLastUpdates } from "./last-updates"
@@ -99,10 +99,6 @@ export async function fetchMyAnimeListData(
         )
         lastUpdates = await transformLastUpdates(updates as never, config)
       } catch (error) {
-        // Com outra seção no card, esta some e o resto continua. Sozinha, sobraria um card
-        // vazio por cima do último bom.
-        const resources = profileResourcesFor(sections)
-        if (!resources.favorites && !resources.statistics) throw error
         lastActivityStatus = "unavailable"
         if (!(error instanceof JikanEdgeError && error.status === 501 && error.code === "USER_UPDATES_UNSUPPORTED"))
           console.warn("[MyAnimeList] Recent updates unavailable", error)
