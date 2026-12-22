@@ -428,6 +428,9 @@
     "user": "Usuario",
     "expand": "Expandir"
   },
+  "generationErrors": {
+    "lastfmPro": "Desde el 1 de diciembre de 2026, Last.fm solo responde a claves de API cuyo dueño tiene una suscripción activa a Last.fm Pro. Suscríbete con la cuenta que creó esta clave o usa la clave de una cuenta que tenga Pro."
+  },
   "view": {
     "backToDashboard": "Volver al Dashboard",
     "completed": "Listo",

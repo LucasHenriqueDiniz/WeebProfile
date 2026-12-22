@@ -428,6 +428,9 @@
     "user": "User",
     "expand": "Expand"
   },
+  "generationErrors": {
+    "lastfmPro": "Last.fm only answers API keys whose owner has an active Last.fm Pro subscription, since December 1, 2026. Subscribe with the account that created this key, or use a key from an account that has Pro."
+  },
   "view": {
     "backToDashboard": "Back to Dashboard",
     "completed": "Ready",

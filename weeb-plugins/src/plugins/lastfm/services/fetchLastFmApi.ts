@@ -106,6 +106,53 @@ interface LastFmApiResponse<_T> {
   message?: string
 }
 
+/** Last.fm's code for a key whose owner does not pay for Pro. */
+const PRO_REQUIRED = 33
+
+/**
+ * Last.fm says why it refused only in the body (`{"error":33,"message":"Pro Required - ..."}`);
+ * the status line is a bare "403 Forbidden".
+ *
+ * Since 01/12/2026 it answers its reading methods only to keys whose owner has an active
+ * Pro subscription: https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030
+ * The dashboard recognizes the "Last.fm Pro" of this message to translate it
+ * (weeb-dashboard/lib/plugins/generation-error.ts).
+ */
+function lastFmError(code: number, message: string | undefined): Error {
+  if (code === PRO_REQUIRED) {
+    return new ApiError(
+      "Last.fm only answers API keys whose owner has an active Last.fm Pro subscription, since December 1, 2026. " +
+        "Subscribe with the account that created this key, or use a key from an account that has Pro.",
+      code,
+      "LastFM"
+    )
+  }
+  return new ApiError(`Last.fm refused the request: ${message || "no reason given"} (error ${code})`, code, "LastFM")
+}
+
+async function lastFmGet<T extends LastFmApiResponse<unknown>>(params: string): Promise<T> {
+  let response: T
+  try {
+    response = await fetchJson<T>(`${LASTFM_API_BASE}${params}`)
+  } catch (error) {
+    const refusal = error instanceof ApiError ? parseRefusal(error.responseBody) : null
+    if (refusal) throw lastFmError(refusal.error, refusal.message)
+    throw error
+  }
+  if (response.error) throw lastFmError(response.error, response.message)
+  return response
+}
+
+function parseRefusal(body: string | undefined): { error: number; message?: string } | null {
+  try {
+    const parsed = JSON.parse(body ?? "") as { error?: unknown; message?: unknown } | null
+    if (typeof parsed?.error !== "number") return null
+    return { error: parsed.error, message: typeof parsed.message === "string" ? parsed.message : undefined }
+  } catch {
+    return null
+  }
+}
+
 /**
  * Busca recent tracks do LastFM
  */
@@ -118,11 +165,7 @@ async function fetchRecentTracks(apiKey: string, username: string, limit = 50): 
     limit: Math.min(limit, 50), // Limite máximo para exibição: 50
   })
 
-  const response = await fetchJson<LastFmApiResponse<LastFmTrack[]>>(`${LASTFM_API_BASE}${params}`)
-
-  if (response.error) {
-    throw new ApiError(response.message || "Failed to fetch recent tracks", response.error, "LastFM")
-  }
+  const response = await lastFmGet<LastFmApiResponse<LastFmTrack[]>>(params)
 
   const tracks = response.recenttracks?.track || []
 
@@ -156,11 +199,7 @@ async function fetchTopArtists(
     limit: Math.min(limit, 50), // Limite máximo para exibição: 50
   })
 
-  const response = await fetchJson<LastFmApiResponse<LastFmArtist[]>>(`${LASTFM_API_BASE}${params}`)
-
-  if (response.error) {
-    throw new ApiError(response.message || "Failed to fetch top artists", response.error, "LastFM")
-  }
+  const response = await lastFmGet<LastFmApiResponse<LastFmArtist[]>>(params)
 
   const artists = response.topartists?.artist || []
 
@@ -208,11 +247,7 @@ async function fetchTopAlbums(
     limit: Math.min(limit, 50), // Limite máximo para exibição: 50
   })
 
-  const response = await fetchJson<LastFmApiResponse<LastFmAlbum[]>>(`${LASTFM_API_BASE}${params}`)
-
-  if (response.error) {
-    throw new ApiError(response.message || "Failed to fetch top albums", response.error, "LastFM")
-  }
+  const response = await lastFmGet<LastFmApiResponse<LastFmAlbum[]>>(params)
 
   const albums = response.topalbums?.album || []
 
@@ -246,11 +281,7 @@ async function fetchTopTracks(
     limit: Math.min(limit, 50), // Limite máximo para exibição: 50
   })
 
-  const response = await fetchJson<LastFmApiResponse<TopTrack[]>>(`${LASTFM_API_BASE}${params}`)
-
-  if (response.error) {
-    throw new ApiError(response.message || "Failed to fetch top tracks", response.error, "LastFM")
-  }
+  const response = await lastFmGet<LastFmApiResponse<TopTrack[]>>(params)
 
   const tracks = response.toptracks?.track || []
 
@@ -280,11 +311,7 @@ async function fetchUserInfo(
     format: "json",
   })
 
-  const response = await fetchJson<LastFmApiResponse<never>>(`${LASTFM_API_BASE}${params}`)
-
-  if (response.error) {
-    throw new ApiError(response.message || "Failed to fetch user info", response.error, "LastFM")
-  }
+  const response = await lastFmGet<LastFmApiResponse<never>>(params)
 
   const user = response.user
   if (!user) {
