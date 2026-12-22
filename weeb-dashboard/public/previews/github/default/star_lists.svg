@@ -2,11 +2,11 @@
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
-  --default-color-default: #9fa9b5;
+  --default-color-default: #717e8a;
   --default-color-success: #2da44e;
-  --default-color-muted: #6e7781;
-  --default-color-muted-light: #8c959f;
-  --default-color-raw: #9fa9b5;
+  --default-color-muted: rgba(110, 122, 134, 0.93);
+  --default-color-muted-light: rgba(110, 122, 134, 0.93);
+  --default-color-raw: #717e8a;
   --default-color-highlight: #ff7a00;
     }
   </style><style>@font-face {
@@ -599,6 +599,11 @@
   inset: 0px
 }
 
+#svg-main .inset-x-0 {
+  left: 0px;
+  right: 0px
+}
+
 #svg-main .inset-y-0 {
   top: 0px;
   bottom: 0px
@@ -670,6 +675,10 @@
 
 #svg-main .right-0 {
   right: 0px
+}
+
+#svg-main .top-0 {
+  top: 0px
 }
 
 #svg-main .top-\[-4px\] {
@@ -763,6 +772,10 @@
 
 #svg-main .ml-1 {
   margin-left: 0.25rem
+}
+
+#svg-main .ml-1\.5 {
+  margin-left: 0.375rem
 }
 
 #svg-main .ml-2 {
@@ -971,10 +984,6 @@
   height: 2.25rem
 }
 
-#svg-main .h-\[100px\] {
-  height: 100px
-}
-
 #svg-main .h-\[120px\] {
   height: 120px
 }
@@ -983,16 +992,40 @@
   height: 15px
 }
 
+#svg-main .h-\[18px\] {
+  height: 18px
+}
+
+#svg-main .h-\[36px\] {
+  height: 36px
+}
+
 #svg-main .h-\[3px\] {
   height: 3px
+}
+
+#svg-main .h-\[40px\] {
+  height: 40px
+}
+
+#svg-main .h-\[44px\] {
+  height: 44px
 }
 
 #svg-main .h-\[50px\] {
   height: 50px
 }
 
+#svg-main .h-\[60px\] {
+  height: 60px
+}
+
 #svg-main .h-\[75px\] {
   height: 75px
+}
+
+#svg-main .h-\[84px\] {
+  height: 84px
 }
 
 #svg-main .h-full {
@@ -1099,6 +1132,10 @@
   width: 2rem
 }
 
+#svg-main .w-9 {
+  width: 2.25rem
+}
+
 #svg-main .w-\[0\.60rem\] {
   width: 0.60rem
 }
@@ -1152,8 +1189,8 @@
   max-width: 320px
 }
 
-#svg-main .max-w-\[60\%\] {
-  max-width: 60%
+#svg-main .max-w-\[55\%\] {
+  max-width: 55%
 }
 
 #svg-main .max-w-full {
@@ -1202,6 +1239,10 @@
 
 #svg-main .resize {
   resize: both
+}
+
+#svg-main .list-none {
+  list-style-type: none
 }
 
 #svg-main .grid-flow-col {
@@ -1372,6 +1413,11 @@
   gap: 9px
 }
 
+#svg-main .gap-x-1 {
+  -moz-column-gap: 0.25rem;
+       column-gap: 0.25rem
+}
+
 #svg-main .gap-x-2 {
   -moz-column-gap: 0.5rem;
        column-gap: 0.5rem
@@ -1385,6 +1431,11 @@
 #svg-main .gap-x-4 {
   -moz-column-gap: 1rem;
        column-gap: 1rem
+}
+
+#svg-main .gap-x-6 {
+  -moz-column-gap: 1.5rem;
+       column-gap: 1.5rem
 }
 
 #svg-main .gap-y-1 {
@@ -1403,12 +1454,6 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.5rem * var(--tw-space-y-reverse))
-}
-
-#svg-main .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(0.625rem * var(--tw-space-y-reverse))
 }
 
 #svg-main .space-y-3 > :not([hidden]) ~ :not([hidden]) {
@@ -1602,10 +1647,6 @@
   background-color: rgb(0 0 0 / 0.2)
 }
 
-#svg-main .bg-black\/25 {
-  background-color: rgb(0 0 0 / 0.25)
-}
-
 #svg-main .bg-black\/40 {
   background-color: rgb(0 0 0 / 0.4)
 }
@@ -1617,6 +1658,10 @@
 #svg-main .bg-blue-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1))
+}
+
+#svg-main .bg-current {
+  background-color: currentColor
 }
 
 #svg-main .bg-gray-50 {
@@ -1679,6 +1724,10 @@
 
 #svg-main .p-1 {
   padding: 0.25rem
+}
+
+#svg-main .p-1\.5 {
+  padding: 0.375rem
 }
 
 #svg-main .p-2 {
@@ -2021,6 +2070,10 @@
   text-transform: uppercase
 }
 
+#svg-main .lowercase {
+  text-transform: lowercase
+}
+
 #svg-main .capitalize {
   text-transform: capitalize
 }
@@ -2032,6 +2085,14 @@
 #svg-main .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)
+}
+
+#svg-main .leading-4 {
+  line-height: 1rem
+}
+
+#svg-main .leading-5 {
+  line-height: 1.25rem
 }
 
 #svg-main .leading-\[1\.05\] {
@@ -2048,6 +2109,18 @@
 
 #svg-main .leading-\[1\.9\] {
   line-height: 1.9
+}
+
+#svg-main .leading-\[14px\] {
+  line-height: 14px
+}
+
+#svg-main .leading-\[18px\] {
+  line-height: 18px
+}
+
+#svg-main .leading-\[22px\] {
+  line-height: 22px
 }
 
 #svg-main .leading-none {
@@ -2448,6 +2521,10 @@
   height: 1.5rem
 }
 
+#svg-main.half .half\:h-\[56px\] {
+  height: 56px
+}
+
 #svg-main.half .half\:min-h-\[100px\] {
   min-height: 100px
 }
@@ -2520,10 +2597,6 @@
   gap: 0.75rem
 }
 
-#svg-main.half .half\:p-3 {
-  padding: 0.75rem
-}
-
 #svg-main.half .half\:px-3 {
   padding-left: 0.75rem;
   padding-right: 0.75rem
@@ -2552,12 +2625,8 @@
   font-size: 11px
 }
 
-#svg-main.half .half\:text-\[8px\] {
-  font-size: 8px
-}
-
-#svg-main.half .half\:text-\[9px\] {
-  font-size: 9px
+#svg-main.half .half\:text-\[13px\] {
+  font-size: 13px
 }
 
 #svg-main.half .half\:text-base {
@@ -2573,11 +2642,6 @@
 #svg-main.half .half\:text-sm {
   font-size: 0.875rem;
   line-height: 1.25rem
-}
-
-#svg-main.half .half\:text-xl {
-  font-size: 1.25rem;
-  line-height: 1.75rem
 }
 
 #svg-main.half .half\:text-xs {
@@ -2605,4 +2669,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="github-star-lists"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M80 368H16a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16v-64a16 16 0 0 0-16-16zm0-320H16A16 16 0 0 0 0 64v64a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16zm0 160H16a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16v-64a16 16 0 0 0-16-16zm416 176H176a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h320a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16zm0-320H176a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h320a16 16 0 0 0 16-16V80a16 16 0 0 0-16-16zm0 160H176a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h320a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Star Lists</h2></div></div><div class="flex flex-col gap-4"><div class="p-3 rounded-lg border border-default-border"><h4 class="font-semibold text-base text-default-text mb-2">Frontend Tools</h4><p class="text-sm text-default-muted mb-3 line-clamp-2">Useful frontend development tools and libraries</p><div class="flex flex-col gap-2"><a href="https://github.com/facebook/react" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">facebook/react</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->220.0K</span></a><a href="https://github.com/vercel/next.js" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">vercel/next.js</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->120.0K</span></a><a href="https://github.com/tailwindlabs/tailwindcss" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">tailwindlabs/tailwindcss</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->80.0K</span></a></div></div><div class="p-3 rounded-lg border border-default-border"><h4 class="font-semibold text-base text-default-text mb-2">Backend Frameworks</h4><p class="text-sm text-default-muted mb-3 line-clamp-2">Backend frameworks and libraries</p><div class="flex flex-col gap-2"><a href="https://github.com/nodejs/node" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">nodejs/node</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->110.0K</span></a><a href="https://github.com/expressjs/express" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">expressjs/express</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->65.0K</span></a></div></div></div></section></div></div></div></div></foreignObject></svg>
+</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(110, 122, 134, 0.93);--default-color-muted-light:rgba(110, 122, 134, 0.93);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D"><div><div><section id="github-star-lists"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M80 368H16a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16v-64a16 16 0 0 0-16-16zm0-320H16A16 16 0 0 0 0 64v64a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16zm0 160H16a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16v-64a16 16 0 0 0-16-16zm416 176H176a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h320a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16zm0-320H176a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h320a16 16 0 0 0 16-16V80a16 16 0 0 0-16-16zm0 160H176a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h320a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Star Lists</h2></div></div><div class="flex flex-col gap-4"><div class="p-3 rounded-lg border border-default-border"><h4 class="font-semibold text-base text-default-text mb-2">Frontend Tools</h4><p class="text-sm text-default-muted mb-3 line-clamp-2">Useful frontend development tools and libraries</p><div class="flex flex-col gap-2"><a href="https://github.com/facebook/react" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">facebook/react</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->220.0K</span></a><a href="https://github.com/vercel/next.js" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">vercel/next.js</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->120.0K</span></a><a href="https://github.com/tailwindlabs/tailwindcss" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">tailwindlabs/tailwindcss</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->80.0K</span></a></div></div><div class="p-3 rounded-lg border border-default-border"><h4 class="font-semibold text-base text-default-text mb-2">Backend Frameworks</h4><p class="text-sm text-default-muted mb-3 line-clamp-2">Backend frameworks and libraries</p><div class="flex flex-col gap-2"><a href="https://github.com/nodejs/node" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">nodejs/node</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->110.0K</span></a><a href="https://github.com/expressjs/express" target="_top" rel="noopener noreferrer" class="text-sm text-default-link flex items-center gap-2"><span class="truncate">expressjs/express</span><span class="text-default-muted flex-shrink-0">⭐ <!-- -->65.0K</span></a></div></div></div></section></div></div></div></div></foreignObject></svg>

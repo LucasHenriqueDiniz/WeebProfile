@@ -2,11 +2,11 @@
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
-  --default-color-default: #9fa9b5;
+  --default-color-default: #717e8a;
   --default-color-success: #2da44e;
-  --default-color-muted: #6e7781;
-  --default-color-muted-light: #8c959f;
-  --default-color-raw: #9fa9b5;
+  --default-color-muted: rgba(110, 122, 134, 0.93);
+  --default-color-muted-light: rgba(110, 122, 134, 0.93);
+  --default-color-raw: #717e8a;
   --default-color-highlight: #ff7a00;
     }
   </style><style>@font-face {
@@ -599,6 +599,11 @@
   inset: 0px
 }
 
+#svg-main .inset-x-0 {
+  left: 0px;
+  right: 0px
+}
+
 #svg-main .inset-y-0 {
   top: 0px;
   bottom: 0px
@@ -670,6 +675,10 @@
 
 #svg-main .right-0 {
   right: 0px
+}
+
+#svg-main .top-0 {
+  top: 0px
 }
 
 #svg-main .top-\[-4px\] {
@@ -763,6 +772,10 @@
 
 #svg-main .ml-1 {
   margin-left: 0.25rem
+}
+
+#svg-main .ml-1\.5 {
+  margin-left: 0.375rem
 }
 
 #svg-main .ml-2 {
@@ -1011,6 +1024,10 @@
   height: 75px
 }
 
+#svg-main .h-\[84px\] {
+  height: 84px
+}
+
 #svg-main .h-full {
   height: 100%
 }
@@ -1224,6 +1241,10 @@
   resize: both
 }
 
+#svg-main .list-none {
+  list-style-type: none
+}
+
 #svg-main .grid-flow-col {
   grid-auto-flow: column
 }
@@ -1410,6 +1431,11 @@
 #svg-main .gap-x-4 {
   -moz-column-gap: 1rem;
        column-gap: 1rem
+}
+
+#svg-main .gap-x-6 {
+  -moz-column-gap: 1.5rem;
+       column-gap: 1.5rem
 }
 
 #svg-main .gap-y-1 {
@@ -1632,6 +1658,10 @@
 #svg-main .bg-blue-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1))
+}
+
+#svg-main .bg-current {
+  background-color: currentColor
 }
 
 #svg-main .bg-gray-50 {
@@ -2081,8 +2111,16 @@
   line-height: 1.9
 }
 
+#svg-main .leading-\[14px\] {
+  line-height: 14px
+}
+
 #svg-main .leading-\[18px\] {
   line-height: 18px
+}
+
+#svg-main .leading-\[22px\] {
+  line-height: 22px
 }
 
 #svg-main .leading-none {
@@ -2631,4 +2669,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="wakatime-plugin"><section id="wakatime-languages"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Languages</h2><h3 class="text-sm text-default-muted flex items-end">last 7 days</h3></div></div><div class="flex flex-col gap-1"><div class="flex h-2.5 w-full rounded overflow-hidden"><span style="width:44.072164948453604%;background-color:#2b7489"></span><span style="width:19.587628865979383%;background-color:#3572A5"></span><span style="width:11.082474226804123%;background-color:#dea584"></span><span style="width:8.24742268041237%;background-color:#083fa1"></span><span style="width:5.412371134020619%;background-color:#cb171e"></span><span style="width:4.123711340206185%;background-color:#292929"></span><span style="width:3.0927835051546393%;background-color:#89e051"></span><span style="width:2.0618556701030926%;background-color:#563d7c"></span><span style="width:2.3195876288659796%;background-color:var(--default-color-muted, #9ca3af)"></span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#2b7489" class="mr-2 flex-shrink-0" style="color:#2b7489" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">TypeScript</span></span><span class="text-base text-default flex items-center justify-end">44.07%</span><span class="text-base text-default flex items-center justify-end">17h 6m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#3572A5" class="mr-2 flex-shrink-0" style="color:#3572A5" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Python</span></span><span class="text-base text-default flex items-center justify-end">19.59%</span><span class="text-base text-default flex items-center justify-end">7h 36m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#dea584" class="mr-2 flex-shrink-0" style="color:#dea584" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Rust</span></span><span class="text-base text-default flex items-center justify-end">11.08%</span><span class="text-base text-default flex items-center justify-end">4h 18m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#083fa1" class="mr-2 flex-shrink-0" style="color:#083fa1" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Markdown</span></span><span class="text-base text-default flex items-center justify-end">8.25%</span><span class="text-base text-default flex items-center justify-end">3h 12m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#cb171e" class="mr-2 flex-shrink-0" style="color:#cb171e" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">YAML</span></span><span class="text-base text-default flex items-center justify-end">5.41%</span><span class="text-base text-default flex items-center justify-end">2h 6m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#292929" class="mr-2 flex-shrink-0" style="color:#292929" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">JSON</span></span><span class="text-base text-default flex items-center justify-end">4.12%</span><span class="text-base text-default flex items-center justify-end">1h 36m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#89e051" class="mr-2 flex-shrink-0" style="color:#89e051" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Bash</span></span><span class="text-base text-default flex items-center justify-end">3.09%</span><span class="text-base text-default flex items-center justify-end">1h 12m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#563d7c" class="mr-2 flex-shrink-0" style="color:#563d7c" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">CSS</span></span><span class="text-base text-default flex items-center justify-end">2.06%</span><span class="text-base text-default flex items-center justify-end">48m</span></div></div></section></section></div></div></div></div></foreignObject></svg>
+</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(110, 122, 134, 0.93);--default-color-muted-light:rgba(110, 122, 134, 0.93);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D"><div><div><section id="wakatime-plugin"><section id="wakatime-languages"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Languages</h2><h3 class="text-sm text-default-muted flex items-end">last 7 days</h3></div></div><div class="flex flex-col gap-1"><div class="flex h-2.5 w-full rounded overflow-hidden"><span style="width:44.072164948453604%;background-color:#2b7489"></span><span style="width:19.587628865979383%;background-color:#3572A5"></span><span style="width:11.082474226804123%;background-color:#dea584"></span><span style="width:8.24742268041237%;background-color:#083fa1"></span><span style="width:5.412371134020619%;background-color:#cb171e"></span><span style="width:4.123711340206185%;background-color:#292929"></span><span style="width:3.0927835051546393%;background-color:#89e051"></span><span style="width:2.0618556701030926%;background-color:#563d7c"></span><span style="width:2.3195876288659796%;background-color:var(--default-color-muted, #9ca3af)"></span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#2b7489" class="mr-2 flex-shrink-0" style="color:#2b7489" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">TypeScript</span></span><span class="text-base text-default flex items-center justify-end">44.07%</span><span class="text-base text-default flex items-center justify-end">17h 6m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#3572A5" class="mr-2 flex-shrink-0" style="color:#3572A5" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Python</span></span><span class="text-base text-default flex items-center justify-end">19.59%</span><span class="text-base text-default flex items-center justify-end">7h 36m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#dea584" class="mr-2 flex-shrink-0" style="color:#dea584" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Rust</span></span><span class="text-base text-default flex items-center justify-end">11.08%</span><span class="text-base text-default flex items-center justify-end">4h 18m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#083fa1" class="mr-2 flex-shrink-0" style="color:#083fa1" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Markdown</span></span><span class="text-base text-default flex items-center justify-end">8.25%</span><span class="text-base text-default flex items-center justify-end">3h 12m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#cb171e" class="mr-2 flex-shrink-0" style="color:#cb171e" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">YAML</span></span><span class="text-base text-default flex items-center justify-end">5.41%</span><span class="text-base text-default flex items-center justify-end">2h 6m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#292929" class="mr-2 flex-shrink-0" style="color:#292929" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">JSON</span></span><span class="text-base text-default flex items-center justify-end">4.12%</span><span class="text-base text-default flex items-center justify-end">1h 36m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#89e051" class="mr-2 flex-shrink-0" style="color:#89e051" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">Bash</span></span><span class="text-base text-default flex items-center justify-end">3.09%</span><span class="text-base text-default flex items-center justify-end">1h 12m</span></div><div class="grid grid-cols-3 items-center"><span class="text-base text-default flex items-center min-w-0"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" color="#563d7c" class="mr-2 flex-shrink-0" style="color:#563d7c" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path></svg><span class="truncate">CSS</span></span><span class="text-base text-default flex items-center justify-end">2.06%</span><span class="text-base text-default flex items-center justify-end">48m</span></div></div></section></section></div></div></div></div></foreignObject></svg>

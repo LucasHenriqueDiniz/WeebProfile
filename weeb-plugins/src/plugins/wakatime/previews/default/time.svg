@@ -2,11 +2,11 @@
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
-  --default-color-default: #9fa9b5;
+  --default-color-default: #717e8a;
   --default-color-success: #2da44e;
-  --default-color-muted: #6e7781;
-  --default-color-muted-light: #8c959f;
-  --default-color-raw: #9fa9b5;
+  --default-color-muted: rgba(110, 122, 134, 0.93);
+  --default-color-muted-light: rgba(110, 122, 134, 0.93);
+  --default-color-raw: #717e8a;
   --default-color-highlight: #ff7a00;
     }
   </style><style>@font-face {
@@ -599,6 +599,11 @@
   inset: 0px
 }
 
+#svg-main .inset-x-0 {
+  left: 0px;
+  right: 0px
+}
+
 #svg-main .inset-y-0 {
   top: 0px;
   bottom: 0px
@@ -670,6 +675,10 @@
 
 #svg-main .right-0 {
   right: 0px
+}
+
+#svg-main .top-0 {
+  top: 0px
 }
 
 #svg-main .top-\[-4px\] {
@@ -763,6 +772,10 @@
 
 #svg-main .ml-1 {
   margin-left: 0.25rem
+}
+
+#svg-main .ml-1\.5 {
+  margin-left: 0.375rem
 }
 
 #svg-main .ml-2 {
@@ -1011,6 +1024,10 @@
   height: 75px
 }
 
+#svg-main .h-\[84px\] {
+  height: 84px
+}
+
 #svg-main .h-full {
   height: 100%
 }
@@ -1224,6 +1241,10 @@
   resize: both
 }
 
+#svg-main .list-none {
+  list-style-type: none
+}
+
 #svg-main .grid-flow-col {
   grid-auto-flow: column
 }
@@ -1410,6 +1431,11 @@
 #svg-main .gap-x-4 {
   -moz-column-gap: 1rem;
        column-gap: 1rem
+}
+
+#svg-main .gap-x-6 {
+  -moz-column-gap: 1.5rem;
+       column-gap: 1.5rem
 }
 
 #svg-main .gap-y-1 {
@@ -1632,6 +1658,10 @@
 #svg-main .bg-blue-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1))
+}
+
+#svg-main .bg-current {
+  background-color: currentColor
 }
 
 #svg-main .bg-gray-50 {
@@ -2081,8 +2111,16 @@
   line-height: 1.9
 }
 
+#svg-main .leading-\[14px\] {
+  line-height: 14px
+}
+
 #svg-main .leading-\[18px\] {
   line-height: 18px
+}
+
+#svg-main .leading-\[22px\] {
+  line-height: 22px
 }
 
 #svg-main .leading-none {
@@ -2631,4 +2669,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="wakatime-plugin"><section id="wakatime-time"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-110.5 0-200-89.5-200-200S145.5 56 256 56s200 89.5 200 200-89.5 200-200 200zm61.8-104.4l-84.9-61.7c-3.1-2.3-4.9-5.9-4.9-9.7V116c0-6.6 5.4-12 12-12h32c6.6 0 12 5.4 12 12v141.7l66.8 48.6c5.4 3.9 6.5 11.4 2.6 16.8L334.6 349c-3.9 5.3-11.4 6.5-16.8 2.6z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Coding Time</h2><h3 class="text-sm text-default-muted flex items-end">last 7 days</h3></div></div><div class="grid gap-2 grid-cols-3"><div class="flex flex-col min-w-0"><span class="text-xl half:text-lg font-semibold text-default-highlight tabular-nums truncate" style="line-height:28px">38h 24m</span><span class="text-sm text-default-muted truncate" style="line-height:20px">Total</span></div><div class="flex flex-col min-w-0"><span class="text-xl half:text-lg font-semibold text-default-highlight tabular-nums truncate" style="line-height:28px">5h 30m</span><span class="text-sm text-default-muted truncate" style="line-height:20px">Daily average</span></div><div class="flex flex-col min-w-0"><span class="text-xl half:text-lg font-semibold text-default-highlight tabular-nums truncate" style="line-height:28px">9h 12m</span><span class="text-sm text-default-muted truncate" style="line-height:20px">Best day (Nov 16)</span></div></div></section></section></div></div></div></div></foreignObject></svg>
+</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(110, 122, 134, 0.93);--default-color-muted-light:rgba(110, 122, 134, 0.93);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D"><div><div><section id="wakatime-plugin"><section id="wakatime-time"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-110.5 0-200-89.5-200-200S145.5 56 256 56s200 89.5 200 200-89.5 200-200 200zm61.8-104.4l-84.9-61.7c-3.1-2.3-4.9-5.9-4.9-9.7V116c0-6.6 5.4-12 12-12h32c6.6 0 12 5.4 12 12v141.7l66.8 48.6c5.4 3.9 6.5 11.4 2.6 16.8L334.6 349c-3.9 5.3-11.4 6.5-16.8 2.6z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Coding Time</h2><h3 class="text-sm text-default-muted flex items-end">last 7 days</h3></div></div><div class="grid gap-2 grid-cols-3"><div class="flex flex-col min-w-0"><span class="text-xl half:text-lg font-semibold text-default-highlight tabular-nums truncate" style="line-height:28px">38h 24m</span><span class="text-sm text-default-muted truncate" style="line-height:20px">Total</span></div><div class="flex flex-col min-w-0"><span class="text-xl half:text-lg font-semibold text-default-highlight tabular-nums truncate" style="line-height:28px">5h 30m</span><span class="text-sm text-default-muted truncate" style="line-height:20px">Daily average</span></div><div class="flex flex-col min-w-0"><span class="text-xl half:text-lg font-semibold text-default-highlight tabular-nums truncate" style="line-height:28px">9h 12m</span><span class="text-sm text-default-muted truncate" style="line-height:20px">Best day (Nov 16)</span></div></div></section></section></div></div></div></div></foreignObject></svg>

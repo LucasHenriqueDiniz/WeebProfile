@@ -2,11 +2,11 @@
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
-  --default-color-default: #9fa9b5;
+  --default-color-default: #717e8a;
   --default-color-success: #2da44e;
-  --default-color-muted: #6e7781;
-  --default-color-muted-light: #8c959f;
-  --default-color-raw: #9fa9b5;
+  --default-color-muted: rgba(110, 122, 134, 0.93);
+  --default-color-muted-light: rgba(110, 122, 134, 0.93);
+  --default-color-raw: #717e8a;
   --default-color-highlight: #ff7a00;
     }
   </style><style>@font-face {
@@ -599,6 +599,11 @@
   inset: 0px
 }
 
+#svg-main .inset-x-0 {
+  left: 0px;
+  right: 0px
+}
+
 #svg-main .inset-y-0 {
   top: 0px;
   bottom: 0px
@@ -670,6 +675,10 @@
 
 #svg-main .right-0 {
   right: 0px
+}
+
+#svg-main .top-0 {
+  top: 0px
 }
 
 #svg-main .top-\[-4px\] {
@@ -763,6 +772,10 @@
 
 #svg-main .ml-1 {
   margin-left: 0.25rem
+}
+
+#svg-main .ml-1\.5 {
+  margin-left: 0.375rem
 }
 
 #svg-main .ml-2 {
@@ -971,10 +984,6 @@
   height: 2.25rem
 }
 
-#svg-main .h-\[100px\] {
-  height: 100px
-}
-
 #svg-main .h-\[120px\] {
   height: 120px
 }
@@ -983,16 +992,40 @@
   height: 15px
 }
 
+#svg-main .h-\[18px\] {
+  height: 18px
+}
+
+#svg-main .h-\[36px\] {
+  height: 36px
+}
+
 #svg-main .h-\[3px\] {
   height: 3px
+}
+
+#svg-main .h-\[40px\] {
+  height: 40px
+}
+
+#svg-main .h-\[44px\] {
+  height: 44px
 }
 
 #svg-main .h-\[50px\] {
   height: 50px
 }
 
+#svg-main .h-\[60px\] {
+  height: 60px
+}
+
 #svg-main .h-\[75px\] {
   height: 75px
+}
+
+#svg-main .h-\[84px\] {
+  height: 84px
 }
 
 #svg-main .h-full {
@@ -1099,6 +1132,10 @@
   width: 2rem
 }
 
+#svg-main .w-9 {
+  width: 2.25rem
+}
+
 #svg-main .w-\[0\.60rem\] {
   width: 0.60rem
 }
@@ -1152,8 +1189,8 @@
   max-width: 320px
 }
 
-#svg-main .max-w-\[60\%\] {
-  max-width: 60%
+#svg-main .max-w-\[55\%\] {
+  max-width: 55%
 }
 
 #svg-main .max-w-full {
@@ -1202,6 +1239,10 @@
 
 #svg-main .resize {
   resize: both
+}
+
+#svg-main .list-none {
+  list-style-type: none
 }
 
 #svg-main .grid-flow-col {
@@ -1392,6 +1433,11 @@
        column-gap: 1rem
 }
 
+#svg-main .gap-x-6 {
+  -moz-column-gap: 1.5rem;
+       column-gap: 1.5rem
+}
+
 #svg-main .gap-y-1 {
   row-gap: 0.25rem
 }
@@ -1408,12 +1454,6 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.5rem * var(--tw-space-y-reverse))
-}
-
-#svg-main .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(0.625rem * var(--tw-space-y-reverse))
 }
 
 #svg-main .space-y-3 > :not([hidden]) ~ :not([hidden]) {
@@ -1620,6 +1660,10 @@
   background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1))
 }
 
+#svg-main .bg-current {
+  background-color: currentColor
+}
+
 #svg-main .bg-gray-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1))
@@ -1680,6 +1724,10 @@
 
 #svg-main .p-1 {
   padding: 0.25rem
+}
+
+#svg-main .p-1\.5 {
+  padding: 0.375rem
 }
 
 #svg-main .p-2 {
@@ -2022,6 +2070,10 @@
   text-transform: uppercase
 }
 
+#svg-main .lowercase {
+  text-transform: lowercase
+}
+
 #svg-main .capitalize {
   text-transform: capitalize
 }
@@ -2033,6 +2085,14 @@
 #svg-main .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)
+}
+
+#svg-main .leading-4 {
+  line-height: 1rem
+}
+
+#svg-main .leading-5 {
+  line-height: 1.25rem
 }
 
 #svg-main .leading-\[1\.05\] {
@@ -2049,6 +2109,18 @@
 
 #svg-main .leading-\[1\.9\] {
   line-height: 1.9
+}
+
+#svg-main .leading-\[14px\] {
+  line-height: 14px
+}
+
+#svg-main .leading-\[18px\] {
+  line-height: 18px
+}
+
+#svg-main .leading-\[22px\] {
+  line-height: 22px
 }
 
 #svg-main .leading-none {
@@ -2449,6 +2521,10 @@
   height: 1.5rem
 }
 
+#svg-main.half .half\:h-\[56px\] {
+  height: 56px
+}
+
 #svg-main.half .half\:min-h-\[100px\] {
   min-height: 100px
 }
@@ -2521,10 +2597,6 @@
   gap: 0.75rem
 }
 
-#svg-main.half .half\:p-3 {
-  padding: 0.75rem
-}
-
 #svg-main.half .half\:px-3 {
   padding-left: 0.75rem;
   padding-right: 0.75rem
@@ -2553,12 +2625,8 @@
   font-size: 11px
 }
 
-#svg-main.half .half\:text-\[8px\] {
-  font-size: 8px
-}
-
-#svg-main.half .half\:text-\[9px\] {
-  font-size: 9px
+#svg-main.half .half\:text-\[13px\] {
+  font-size: 13px
 }
 
 #svg-main.half .half\:text-base {
@@ -2574,11 +2642,6 @@
 #svg-main.half .half\:text-sm {
   font-size: 0.875rem;
   line-height: 1.25rem
-}
-
-#svg-main.half .half\:text-xl {
-  font-size: 1.25rem;
-  line-height: 1.75rem
 }
 
 #svg-main.half .half\:text-xs {
@@ -2606,4 +2669,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="github-repo-overview"><a href="https://github.com/weebprofile/WeebProfile" target="_top" rel="noopener noreferrer" class="block"><div class="overflow-hidden rounded-xl border border-default-border flex flex-col" style="background:var(--default-color-surface)"><div class="px-[18px] pb-2.5 pt-4"><div class="truncate text-[19px] font-semibold tracking-[-0.02em] text-default-text"><span class="font-normal text-default-muted">weebprofile<!-- --> /</span> <!-- -->WeebProfile</div><div class="mt-1 truncate text-xs leading-normal text-default-muted">Generate SVG stat cards for your GitHub profile — code, anime, music and gaming stats.</div><div class="mt-2.5 flex items-center gap-3.5 text-xs text-default-muted"><span class="flex items-center gap-1.5"><span class="inline-block flex-shrink-0 rounded-full" style="width:8px;height:8px;background:#3178c6"></span>TypeScript</span><span class="h-[3px] w-[3px] flex-shrink-0 rounded-full bg-default-muted-light"></span><span><b class="font-semibold text-default-text">24</b> forks</span><span class="h-[3px] w-[3px] flex-shrink-0 rounded-full bg-default-muted-light"></span><span><b class="font-semibold text-default-text">12</b> issues</span><span class="h-[3px] w-[3px] flex-shrink-0 rounded-full bg-default-muted-light"></span><span>MIT</span></div></div><div class="flex items-baseline justify-between px-[18px]"><div class="flex items-baseline gap-2"><span class="text-2xl font-semibold leading-none tracking-[-0.02em] text-default-text">128</span><span class="text-xs text-default-muted">stars</span></div><span class="text-xs font-medium " style="color:var(--default-color-success)">▲ +10%</span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 92" preserveAspectRatio="none" class="mt-1.5 w-full" style="height:92px" aria-hidden="true"><defs><linearGradient id="_github_repo-R_1_" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--default-color-highlight)" stop-opacity="0.2"></stop><stop offset="1" stop-color="var(--default-color-highlight)" stop-opacity="0"></stop></linearGradient></defs><path d="M 0,81 L 51.9,73.1 L 103.8,63.5 L 155.6,53.9 L 207.5,43.2 L 259.4,33 L 311.3,25.1 L 363.1,17.8 L 415,11 L 415,92 L 0,92 Z" fill="url(#_github_repo-R_1_)"></path><path d="M 0,81 L 51.9,73.1 L 103.8,63.5 L 155.6,53.9 L 207.5,43.2 L 259.4,33 L 311.3,25.1 L 363.1,17.8 L 415,11" fill="none" stroke="var(--default-color-highlight)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></a></section></div></div></div></div></foreignObject></svg>
+</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(110, 122, 134, 0.93);--default-color-muted-light:rgba(110, 122, 134, 0.93);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D"><div><div><section id="github-repo-overview"><a href="https://github.com/weebprofile/WeebProfile" target="_top" rel="noopener noreferrer" class="block"><div class="overflow-hidden rounded-xl border border-default-border flex flex-col" style="background:var(--default-color-surface)"><div class="px-[18px] pb-2.5 pt-4"><div class="truncate text-[19px] font-semibold tracking-[-0.02em] text-default-text"><span class="font-normal text-default-muted">weebprofile<!-- --> /</span> <!-- -->WeebProfile</div><div class="mt-1 truncate text-xs leading-normal text-default-muted">Generate SVG stat cards for your GitHub profile — code, anime, music and gaming stats.</div><div class="mt-2.5 flex items-center gap-3.5 text-xs text-default-muted"><span class="flex items-center gap-1.5"><span class="inline-block flex-shrink-0 rounded-full" style="width:8px;height:8px;background:#3178c6"></span>TypeScript</span><span class="h-[3px] w-[3px] flex-shrink-0 rounded-full bg-default-muted-light"></span><span><b class="font-semibold text-default-text">24</b> forks</span><span class="h-[3px] w-[3px] flex-shrink-0 rounded-full bg-default-muted-light"></span><span><b class="font-semibold text-default-text">12</b> issues</span><span class="h-[3px] w-[3px] flex-shrink-0 rounded-full bg-default-muted-light"></span><span>MIT</span></div></div><div class="flex items-baseline justify-between px-[18px]"><div class="flex items-baseline gap-2"><span class="text-2xl font-semibold leading-none tracking-[-0.02em] text-default-text">128</span><span class="text-xs text-default-muted">stars</span></div><span class="text-xs font-medium " style="color:var(--default-color-success)">▲ +10%</span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 92" preserveAspectRatio="none" class="mt-1.5 w-full" style="height:92px" aria-hidden="true"><defs><linearGradient id="_github_repo-R_1_" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--default-color-highlight)" stop-opacity="0.2"></stop><stop offset="1" stop-color="var(--default-color-highlight)" stop-opacity="0"></stop></linearGradient></defs><path d="M 0,81 L 51.9,73.1 L 103.8,63.5 L 155.6,53.9 L 207.5,43.2 L 259.4,33 L 311.3,25.1 L 363.1,17.8 L 415,11 L 415,92 L 0,92 Z" fill="url(#_github_repo-R_1_)"></path><path d="M 0,81 L 51.9,73.1 L 103.8,63.5 L 155.6,53.9 L 207.5,43.2 L 259.4,33 L 311.3,25.1 L 363.1,17.8 L 415,11" fill="none" stroke="var(--default-color-highlight)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></a></section></div></div></div></div></foreignObject></svg>
