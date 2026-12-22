@@ -455,7 +455,7 @@
   },
   "generationErrors": {
     "emptyCard": "La tarjeta salió vacía: ninguna de las secciones tenía algo que mostrar.",
-    "githubToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo y actualízalo en Configuración.",
+    "githubToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo y guárdalo en el plugin GitHub, en el editor de una tarjeta de perfil.",
     "lastfmPro": "Desde el 1 de diciembre de 2026, Last.fm solo responde a claves de API cuyo dueño tiene una suscripción activa a Last.fm Pro. Suscríbete con la cuenta que creó esta clave o usa la clave de una cuenta que tenga Pro.",
     "missingFields": "Falta un campo o una clave obligatoria de uno de los plugins. Abre Editar y complétalo.",
     "myanimelistRefused": "MyAnimeList rechazó la solicitud, así que no hay datos nuevos. No tienes que hacer nada: la tarjeta lo intentará de nuevo sola.",
@@ -690,7 +690,7 @@
       "select": "Seleccionar {{name}}",
       "previewAlt": "Vista previa de {{name}}",
       "missing": "Escribe un repositorio (owner/repo) antes de continuar.",
-      "missingToken": "Añade tu token de GitHub en Configuración antes de continuar."
+      "missingToken": "Antes de continuar, guarda un token de GitHub en el plugin GitHub, en el editor de una tarjeta de perfil."
     },
     "order": {
       "tab": "Orden",
