@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { generationErrorNeedsEdit, generationErrorText } from "./generation-error"
 
 const TEXTS: Record<string, string> = {
   "plugins.lastfm.displayName": "LastFM",
   "plugins.github.displayName": "GitHub",
+  "plugins.github_repo.displayName": "GitHub Repository",
   "generationErrors.lastfmPro": "A chave precisa ser de uma conta Pro.",
   "generationErrors.githubToken": "O GitHub recusou o token.",
   "generationErrors.githubStargazers": "O GitHub só mostra quem deu estrela a quem administra o repositório.",
@@ -16,6 +18,8 @@ const t = (key: string, options?: { defaultValue: string }) => TEXTS[key] ?? opt
 const PRO =
   "LastFM Configuration Error: Last.fm only answers API keys whose owner has an active Last.fm Pro subscription."
 const failed = (errors: Record<string, string>) => `Plugin error(s): ${JSON.stringify(errors)}`
+
+afterEach(() => vi.restoreAllMocks())
 
 describe("generationErrorText", () => {
   it("translates the Last.fm Pro message, as the endpoint answers it and as the cron saves it", () => {
@@ -35,6 +39,24 @@ describe("generationErrorText", () => {
     expect(
       generationErrorText("[EMPTY_CARD] The card came out empty: none of its sections had anything to show.", t)
     ).toBe("O card saiu vazio.")
+  })
+
+  // The plugins' own message, not a copy: a change of words there would lose the translation
+  it.each([
+    ["github", "GitHub", { sections: ["profile"], username: "octocat" }],
+    ["github_repo", "GitHub Repository", { sections: ["banner"], owner: "octocat", repo: "hello-world" }],
+  ])("translates a revoked token as %s reports it", async (plugin, name, config) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      Response.json({ message: "Bad credentials" }, { status: 401 })
+    )
+    const message = await PluginManager.getInstance()
+      .get(plugin)!
+      .fetchData({ enabled: true, ...config } as never, false, { pat: "ghp_revoked" })
+      .then(
+        () => "no error",
+        (error: Error) => error.message
+      )
+    expect(generationErrorText(failed({ [plugin]: message }), t)).toBe(`${name}: O GitHub recusou o token.`)
   })
 
   // The text of processPeopleData (weeb-plugins, github), as it comes out of the generator

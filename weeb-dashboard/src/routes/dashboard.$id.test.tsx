@@ -46,7 +46,7 @@ vi.mock("@/components/dashboard/ProfileReadmePanel", () => ({ ProfileReadmePanel
 
 const REVOKED =
   "GitHub rejected the token (401 Bad credentials): it is invalid, expired or revoked. " +
-  "Create a new classic token and update it in your profile settings."
+  "Create a new classic token and save it in the GitHub plugin, in the editor of a profile card."
 
 const card = (fields: Partial<Svg>) =>
   ({
