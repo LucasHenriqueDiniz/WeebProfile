@@ -2587,7 +2587,7 @@ export const PLUGINS_METADATA = {
       {
         id: "people",
         name: "People",
-        description: "Related people (followers, contributors, etc)",
+        description: "Your followers, or who starred a repository you administer",
         i18nKey: {
           name: "plugins.github.sections.people.name",
           description: "plugins.github.sections.people.description"

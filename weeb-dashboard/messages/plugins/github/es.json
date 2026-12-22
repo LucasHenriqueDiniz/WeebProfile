@@ -335,7 +335,7 @@
           "tooltip": "Selecciona 'Perfil' para mostrar seguidores del usuario, o 'Repositorio' para mostrar quién dio una estrella a un repositorio. La cuenta de tu token debe administrar ese repositorio: GitHub no entrega la lista a nadie más."
         }
       },
-      "description": "Personas relacionadas (seguidores, contribuidores, etc)",
+      "description": "Tus seguidores, o quién dio una estrella a un repositorio que administras",
       "name": "Personas"
     },
     "profile": {

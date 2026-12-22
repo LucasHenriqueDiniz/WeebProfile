@@ -734,7 +734,7 @@ export const githubPluginMetadata = {
     {
       id: "people",
       name: "People",
-      description: "Related people (followers, contributors, etc)",
+      description: "Your followers, or who starred a repository you administer",
       configOptions: [
         {
           key: "people_hide_title",

@@ -335,7 +335,7 @@
           "tooltip": "Select 'Profile' to show user followers, or 'Repository' to show who starred a repository. The account of your token has to administer that repository: GitHub gives the list to no one else."
         }
       },
-      "description": "Related people (followers, contributors, etc)",
+      "description": "Your followers, or who starred a repository you administer",
       "name": "People"
     },
     "profile": {
