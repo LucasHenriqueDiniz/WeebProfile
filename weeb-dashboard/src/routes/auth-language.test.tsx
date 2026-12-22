@@ -14,12 +14,18 @@ import SignupPage from "./signup"
 /** Signing in, signing up and saving a plugin key were in Portuguese for every visitor. */
 
 const { localizations, auth } = vi.hoisted(() => ({
-  localizations: [] as Array<{ locale: string }>,
+  localizations: [] as Array<{ locale: string; formFieldInputPlaceholder__signUpPassword: string }>,
   auth: { user: null, loading: false, authUnavailable: false },
 }))
 
 vi.mock("@clerk/react", () => ({
-  ClerkProvider: ({ localization, children }: { localization: { locale: string }; children: React.ReactNode }) => {
+  ClerkProvider: ({
+    localization,
+    children,
+  }: {
+    localization: (typeof localizations)[0]
+    children: React.ReactNode
+  }) => {
     localizations.push(localization)
     return children
   },
@@ -140,7 +146,9 @@ describe("the visitor's language", () => {
     expect(localizations.at(-1)?.locale).toBe("en-US")
     await speak("es")
     expect(localizations.at(-1)?.locale).toBe("es-ES")
+    expect(localizations.at(-1)?.formFieldInputPlaceholder__signUpPassword).toBe("Crea una contraseña")
     await speak("pt")
     expect(localizations.at(-1)?.locale).toBe("pt-BR")
+    expect(localizations.at(-1)?.formFieldInputPlaceholder__signUpPassword).toBe("Crie uma senha")
   })
 })
