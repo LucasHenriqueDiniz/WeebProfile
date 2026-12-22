@@ -1198,7 +1198,7 @@ async function processPeopleData(
       nodes: followersNodes,
     }
   } else {
-    // Buscar people do repositório (contributors, stargazers, watchers)
+    // Buscar people do repositório (stargazers)
     const repo = config.people_repository
     if (!repo) {
       data.people = { type: "repository", totalCount: 0, nodes: [] }
@@ -1216,7 +1216,6 @@ async function processPeopleData(
 
     const { owner, repo: repoName } = normalized
 
-    // Por padrão, buscar stargazers
     const query = REPOSITORY_STARGAZERS_QUERY
     const result = await graphqlClient<any>(query, {
       owner,
@@ -1229,6 +1228,14 @@ async function processPeopleData(
 
     const stargazers = result?.repository?.stargazers
     const stargazersNodes = await Promise.all(
+    // Since 07/2026 GitHub lists them only to whoever administers the repository. To the others
+    // it answers an empty list beside the real count, and the section vanished from the card.
+    if (result?.repository?.stargazerCount > 0 && !stargazers?.nodes?.length) {
+      throw new Error(
+        "GitHub only lists who starred a repository to an account that administers it, and the account of your " +
+          "token does not administer this one. Choose another repository, or set People to show your followers."
+      )
+    }
       (stargazers?.nodes || []).filter(Boolean).map(async (person: any) => {
         const avatarUrl = person.avatarUrl || ""
         const avatarUrlBase64 =

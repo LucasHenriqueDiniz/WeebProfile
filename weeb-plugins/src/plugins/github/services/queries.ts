@@ -433,6 +433,7 @@ query repositoryContributors($owner: String!, $repo: String!) {
 export const REPOSITORY_STARGAZERS_QUERY = `
 query repositoryStargazers($owner: String!, $repo: String!, $max: Int!) {
   repository(owner: $owner, name: $repo) {
+    stargazerCount
     stargazers(first: $max) {
       totalCount
       nodes {

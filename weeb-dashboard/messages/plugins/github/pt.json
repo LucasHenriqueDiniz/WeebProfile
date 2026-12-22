@@ -319,8 +319,8 @@
         },
         "people_repository": {
           "description": "Formato: owner/repo (ex: 'octocat/Hello-World')",
-          "label": "Repositório (apenas para tipo repositório)",
-          "tooltip": "Obrigatório quando o tipo é 'repository'. Digite o repositório no formato 'owner/repo'."
+          "label": "Repositório que você administra (apenas para tipo repositório)",
+          "tooltip": "Obrigatório quando o tipo é 'repository'. Digite o repositório no formato 'owner/repo'. A conta do seu token precisa administrá-lo."
         },
         "people_title": {
           "defaultValue": "Pessoas",
@@ -330,9 +330,9 @@
           "label": "Tipo",
           "options": {
             "profile": "Perfil (seguidores)",
-            "repository": "Repositório (contribuidores, stargazers, watchers, patrocinadores)"
+            "repository": "Repositório (stargazers, só se você administra)"
           },
-          "tooltip": "Selecione 'Perfil' para mostrar seguidores do usuário, ou 'Repositório' para mostrar pessoas específicas do repositório (requer campo repositório)."
+          "tooltip": "Selecione 'Perfil' para mostrar seguidores do usuário, ou 'Repositório' para mostrar quem deu estrela em um repositório. A conta do seu token precisa administrar esse repositório: o GitHub não entrega a lista a mais ninguém."
         }
       },
       "description": "Pessoas relacionadas (seguidores, contribuidores, etc)",
