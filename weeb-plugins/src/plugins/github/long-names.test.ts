@@ -16,7 +16,7 @@ type Style = "default" | "terminal"
 type Size = "half" | "full"
 
 beforeAll(async () => {
-  const sections = ["profile", "top_repositories", "starred_repositories"]
+  const sections = ["profile", "top_repositories", "starred_repositories", "featured_repositories", "gists"]
   mock = (await plugin.fetchData({ ...plugin.config, sections }, true, undefined, true)) as never
 })
 
@@ -46,6 +46,8 @@ describe("a long name in the GitHub profile", () => {
     [EMOJI, "half", 147],
     [NO_SPACES, "half", 147],
     [LONGEST, "half", 147],
+    // Fits: the family is one emoji wide, not three and two joiners
+    ["Maria Fernanda Albuquerque Sá 👨‍👩‍👧", "half", 119],
     [SHORT, "full", 127],
     [TWO_LINES, "full", 127],
     [EMOJI, "full", 155],
@@ -69,21 +71,26 @@ describe("a long name in the GitHub profile", () => {
 })
 
 describe("a long repository name", () => {
-  it.each(["top_repositories", "starred_repositories"])("shares one line with the language in %s", (section) => {
-    const name = `someone/${"a".repeat(100)}`
-    const rename = <T extends object>(repo: T): T => ({ ...repo, name, nameWithOwner: name })
-    const data = {
-      ...mock,
-      topRepositories: mock.topRepositories!.map(rename),
-      starredRepositories: { ...mock.starredRepositories!, nodes: mock.starredRepositories!.nodes.map(rename) },
-    }
-    const html = renderToStaticMarkup(plugin.render(config(section, "default", "half"), data as never) as never)
-    const rows = [...html.matchAll(/<div class="([^"]*)"><span class="([^"]*)">someone\/a+<\/span>/g)]
+  it.each(["top_repositories", "starred_repositories", "featured_repositories", "gists"])(
+    "shares one line with what is beside it in %s",
+    (section) => {
+      const name = `someone/${"a".repeat(100)}`
+      const rename = <T extends object>(repo: T): T => ({ ...repo, name, nameWithOwner: name })
+      const data = {
+        ...mock,
+        topRepositories: mock.topRepositories!.map(rename),
+        starredRepositories: { ...mock.starredRepositories!, nodes: mock.starredRepositories!.nodes.map(rename) },
+        featuredRepositories: mock.featuredRepositories!.map(rename),
+        gists: { ...mock.gists!, nodes: mock.gists!.nodes.map(rename) },
+      }
+      const html = renderToStaticMarkup(plugin.render(config(section, "default", "half"), data as never) as never)
+      const rows = [...html.matchAll(/<div class="([^"]*)"><span class="([^"]*)">someone\/a+<\/span>/g)]
 
-    expect(rows.length).toBeGreaterThan(2)
-    for (const [, row, title] of rows) {
-      expect(row).not.toContain("flex-wrap")
-      expect(title).toContain("truncate")
+      expect(rows.length).toBeGreaterThan(2)
+      for (const [, row, title] of rows) {
+        expect(row).not.toContain("flex-wrap")
+        expect(title).toContain("truncate")
+      }
     }
-  })
+  )
 })

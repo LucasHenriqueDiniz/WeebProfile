@@ -8,6 +8,7 @@ const TEXTS: Record<string, string> = {
   "plugins.github_repo.displayName": "GitHub Repository",
   "generationErrors.lastfmPro": "A chave precisa ser de uma conta Pro.",
   "generationErrors.githubToken": "O GitHub recusou o token.",
+  "generationErrors.githubRepoToken": "O GitHub recusou o token. Remova o antigo.",
   "generationErrors.githubStargazers": "O GitHub só mostra quem deu estrela a quem administra o repositório.",
   "generationErrors.myanimelistRefused": "O MyAnimeList recusou o pedido.",
   "generationErrors.myanimelistFavorites": "Desligue as seções de favoritos.",
@@ -43,9 +44,13 @@ describe("generationErrorText", () => {
 
   // The plugins' own message, not a copy: a change of words there would lose the translation
   it.each([
-    ["github", "GitHub", { sections: ["profile"], username: "octocat" }],
-    ["github_repo", "GitHub Repository", { sections: ["banner"], owner: "octocat", repo: "hello-world" }],
-  ])("translates a revoked token as %s reports it", async (plugin, name, config) => {
+    ["github", "GitHub: O GitHub recusou o token.", { sections: ["profile"], username: "octocat" }],
+    [
+      "github_repo",
+      "GitHub Repository: O GitHub recusou o token. Remova o antigo.",
+      { sections: ["banner"], owner: "octocat", repo: "hello-world" },
+    ],
+  ])("translates a revoked token as %s reports it", async (plugin, text, config) => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       Response.json({ message: "Bad credentials" }, { status: 401 })
     )
@@ -56,7 +61,7 @@ describe("generationErrorText", () => {
         () => "no error",
         (error: Error) => error.message
       )
-    expect(generationErrorText(failed({ [plugin]: message }), t)).toBe(`${name}: O GitHub recusou o token.`)
+    expect(generationErrorText(failed({ [plugin]: message }), t)).toBe(text)
   })
 
   // The text of processPeopleData (weeb-plugins, github), as it comes out of the generator

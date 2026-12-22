@@ -97,8 +97,9 @@ const PROFILE_NAME_OFFSET = 45 + 6
 
 /**
  * Lines the profile's name is drawn on: one when it fits, two when it does not, the second
- * cut with an ellipsis. Profile.tsx clamps the name to this same count, so a width that is
- * a little off here (kerning, another font) moves the ellipsis, never the height.
+ * cut with an ellipsis. Profile.tsx clamps the name to this same count, so nothing is cut
+ * off when the width is a little off here (kerning, another font): at worst the second line
+ * is left blank.
  */
 export function profileNameLines(name: string, size: Size): 1 | 2 {
   return textWidth(name, 18, "poppins", 600) > CONTENT_WIDTH[size] - PROFILE_NAME_OFFSET ? 2 : 1
