@@ -96,6 +96,7 @@ export const pt: LegalTexts = {
             "Os serviços dos seus cards, como GitHub ou Steam: o site envia a eles seu nome de usuário e, quando precisam, sua chave. Uma prévia na página inicial envia o nome de usuário digitado nela.",
             "GitHub, quando você abre a página de um card: seu navegador pergunta a ele sobre o README do seu perfil, então o GitHub vê seu nome de usuário e seu endereço IP.",
             "Os sites que você coloca num card: o servidor visita cada um para pegar uma imagem.",
+            "Os sites que hospedam as imagens de exemplo do editor, como Last.fm, MyAnimeList e GitHub: seu navegador baixa essas imagens, então esses sites veem seu endereço IP.",
             "Google, que fornece as fontes do site: seu navegador baixa de lá, então o Google vê seu endereço IP. Ele também fornece o ícone de cada site que você coloca num card, então recebe o domínio desse site.",
           ],
           "Essas empresas podem tratar os dados fora do seu país.",
