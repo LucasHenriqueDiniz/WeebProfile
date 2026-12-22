@@ -49,7 +49,7 @@ export const duolingoPlugin: Plugin<DuolingoConfig, PluginData & DuolingoData> =
       } else if (s === "total_xp") {
         h += isTerminal ? 44 : title(ne.total_xp_hide_title ?? false) + 88
       } else if (s === "languages_learning") {
-        const max = ne.languages_learning_max ?? 10
+        const max = ne.languages_learning_max ?? 5
         const n = Math.min((data as DuolingoData).languages?.length ?? max, max)
         if (n === 0) continue
         // DefaultList: 50px rows, `gap-1`. Counted with 8px of padding that is not drawn and a

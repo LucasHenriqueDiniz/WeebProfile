@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { generationErrorText } from "./generation-error"
+import { generationErrorNeedsEdit, generationErrorText } from "./generation-error"
 
 const TEXTS: Record<string, string> = {
   "plugins.lastfm.displayName": "LastFM",
   "plugins.github.displayName": "GitHub",
   "generationErrors.lastfmPro": "A chave precisa ser de uma conta Pro.",
   "generationErrors.githubToken": "O GitHub recusou o token.",
+  "generationErrors.githubStargazers": "O GitHub só mostra quem deu estrela a quem administra o repositório.",
   "generationErrors.myanimelistRefused": "O MyAnimeList recusou o pedido.",
+  "generationErrors.myanimelistFavorites": "Desligue as seções de favoritos.",
   "generationErrors.emptyCard": "O card saiu vazio.",
 }
 const t = (key: string, options?: { defaultValue: string }) => TEXTS[key] ?? options?.defaultValue ?? key
@@ -35,10 +37,34 @@ describe("generationErrorText", () => {
     ).toBe("O card saiu vazio.")
   })
 
+  // The text of processPeopleData (weeb-plugins, github), as it comes out of the generator
+  it("translates why People has no list for a repository of someone else", () => {
+    const github =
+      'GitHub request failed for the "people" section: GitHub only lists who starred a repository to an account that administers it, and the account of your token does not administer this one.'
+    expect(generationErrorText(failed({ github }), t)).toBe(
+      "GitHub: O GitHub só mostra quem deu estrela a quem administra o repositório."
+    )
+    expect(generationErrorNeedsEdit(failed({ github }))).toBe(true)
+  })
+
   it("keeps a message it does not know, one line per plugin, each with the plugin's name", () => {
     expect(generationErrorText(failed({ lastfm: PRO, github: 'Bad "token" {401}', novo: "x" }), t)).toBe(
       'LastFM: A chave precisa ser de uma conta Pro.\nGitHub: Bad "token" {401}\nnovo: x'
     )
+  })
+
+  // The text jikan-edge's client writes for a profile it has no copy of (api-client.ts).
+  const refused = (resource: string) =>
+    `GET https://jikan-edge.example/v1/users/someone/${resource} HTTP 502 UPSTREAM_SUSPICIOUS: bot challenge; requestId=-`
+
+  it("asks to turn the MyAnimeList favorites off when they are what was refused", () => {
+    const favorites = failed({ myanimelist: refused("favorites") })
+    expect(generationErrorText(favorites, t)).toBe("myanimelist: Desligue as seções de favoritos.")
+    expect(generationErrorNeedsEdit(`[PARTIAL_PLUGIN_FAILURE] ${favorites}`)).toBe(true)
+
+    const statistics = failed({ myanimelist: refused("statistics") })
+    expect(generationErrorText(statistics, t)).toBe("myanimelist: O MyAnimeList recusou o pedido.")
+    expect(generationErrorNeedsEdit(statistics)).toBe(false)
   })
 
   it("shows any other failure without the code in front", () => {

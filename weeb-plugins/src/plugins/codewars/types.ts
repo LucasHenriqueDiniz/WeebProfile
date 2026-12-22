@@ -6,7 +6,8 @@ import type { BasePluginConfig, NonEssentialPluginConfig } from "../shared/types
 
 export interface CodewarsKata {
   name: string
-  difficulty: string
+  /** "6 kyu". Left out when Codewars has none for the kata, or did not answer. */
+  difficulty?: string
   completedAt?: string
 }
 

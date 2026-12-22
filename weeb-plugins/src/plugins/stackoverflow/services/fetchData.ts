@@ -8,7 +8,7 @@
  */
 
 import type { StackOverflowConfig, StackOverflowData, StackOverflowTag } from "../types"
-import { getMockStackOverflowData } from "./mock-data"
+import { getMockStackOverflowAnswers } from "./mock-data"
 import { fetchJson, buildQueryString } from "../../shared/utils/api"
 import { ApiError, upstreamFailure } from "../../shared/utils/errors"
 
@@ -32,7 +32,7 @@ interface StackExchangeApiResponse<T> {
 /**
  * Resposta do endpoint users
  */
-interface StackOverflowUser {
+export interface StackOverflowUser {
   user_id: number
   display_name: string
   reputation: number
@@ -59,9 +59,9 @@ interface StackOverflowUser {
 }
 
 /**
- * Resposta do endpoint users/{ids}/tags
+ * Resposta do endpoint users/{id}/top-tags
  */
-interface StackOverflowTagResponse {
+export interface StackOverflowTopTag {
   user_id: number
   answer_count: number
   answer_score: number
@@ -70,12 +70,34 @@ interface StackOverflowTagResponse {
   tag_name: string
 }
 
+/** The card's data from what the API answers, the mock included: it has the API's format. */
+function toStackOverflowData(user: Partial<StackOverflowUser>, topTags: StackOverflowTopTag[]): StackOverflowData {
+  return {
+    reputation: user.reputation || 0,
+    reputationChange: user.reputation_change_month || 0,
+    badges: {
+      gold: user.badge_counts?.gold || 0,
+      silver: user.badge_counts?.silver || 0,
+      bronze: user.badge_counts?.bronze || 0,
+    },
+    answers: user.answer_count || 0,
+    questions: user.question_count || 0,
+    topTags: topTags.map(
+      (tag): StackOverflowTag => ({
+        name: tag.tag_name,
+        score: tag.answer_score + tag.question_score,
+      })
+    ),
+  }
+}
+
 /**
  * Busca dados do Stack Overflow
  */
 export async function fetchStackOverflowData(config: StackOverflowConfig, dev = false): Promise<StackOverflowData> {
   if (dev) {
-    return getMockStackOverflowData()
+    const { user, topTags } = getMockStackOverflowAnswers()
+    return toStackOverflowData(user, topTags)
   }
 
   if (!config.userId || typeof config.userId !== "string" || config.userId.trim() === "") {
@@ -107,35 +129,16 @@ export async function fetchStackOverflowData(config: StackOverflowConfig, dev = 
     }
 
     // Buscar tags do usuário (top tags)
-    // Built as `/tags&ids=...`, with no `?`, this was a 400 ("no method found with this
-    // name") for every user, so the plugin failed every time.
-    const tagsParams = buildQueryString({
-      site: SITE,
-      order: "desc",
-      sort: "popular",
-      page: 1,
-      pagesize: 10,
-    })
-    const tagsUrl = `${STACKEXCHANGE_API_BASE}/users/${userId}/tags${tagsParams}`
-    const tagsResponse = await fetchJson<StackExchangeApiResponse<StackOverflowTagResponse>>(tagsUrl)
+    // `/top-tags`, not `/tags`: only it answers the scores. `/tags` names the field `name`
+    // and only counts posts, so every tag came out undefined and the section threw. It has
+    // one order of its own and takes no `order` or `sort`. As many as the card shows
+    // (TagsExpertise's default), up to the 20 of the option.
+    const pagesize = Math.min(config.nonEssential?.tags_expertise_max || 5, 20)
+    const tagsParams = buildQueryString({ site: SITE, page: 1, pagesize })
+    const tagsUrl = `${STACKEXCHANGE_API_BASE}/users/${userId}/top-tags${tagsParams}`
+    const tagsResponse = await fetchJson<StackExchangeApiResponse<StackOverflowTopTag>>(tagsUrl)
 
-    const topTags: StackOverflowTag[] = (tagsResponse.items || []).map((tag) => ({
-      name: tag.tag_name,
-      score: tag.answer_score + tag.question_score,
-    }))
-
-    return {
-      reputation: user.reputation || 0,
-      reputationChange: user.reputation_change_month || 0,
-      badges: {
-        gold: user.badge_counts?.gold || 0,
-        silver: user.badge_counts?.silver || 0,
-        bronze: user.badge_counts?.bronze || 0,
-      },
-      answers: user.answer_count || 0,
-      questions: user.question_count || 0,
-      topTags,
-    }
+    return toStackOverflowData(user, tagsResponse.items || [])
   } catch (error) {
     console.error("[StackOverflow] Error fetching data:", error)
 

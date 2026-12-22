@@ -458,9 +458,11 @@
   },
   "generationErrors": {
     "emptyCard": "The card came out empty: none of its sections had anything to show.",
+    "githubStargazers": "GitHub only lists who starred a repository to an account that administers it, and the account of your token does not administer this one. Open Edit and choose another repository, or set People to show your followers.",
     "githubToken": "GitHub rejected the token: it is invalid, expired or revoked. Create a new classic token and save it in the GitHub plugin, in the editor of a profile card.",
     "lastfmPro": "Last.fm only answers API keys whose owner has an active Last.fm Pro subscription, since December 1, 2026. Subscribe with the account that created this key, or use a key from an account that has Pro.",
     "missingFields": "A required field or key of one of the plugins is missing. Open Edit and fill it in.",
+    "myanimelistFavorites": "MyAnimeList blocks the favorites page for our server, and we have no saved copy of yours. Edit the card and turn its favorites sections off: without them it updates again.",
     "myanimelistRefused": "MyAnimeList refused the request, so there is no fresh data. Nothing to fix on your side: the card tries again on its own.",
     "steamPrivate": "The game details of this Steam account are private. On Steam, open Edit Profile > Privacy Settings and set \"My profile\" and \"Game details\" to Public."
   },
@@ -1202,6 +1204,16 @@
     "suspended": "Suspended",
     "reasons": {
       "anilist": "Suspended for now: AniList is refusing requests from our server. AniList cards will not generate until that is resolved."
+    },
+    "notices": {
+      "myanimelistActivity": {
+        "title": "Last activity is not updating",
+        "text": "Since December 7, 2026, MyAnimeList has blocked this page for our server. Cards that already show it keep what was saved. If you turn it on now, you may not get it."
+      },
+      "myanimelistFavorites": {
+        "title": "Favorites are not updating",
+        "text": "Since December 7, 2026, MyAnimeList has blocked the favorites page for our server. Cards that already show favorites keep the last ones saved. If you turn them on now, you may not get them. Statistics keep updating."
+      }
     }
   },
   "notFoundPage": {
