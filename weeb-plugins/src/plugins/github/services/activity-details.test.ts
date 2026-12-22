@@ -298,6 +298,19 @@ describe("recent activity, details", () => {
     expect(await activity({ events }, { recent_activity_max: 5 })).toHaveLength(5)
   })
 
+  // They may take 10 of the 45 s all the sections share, and the card can do without them
+  it("asks for the details after every section of the card", async () => {
+    const user = { login: "octocat", bio: "Hi" }
+    const graphql = (query: string) =>
+      query.includes("activityDetails") ? undefined : Response.json({ data: { user } })
+    const shown = await activity(
+      { events: [pull("opened")], graphql },
+      { sections: ["recent_activity", "introduction"] }
+    )
+    expect(shown).toMatchObject([{ title: "#12 Title of 12" }])
+    expect(queries.map((query) => query.includes("activityDetails"))).toEqual([false, true])
+  })
+
   it("asks only for what the card shows: one query, and one comparison per push", async () => {
     const events = Array.from({ length: 40 }, (_, i) => (i % 2 === 0 ? push({}, `acme/r${i}`) : pull("opened", i)))
     expect(await activity({ events, compare: () => comparison(["x"]) }, { recent_activity_max: 6 })).toHaveLength(6)

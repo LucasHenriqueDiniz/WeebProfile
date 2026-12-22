@@ -361,6 +361,7 @@ export async function fetchGithubData(
 
   // repositories and favorite_license read the same pages: fetched once for both.
   let ownedRepositories: Promise<OwnedRepositories> | undefined
+  let recentActivity: Awaited<ReturnType<typeof fetchRecentActivity>> | undefined
 
   try {
     // Process each requested section. The isometric calendar goes last, to reuse the days
@@ -460,7 +461,7 @@ export async function fetchGithubData(
 
         // Recent Activity - usa REST Events API
         if (section === "recent_activity") {
-          await processRecentActivityData(rest, username, config, data, budget)
+          recentActivity = await fetchRecentActivity(rest, username)
           continue
         }
 
@@ -622,6 +623,17 @@ export async function fetchGithubData(
         // one with 0 contributions, or with nothing at all.
         throw sectionFailure(section, sectionError)
       }
+    }
+
+    // Last, because the card can do without them: they may take 10 s, and a section that came
+    // after them and ran out of the budget would lose the card.
+    if (recentActivity) {
+      data.recentActivity = await completeActivities(rest, recentActivity.activities, recentActivity.sources, {
+        login: username,
+        max: config.recent_activity_max || 10,
+        showPrivate: Boolean(config.repositories_use_private),
+        budget,
+      })
     }
 
     // Add warnings to data if any
@@ -1486,16 +1498,13 @@ const PULL_REQUEST_VERBS: Record<string, string | undefined> = {
 }
 
 /**
- * Processa dados de Recent Activity usando REST Events API
+ * What the REST Events API says of the last 30 days, newest first. How many of them the card
+ * shows, and what the events leave out, is up to completeActivities.
  */
-async function processRecentActivityData(
+async function fetchRecentActivity(
   rest: Octokit,
-  username: string,
-  config: GithubConfig,
-  data: Partial<GithubData>,
-  budget: AbortSignal
-): Promise<void> {
-  const max = config.recent_activity_max || 10
+  username: string
+): Promise<{ activities: Activity[]; sources: Map<Activity, ActivitySource> }> {
   const activities: Activity[] = []
   const sources = new Map<Activity, ActivitySource>()
 
@@ -1661,12 +1670,7 @@ async function processRecentActivityData(
 
   // Ordenar por data (mais recente primeiro)
   activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  data.recentActivity = await completeActivities(rest, activities, sources, {
-    login: username,
-    max,
-    showPrivate: Boolean(config.repositories_use_private),
-    budget,
-  })
+  return { activities, sources }
 }
 
 /**
