@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { useStuckGeneration } from "@/hooks/useStuckGeneration"
 import type { Svg } from "@/lib/db/schema"
 import { getPluginIcon } from "@/lib/plugin-icons"
 import { formatRelative } from "@/lib/utils/relative-time"
@@ -86,6 +87,8 @@ export function SvgLibraryCard({
 }: SvgLibraryCardProps) {
   const locale = useLocale()
   const { tWithFallback } = usePluginI18n()
+  // A generation that was cut off never says it failed: the card's page does the same.
+  const status = useStuckGeneration(svg) ? "failed" : svg.status
   // Whatever the status: a generation that failed, or has not finished, leaves the last good
   // image published, and it is what the README shows.
   const hasImage = svg.storageUrl && !imageErrored
@@ -133,11 +136,11 @@ export function SvgLibraryCard({
     .join(" · ")
   const slugPath = `/${svg.slug || svg.id.slice(0, 8)}`
   const statusLabel =
-    svg.status === "completed"
+    status === "completed"
       ? t("status.ready")
-      : svg.status === "failed"
+      : status === "failed"
         ? t("status.failed")
-        : svg.status === "generating"
+        : status === "generating"
           ? t("status.generating")
           : t("status.pending")
 
@@ -182,7 +185,7 @@ export function SvgLibraryCard({
             />
           ) : (
             <div className="flex h-40 w-full items-center justify-center rounded-xl border-2 border-dashed border-foreground/40">
-              {svg.status === "generating" ? (
+              {status === "generating" ? (
                 <Loader2 className="h-5 w-5 animate-spin text-foreground" />
               ) : imageErrored ? (
                 <img src="/sora/sora-head.png" alt="" className="h-8 w-8 object-contain opacity-60" />
@@ -268,7 +271,7 @@ export function SvgLibraryCard({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={onForceGenerate}
-                  disabled={isGenerating || svg.status === "generating"}
+                  disabled={isGenerating || status === "generating"}
                   className="rounded-lg"
                 >
                   {isGenerating ? (
@@ -297,11 +300,11 @@ export function SvgLibraryCard({
           <span
             className={cn(
               CHIP,
-              svg.status === "failed" && "border-red-600 text-red-700 dark:border-red-400 dark:text-red-400"
+              status === "failed" && "border-red-600 text-red-700 dark:border-red-400 dark:text-red-400"
             )}
           >
             <span
-              className={cn("h-1.5 w-1.5 flex-shrink-0 rounded-full", STATUS_DOT[svg.status] ?? "bg-muted-foreground")}
+              className={cn("h-1.5 w-1.5 flex-shrink-0 rounded-full", STATUS_DOT[status] ?? "bg-muted-foreground")}
             />
             {statusLabel}
           </span>
