@@ -145,7 +145,7 @@ describe("a GitHub request that fails refuses the card", () => {
       },
       () => Response.json({ data: null, errors: [{ type: "FORBIDDEN", message }] })
     )
-    await expect(fetchCard([section])).rejects.toThrow(`A seção "${section}" requer`)
+    await expect(fetchCard([section])).rejects.toThrow(`The "${section}" section needs`)
   })
 
   it("refuses the card when one section of several fails", async () => {
@@ -258,9 +258,9 @@ describe("what GitHub left out of an answer is left out of the card, not the car
     expect(data.featuredRepositories?.map((r) => r.name)).toEqual(["app"])
   })
 
-  it("asks for the permission when every featured repository is denied", async () => {
+  it("says how to authorize the token when an organization denies every featured repository", async () => {
     fakeGithub(featured({ app: denied }))
-    await expect(fetchCard(["featured_repositories"])).rejects.toThrow('A seção "featured_repositories" requer')
+    await expect(fetchCard(["featured_repositories"])).rejects.toThrow(/authorized for the organization.*Configure SSO/)
   })
 
   it("leaves out the repository sections of a repository that is gone", async () => {
@@ -329,6 +329,38 @@ describe("what GitHub left out of an answer is left out of the card, not the car
     })
     const data = await fetchCard(["starred_repositories"])
     expect(data.starredRepositories?.nodes.map((r) => r.name)).toEqual(["app"])
+  })
+
+  const inUser = (list: string, nodes: unknown[], type: string) => ({
+    data: { user: { [list]: { totalCount: nodes.length, nodes } } },
+    errors: [error(type, ["user", list, "nodes", nodes.indexOf(null)], SAML)],
+  })
+
+  it("keeps the other repositories of a list when an organization denies one", async () => {
+    const nodes = [null, repository("app")]
+    const languages = { edges: [{ size: 10, node: { name: "Go", color: "#0" } }] }
+    fakeGithub({
+      userStarredRepositories: () => inUser("starredRepositories", nodes, "FORBIDDEN"),
+      userTopRepositories: () => inUser("topRepositories", nodes, "FORBIDDEN"),
+      userLanguages: () => inUser("repositories", [null, { isPrivate: false, languages }], "FORBIDDEN"),
+      userStarLists: () => ({
+        data: {
+          user: { lists: { nodes: [{ name: "Go", isPrivate: false, items: { totalCount: 2, nodes } }] } },
+        },
+        errors: [error("FORBIDDEN", ["user", "lists", "nodes", 0, "items", "nodes", 0], SAML)],
+      }),
+    })
+    const data = await fetchCard(["starred_repositories", "top_repositories", "favorite_languages", "star_lists"])
+    expect(data.starredRepositories?.nodes.map((r) => r.name)).toEqual(["app"])
+    expect(data.topRepositories?.map((r) => r.name)).toEqual(["app"])
+    expect(data.languages).toEqual([{ name: "Go", color: "#0", size: 10 }])
+    expect(data.starLists?.[0]?.repositories.map((r) => r.name)).toEqual(["app"])
+  })
+
+  it("keeps the stars of the other gists when one is gone", async () => {
+    const gist = { name: "a.ts", description: null, url: "u", files: [], updatedAt: "2026-01-01", stargazerCount: 7 }
+    fakeGithub({ userGists: () => inUser("gists", [null, gist], "NOT_FOUND") })
+    expect((await fetchCard(["gists"])).gists).toMatchObject({ totalCount: 2, nodes: [{ stargazerCount: 7 }] })
   })
 
   it("does not take a rate limit beside part of the data for a missing item", async () => {

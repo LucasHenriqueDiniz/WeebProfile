@@ -47,6 +47,9 @@ const SECTION_PERMISSIONS: Record<string, string[]> = {
   people: ["read:user", "followers"],
 }
 
+/** Sections that list repositories, some of which may belong to an organization that denies the token. */
+const REPOSITORY_LISTS = ["favorite_languages", "starred_repositories", "top_repositories"]
+
 /**
  * Whether a repository may appear on the card. The card is public, so a private
  * repository shows only when the user turned on "Include private repositories".
@@ -127,11 +130,18 @@ function isAuthError(error: unknown): boolean {
 }
 
 // Função helper para obter mensagem de erro de permissão
-function getPermissionErrorMessage(section: string): string {
+function getPermissionErrorMessage(section: string, error: unknown): string {
+  // The scopes are right here, and creating the token again would not help
+  if (/\bSAML\b/.test((error as Error)?.message ?? "")) {
+    return (
+      `The "${section}" section needs a token authorized for the organization's single sign-on. ` +
+      "On GitHub, open Settings > Developer settings > Tokens (classic) and use Configure SSO on your token."
+    )
+  }
   const permissions = SECTION_PERMISSIONS[section] || []
-  const permissionList = permissions.length > 0 ? permissions.join(", ") : "permissões específicas"
+  const permissionList = permissions.length > 0 ? `these scopes: ${permissions.join(", ")}` : "more permissions"
 
-  return `A seção "${section}" requer ${permissionList}. Verifique se seu Classic Token tem as permissões necessárias.`
+  return `The "${section}" section needs ${permissionList}. Check the scopes of your classic token.`
 }
 
 // The repository or user asked for is not there: deleted, renamed or never existed.
@@ -340,7 +350,7 @@ export async function fetchGithubData(
     request: { signal: budget },
   })
   const graphqlClient = acceptingMissingItems(octokitGraphql, ["NOT_FOUND"])
-  // For the sections that never failed over a repository the token may not read.
+  // For the lists of repositories and people, which draw the items the token may read.
   const lenientClient = acceptingMissingItems(octokitGraphql, ["NOT_FOUND", "FORBIDDEN"])
 
   const rest = new Octokit({
@@ -427,13 +437,13 @@ export async function fetchGithubData(
         }
 
         if (section === "star_lists") {
-          data.starLists = await fetchStarLists(graphqlClient, username, config)
+          data.starLists = await fetchStarLists(lenientClient, username, config)
           continue
         }
 
         // The repositories section draws the favorite license too.
         if (section === "repositories" || section === "favorite_license") {
-          ownedRepositories ??= fetchOwnedRepositories(graphqlClient, username, config)
+          ownedRepositories ??= fetchOwnedRepositories(lenientClient, username, config)
           const owned = await ownedRepositories
           if (section === "repositories") {
             data.repositories = {
@@ -465,7 +475,8 @@ export async function fetchGithubData(
           continue
         }
 
-        const result = await graphqlClient<GraphQLResponse>(query, { login: username })
+        const client = REPOSITORY_LISTS.includes(section) ? lenientClient : graphqlClient
+        const result = await client<GraphQLResponse>(query, { login: username })
 
         // Process data based on section
         switch (section) {
@@ -602,7 +613,7 @@ export async function fetchGithubData(
           )
         }
         if (isPermissionError(sectionError)) {
-          throw new Error(getPermissionErrorMessage(section))
+          throw new Error(getPermissionErrorMessage(section, sectionError))
         }
 
         // Everything else (network, rate limit, 5xx, timeout) too. Only the profile section
@@ -938,7 +949,7 @@ async function processGistsData(
 
   data.gists = {
     totalCount: gists.totalCount || 0,
-    nodes: (gists.nodes || []).map((gist: any) => ({
+    nodes: (gists.nodes || []).filter(Boolean).map((gist: any) => ({
       name: gist.name || "Untitled",
       description: gist.description,
       url: gist.url,
