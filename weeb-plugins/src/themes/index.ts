@@ -12,7 +12,14 @@ export {
 } from "./theme-utils"
 export type { ColorMode, ColorVariant } from "./theme-utils"
 export type { DefaultTheme, TerminalTheme } from "./types"
-export { defaultDarkThemes, defaultLightThemes, defaultThemes, terminalLightThemes, terminalThemes } from "./themes"
+export {
+  customThemeBase,
+  defaultDarkThemes,
+  defaultLightThemes,
+  defaultThemes,
+  terminalLightThemes,
+  terminalThemes,
+} from "./themes"
 export type { ThemeVariables, TerminalThemeVariables } from "./themes"
 export {
   DEFAULT_THEME_VARIABLES,

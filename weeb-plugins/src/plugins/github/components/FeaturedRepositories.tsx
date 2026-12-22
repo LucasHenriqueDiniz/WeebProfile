@@ -47,7 +47,7 @@ const DefaultFeaturedRepositories = ({
               <span className="font-semibold text-base text-default-text truncate">{repo.nameWithOwner}</span>
               {repo.primaryLanguage && <LanguageChip language={repo.primaryLanguage} />}
               {repo.license && size !== "half" && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-default-muted/10 text-default-muted border border-default-border/50 flex-shrink-0">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-default-muted/10 text-default-text border border-default-border/50 flex-shrink-0">
                   {repo.license.spdxId || repo.license.name}
                 </span>
               )}
@@ -85,7 +85,7 @@ const DefaultFeaturedRepositories = ({
                 </div>
               )}
               {repo.createdAt && (
-                <div className="text-xs text-default-muted/70">
+                <div className="text-xs text-default-muted">
                   Created {new Date(repo.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
                 </div>
               )}

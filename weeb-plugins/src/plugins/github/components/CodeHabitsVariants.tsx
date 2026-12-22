@@ -117,7 +117,7 @@ export function DefaultPunchcard({ data, size }: { data: Habits; size: Size }): 
 
 function Tile({ label, value, caption }: { label: string; value: string; caption: string }) {
   return (
-    <div className="flex flex-col rounded-lg bg-default-surface px-3 py-2" style={{ minWidth: 0 }}>
+    <div className="default-on-surface flex flex-col rounded-lg px-3 py-2" style={{ minWidth: 0 }}>
       <span className="text-xs text-default-muted" style={{ lineHeight: "16px", ...oneLine }}>
         {label}
       </span>

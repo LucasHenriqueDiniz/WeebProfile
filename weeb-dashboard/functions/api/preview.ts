@@ -27,7 +27,7 @@ import { PREVIEW_PLUGINS, parsePreviewRequest, type PreviewRequest } from "../..
  */
 
 /** Bump to drop every cached preview, e.g. after changing the curated sections' look. */
-export const PREVIEW_CACHE_VERSION = "v1"
+export const PREVIEW_CACHE_VERSION = "v2"
 export const PREVIEW_CACHE_SECONDS = 60 * 60
 
 /**
