@@ -30,11 +30,24 @@ function pluginErrors(raw: string): Array<[string, string]> | null {
 }
 
 /** One line per plugin that failed, or the whole text when it is not a plugin failure. */
-export function generationErrorLines(raw: string, translate: (key: string) => string): GenerationErrorLine[] {
+export function generationErrorLines(raw: string): GenerationErrorLine[] {
   const errors = pluginErrors(raw)
   if (!errors || errors.length === 0) return [{ plugin: null, message: raw.replace(CODE_PREFIX, "") }]
-  return errors.map(([plugin, message]) => {
-    const known = TRANSLATED.find((entry) => entry.plugin === plugin && message.includes(entry.phrase))
-    return { plugin, message: known ? translate(known.key) : message }
-  })
+  return errors.map(([plugin, message]) => ({ plugin, message }))
+}
+
+/**
+ * The same as text, in the reader's language where the message is known. Each line starts
+ * with the plugin's name: "API request failed: Forbidden" does not say whose key to look at.
+ * `t` is i18next's, from the root of the translations.
+ */
+export function generationErrorText(raw: string, t: (key: string, options?: { defaultValue: string }) => string) {
+  return generationErrorLines(raw)
+    .map(({ plugin, message }) => {
+      if (!plugin) return message
+      const known = TRANSLATED.find((entry) => entry.plugin === plugin && message.includes(entry.phrase))
+      const name = t(`plugins.${plugin}.displayName`, { defaultValue: plugin })
+      return `${name}: ${known ? t(`generationErrors.${known.key}`) : message}`
+    })
+    .join("\n")
 }

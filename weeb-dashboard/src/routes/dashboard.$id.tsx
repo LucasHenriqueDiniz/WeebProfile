@@ -6,7 +6,6 @@ import { useTranslations, useLocale } from "@/i18n/use-translations"
 import { Button } from "@/components/ui/button"
 import { STATUS_DOT } from "@/components/dashboard/SvgLibraryCard"
 import { getPluginIcon } from "@/lib/plugin-icons"
-import { generationErrorLines } from "@/lib/plugins/generation-error"
 import { formatRelative } from "@/lib/utils/relative-time"
 import { cn } from "@/lib/utils"
 import {
@@ -24,6 +23,7 @@ import {
 } from "lucide-react"
 import { motion } from "framer-motion"
 import { useToast } from "@/hooks/use-toast"
+import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
 import { useRouter } from "@/i18n/navigation"
 import { svgApi, ApiException } from "@/lib/api"
 import { useSvgStore } from "@/stores/svg-store"
@@ -48,11 +48,7 @@ import { CATEGORY_STYLE } from "@/lib/landing/category-style"
 export default function SvgViewPage() {
   const t = useTranslations("view")
   const tEmbed = useTranslations("embed")
-  const tErrors = useTranslations("generationErrors")
-  const errorText = (raw: string) =>
-    generationErrorLines(raw, tErrors)
-      .map((line) => line.message)
-      .join("\n")
+  const errorText = useGenerationErrorText()
   const locale = useLocale()
   const params = useParams<{ id: string }>()
   const searchParams = useSearchParams()
