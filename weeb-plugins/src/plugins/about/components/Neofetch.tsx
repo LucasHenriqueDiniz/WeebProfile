@@ -14,26 +14,32 @@ import {
 } from "../layout"
 import type { NeofetchContent } from "../types"
 
+const half = (variable: string) => `color-mix(in srgb, var(${variable}) 50%, transparent)`
+
 /**
  * The theme's own colors, the way neofetch ends with the terminal's palette. Theme
  * variables rather than fixed ANSI colors, so the row follows the theme, a custom
  * accent and the light/dark switch of the auto color mode.
+ *
+ * The default style's grays are too close to each other to be told apart as swatches (in
+ * fixed mode the two secondary ones are equal), so it shows two of its colors at half
+ * strength instead.
  */
 const PALETTE: Record<Style, string[]> = {
   terminal: [
-    "--terminal-color-muted-light",
-    "--terminal-color-warning",
-    "--terminal-color-success",
-    "--terminal-color-highlight",
-    "--terminal-color-muted",
-    "--terminal-color-default",
+    "var(--terminal-color-muted-light)",
+    "var(--terminal-color-warning)",
+    "var(--terminal-color-success)",
+    "var(--terminal-color-highlight)",
+    "var(--terminal-color-muted)",
+    "var(--terminal-color-default)",
   ],
   default: [
-    "--default-color-highlight",
-    "--default-color-success",
-    "--default-color-default",
-    "--default-color-muted",
-    "--default-color-muted-light",
+    "var(--default-color-highlight)",
+    half("--default-color-highlight"),
+    "var(--default-color-success)",
+    "var(--default-color-default)",
+    half("--default-color-default"),
   ],
 }
 
@@ -161,15 +167,15 @@ export function Neofetch({ content, style, size, showPalette, showCursor }: Neof
         flexShrink: 0,
       }}
     >
-      {PALETTE[style].map((variable) => (
+      {PALETTE[style].map((color) => (
         <span
-          key={variable}
+          key={color}
           style={{
             display: "block",
             width: `${m.swatch.width}px`,
             height: `${m.swatch.height}px`,
             borderRadius: terminal ? 0 : "3px",
-            backgroundColor: `var(${variable})`,
+            backgroundColor: color,
           }}
         />
       ))}

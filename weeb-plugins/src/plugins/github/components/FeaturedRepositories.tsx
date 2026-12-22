@@ -95,7 +95,7 @@ const DefaultFeaturedRepositories = ({
                 </div>
               )}
               {repo.createdAt && (
-                <div className="text-xs text-default-muted/70">
+                <div className="text-xs text-default-muted">
                   Created {new Date(repo.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
                 </div>
               )}
