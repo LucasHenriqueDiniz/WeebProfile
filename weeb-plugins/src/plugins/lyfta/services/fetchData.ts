@@ -60,6 +60,11 @@ export async function fetchLyftaData(
   }
 
   const workoutsData = await workoutsResponse.json()
+  // A refusal inside a 200. Read as no workouts, it replaced the card with zeros.
+  if (workoutsData.status === false) {
+    const reason = typeof workoutsData.message === "string" ? workoutsData.message : "no reason given"
+    throw new Error(`Lyfta refused the workouts request: ${reason}. Check your Lyfta API key in your profile settings.`)
+  }
   const workouts = workoutsData.status && workoutsData.workouts ? workoutsData.workouts : []
 
   // The catalog only feeds the `exercises` section, which draws nothing without it.

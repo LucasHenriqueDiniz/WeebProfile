@@ -94,6 +94,23 @@ describe("fetchLyftaData: subrequests per card", () => {
   })
 })
 
+describe("fetchLyftaData: an answer without workouts", () => {
+  const answers = (body: unknown) => vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(body))
+
+  it("fails on status: false instead of drawing zeros", async () => {
+    answers({ status: false, message: "Invalid API key" })
+    await expect(fetchLyftaData(card(["statistics"]), false, "key")).rejects.toThrow(
+      "Lyfta refused the workouts request: Invalid API key"
+    )
+  })
+
+  it("draws an account that has not trained yet", async () => {
+    answers({ status: true, workouts: [] })
+    const data = await fetchLyftaData(card(["statistics"]), false, "key")
+    expect(data.statistics.totalWorkouts).toBe(0)
+  })
+})
+
 describe("fetchLyftaData: the images that are drawn are the ones embedded", () => {
   it("embeds every image the exercises and last_workout sections show", async () => {
     serveLyfta()
