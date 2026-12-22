@@ -97,11 +97,16 @@ export async function fetchDevToData(config: DevToConfigLike, dev = false, previ
       `/articles?username=${encodeURIComponent(username)}&per_page=${ARTICLE_WINDOW}`,
       controller.signal
     )
+    const articlesJson: unknown = articlesResponse.ok ? await articlesResponse.json().catch(() => null) : null
+    const articles: DevToApiArticle[] | null = Array.isArray(articlesJson) ? articlesJson : null
     // Artigos são complemento: um perfil válido sem artigos ainda é um card útil,
-    // então uma falha aqui não invalida o resto.
-    const articlesJson: DevToApiArticle[] = articlesResponse.ok ? await articlesResponse.json().catch(() => []) : []
+    // então uma falha aqui não invalida o resto. Without the profile section there is no
+    // rest: the card would go out with nothing in it.
+    if (!articles && config.sections && !config.sections.includes("profile")) {
+      return { ...emptyData(username), _error: `Dev.to did not return the articles (HTTP ${articlesResponse.status}).` }
+    }
 
-    const recentArticles: DevToArticle[] = (Array.isArray(articlesJson) ? articlesJson : []).map((article) => ({
+    const recentArticles: DevToArticle[] = (articles ?? []).map((article) => ({
       id: article.id,
       title: article.title ?? "(untitled)",
       url: article.url ?? "",
@@ -141,6 +146,7 @@ export async function fetchDevToData(config: DevToConfigLike, dev = false, previ
 /** Só o que fetchData precisa; evita importar o tipo completo de config. */
 interface DevToConfigLike {
   username?: string
+  sections?: string[]
   top_tags_max?: number
 }
 
