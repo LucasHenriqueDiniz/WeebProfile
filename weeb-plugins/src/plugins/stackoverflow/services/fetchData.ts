@@ -131,8 +131,10 @@ export async function fetchStackOverflowData(config: StackOverflowConfig, dev = 
     // Buscar tags do usuário (top tags)
     // `/top-tags`, not `/tags`: only it answers the scores. `/tags` names the field `name`
     // and only counts posts, so every tag came out undefined and the section threw. It has
-    // one order of its own and takes no `order` or `sort`.
-    const tagsParams = buildQueryString({ site: SITE, page: 1, pagesize: 10 })
+    // one order of its own and takes no `order` or `sort`. As many as the card shows
+    // (TagsExpertise's default), up to the 20 of the option.
+    const pagesize = Math.min(config.nonEssential?.tags_expertise_max || 5, 20)
+    const tagsParams = buildQueryString({ site: SITE, page: 1, pagesize })
     const tagsUrl = `${STACKEXCHANGE_API_BASE}/users/${userId}/top-tags${tagsParams}`
     const tagsResponse = await fetchJson<StackExchangeApiResponse<StackOverflowTopTag>>(tagsUrl)
 

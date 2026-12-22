@@ -68,6 +68,18 @@ describe("Stack Overflow tags expertise", () => {
     expect([...tags.searchParams.keys()].sort()).toEqual(["page", "pagesize", "site"])
   })
 
+  // It always asked for 10, and the option goes up to 20
+  it.each([
+    [undefined, "5"],
+    [10, "10"],
+    [20, "20"],
+    [500, "20"],
+  ])("asks for as many tags as the card shows: %s", async (tags_expertise_max, pagesize) => {
+    await plugin().fetchData({ ...(card() as object), tags_expertise_max } as never, false, {})
+    const tags = asked.find((url) => url.pathname.includes("tags"))!
+    expect(tags.searchParams.get("pagesize")).toBe(pagesize)
+  })
+
   it("draws the mock through the same code", async () => {
     const data = (await plugin().fetchData(card(), true)) as unknown as StackOverflowData
     expect(data.topTags[1]).toEqual({ name: "flex-lexer", score: 83 })
