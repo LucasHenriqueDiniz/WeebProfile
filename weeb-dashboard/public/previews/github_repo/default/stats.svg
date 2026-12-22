@@ -8,6 +8,9 @@
   --default-color-muted-light: rgba(110, 122, 134, 0.93);
   --default-color-raw: #717e8a;
   --default-color-highlight: #ff7a00;
+  --default-surface-text: #1f2328;
+  --default-surface-muted: #59636e;
+  --default-surface-muted-light: #656d76;
     }
   </style><style>@font-face {
   font-family: 'Poppins';
@@ -100,10 +103,6 @@
   color: var(--default-color-muted-light) !important;
 }
 
-#svg-main .text-default-muted\/70 {
-  color: color-mix(in srgb, var(--default-color-muted) 70%, transparent) !important;
-}
-
 #svg-main .text-default-highlight {
   color: var(--default-color-highlight) !important;
 }
@@ -134,6 +133,21 @@
 
 #svg-main .bg-default-surface {
   background-color: var(--default-color-surface) !important;
+}
+
+/* A block with the theme's surface behind it. Its text answers to that surface, not to
+   the page: see withSurfaceText in themes/theme-utils.ts. */
+#svg-main .default-on-surface {
+  --default-color-default: var(--default-surface-text);
+  --default-color-raw: var(--default-surface-text);
+  --default-color-muted: var(--default-surface-muted);
+  --default-color-muted-light: var(--default-surface-muted-light);
+  background-color: var(--default-color-surface);
+}
+
+/* :where() so a class that colors the block wins, like text-white on the gradient banner. */
+:where(#svg-main .default-on-surface) {
+  color: var(--default-surface-text);
 }
 
 #svg-main .bg-default-muted {
@@ -2669,4 +2683,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(110, 122, 134, 0.93);--default-color-muted-light:rgba(110, 122, 134, 0.93);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D"><div><div><section id="github-repo-stats"><div class="overflow-hidden rounded-xl border border-default-border " style="background:var(--default-color-surface)"><div class="grid grid-cols-4"><div class="relative px-2 py-4 text-center"><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text" style="color:var(--default-color-highlight)">128</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Stars</div></div><div class="relative px-2 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">24</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Forks</div></div><div class="relative px-2 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">12</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Issues</div></div><div class="relative px-2 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">9</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Watchers</div></div></div></div></section></div></div></div></div></foreignObject></svg>
+</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(110, 122, 134, 0.93);--default-color-muted-light:rgba(110, 122, 134, 0.93);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="github-repo-stats"><div class="default-on-surface overflow-hidden rounded-xl border border-default-border "><div class="grid grid-cols-4"><div class="relative px-2 py-4 text-center"><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text" style="color:var(--default-color-highlight)">128</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Stars</div></div><div class="relative px-2 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">24</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Forks</div></div><div class="relative px-2 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">12</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Issues</div></div><div class="relative px-2 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">9</div><div class="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">Watchers</div></div></div></div></section></div></div></div></div></foreignObject></svg>
