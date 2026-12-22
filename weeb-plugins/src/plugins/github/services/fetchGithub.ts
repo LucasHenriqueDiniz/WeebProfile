@@ -1562,7 +1562,7 @@ async function processRecentActivityData(
           if (!pr || !verb) break
 
           const activity: Activity = {
-            type: action === "merged" ? "merged" : "pr",
+            type: action === "opened" ? "pr" : action === "merged" ? "merged" : "closed",
             title: `${verb} #${pr.number}`,
             repository: repoName,
             url: `${repoUrl}/pull/${pr.number}`,

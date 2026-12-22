@@ -209,10 +209,24 @@ describe("recent activity, pull request", () => {
     const filesChanged = { files: 4, additions: 39, deletions: 8 }
     expect(await activity({ events: [pull("merged"), pull("closed"), pull("opened")] })).toMatchObject([
       { type: "merged", title: "#12 Title of 12", url, filesChanged },
-      { type: "pr", title: "#12 Title of 12", url, filesChanged },
+      { type: "closed", title: "#12 Title of 12", url, filesChanged },
       { type: "pr", title: "#12 Title of 12", url, filesChanged },
     ])
   })
+
+  // Both were "PR #12 Title", as if the pull request had been opened twice
+  it.each(["default", "terminal"])(
+    "tells one closed without merging from one opened, in the %s style",
+    async (style) => {
+      const options = { style, size: "half" }
+      const draw = async (action: string) => {
+        const recentActivity = await activity({ events: [pull(action)] }, options)
+        return renderToStaticMarkup(plugin().render(card(options), { recentActivity } as never))
+      }
+      expect(await draw("closed")).toMatch(/>CLOSED<.*#12 Title of 12/)
+      expect(await draw("opened")).toMatch(/>PR<.*#12 Title of 12/)
+    }
+  )
 
   it("still leaves out what is not news (labeled, assigned)", async () => {
     expect(await activity({ events: [pull("labeled"), pull("assigned"), pull("opened")] })).toHaveLength(1)

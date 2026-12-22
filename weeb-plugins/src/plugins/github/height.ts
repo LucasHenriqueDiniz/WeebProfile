@@ -263,7 +263,7 @@ export function notableContributionsHeight(cfg: GithubConfig, gh: GithubData, is
   return title(cfg.notable_contributions_hide_title) + n * 40
 }
 
-const ACTIVITY_BADGES = new Set(["commit", "pr", "issue", "comment", "branch", "merged"])
+const ACTIVITY_BADGES = new Set(["commit", "pr", "issue", "comment", "branch", "merged", "closed"])
 
 export function recentActivityHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
   const activities = (gh.recentActivity ?? []).slice(0, cfg.recent_activity_max ?? 10)
