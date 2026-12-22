@@ -51,7 +51,7 @@ export function CompletedKata({
   }
 
   const listItems: ListItemProps[] = limitedData.map((kata) => {
-    const difficulty = kata.difficulty !== "Unknown" ? kata.difficulty : null
+    const { difficulty } = kata
     const difficultyColor = difficulty ? getDifficultyColor(difficulty) : null
 
     return {
@@ -76,12 +76,11 @@ export function CompletedKata({
 
   const terminalLines: TerminalLineProps[] = limitedData.map((kata) => ({
     right: kata.name,
-    left:
-      kata.difficulty !== "Unknown"
-        ? `${kata.difficulty}${kata.completedAt ? ` (${new Date(kata.completedAt).toLocaleDateString()})` : ""}`
-        : kata.completedAt
-          ? new Date(kata.completedAt).toLocaleDateString()
-          : "",
+    left: kata.difficulty
+      ? `${kata.difficulty}${kata.completedAt ? ` (${new Date(kata.completedAt).toLocaleDateString()})` : ""}`
+      : kata.completedAt
+        ? new Date(kata.completedAt).toLocaleDateString()
+        : "",
   }))
 
   return (

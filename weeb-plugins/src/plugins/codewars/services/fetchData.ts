@@ -61,6 +61,31 @@ interface CodewarsCompletedKataResponse {
 }
 
 /**
+ * Resposta da API do Codewars - Kata. `rank` fields are null while the kata is in beta.
+ */
+interface CodewarsKataResponse {
+  rank?: { id: number | null; name: string | null; color: string | null }
+}
+
+/** Kata the completed list may show, the most the option takes. */
+const MAX_KATA = 50
+
+/**
+ * The kata's kyu ("6 kyu"), which only the kata's own page of the API has: the completed list
+ * does not bring it. Undefined when it has none (a kata in beta) or the request fails, since a
+ * card should not be lost for it. No retry, so that a slow Codewars costs 8 s at most.
+ */
+async function fetchKataRank(id: string): Promise<string | undefined> {
+  try {
+    const url = `${CODEWARS_API_BASE}/code-challenges/${encodeURIComponent(id)}`
+    const kata = await fetchJson<CodewarsKataResponse>(url, { retries: 0 })
+    return kata.rank?.name ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Busca dados do Codewars
  */
 export async function fetchCodewarsData(config: CodewarsConfig, dev = false): Promise<CodewarsData> {
@@ -94,23 +119,15 @@ export async function fetchCodewarsData(config: CodewarsConfig, dev = false): Pr
       if (!Array.isArray(kataResponse?.data)) {
         throw new Error("no list of completed kata in the answer")
       }
-      completedKata = kataResponse.data.slice(0, 50).map((kata) => {
-        // Tentar extrair dificuldade do slug se possível
-        // Ex: "persistent-bugger-6kyu" -> "6 kyu"
-        let difficulty = "Unknown"
-        if (kata.slug) {
-          const difficultyMatch = kata.slug.match(/(\d+)\s*kyu/i)
-          if (difficultyMatch) {
-            difficulty = `${difficultyMatch[1]} kyu`
-          }
-        }
-
-        return {
+      // One request per kata, so only for the ones the card shows (CompletedKata's default).
+      const shown = Math.min(config.nonEssential?.completed_kata_max || 5, MAX_KATA)
+      completedKata = await Promise.all(
+        kataResponse.data.slice(0, shown).map(async (kata) => ({
           name: kata.name,
-          difficulty,
+          difficulty: await fetchKataRank(kata.id),
           completedAt: kata.completedAt,
-        }
-      })
+        }))
+      )
     }
 
     // Processar rank
