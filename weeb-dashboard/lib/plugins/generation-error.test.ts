@@ -5,6 +5,9 @@ const TEXTS: Record<string, string> = {
   "plugins.lastfm.displayName": "LastFM",
   "plugins.github.displayName": "GitHub",
   "generationErrors.lastfmPro": "A chave precisa ser de uma conta Pro.",
+  "generationErrors.githubToken": "O GitHub recusou o token.",
+  "generationErrors.myanimelistRefused": "O MyAnimeList recusou o pedido.",
+  "generationErrors.emptyCard": "O card saiu vazio.",
 }
 const t = (key: string, options?: { defaultValue: string }) => TEXTS[key] ?? options?.defaultValue ?? key
 
@@ -19,6 +22,19 @@ describe("generationErrorText", () => {
     }
   })
 
+  it("translates the other failures a person can meet, each only for its own plugin", () => {
+    const github = "GitHub rejected the token (401 Bad credentials): it is invalid, expired or revoked."
+    expect(
+      generationErrorText(
+        failed({ github, myanimelist: "Jikan Edge returned refreshFailed data", codewars: "refreshFailed" }),
+        t
+      )
+    ).toBe("GitHub: O GitHub recusou o token.\nmyanimelist: O MyAnimeList recusou o pedido.\ncodewars: refreshFailed")
+    expect(
+      generationErrorText("[EMPTY_CARD] The card came out empty: none of its sections had anything to show.", t)
+    ).toBe("O card saiu vazio.")
+  })
+
   it("keeps a message it does not know, one line per plugin, each with the plugin's name", () => {
     expect(generationErrorText(failed({ lastfm: PRO, github: 'Bad "token" {401}', novo: "x" }), t)).toBe(
       'LastFM: A chave precisa ser de uma conta Pro.\nGitHub: Bad "token" {401}\nnovo: x'
@@ -26,7 +42,7 @@ describe("generationErrorText", () => {
   })
 
   it("shows any other failure without the code in front", () => {
-    expect(generationErrorText("[EMPTY_CARD] The card came out empty", t)).toBe("The card came out empty")
+    expect(generationErrorText("[TIMEOUT] The generator did not answer", t)).toBe("The generator did not answer")
     expect(generationErrorText("Plugin error(s): not json", t)).toBe("Plugin error(s): not json")
   })
 })

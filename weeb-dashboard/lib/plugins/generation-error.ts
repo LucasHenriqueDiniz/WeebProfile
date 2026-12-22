@@ -13,8 +13,14 @@ export interface GenerationErrorLine {
   message: string
 }
 
-/** Recognized by a phrase the plugin's message always has. `key` lives in `generationErrors.*`. */
-const TRANSLATED = [{ plugin: "lastfm", phrase: "Last.fm Pro", key: "lastfmPro" }]
+/** Recognized by a phrase the message always has. `key` lives in `generationErrors.*`. */
+const TRANSLATED: Array<{ plugins: string[] | null; phrase: RegExp; key: string }> = [
+  { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro" },
+  { plugins: ["github", "github_repo"], phrase: /401 Bad credentials/, key: "githubToken" },
+  { plugins: ["myanimelist"], phrase: /refreshFailed|UPSTREAM_SUSPICIOUS/, key: "myanimelistRefused" },
+  { plugins: ["steam"], phrase: /game details of this Steam account are private/, key: "steamPrivate" },
+  { plugins: null, phrase: /^The card came out empty/, key: "emptyCard" },
+]
 
 const PLUGIN_ERRORS = /Plugin error\(s\): (\{.*\})/s
 const CODE_PREFIX = /^\[[A-Z_]+\]\s*/
@@ -44,10 +50,11 @@ export function generationErrorLines(raw: string): GenerationErrorLine[] {
 export function generationErrorText(raw: string, t: (key: string, options?: { defaultValue: string }) => string) {
   return generationErrorLines(raw)
     .map(({ plugin, message }) => {
-      if (!plugin) return message
-      const known = TRANSLATED.find((entry) => entry.plugin === plugin && message.includes(entry.phrase))
-      const name = t(`plugins.${plugin}.displayName`, { defaultValue: plugin })
-      return `${name}: ${known ? t(`generationErrors.${known.key}`) : message}`
+      const known = TRANSLATED.find(
+        ({ plugins, phrase }) => (plugin ? plugins?.includes(plugin) : plugins === null) && phrase.test(message)
+      )
+      const text = known ? t(`generationErrors.${known.key}`) : message
+      return plugin ? `${t(`plugins.${plugin}.displayName`, { defaultValue: plugin })}: ${text}` : text
     })
     .join("\n")
 }

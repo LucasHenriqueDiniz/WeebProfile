@@ -34,6 +34,7 @@ import { publicSvgUrl } from "@/lib/utils/svg-url"
 import { nextRefreshAt } from "@/lib/utils/nightly-run"
 import { guessGithubLogin } from "@/lib/utils/github-profile"
 import { readEmbedAlt, writeEmbedAlt } from "@/lib/utils/embed-prefs"
+import { CardFailureNotice } from "@/components/dashboard/CardFailureNotice"
 import { PanelCard } from "@/components/dashboard/PanelCard"
 import { SideBySidePanel } from "@/components/dashboard/SideBySidePanel"
 import { TILE_PLUGINS, TilesPanel } from "@/components/dashboard/TilesPanel"
@@ -259,6 +260,8 @@ export default function SvgViewPage() {
         description: errorMessage,
         variant: "destructive",
       })
+    } finally {
+      // While the server works, the card's own "generating" status keeps the button off.
       setGenerating(false)
     }
   }
@@ -449,6 +452,9 @@ export default function SvgViewPage() {
             <span>{t("cooldownWarning", { minutes: cooldownRemaining })}</span>
           </motion.div>
         )}
+
+        {/* Without an image, the preview area below shows the error itself. */}
+        {svg && imageUrl && <CardFailureNotice svg={svg} />}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Preview — the SVG on a dot-grid canvas, no chrome fighting for attention */}

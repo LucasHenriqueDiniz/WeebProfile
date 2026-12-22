@@ -429,7 +429,11 @@
     "expand": "Expandir"
   },
   "generationErrors": {
-    "lastfmPro": "Desde el 1 de diciembre de 2026, Last.fm solo responde a claves de API cuyo dueño tiene una suscripción activa a Last.fm Pro. Suscríbete con la cuenta que creó esta clave o usa la clave de una cuenta que tenga Pro."
+    "emptyCard": "La tarjeta salió vacía: ninguna de las secciones tenía algo que mostrar.",
+    "githubToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo y actualízalo en Configuración.",
+    "lastfmPro": "Desde el 1 de diciembre de 2026, Last.fm solo responde a claves de API cuyo dueño tiene una suscripción activa a Last.fm Pro. Suscríbete con la cuenta que creó esta clave o usa la clave de una cuenta que tenga Pro.",
+    "myanimelistRefused": "MyAnimeList rechazó la solicitud, así que no hay datos nuevos. No tienes que hacer nada: la tarjeta lo intentará de nuevo sola.",
+    "steamPrivate": "Los detalles de los juegos de esta cuenta de Steam son privados. En Steam, abre Editar perfil > Configuración de privacidad y pon \"Mi perfil\" y \"Detalles de los juegos\" en Público."
   },
   "view": {
     "backToDashboard": "Volver al Dashboard",
@@ -437,6 +441,11 @@
     "cooldownWarning": "Cooldown activo: espera {{minutes}} minuto(s) antes de generar de nuevo. Usa \"Regenerar\" para omitir.",
     "created": "Creado",
     "error": "Error",
+    "failure": {
+      "oldImage": "Tu README sigue mostrando la última versión que funcionó.",
+      "stopped": "Esta tarjeta no se está actualizando",
+      "stoppedSince": "Esta tarjeta no se actualiza desde el {{date}}"
+    },
     "generating": "Generando",
     "info": {
       "createdAt": "Creado el",
