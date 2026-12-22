@@ -9,13 +9,15 @@ import { LoadingAnimation } from "./LoadingAnimation"
 const LOADING_TEXT: Record<string, string> = { en: "Loading", es: "Cargando", pt: "Carregando" }
 
 function loadingText(): string {
-  let saved: string | null = null
+  const wanted = [...navigator.languages]
   try {
-    saved = localStorage.getItem("i18nextLng")
+    wanted.unshift(localStorage.getItem("i18nextLng") ?? "")
   } catch {
-    // Storage blocked by the browser: its own language will do.
+    // Storage blocked by the browser: its own languages will do.
   }
-  return LOADING_TEXT[(saved ?? navigator.language).slice(0, 2)] ?? LOADING_TEXT.en
+  // An exact code anywhere in the list wins over a region of a language, as in i18next.
+  const code = [...wanted, ...wanted.map((language) => language.slice(0, 2))].find((code) => code in LOADING_TEXT)
+  return LOADING_TEXT[code ?? "en"]
 }
 
 // Same deterministic star field language as AuthDecoration, trimmed to a lighter set since

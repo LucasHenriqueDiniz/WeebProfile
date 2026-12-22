@@ -8,20 +8,37 @@
  */
 
 import { useMemo, useState, useEffect, useCallback } from "react"
+import type { i18n as I18n } from "i18next"
+import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { useProfileConfig } from "@/hooks/useProfileConfig"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-import { getPluginsGroupedByCategory, type PluginCategory } from "@weeb/weeb-plugins/plugins/metadata"
+import {
+  getPluginMetadata,
+  getPluginsGroupedByCategory,
+  type PluginCategory,
+} from "@weeb/weeb-plugins/plugins/metadata"
 import { useWizardStore } from "@/stores/wizard-store"
 import { selectEnabledPluginNames, selectMissingConfigs } from "@/stores/wizard-selectors"
 import { profileApi } from "@/lib/api/client"
 import { useToast } from "@/hooks/use-toast"
 import { useWizardUIState } from "@/hooks/useWizardUIState"
-import { useTranslations } from "@/i18n/use-translations"
+
+/** The name the field has on screen: a key's id ("pat") appears nowhere else. */
+function keyLabel(plugin: string, key: string, i18n: I18n): string {
+  const field = getPluginMetadata(plugin)?.essentialConfigKeysMetadata.find((field) => field.key === key)
+  if (!field) return key
+  return field.i18nKey?.label ? i18n.t(field.i18nKey.label, { defaultValue: field.label }) : field.label
+}
 
 export function usePluginWorkspace() {
   const { toast } = useToast()
-  const t = useTranslations("wizard.secrets")
+  const { i18n } = useTranslation()
+  // Asks for the language when the toast shows: PluginCard's memo keeps an old save handler.
+  const t = useCallback(
+    (key: string, params?: Record<string, unknown>): string => i18n.t(`wizard.secrets.${key}`, params),
+    [i18n]
+  )
   const { plugins, pluginsOrder, style } = useWizardStore(
     useShallow((state) => ({
       plugins: state.plugins,
@@ -150,7 +167,7 @@ export function usePluginWorkspace() {
       try {
         await profileApi.updateEssentialConfig(plugin, key, value)
         setSavedConfigs((prev) => new Set(prev).add(configKey))
-        toast({ title: t("savedTitle"), description: t("savedDescription", { field: key }) })
+        toast({ title: t("savedTitle"), description: t("savedDescription", { field: keyLabel(plugin, key, i18n) }) })
         setTimeout(() => {
           setSavedConfigs((prev) => {
             const next = new Set(prev)
@@ -174,7 +191,7 @@ export function usePluginWorkspace() {
         })
       }
     },
-    [unlockedConfigs, secretsPresence, updateSecretsPresenceOptimistic, refreshSecretsPresence, toast, t]
+    [unlockedConfigs, secretsPresence, updateSecretsPresenceOptimistic, refreshSecretsPresence, toast, t, i18n]
   )
 
   const hasMissingEssential = missingConfigs.length > 0

@@ -689,7 +689,8 @@
       "off": "Não",
       "select": "Selecionar {{name}}",
       "previewAlt": "Prévia de {{name}}",
-      "missing": "Informe um repositório (owner/repo) antes de continuar."
+      "missing": "Informe um repositório (owner/repo) antes de continuar.",
+      "missingToken": "Adicione seu token do GitHub em Configurações antes de continuar."
     },
     "order": {
       "tab": "Ordem",

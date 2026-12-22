@@ -65,7 +65,7 @@ export function useRepositoryWizardController({
     if (hasMissingEssential) {
       toast({
         title: t("missingConfigTitle"),
-        description: t("missingConfigDescription", { fields: missingConfigs.map((config) => config.label).join(", ") }),
+        description: tRepository("missingToken"),
         variant: "destructive",
       })
       return
@@ -153,17 +153,15 @@ export function useRepositoryWizardController({
     }
   }
 
-  const footerProps = useMemo(
-    () => ({
-      onFinish: handleFinish,
-      isSaving,
-      hasMissingEssential,
-      missingConfigs,
-      canFinish: hasContent,
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isSaving, hasMissingEssential, missingConfigs, hasContent, owner, repo]
-  )
+  // Not memoized: a memo that skipped the theme, the sections or the language kept a handler
+  // that saved the ones from when the repository was typed.
+  const footerProps = {
+    onFinish: handleFinish,
+    isSaving,
+    hasMissingEssential,
+    missingConfigs,
+    canFinish: hasContent,
+  }
 
   return {
     hasContent,

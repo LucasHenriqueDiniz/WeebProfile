@@ -689,7 +689,8 @@
       "off": "Off",
       "select": "Select {{name}}",
       "previewAlt": "{{name}} preview",
-      "missing": "Enter a repository (owner/repo) before continuing."
+      "missing": "Enter a repository (owner/repo) before continuing.",
+      "missingToken": "Add your GitHub token in Settings before continuing."
     },
     "order": {
       "tab": "Order",

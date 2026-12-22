@@ -6,13 +6,14 @@ import { SignUp, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
 import LoadingScreen from "@/components/loading/LoadingScreen"
 import { AuthDecoration } from "@/components/auth/AuthDecoration"
+import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
 import { useTranslations } from "@/i18n/use-translations"
 
 export default function SignupPage() {
   const router = useRouter()
   const t = useTranslations("auth")
-  const { user, loading: authLoading } = useAuth()
+  const { user, loading: authLoading, authUnavailable } = useAuth()
   // Same as the login page: where to go once the account exists.
   const [returnTo] = useState(() => readReturnTo(window.location))
 
@@ -33,6 +34,11 @@ export default function SignupPage() {
         </div>
       </AuthDecoration>
     )
+  }
+
+  // Same as the login page: Clerk did not load, and its form never will.
+  if (authUnavailable) {
+    return <AuthUnavailable title={t("unavailable.signup")} />
   }
 
   if (authLoading) {

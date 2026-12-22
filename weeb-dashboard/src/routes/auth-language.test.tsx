@@ -13,7 +13,10 @@ import SignupPage from "./signup"
 
 /** Signing in, signing up and saving a plugin key were in Portuguese for every visitor. */
 
-const { localizations } = vi.hoisted(() => ({ localizations: [] as Array<{ locale: string }> }))
+const { localizations, auth } = vi.hoisted(() => ({
+  localizations: [] as Array<{ locale: string }>,
+  auth: { user: null, loading: false, authUnavailable: false },
+}))
 
 vi.mock("@clerk/react", () => ({
   ClerkProvider: ({ localization, children }: { localization: { locale: string }; children: React.ReactNode }) => {
@@ -25,7 +28,7 @@ vi.mock("@clerk/react", () => ({
   SignIn: () => null,
   SignUp: () => null,
 }))
-vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }))
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
@@ -39,6 +42,7 @@ beforeEach(async () => {
   vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "pk_test")
   await setUpEnglish()
   localizations.length = 0
+  auth.authUnavailable = false
   page = document.body.appendChild(document.createElement("div"))
   root = createRoot(page)
 })
@@ -119,6 +123,16 @@ describe("the visitor's language", () => {
       </>
     )
     expect(shown()).not.toMatch(/[ãõçáéíóú]|\b(Voltar|Entrar|Salvar|Editar|Cancelar|Digite|Ajuda|conta)\b/i)
+  })
+
+  it.each([
+    ["sign-in", <LoginPage key="page" />, "Sign-in unavailable"],
+    ["sign-up", <SignupPage key="page" />, "Sign-up unavailable"],
+  ])("says why the %s form does not load when Clerk is blocked", async (_, element, title) => {
+    auth.authUnavailable = true
+    await show(element)
+    expect(shown()).toContain(title)
+    expect(shown()).toContain("ad blocker")
   })
 
   it("gives Clerk's own forms the same language", async () => {
