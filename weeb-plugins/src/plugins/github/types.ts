@@ -295,7 +295,7 @@ export interface GithubData {
     twitterUsername?: string
   }
   recentActivity?: Array<{
-    type: "commit" | "pr" | "issue" | "comment" | "branch" | "merged"
+    type: "commit" | "pr" | "issue" | "comment" | "branch" | "merged" | "closed"
     title: string
     repository: string
     url: string

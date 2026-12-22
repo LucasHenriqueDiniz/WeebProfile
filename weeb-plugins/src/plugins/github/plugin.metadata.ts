@@ -734,7 +734,7 @@ export const githubPluginMetadata = {
     {
       id: "people",
       name: "People",
-      description: "Related people (followers, contributors, etc)",
+      description: "Your followers, or who starred a repository you administer",
       configOptions: [
         {
           key: "people_hide_title",
@@ -755,18 +755,19 @@ export const githubPluginMetadata = {
           defaultValue: "profile",
           options: [
             { value: "profile", label: "Profile (followers)" },
-            { value: "repository", label: "Repository (contributors, stargazers, watchers, sponsors)" },
+            { value: "repository", label: "Repository (stargazers, only if you administer it)" },
           ],
           tooltip:
-            "Select 'Profile' to show user followers, or 'Repository' to show repository-specific people (requires repository field).",
+            "Select 'Profile' to show user followers, or 'Repository' to show who starred a repository. The account of your token has to administer that repository: GitHub gives the list to no one else.",
         },
         {
           key: "people_repository",
-          label: "Repository (only for repository type)",
+          label: "Repository you administer (only for repository type)",
           type: "string" as const,
           defaultValue: "",
           description: "Format: owner/repo (e.g., 'octocat/Hello-World')",
-          tooltip: "Required when type is 'repository'. Enter the repository in the format 'owner/repo'.",
+          tooltip:
+            "Required when type is 'repository'. Enter the repository in the format 'owner/repo'. The account of your token has to administer it.",
         },
         {
           key: "people_max",

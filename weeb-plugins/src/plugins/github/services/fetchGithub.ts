@@ -14,6 +14,7 @@ import {
   FOLLOWUP_QUERY,
 } from "./queries"
 import { getMockGithubData } from "./mock-data"
+import { type Activity, type ActivitySource, completeActivities } from "./activity-details"
 import { fetchLinesData } from "./fetchLines"
 import { lastSixMonthsStart, firstDayOfLastSixMonths } from "../utils"
 import { duration, isocalendarFromCalendar, isocalendarWindow } from "../isocalendar"
@@ -360,6 +361,7 @@ export async function fetchGithubData(
 
   // repositories and favorite_license read the same pages: fetched once for both.
   let ownedRepositories: Promise<OwnedRepositories> | undefined
+  let recentActivity: Awaited<ReturnType<typeof fetchRecentActivity>> | undefined
 
   try {
     // Process each requested section. The isometric calendar goes last, to reuse the days
@@ -459,7 +461,7 @@ export async function fetchGithubData(
 
         // Recent Activity - usa REST Events API
         if (section === "recent_activity") {
-          await processRecentActivityData(rest, username, config, data)
+          recentActivity = await fetchRecentActivity(rest, username)
           continue
         }
 
@@ -621,6 +623,17 @@ export async function fetchGithubData(
         // one with 0 contributions, or with nothing at all.
         throw sectionFailure(section, sectionError)
       }
+    }
+
+    // Last, because the card can do without them: they may take 10 s, and a section that came
+    // after them and ran out of the budget would lose the card.
+    if (recentActivity) {
+      data.recentActivity = await completeActivities(rest, recentActivity.activities, recentActivity.sources, {
+        login: username,
+        max: config.recent_activity_max || 10,
+        showPrivate: Boolean(config.repositories_use_private),
+        budget,
+      })
     }
 
     // Add warnings to data if any
@@ -1198,7 +1211,7 @@ async function processPeopleData(
       nodes: followersNodes,
     }
   } else {
-    // Buscar people do repositório (contributors, stargazers, watchers)
+    // Buscar people do repositório (stargazers)
     const repo = config.people_repository
     if (!repo) {
       data.people = { type: "repository", totalCount: 0, nodes: [] }
@@ -1216,7 +1229,6 @@ async function processPeopleData(
 
     const { owner, repo: repoName } = normalized
 
-    // Por padrão, buscar stargazers
     const query = REPOSITORY_STARGAZERS_QUERY
     const result = await graphqlClient<any>(query, {
       owner,
@@ -1228,6 +1240,14 @@ async function processPeopleData(
     })
 
     const stargazers = result?.repository?.stargazers
+    // Since 07/2026 GitHub lists them only to whoever administers the repository. To the others
+    // it answers an empty list beside the real count, and the section vanished from the card.
+    if (result?.repository?.stargazerCount > 0 && !stargazers?.nodes?.length) {
+      throw new Error(
+        "GitHub only lists who starred a repository to an account that administers it, and the account of your " +
+          "token does not administer this one. Choose another repository, or set People to show your followers."
+      )
+    }
     const stargazersNodes = await Promise.all(
       (stargazers?.nodes || []).filter(Boolean).map(async (person: any) => {
         const avatarUrl = person.avatarUrl || ""
@@ -1470,17 +1490,23 @@ async function processNotableContributionsData(
     .slice(0, config.notable_contributions_max || 10)
 }
 
+/** What is said of a pull request by itself, by the event's action. */
+const PULL_REQUEST_VERBS: Record<string, string | undefined> = {
+  opened: "Opened",
+  closed: "Closed",
+  merged: "Merged",
+}
+
 /**
- * Processa dados de Recent Activity usando REST Events API
+ * What the REST Events API says of the last 30 days, newest first. How many of them the card
+ * shows, and what the events leave out, is up to completeActivities.
  */
-async function processRecentActivityData(
+async function fetchRecentActivity(
   rest: Octokit,
-  username: string,
-  config: GithubConfig,
-  data: Partial<GithubData>
-): Promise<void> {
-  const max = config.recent_activity_max || 10
-  const activities: GithubData["recentActivity"] = []
+  username: string
+): Promise<{ activities: Activity[]; sources: Map<Activity, ActivitySource> }> {
+  const activities: Activity[] = []
+  const sources = new Map<Activity, ActivitySource>()
 
   // Fetch user's public events (últimos 30 dias, aproximadamente 3 páginas)
   const events: any[] = []
@@ -1512,103 +1538,46 @@ async function processRecentActivityData(
   )
 
   // Mapear eventos para atividades
-  for (const event of userEvents.slice(0, max * 2)) {
-    // Limitar para ter margem ao filtrar
+  for (const event of userEvents) {
     try {
       const repoName = event.repo?.name || ""
       const repoUrl = event.repo?.url ? `https://github.com/${event.repo.name}` : ""
       const createdAt = event.created_at
 
       switch (event.type) {
+        // The payload has no commits: completeActivities asks for them
         case "PushEvent": {
-          // Push com commits
-          const payload = event.payload as any
-          const commits = payload.commits || []
-          const commitsCount = commits.length
-
-          // Se só tem 1 commit, usar a mensagem do commit
-          // Se tem vários, usar formato "X commits"
-          let title: string
-          if (commitsCount === 1 && commits[0]?.message) {
-            title = commits[0].message.split("\n")[0] // Primeira linha
-            if (title.length > 80) {
-              title = title.substring(0, 77) + "..."
-            }
-          } else {
-            title = `${commitsCount} commit${commitsCount > 1 ? "s" : ""}`
-          }
-
-          // Tentar pegar stats do push (pode não estar disponível)
-          let filesChanged:
-            | {
-                files: number
-                additions: number
-                deletions: number
-              }
-            | undefined
-          if (payload.size) {
-            // A API pode retornar size (additions + deletions)
-            // Mas não temos breakdown exato sem fazer requests adicionais
-            filesChanged = {
-              files: 0,
-              additions: payload.size > 0 ? payload.size : 0,
-              deletions: 0,
-            }
-          }
-
-          // Link: se 1 commit, link do commit; se vários, link do compare
-          let url = repoUrl
-          if (commitsCount === 1 && commits[0]?.sha) {
-            url = `${repoUrl}/commit/${commits[0].sha}`
-          } else if (commitsCount > 1 && payload.before && payload.head) {
-            url = `${repoUrl}/compare/${payload.before}...${payload.head}`
-          }
-
-          activities.push({
+          const { ref, before, head } = event.payload as { ref?: string; before?: string; head?: string }
+          const branch = ref?.replace(/^refs\/(heads|tags)\//, "")
+          const activity: Activity = {
             type: "commit",
-            title,
+            title: branch ? `Pushed to ${branch}` : "Pushed commits",
             repository: repoName,
-            url,
+            url: head ? `${repoUrl}/commit/${head}` : repoUrl,
             date: createdAt,
-            filesChanged,
-          })
+          }
+          activities.push(activity)
+          sources.set(activity, { before, head })
           break
         }
 
+        // Nor has it the pull request's title. A merge comes as an action of its own, not as
+        // `closed` with `merged` in the pull request.
         case "PullRequestEvent": {
-          const payload = event.payload as any
-          const pr = payload.pull_request
-          const action = payload.action
+          const { action, pull_request: pr } = event.payload as { action: string; pull_request?: { number: number } }
+          const verb = PULL_REQUEST_VERBS[action]
+          // Ignorar outros actions (labeled, synchronize, etc)
+          if (!pr || !verb) break
 
-          if (!pr) break
-
-          let type: "pr" | "merged" = "pr"
-          if (action === "closed" && pr.merged) {
-            type = "merged"
-          } else if (action !== "opened" && action !== "closed") {
-            // Ignorar outros actions (synchronize, etc)
-            break
-          }
-
-          const title = pr.title || `PR #${pr.number}`
-          const prNumber = pr.number
-          const url = pr.html_url || `${repoUrl}/pull/${prNumber}`
-
-          activities.push({
-            type,
-            title: type === "merged" ? `#${prNumber} ${title}` : title,
+          const activity: Activity = {
+            type: action === "opened" ? "pr" : action === "merged" ? "merged" : "closed",
+            title: `${verb} #${pr.number}`,
             repository: repoName,
-            url,
+            url: `${repoUrl}/pull/${pr.number}`,
             date: createdAt,
-            filesChanged:
-              pr.additions && pr.deletions
-                ? {
-                    files: pr.changed_files || 0,
-                    additions: pr.additions,
-                    deletions: pr.deletions,
-                  }
-                : undefined,
-          })
+          }
+          activities.push(activity)
+          sources.set(activity, { pullRequest: pr.number })
           break
         }
 
@@ -1699,9 +1668,9 @@ async function processRecentActivityData(
     }
   }
 
-  // Ordenar por data (mais recente primeiro) e limitar
+  // Ordenar por data (mais recente primeiro)
   activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  data.recentActivity = activities.slice(0, max)
+  return { activities, sources }
 }
 
 /**

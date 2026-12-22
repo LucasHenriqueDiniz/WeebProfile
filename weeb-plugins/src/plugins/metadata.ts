@@ -2587,7 +2587,7 @@ export const PLUGINS_METADATA = {
       {
         id: "people",
         name: "People",
-        description: "Related people (followers, contributors, etc)",
+        description: "Your followers, or who starred a repository you administer",
         i18nKey: {
           name: "plugins.github.sections.people.name",
           description: "plugins.github.sections.people.description"
@@ -2617,10 +2617,10 @@ export const PLUGINS_METADATA = {
           label: "Type",
           type: "select",
           defaultValue: "profile",
-          tooltip: "Select 'Profile' to show user followers, or 'Repository' to show repository-specific people (requires repository field).",
+          tooltip: "Select 'Profile' to show user followers, or 'Repository' to show who starred a repository. The account of your token has to administer that repository: GitHub gives the list to no one else.",
           options: [
             { value: "profile", label: "Profile (followers)" },
-            { value: "repository", label: "Repository (contributors, stargazers, watchers, sponsors)" }
+            { value: "repository", label: "Repository (stargazers, only if you administer it)" }
           ],
           i18nKey: {
             label: "plugins.github.sections.people.config.people_type.label",
@@ -2633,11 +2633,11 @@ export const PLUGINS_METADATA = {
         },
         {
           key: "people_repository",
-          label: "Repository (only for repository type)",
+          label: "Repository you administer (only for repository type)",
           type: "string",
           defaultValue: "",
           description: "Format: owner/repo (e.g., 'octocat/Hello-World')",
-          tooltip: "Required when type is 'repository'. Enter the repository in the format 'owner/repo'.",
+          tooltip: "Required when type is 'repository'. Enter the repository in the format 'owner/repo'. The account of your token has to administer it.",
           i18nKey: {
             label: "plugins.github.sections.people.config.people_repository.label",
             description: "plugins.github.sections.people.config.people_repository.description",

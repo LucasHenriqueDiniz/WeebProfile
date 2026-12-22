@@ -599,6 +599,11 @@
   inset: 0px
 }
 
+#svg-main .inset-x-0 {
+  left: 0px;
+  right: 0px
+}
+
 #svg-main .inset-y-0 {
   top: 0px;
   bottom: 0px
@@ -670,6 +675,10 @@
 
 #svg-main .right-0 {
   right: 0px
+}
+
+#svg-main .top-0 {
+  top: 0px
 }
 
 #svg-main .top-\[-4px\] {
@@ -763,6 +772,10 @@
 
 #svg-main .ml-1 {
   margin-left: 0.25rem
+}
+
+#svg-main .ml-1\.5 {
+  margin-left: 0.375rem
 }
 
 #svg-main .ml-2 {
@@ -1011,6 +1024,10 @@
   height: 75px
 }
 
+#svg-main .h-\[84px\] {
+  height: 84px
+}
+
 #svg-main .h-full {
   height: 100%
 }
@@ -1224,6 +1241,10 @@
   resize: both
 }
 
+#svg-main .list-none {
+  list-style-type: none
+}
+
 #svg-main .grid-flow-col {
   grid-auto-flow: column
 }
@@ -1410,6 +1431,11 @@
 #svg-main .gap-x-4 {
   -moz-column-gap: 1rem;
        column-gap: 1rem
+}
+
+#svg-main .gap-x-6 {
+  -moz-column-gap: 1.5rem;
+       column-gap: 1.5rem
 }
 
 #svg-main .gap-y-1 {
@@ -1632,6 +1658,10 @@
 #svg-main .bg-blue-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1))
+}
+
+#svg-main .bg-current {
+  background-color: currentColor
 }
 
 #svg-main .bg-gray-50 {
@@ -2081,8 +2111,16 @@
   line-height: 1.9
 }
 
+#svg-main .leading-\[14px\] {
+  line-height: 14px
+}
+
 #svg-main .leading-\[18px\] {
   line-height: 18px
+}
+
+#svg-main .leading-\[22px\] {
+  line-height: 22px
 }
 
 #svg-main .leading-none {
@@ -2631,4 +2669,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="codewars-plugin"><section id="codewars-completed-kata"><div class="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Completed Coding Challenges</h2></div></div><div class="flex flex-col gap-1"><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">RGB To Hex Conversion</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border" style="background-color:#FFFFFF20;color:#FFFFFF;border-color:#FFFFFF40">6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/15/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Multiples of 3 or 5</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border" style="background-color:#FFFFFF20;color:#FFFFFF;border-color:#FFFFFF40">6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/14/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Find the odd int</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border" style="background-color:#FFFFFF20;color:#FFFFFF;border-color:#FFFFFF40">6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/13/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Stop gninnipS My sdroW!</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border" style="background-color:#FFFFFF20;color:#FFFFFF;border-color:#FFFFFF40">6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/12/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Sum of Digits / Digital Root</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border" style="background-color:#FFFFFF20;color:#FFFFFF;border-color:#FFFFFF40">6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/11/2024</div></div></div></div></div></div></section></section></div></div></div></div></foreignObject></svg>
+</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="codewars-plugin"><section id="codewars-completed-kata"><div class="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Completed Coding Challenges</h2></div></div><div class="flex flex-col gap-1"><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">RGB To Hex Conversion</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full" style="background-color:#ECB613;border:1px solid currentColor"></span>6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/15/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Multiples of 3 or 5</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full" style="background-color:#ECB613;border:1px solid currentColor"></span>6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/14/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Find the odd int</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full" style="background-color:#ECB613;border:1px solid currentColor"></span>6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/13/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Stop gninnipS My sdroW!</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full" style="background-color:#ECB613;border:1px solid currentColor"></span>6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/12/2024</div></div></div></div><div class="flex gap-2 items-center min-h-[50px] max-h-[50px]"><div class="flex flex-col w-full h-full justify-evenly overflow-hidden"><div class="font-semibold text-lg text-default-highlight truncate">Sum of Digits / Digital Root</div><div class="flex justify-between items-baseline gap-2"><div class="text-sm text-default-muted truncate"><span class="inline-flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full" style="background-color:#ECB613;border:1px solid currentColor"></span>6 kyu</span></div><div class="text-sm text-default-muted truncate w-fit ml-auto">1/11/2024</div></div></div></div></div></div></section></section></div></div></div></div></foreignObject></svg>

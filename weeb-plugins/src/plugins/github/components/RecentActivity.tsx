@@ -1,6 +1,6 @@
 import React from "react"
 import { FaClock, FaCode, FaCodeBranch, FaComment, FaExclamationCircle } from "react-icons/fa"
-import { RiGitMergeLine, RiGitPullRequestLine } from "react-icons/ri"
+import { RiGitClosePullRequestLine, RiGitMergeLine, RiGitPullRequestLine } from "react-icons/ri"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -90,6 +90,8 @@ const DefaultRecentActivity = ({ data, max }: { data: GithubData["recentActivity
         return <FaCodeBranch className={iconClass} size={14} />
       case "merged":
         return <RiGitMergeLine className={iconClass} size={14} />
+      case "closed":
+        return <RiGitClosePullRequestLine className={iconClass} size={14} />
       default:
         return <FaCode className={iconClass} size={14} />
     }
@@ -131,6 +133,12 @@ const DefaultRecentActivity = ({ data, max }: { data: GithubData["recentActivity
         return (
           <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
             MERGE
+          </span>
+        )
+      case "closed":
+        return (
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+            CLOSED
           </span>
         )
       default:
@@ -239,6 +247,8 @@ const TerminalRecentActivity = ({ data, max }: { data: GithubData["recentActivit
         return "BRANCH"
       case "merged":
         return "MERGE"
+      case "closed":
+        return "CLOSED"
       default:
         return "EVT"
     }

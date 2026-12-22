@@ -545,6 +545,15 @@ describe("github section heights", () => {
     expect(mock.people?.nodes).toHaveLength(10)
   })
 
+  it("counts the badge of a pull request closed without merging, as of any other activity", () => {
+    const height = (type: "pr" | "closed") => {
+      const config = { ...plugin.config, sections: ["recent_activity"], style: "default" }
+      const recentActivity = mock.recentActivity!.map((activity) => ({ ...activity, type }))
+      return plugin.calculateHeight(config as never, { ...mock, recentActivity } as never, "half")
+    }
+    expect(height("closed")).toBe(height("pr"))
+  })
+
   it("keeps each favorite language name on one line, as its 24px row counts", () => {
     const config = { ...plugin.config, enabled: true, sections: ["favorite_languages"], style: "default", size: "half" }
     const html = renderToStaticMarkup(

@@ -34,7 +34,6 @@ interface DuolingoApiResponse {
       learningLanguage?: string
       fromLanguage?: string
       xp?: number
-      crowns?: number
     }>
   }>
 }
@@ -79,11 +78,11 @@ export async function fetchDuolingoData(config: DuolingoConfig, dev = false): Pr
     const streak = user.streakData?.currentStreak?.length || 0
     const totalXP = user.totalXp || 0
 
-    // Processar languages dos courses
+    // Processar languages dos courses. No level: `crowns` is 9999 in every course of every
+    // account, and the answer has no other field to tell one from.
     const languages: DuolingoLanguage[] = (user.courses || []).map((course) => ({
       language: course.title || course.learningLanguage || "Unknown",
       xp: course.xp || 0,
-      level: course.crowns ? Math.floor(course.crowns / 5) + 1 : undefined, // Aproximação de level baseado em crowns
     }))
 
     return {

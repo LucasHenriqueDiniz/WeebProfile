@@ -68,4 +68,16 @@ describe("duolingo section heights", () => {
   it("covers what Chrome, Firefox and WebKit draw, at most 2px over", () => {
     expect(wrongHeights(plugin, mock, VARIANTS, MEASURED)).toEqual([])
   })
+
+  // It counted ten, 270px of blank space under an account with ten languages
+  it("counts the five languages the list draws when the option is not set", () => {
+    const languages = Array.from({ length: 10 }, () => mock.languages[0]!)
+    const height = (style: string, options = {}) => {
+      const config = { ...plugin.config, sections: ["languages_learning"], style, ...options }
+      return plugin.calculateHeight(config as never, { ...mock, languages } as never, "half")
+    }
+    // Chrome 159, 22/12/2026
+    expect([height("default"), height("terminal")]).toEqual([316, 104])
+    expect(height("default", { languages_learning_max: 7 })).toBe(424)
+  })
 })

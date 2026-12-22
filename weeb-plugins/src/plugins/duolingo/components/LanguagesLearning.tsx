@@ -51,7 +51,6 @@ export function LanguagesLearning({
           {capitalizedName}
         </span>
       ) as any,
-      center: lang.level ? ((<span className="duolingo-level-badge">Level {lang.level}</span>) as any) : undefined,
       left: (<span className="duolingo-xp-text">{abbreviateNumber(lang.xp)} XP</span>) as any,
     }
   })
@@ -70,7 +69,7 @@ export function LanguagesLearning({
           {capitalizedName}
         </>
       ),
-      left: `${abbreviateNumber(lang.xp)} XP${lang.level ? ` (Level ${lang.level})` : ""}`,
+      left: `${abbreviateNumber(lang.xp)} XP`,
     }
   })
 
@@ -90,9 +89,6 @@ export function LanguagesLearning({
                         {item.right}
                       </div>
                       <div className="flex justify-between items-baseline gap-2">
-                        {item.center && (
-                          <div className="text-sm text-default-muted truncate flex items-center">{item.center}</div>
-                        )}
                         {item.left && (
                           <div className="text-sm text-default-muted truncate w-fit ml-auto flex items-center">
                             {item.left}

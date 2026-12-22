@@ -276,6 +276,28 @@ describe("what GitHub left out of an answer is left out of the card, not the car
     ).resolves.toMatchObject({ people: { totalCount: 0 }, repositoryContributors: [], featuredRepositories: [] })
   })
 
+  // What GitHub answers for facebook/react with a token of any other account
+  const stargazers = (stargazerCount: number, totalCount: number, nodes: unknown[]) => ({
+    repositoryStargazers: () => ({ data: { repository: { stargazerCount, stargazers: { totalCount, nodes } } } }),
+  })
+  const PEOPLE = { people_type: "repository", people_repository: "acme/app" }
+
+  it("says why there is no list of stargazers for a repository of someone else", async () => {
+    fakeGithub(stargazers(251577, 0, []))
+    await expect(fetchCard(["people"], PEOPLE)).rejects.toThrow(/"people" section: .*account that administers it/)
+  })
+
+  it("keeps the card of a repository nobody starred yet", async () => {
+    fakeGithub(stargazers(0, 0, []))
+    await expect(fetchCard(["people"], PEOPLE)).resolves.toMatchObject({ people: { totalCount: 0, nodes: [] } })
+  })
+
+  it("lists the stargazers of a repository the account administers", async () => {
+    fakeGithub(stargazers(14, 14, [person("ann")]), () => new Response(null, { status: 404 }))
+    const data = await fetchCard(["people"], PEOPLE)
+    expect(data.people).toMatchObject({ type: "repository", totalCount: 14, nodes: [{ login: "ann" }] })
+  })
+
   it("reads the contributors from the commits when the REST list is refused", async () => {
     fakeGithub(
       {

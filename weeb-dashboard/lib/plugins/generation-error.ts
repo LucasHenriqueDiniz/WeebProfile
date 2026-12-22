@@ -36,6 +36,7 @@ const BLOCKED_FAVORITES: KnownError = {
 const TRANSLATED: KnownError[] = [
   { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro" },
   { plugins: ["github", "github_repo"], phrase: /401 Bad credentials/, key: "githubToken" },
+  { plugins: ["github"], phrase: /only lists who starred a repository/, key: "githubStargazers", needsEdit: true },
   // Before the general refusal, and only while MyAnimeList blocks them for good.
   ...(SECTION_NOTICES.myanimelist ? [BLOCKED_FAVORITES] : []),
   { plugins: ["myanimelist"], phrase: /refreshFailed|UPSTREAM_SUSPICIOUS/, key: "myanimelistRefused" },
