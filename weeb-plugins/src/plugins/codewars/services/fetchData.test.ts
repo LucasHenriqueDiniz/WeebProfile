@@ -19,19 +19,19 @@ const KATA = { id: "1", name: "Two Sum", slug: "two-sum", completedAt: "2026-01-
 
 let kata: () => Response
 /** The kata's own page of the API, the only one that has its rank. */
-let kataPage: (id: string) => Response
+let kataPage: (id: string, signal?: AbortSignal | null) => Response | Promise<Response>
 let asked: string[]
 
 beforeEach(() => {
   asked = []
   kataPage = () => Response.json({ rank: { id: -6, name: "6 kyu", color: "yellow" } })
   vi.spyOn(console, "error").mockImplementation(() => {})
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const path = new URL(String(input)).pathname
     asked.push(path)
     if (path.endsWith("/code-challenges/completed")) return kata()
     const id = /\/code-challenges\/(.+)$/.exec(path)?.[1]
-    return id ? kataPage(id) : Response.json(USER)
+    return id ? kataPage(id, init?.signal) : Response.json(USER)
   })
 })
 afterEach(() => vi.restoreAllMocks())
@@ -111,6 +111,44 @@ describe("fetchCodewarsData, difficulty of the kata", () => {
       expect(text).toContain("Kata 0")
       expect(text).toContain("8 kyu")
       expect(text).not.toMatch(/unknown|undefined|null/i)
+    }
+  })
+
+  // A Worker opens six connections. All 50 went out at once, and the ones in line spent their
+  // 8 s waiting for one.
+  it("asks for six kata at a time, and keeps each kyu with its kata", async () => {
+    let open = 0
+    let most = 0
+    kata = list(50)
+    kataPage = async (id) => {
+      most = Math.max(most, ++open)
+      await new Promise((resolve) => setTimeout(resolve, Number(id.slice(1)) % 3))
+      open--
+      return Response.json({ rank: { name: `rank of ${id}` } })
+    }
+    const config = { ...card("completed_kata"), completed_kata_max: 50 } as never
+    const { completedKata } = (await plugin().fetchData(config, false, {})) as never as CodewarsData
+    expect(most).toBe(6)
+    expect(completedKata).toHaveLength(50)
+    expect(completedKata.every((k, i) => k.name === `Kata ${i}` && k.difficulty === `rank of k${i}`)).toBe(true)
+  })
+
+  it("gives the kyu of all of them 10 s, and the card goes without the rest", async () => {
+    vi.useFakeTimers()
+    try {
+      kata = list(50)
+      kataPage = (id, signal) =>
+        id === "k0"
+          ? Response.json({ rank: { name: "8 kyu" } })
+          : new Promise((_, reject) => signal?.addEventListener("abort", () => reject(new Error("aborted"))))
+      const config = { ...card("completed_kata"), completed_kata_max: 50 } as never
+      const answer = plugin().fetchData(config, false, {}) as Promise<never>
+      let done: CodewarsData | undefined
+      void answer.then((data) => (done = data))
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(done?.completedKata.map((k) => k.difficulty)).toEqual(["8 kyu", ...Array(49).fill(undefined)])
+    } finally {
+      vi.useRealTimers()
     }
   })
 

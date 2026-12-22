@@ -71,18 +71,43 @@ interface CodewarsKataResponse {
 const MAX_KATA = 50
 
 /**
- * The kata's kyu ("6 kyu"), which only the kata's own page of the API has: the completed list
- * does not bring it. Undefined when it has none (a kata in beta) or the request fails, since a
- * card should not be lost for it. No retry, so that a slow Codewars costs 8 s at most.
+ * Kata asked for at a time: a Worker opens six connections, and a request that waits for one
+ * waits with its own timeout running.
  */
-async function fetchKataRank(id: string): Promise<string | undefined> {
+const KATA_AT_A_TIME = 6
+
+/** Time for the kyu of all the kata. 50 of them take about 3 s. */
+const KYU_BUDGET_MS = 10_000
+
+/**
+ * The kata's kyu ("6 kyu"), which only the kata's own page of the API has: the completed list
+ * does not bring it. Undefined when it has none (a kata in beta), when the request fails or
+ * when there is no time left for it, since a card should not be lost for it.
+ */
+async function fetchKataRank(id: string, timeLeft: number): Promise<string | undefined> {
+  if (timeLeft <= 0) return undefined
   try {
     const url = `${CODEWARS_API_BASE}/code-challenges/${encodeURIComponent(id)}`
-    const kata = await fetchJson<CodewarsKataResponse>(url, { retries: 0 })
+    const kata = await fetchJson<CodewarsKataResponse>(url, { retries: 0, timeout: timeLeft })
     return kata.rank?.name ?? undefined
   } catch {
     return undefined
   }
+}
+
+/** The kyu of each kata, in the same order. */
+async function fetchKataRanks(ids: string[]): Promise<Array<string | undefined>> {
+  const deadline = Date.now() + KYU_BUDGET_MS
+  const ranks = new Array<string | undefined>(ids.length)
+  let next = 0
+  const worker = async () => {
+    while (next < ids.length) {
+      const i = next++
+      ranks[i] = await fetchKataRank(ids[i]!, deadline - Date.now())
+    }
+  }
+  await Promise.all(Array.from({ length: KATA_AT_A_TIME }, worker))
+  return ranks
 }
 
 /**
@@ -120,14 +145,13 @@ export async function fetchCodewarsData(config: CodewarsConfig, dev = false): Pr
         throw new Error("no list of completed kata in the answer")
       }
       // One request per kata, so only for the ones the card shows (CompletedKata's default).
-      const shown = Math.min(config.nonEssential?.completed_kata_max || 5, MAX_KATA)
-      completedKata = await Promise.all(
-        kataResponse.data.slice(0, shown).map(async (kata) => ({
-          name: kata.name,
-          difficulty: await fetchKataRank(kata.id),
-          completedAt: kata.completedAt,
-        }))
-      )
+      const shown = kataResponse.data.slice(0, Math.min(config.nonEssential?.completed_kata_max || 5, MAX_KATA))
+      const ranks = await fetchKataRanks(shown.map((kata) => kata.id))
+      completedKata = shown.map((kata, i) => ({
+        name: kata.name,
+        difficulty: ranks[i],
+        completedAt: kata.completedAt,
+      }))
     }
 
     // Processar rank
