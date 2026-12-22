@@ -99,7 +99,7 @@ function monoWidth(codePoint: number): number {
 }
 
 /** Marks drawn over the letter before them, joiners, and the skin tone of the emoji before. */
-const NO_WIDTH = /[\p{Mn}\p{Me}\u200b-\u200d\u{1f3fb}-\u{1f3ff}]/u
+const NO_WIDTH = /[\p{Mn}\p{Me}\p{Emoji_Modifier}\u200b-\u200d]/u
 const JOINER = "\u200d"
 
 /**
