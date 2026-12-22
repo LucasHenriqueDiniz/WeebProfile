@@ -30,6 +30,7 @@ type EdgeEnvelope<T> = {
   meta: {
     stale?: boolean
     refreshFailed?: boolean
+    fetchedAt?: string
     pagination?: { page: number; limit: number; total: number; hasNextPage: boolean }
   }
 }
@@ -70,20 +71,52 @@ function mapStatistics(value: Record<string, number | null | undefined>): AnimeS
   }
 }
 
-export async function fetchFullProfile(username: string): Promise<MalProfileResponse> {
-  const user = encodeURIComponent(username)
-  const [favorites, statistics] = await Promise.all([
-    jikanEdgeGet<EdgeEnvelope<EdgeFavorites>>(`/v1/users/${user}/favorites`),
-    jikanEdgeGet<EdgeEnvelope<{ anime: Record<string, number | null>; manga: Record<string, number | null> }>>(
-      `/v1/users/${user}/statistics`
-    ),
-  ])
-  if (favorites.meta.refreshFailed || statistics.meta.refreshFailed)
-    throw new Error("Jikan Edge returned refreshFailed data")
+const FAVORITES_SECTIONS = ["anime_favorites", "manga_favorites", "character_favorites", "people_favorites"]
+const STATISTICS_SECTIONS = ["statistics", "statistics_simple", "anime_bar", "manga_bar"]
+
+const NO_FAVORITES: EdgeFavorites = { anime: [], manga: [], characters: [], people: [] }
+
+/** Which of the two profile resources the card's sections draw. */
+function profileResourcesFor(sections: string[]): { favorites: boolean; statistics: boolean } {
   return {
-    favorites: favorites.data,
-    statistics: { anime: mapStatistics(statistics.data.anime), manga: mapStatistics(statistics.data.manga) },
+    favorites: sections.some((section) => FAVORITES_SECTIONS.includes(section)),
+    statistics: sections.some((section) => STATISTICS_SECTIONS.includes(section)),
   }
+}
+
+/**
+ * `refreshFailed` with data means jikan-edge kept the copy it had. For favorites that copy
+ * is what the last good card already shows, and MyAnimeList can keep refusing the page for
+ * weeks, so it is used. It throws when there is no copy at all.
+ */
+async function fetchEdgeFavorites(user: string): Promise<EdgeFavorites> {
+  const { data, meta } = await jikanEdgeGet<EdgeEnvelope<EdgeFavorites | null>>(`/v1/users/${user}/favorites`)
+  if (!data) throw new Error("Jikan Edge returned no favorites")
+  if (meta.refreshFailed) console.warn(`[MyAnimeList] Using favorites saved at ${meta.fetchedAt ?? "an unknown time"}`)
+  return data
+}
+
+async function fetchEdgeStatistics(user: string): Promise<MalProfileResponse["statistics"]> {
+  const { data, meta } = await jikanEdgeGet<
+    EdgeEnvelope<{ anime: Record<string, number | null>; manga: Record<string, number | null> }>
+  >(`/v1/users/${user}/statistics`)
+  if (meta.refreshFailed) throw new Error("Jikan Edge returned refreshFailed data")
+  return { anime: mapStatistics(data.anime), manga: mapStatistics(data.manga) }
+}
+
+/**
+ * Asks only for what the sections draw. Until 12/2026 both were fetched for every card and
+ * either one failing refused the whole card, so a bot challenge on the favorites page froze
+ * cards that show nothing but statistics. What was not asked for comes back empty.
+ */
+export async function fetchFullProfile(username: string, sections: string[]): Promise<MalProfileResponse> {
+  const user = encodeURIComponent(username)
+  const wanted = profileResourcesFor(sections)
+  const [favorites, statistics] = await Promise.all([
+    wanted.favorites ? fetchEdgeFavorites(user) : NO_FAVORITES,
+    wanted.statistics ? fetchEdgeStatistics(user) : { anime: mapStatistics({}), manga: mapStatistics({}) },
+  ])
+  return { favorites, statistics }
 }
 
 /** Reads a single, caller-selected page. The plugin never fans this out into catalog requests. */

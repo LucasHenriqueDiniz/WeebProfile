@@ -136,7 +136,7 @@ function getPermissionErrorMessage(section: string): string {
 
 interface GraphQLResponse {
   user: {
-    name?: string
+    name?: string | null
     login?: string
     avatarUrl?: string
     createdAt?: string
@@ -440,7 +440,7 @@ export async function fetchGithubData(
         // Process data based on section
         switch (section) {
           case "profile": {
-            if (!result.user.name || !result.user.login || !result.user.avatarUrl || !result.user.createdAt) {
+            if (!result.user.login || !result.user.avatarUrl || !result.user.createdAt) {
               throw new Error("Missing required user data")
             }
             // Convert avatarUrl to base64 to work in SVGs
@@ -451,7 +451,9 @@ export async function fetchGithubData(
                 : null
 
             data.user = {
-              name: result.user.name,
+              // GitHub answers null for an account that never filled in a display name,
+              // and shows the username in its place.
+              name: result.user.name || result.user.login,
               login: result.user.login,
               avatarUrl: avatarUrlBase64,
               createdAt: result.user.createdAt,

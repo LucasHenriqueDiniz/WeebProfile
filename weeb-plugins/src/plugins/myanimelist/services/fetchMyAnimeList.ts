@@ -82,8 +82,9 @@ export async function fetchMyAnimeListData(
     }
 
     // Buscar dados reais da API
-    // Buscar perfil completo
-    const profile = await fetchFullProfile(config.username)
+    // Buscar do perfil só o que as seções ativas desenham
+    const sections = config.sections || []
+    const profile = await fetchFullProfile(config.username, sections)
 
     // Buscar favoritos (básicos e completos)
     const favorites = await fetchFavorites(profile, config)
@@ -91,7 +92,7 @@ export async function fetchMyAnimeListData(
     // Transformar últimas atualizações
     let lastUpdates: MalLastUpdates = { anime: [], manga: [] }
     let lastActivityStatus: MyAnimeListData["lastActivityStatus"] = "complete"
-    if ((config.sections || []).includes("last_activity")) {
+    if (sections.includes("last_activity")) {
       try {
         const updates = await jikanEdgeGet<{ data: unknown }>(
           `/v1/users/${encodeURIComponent(config.username)}/userupdates`

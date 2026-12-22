@@ -17,16 +17,36 @@ export class PartialPluginFailureError extends Error {
 }
 
 /**
- * Throws if the svg-generator response reports any plugin error. Callers must
- * call this before saving to R2 / updating the DB row to "completed" -- on
- * throw, the existing storagePath/storageUrl/status for that SVG must be left
- * untouched so the previously-published version keeps serving.
+ * A card none of whose sections drew anything: the generator adds up their heights and gets
+ * zero. In a README that is an invisible image, so it must not replace one that shows something.
+ */
+export class EmptyCardError extends Error {
+  code = "EMPTY_CARD"
+  constructor() {
+    super("The card came out empty: none of its sections had anything to show.")
+    this.name = "EmptyCardError"
+  }
+}
+
+/** Only the root element: the icons inside a card are `<svg>` too. */
+function hasZeroHeight(svg: unknown): boolean {
+  const root = typeof svg === "string" ? svg.match(/<svg\b[^>]*>/)?.[0] : undefined
+  return root !== undefined && /\sheight="0"/.test(root)
+}
+
+/**
+ * Throws if the svg-generator response reports any plugin error, or drew nothing at
+ * all. Callers must call this before saving to R2 / updating the DB row to
+ * "completed" -- on throw, the existing storagePath/storageUrl/status for that SVG
+ * must be left untouched so the previously-published version keeps serving.
  */
 export function assertGenerationSucceeded(result: {
   hasErrors?: boolean
   pluginErrors?: Record<string, string>
+  svg?: unknown
 }): void {
   if (result.hasErrors && result.pluginErrors && Object.keys(result.pluginErrors).length > 0) {
     throw new PartialPluginFailureError(result.pluginErrors)
   }
+  if (hasZeroHeight(result.svg)) throw new EmptyCardError()
 }

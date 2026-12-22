@@ -233,3 +233,39 @@ describe("POST /api/svgs/:id/generate after an earlier failure", () => {
     expect(((await response.json()) as { svg: Record<string, unknown> }).svg).toMatchObject({ lastError: null })
   })
 })
+
+describe("POST /api/svgs/:id/generate when no section drew anything", () => {
+  async function publish(svg: string) {
+    const put = vi.fn(async () => undefined)
+    const { onRequestPost } = await import("./generate")
+    const env = {
+      SVG_GENERATOR: { fetch: async () => Response.json({ success: true, svg, pluginErrors: {}, hasErrors: false }) },
+      SVGS_BUCKET: { put, delete: async () => undefined },
+      R2_PUBLIC_URL: "https://r2.test",
+    } as unknown as CloudflareEnv
+    const response = (await onRequestPost({
+      request: new Request("https://dash/api/svgs/svg_1/generate", { method: "POST", body: "{}" }),
+      env,
+      params: { id: "svg_1" },
+    } as unknown as Parameters<typeof onRequestPost>[0])) as unknown as Response
+    return { response, put }
+  }
+
+  it("keeps the previous image and says why", async () => {
+    const { response, put } = await publish('<svg width="415" height="0" xmlns="http://www.w3.org/2000/svg"></svg>')
+
+    expect(response.status).toBe(500)
+    expect(put).not.toHaveBeenCalled()
+    expect(updates.at(-1)).toEqual({
+      status: "failed",
+      lastError: "The card came out empty: none of its sections had anything to show.",
+    })
+  })
+
+  it("does not mistake an icon without height for the card", async () => {
+    const { response, put } = await publish('<svg width="415" height="100"><svg width="0" height="0"></svg></svg>')
+
+    expect(response.status).toBe(200)
+    expect(put).toHaveBeenCalled()
+  })
+})
