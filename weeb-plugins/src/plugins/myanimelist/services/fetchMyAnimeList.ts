@@ -4,7 +4,7 @@
 
 import type { MalLastUpdates, MyAnimeListConfig, MyAnimeListData } from "../types"
 import { getMockMyAnimeListData } from "./mock-data"
-import { fetchFullProfile } from "./profile"
+import { fetchFullProfile, profileResourcesFor } from "./profile"
 import { fetchFavorites } from "./favorites"
 import { jikanEdgeGet, JikanEdgeError } from "./api-client"
 import { transformLastUpdates } from "./last-updates"
@@ -82,8 +82,9 @@ export async function fetchMyAnimeListData(
     }
 
     // Buscar dados reais da API
-    // Buscar perfil completo
-    const profile = await fetchFullProfile(config.username)
+    // Buscar do perfil só o que as seções ativas desenham
+    const sections = config.sections || []
+    const profile = await fetchFullProfile(config.username, sections)
 
     // Buscar favoritos (básicos e completos)
     const favorites = await fetchFavorites(profile, config)
@@ -91,13 +92,17 @@ export async function fetchMyAnimeListData(
     // Transformar últimas atualizações
     let lastUpdates: MalLastUpdates = { anime: [], manga: [] }
     let lastActivityStatus: MyAnimeListData["lastActivityStatus"] = "complete"
-    if ((config.sections || []).includes("last_activity")) {
+    if (sections.includes("last_activity")) {
       try {
         const updates = await jikanEdgeGet<{ data: unknown }>(
           `/v1/users/${encodeURIComponent(config.username)}/userupdates`
         )
         lastUpdates = await transformLastUpdates(updates as never, config)
       } catch (error) {
+        // Com outra seção no card, esta some e o resto continua. Sozinha, sobraria um card
+        // vazio por cima do último bom.
+        const resources = profileResourcesFor(sections)
+        if (!resources.favorites && !resources.statistics) throw error
         lastActivityStatus = "unavailable"
         if (!(error instanceof JikanEdgeError && error.status === 501 && error.code === "USER_UPDATES_UNSUPPORTED"))
           console.warn("[MyAnimeList] Recent updates unavailable", error)
