@@ -457,7 +457,7 @@
     "emptyCard": "La tarjeta salió vacía: ninguna de las secciones tenía algo que mostrar.",
     "githubStargazers": "GitHub solo muestra quién dio una estrella a un repositorio a una cuenta que lo administra, y la cuenta de tu token no administra este. Abre Editar y elige otro repositorio, o configura la sección Personas para mostrar tus seguidores.",
     "githubToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo y guárdalo en el plugin GitHub, en el editor de una tarjeta de perfil.",
-    "githubRepoToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo y guárdalo en el plugin GitHub, en el editor de una tarjeta de perfil. Si en Configuración aparece un token en \"Repository\", quítalo: esta tarjeta usa ese primero.",
+    "githubRepoToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo, abre Editar y guárdalo en el campo debajo del repositorio.",
     "lastfmPro": "Desde el 1 de diciembre de 2026, Last.fm solo responde a claves de API cuyo dueño tiene una suscripción activa a Last.fm Pro. Suscríbete con la cuenta que creó esta clave o usa la clave de una cuenta que tenga Pro.",
     "missingFields": "Falta un campo o una clave obligatoria de uno de los plugins. Abre Editar y complétalo.",
     "myanimelistFavorites": "MyAnimeList bloquea la página de favoritos para nuestro servidor, y no tenemos una copia guardada de los tuyos. Edita la tarjeta y desactiva las secciones de favoritos: sin ellas vuelve a actualizarse.",

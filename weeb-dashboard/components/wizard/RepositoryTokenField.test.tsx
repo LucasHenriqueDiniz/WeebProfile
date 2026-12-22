@@ -120,6 +120,19 @@ describe("a repository card without a GitHub token", () => {
   })
 })
 
+describe("a repository card without a repository", () => {
+  it("asks for it on the button, not for a plugin", async () => {
+    server.github = { exists: true }
+    server.github_repo = { exists: true, shared: true }
+    useRepositoryWizardStore.getState().reset()
+    await open()
+    await act(async () =>
+      button("Create SVG").parentElement!.dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
+    )
+    expect(document.querySelector("[role=tooltip]")?.textContent).toContain("Enter a repository")
+  })
+})
+
 describe("a repository card with a token saved", () => {
   it("replaces it only through the unlock dialog, and locks again", async () => {
     server.github = { exists: true }

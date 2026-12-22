@@ -15,6 +15,8 @@ export interface WizardFooterProps {
   hasMissingEssential: boolean
   missingConfigs: Array<{ plugin: string; field: string; label: string }>
   canFinish: boolean
+  /** Why it cannot finish, when it is not for want of a plugin. */
+  cannotFinishReason?: string
   isEditMode?: boolean
   /** Compact mode: just the button + tooltip, for the header's action slot on desktop.
       No warning banner - that already exists once above the plugin list, and repeating it
@@ -28,6 +30,7 @@ export function WizardFooter({
   hasMissingEssential,
   missingConfigs,
   canFinish,
+  cannotFinishReason,
   isEditMode = false,
   compact = false,
 }: WizardFooterProps) {
@@ -40,7 +43,11 @@ export function WizardFooter({
   // motivo. O motivo agora só aparece na tooltip.
   const label = isSaving ? t("generating") : isEditMode ? t("saveSvg") : t("createSvg")
   const isDisabled = isSaving || hasMissingEssential || !canFinish
-  const disabledReason = hasMissingEssential ? t("incompleteConfig") : !canFinish ? t("enablePlugin") : undefined
+  const disabledReason = hasMissingEssential
+    ? t("incompleteConfig")
+    : !canFinish
+      ? (cannotFinishReason ?? t("enablePlugin"))
+      : undefined
 
   const button = (
     <TooltipProvider>

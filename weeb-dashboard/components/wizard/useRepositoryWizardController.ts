@@ -161,6 +161,7 @@ export function useRepositoryWizardController({
     hasMissingEssential,
     missingConfigs,
     canFinish: hasContent,
+    cannotFinishReason: tRepository("missing"),
   }
 
   return {
