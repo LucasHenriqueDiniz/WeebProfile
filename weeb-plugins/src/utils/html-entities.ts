@@ -23,8 +23,9 @@ export function decodeHtmlEntities(value: string): string {
   return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, entity: string) => {
     const direct = NAMED_ENTITIES[entity] ?? NAMED_ENTITIES[entity.toLowerCase()]
     if (direct !== undefined) return direct
-    if (/^#\d+$/.test(entity)) return String.fromCodePoint(Number(entity.slice(1)))
-    if (/^#x[0-9a-fA-F]+$/i.test(entity)) return String.fromCodePoint(parseInt(entity.slice(2), 16))
-    return match
+    const [, hex, decimal] = /^#(?:x([0-9a-f]+)|(\d+))$/i.exec(entity) ?? []
+    const codePoint = hex ? parseInt(hex, 16) : Number(decimal)
+    // Past the last one there is no character, and fromCodePoint throws
+    return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : match
   })
 }

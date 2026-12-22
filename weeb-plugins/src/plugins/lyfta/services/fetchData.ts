@@ -39,7 +39,7 @@ export async function fetchLyftaData(
 
   // Validar que tem apiKey configurado quando não estiver em modo dev/preview
   if (!apiKey) {
-    throw new Error("Lyfta API Key is required. Please configure it in your profile settings.")
+    throw new Error("Lyfta API Key is required. Save it in the Lyfta plugin, in the editor of this card.")
   }
 
   // No try/catch on purpose. This used to fall back to the mock workouts on any
@@ -99,7 +99,9 @@ export async function fetchLyftaData(
 
 function refusedByLyfta(what: string, message: unknown): Error {
   const reason = typeof message === "string" ? message : "no reason given"
-  return new Error(`Lyfta refused the ${what} request: ${reason}. Check your Lyfta API key in your profile settings.`)
+  return new Error(
+    `Lyfta refused the ${what} request: ${reason}. Check your API key in the Lyfta plugin, in the editor of this card.`
+  )
 }
 
 /**

@@ -5,6 +5,7 @@ import { REPOSITORY_CARD_QUERY } from "./queries"
 import { getMockGithubRepoData } from "./mock-data"
 import { fetchStarHistory } from "./star-history"
 import { fetchTraffic, TrafficPermissionError } from "./traffic"
+import { GITHUB_TOKEN_REJECTED, GITHUB_TOKEN_REQUIRED, isGithubAuthError } from "../../shared/github-token"
 import { embedImageOrNull as embedImage } from "../../../utils/image-to-base64"
 
 const GITHUB_BUDGET_MS = 45_000
@@ -38,12 +39,7 @@ function isPermissionError(error: unknown): boolean {
     )
   }
   const message = (error as Error)?.message || String(error)
-  return (
-    message.includes("FORBIDDEN") ||
-    message.includes("permission") ||
-    message.includes("insufficient_scope") ||
-    message.includes("Bad credentials")
-  )
+  return message.includes("FORBIDDEN") || message.includes("permission") || message.includes("insufficient_scope")
 }
 
 interface RepositoryCardResponse {
@@ -95,7 +91,7 @@ export async function fetchGithubRepoData(
   }
 
   if (!pat) {
-    throw new Error("GitHub Classic Token is required. Please configure it in your profile settings.")
+    throw new Error(GITHUB_TOKEN_REQUIRED)
   }
 
   const target = normalizeGithubRepoTarget(config.owner, config.repo)
@@ -182,6 +178,8 @@ export async function fetchGithubRepoData(
     }
   } catch (error) {
     if (error instanceof TrafficPermissionError) throw error
+    // Before the permission check: more scopes do not bring a revoked token back.
+    if (isGithubAuthError(error)) throw new Error(GITHUB_TOKEN_REJECTED)
     if (isPermissionError(error)) {
       throw new Error(
         "Your GitHub Classic Token can't read this repository. " +

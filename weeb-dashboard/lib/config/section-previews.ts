@@ -78,7 +78,7 @@ export const SECTION_PREVIEWS: Record<
     top_repositories: { default: [415, 728], terminal: [415, 176] },
     star_lists: { default: [415, 380], terminal: [415, 116] },
     notable_contributions: { default: [415, 1172], terminal: [415, 276] },
-    recent_activity: { default: [415, 1436], terminal: [415, 292] },
+    recent_activity: { default: [415, 1081], terminal: [415, 256] },
     introduction: { default: [415, 152], terminal: [415, 200] },
     featured_repositories: { default: [415, 456], terminal: [415, 136] },
     sponsorships: { default: [415, 272], terminal: [415, 136] },

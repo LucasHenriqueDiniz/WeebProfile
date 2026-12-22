@@ -98,6 +98,10 @@ function monoWidth(codePoint: number): number {
   return codePoint >= 0x2e80 ? 1000 : 600
 }
 
+/** Marks drawn over the letter before them, joiners, and the skin tone of the emoji before. */
+const NO_WIDTH = /[\p{Mn}\p{Me}\p{Emoji_Modifier}\u200b-\u200d]/u
+const JOINER = "\u200d"
+
 /**
  * Width of `text` on one line, in px: what a `flex-wrap` row packs. `weight` picks the
  * Poppins table; the monospace is as wide in every weight.
@@ -109,8 +113,13 @@ export function textWidth(
   weight: FontWeight = 400
 ): number {
   let thousandths = 0
+  let previous = ""
   for (const char of text) {
     const codePoint = char.codePointAt(0)!
+    // A family is three emoji and two joiners, drawn as one
+    const isJoined = previous === JOINER && codePoint >= 0x2600
+    previous = char
+    if (isJoined || NO_WIDTH.test(char)) continue
     thousandths += font === "mono" ? monoWidth(codePoint) : poppinsWidth(codePoint, weight)
   }
   return (thousandths * fontSize) / 1000

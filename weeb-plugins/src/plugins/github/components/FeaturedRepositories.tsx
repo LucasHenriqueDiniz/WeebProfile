@@ -41,7 +41,8 @@ const DefaultFeaturedRepositories = ({
           className="flex items-start gap-3 p-4 rounded-lg border border-default-border h-[120px]"
         >
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            {/* One line: a chip pushed to a second one drew 30px past the card's fixed 120 */}
+            <div className="flex items-center gap-2 mb-1.5">
               <span className="font-semibold text-base text-default-text truncate">{repo.nameWithOwner}</span>
               {repo.primaryLanguage && (
                 <span

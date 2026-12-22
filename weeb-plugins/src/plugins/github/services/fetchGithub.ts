@@ -1,6 +1,7 @@
 import { graphql } from "@octokit/graphql"
 import { Octokit } from "@octokit/rest"
 import { GraphqlResponseError } from "@octokit/graphql"
+import { GITHUB_TOKEN_REJECTED, GITHUB_TOKEN_REQUIRED, isGithubAuthError } from "../../shared/github-token"
 import type { GithubConfig, GithubData, ContributionWeek } from "../types"
 import {
   SECTION_QUERIES,
@@ -121,13 +122,6 @@ function isPermissionError(error: any): boolean {
     errorMessage.includes("insufficient_scope") ||
     errorMessage.includes("Resource not accessible")
   )
-}
-
-// A rejected token: every section fails the same way, so it is not a per-section
-// permission problem (it used to be treated as one).
-function isAuthError(error: unknown): boolean {
-  const e = error as { status?: number; response?: { status?: number }; message?: string } | null | undefined
-  return e?.status === 401 || e?.response?.status === 401 || /Bad credentials/i.test(e?.message ?? String(error))
 }
 
 // Função helper para obter mensagem de erro de permissão
@@ -326,7 +320,7 @@ export async function fetchGithubData(
   // Classic Token must be configured by user
   // Don't use environment variables - this doesn't work for multi-tenant
   if (!pat) {
-    throw new Error("GitHub Classic Token is required. " + "Please configure it in your profile settings.")
+    throw new Error(GITHUB_TOKEN_REQUIRED)
   }
 
   const githubToken = pat
@@ -608,12 +602,7 @@ export async function fetchGithubData(
         // section of it -- with hasErrors=false, so the dashboard published it over
         // the last good one. Thrown, they reach pluginErrors: the dashboard keeps the
         // previous card and shows this message as the reason.
-        if (isAuthError(sectionError)) {
-          throw new Error(
-            "GitHub rejected the token (401 Bad credentials): it is invalid, expired or revoked. " +
-              "Create a new classic token and update it in your profile settings."
-          )
-        }
+        if (isGithubAuthError(sectionError)) throw new Error(GITHUB_TOKEN_REJECTED)
         if (isPermissionError(sectionError)) {
           throw new Error(getPermissionErrorMessage(section, sectionError))
         }

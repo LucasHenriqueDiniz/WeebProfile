@@ -409,6 +409,76 @@ describe("POST / — saneamento de entrada", () => {
   })
 })
 
+/** Characters outside XML 1.0's `Char`, or a reference to one: any of them and the SVG does not open. */
+function forbiddenInXml(svg: string): string[] {
+  const allowed = (cp: number) =>
+    [0x9, 0xa, 0xd].includes(cp) ||
+    (cp >= 0x20 && cp <= 0xd7ff) ||
+    (cp >= 0xe000 && cp <= 0xfffd) ||
+    (cp >= 0x10000 && cp <= 0x10ffff)
+  const references = [...svg.matchAll(/&#(x?)([0-9a-f]+);/gi)].map((m) => parseInt(m[2]!, m[1] ? 16 : 10))
+  return [...Array.from(svg, (char) => char.codePointAt(0)!), ...references]
+    .filter((cp) => !allowed(cp))
+    .map((cp) => cp.toString(16))
+}
+
+describe("POST / — caracteres que o XML proíbe", () => {
+  // Pasted from a PDF, or cut in the middle of an emoji: control characters, half a
+  // surrogate pair and the two noncharacters. The browser refused the whole card.
+  const DIRTY = "Lucas\u0002 \u0000d\u001Fe\uFFFEv\uFFFF \uD83D fim"
+  const CLEAN = "Lucas dev  fim"
+  const about = { about: { enabled: true, sections: ["neofetch"], neofetch_title: DIRTY } }
+
+  it.each(["default", "terminal"])("tira os caracteres do card %s e mantém o texto", async (style) => {
+    const { body } = await post(validRequest({ style, plugins: about }))
+
+    expect(forbiddenInXml(body.svg)).toEqual([])
+    expect(body.svg).toContain(CLEAN)
+  })
+
+  it("tira também do customCss e da mensagem de um plugin que falhou", async () => {
+    vi.spyOn(PluginManager.getInstance().get("devto")!, "fetchData").mockRejectedValue(new Error(DIRTY))
+    const { body } = await post(validRequest({ customCss: `a::before{content:"${DIRTY}"}` }))
+
+    expect(forbiddenInXml(body.svg)).toEqual([])
+    expect(body.svg.split(CLEAN)).toHaveLength(3)
+  })
+
+  it("tira das peças por site e da prévia pública", async () => {
+    vi.spyOn(PluginManager.getInstance().get("websites")!, "fetchData").mockResolvedValue({
+      websites: [
+        {
+          url: "https://site.example/",
+          domain: "site.example",
+          title: DIRTY,
+          description: DIRTY,
+          thumbnail: null,
+          favicon: null,
+        },
+      ],
+    } as never)
+    const websites = { websites: { enabled: true, sections: ["websites"] } }
+
+    const card = await post(validRequest({ plugins: websites, tiles: true }))
+    expect(card.body.tiles).toHaveLength(1)
+    for (const { svg } of [card.body, ...card.body.tiles]) {
+      expect(svg).toContain(CLEAN)
+      expect(forbiddenInXml(svg)).toEqual([])
+    }
+
+    const preview = await post(validRequest({ dev: false, preview: true, plugins: websites }))
+    expect(preview.body.svg).toContain(CLEAN)
+    expect(forbiddenInXml(preview.body.svg)).toEqual([])
+  })
+
+  it("não mexe em emoji nem no texto de uma entidade", async () => {
+    const title = "👨‍👩‍👧 é 日本 𝒲 &#x2; &amp;"
+    const { body } = await post(validRequest({ plugins: { about: { ...about.about, neofetch_title: title } } }))
+
+    expect(body.svg).toContain("👨‍👩‍👧 é 日本 𝒲 &amp;#x2; &amp;amp;")
+  })
+})
+
 describe("rotas", () => {
   it("responde GET /test para checagem de vida", async () => {
     const response = await worker.fetch(new Request("https://gen/test"), env())

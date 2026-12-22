@@ -30,7 +30,8 @@ const DefaultGists = ({ data, maxGists }: { data: NonNullable<GithubData["gists"
               </div>
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              {/* One line, as the card is always 120 tall */}
+              <div className="flex items-center gap-2 mb-1.5">
                 <span className="font-semibold text-base text-default-text truncate">{gist.name}</span>
                 {gist.stargazerCount > 0 && (
                   <div className="flex items-center gap-1 text-default-muted flex-shrink-0">

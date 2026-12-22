@@ -35,7 +35,9 @@ const BLOCKED_FAVORITES: KnownError = {
 
 const TRANSLATED: KnownError[] = [
   { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro" },
-  { plugins: ["github", "github_repo"], phrase: /401 Bad credentials/, key: "githubToken" },
+  { plugins: ["github"], phrase: /401 Bad credentials/, key: "githubToken" },
+  // It reads the GitHub plugin's token, unless the account still has one saved for it alone.
+  { plugins: ["github_repo"], phrase: /401 Bad credentials/, key: "githubRepoToken" },
   { plugins: ["github"], phrase: /only lists who starred a repository/, key: "githubStargazers", needsEdit: true },
   // Before the general refusal, and only while MyAnimeList blocks them for good.
   ...(SECTION_NOTICES.myanimelist ? [BLOCKED_FAVORITES] : []),
