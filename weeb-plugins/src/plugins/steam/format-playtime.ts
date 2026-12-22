@@ -1,3 +1,14 @@
+import type { SteamStatistics } from "./types"
+
+/**
+ * Whether the account keeps its total playtime private, an option under Game details in
+ * Steam's Privacy Settings: Steam then answers 0 minutes for every game. The card leaves the
+ * total out instead of saying nothing was ever played.
+ */
+export function hidesTotalPlaytime(statistics: SteamStatistics): boolean {
+  return statistics.totalGames > 0 && statistics.totalPlaytime === 0
+}
+
 /**
  * Steam playtime, which the API gives in minutes: "852d 23h", "3h", "51m".
  *

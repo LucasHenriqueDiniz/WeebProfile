@@ -11,6 +11,7 @@ import type { EssentialPluginConfig } from "../shared/types/base"
 import type { SteamConfig, SteamData } from "./types"
 import { RenderSteam } from "./components/RenderSteam"
 import { fetchSteamData } from "./services/fetchData"
+import { hidesTotalPlaytime } from "./format-playtime"
 
 /** The card minus the section's 8px side padding. */
 const CONTENT_WIDTH = { half: 415 - 16, full: 830 - 16 }
@@ -79,11 +80,14 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
     for (const s of config.sections) {
       if (s === "statistics") {
         if (!steamData.statistics) continue
+        const showTotal = !hidesTotalPlaytime(steamData.statistics)
         if (isTerminal) {
           const hasProfile = !!steamData.playerSummary
           const hasFavorite = !!steamData.statistics.favoriteGame
-          const nLines = (hasProfile ? 1 : 0) + 3 + (hasFavorite ? 1 : 0)
-          h += nLines * 28 - 16
+          const nLines = (hasProfile ? 1 : 0) + (showTotal ? 3 : 2) + (hasFavorite ? 1 : 0)
+          // TerminalCommand (24px) and 20px a line. It was `nLines * 28 - 16`, right only for
+          // the five lines of the mock.
+          h += 24 + nLines * 20
         } else {
           const showFeatured = ne.statistics_show_featured !== false
           const hasProfile = !!steamData.playerSummary
@@ -95,11 +99,13 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
           const profileH = size === "half" ? 42 : 50
           const cardsH = size === "half" ? 96 : 100
           // The featured game: the most played of the last two weeks, over its cover (102/120px)
-          // or, without one, beside its icon (106/120px).
+          // or, without one, beside its icon (106/120px). Without the "Total played" line both
+          // stop at the 100px minimum in half.
           const featured = [...(steamData.games ?? [])]
             .filter((g) => (g.playtime_2weeks || 0) > 0)
             .sort((a, b) => (b.playtime_2weeks || 0) - (a.playtime_2weeks || 0))[0]
-          const featuredH = showFeatured && featured ? (size === "full" ? 120 : featured.header_image ? 102 : 106) : 0
+          const featuredHalfH = !showTotal ? 100 : featured?.header_image ? 102 : 106
+          const featuredH = showFeatured && featured ? (size === "full" ? 120 : featuredHalfH) : 0
           const blocks = [...(hasProfile ? [profileH] : []), cardsH, ...(featuredH > 0 ? [featuredH] : [])]
           const titleH = ne.statistics_hide_title ? 0 : 40 + gapH
           h += titleH + blocks.reduce((sum, b) => sum + b, 0) + (blocks.length - 1) * gapH
@@ -116,7 +122,8 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
         }
       } else if (s === "top_games") {
         const max = ne.top_games_max ?? 5
-        const topGames = steamData.games?.slice(0, max) ?? []
+        // Ranked by total playtime: with it private, the section draws nothing
+        const topGames = steamData.games?.filter((g) => g.playtime_forever > 0).slice(0, max) ?? []
         const n = topGames.length
         if (n === 0) continue
         if (isTerminal) {

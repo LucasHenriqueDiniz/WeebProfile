@@ -13,8 +13,8 @@ beforeAll(async () => {
   mock = (await plugin.fetchData({ ...plugin.config, sections: ["statistics"] }, true, undefined, true)) as never
 })
 
-function render(data: SteamData): string {
-  const config = { ...plugin.config, enabled: true, sections: ["statistics"], style: "default", size: "half" }
+function render(data: SteamData, style = "default", section = "statistics"): string {
+  const config = { ...plugin.config, enabled: true, sections: [section], style, size: "half" }
   return renderToStaticMarkup(<>{plugin.render(config as never, data as never)}</>)
 }
 
@@ -32,5 +32,32 @@ describe("steam statistics", () => {
     const html = render({ ...mock, statistics: { ...mock.statistics, recentPlaytime: 51 } })
     expect(html).toContain(">51m<")
     expect(html).not.toContain(">0h<")
+  })
+})
+
+describe("steam statistics of an account that keeps its total playtime private", () => {
+  const withoutTotals = (): SteamData => ({
+    ...mock,
+    games: mock.games.map((game) => ({ ...game, playtime_forever: 0 })),
+    statistics: { ...mock.statistics, totalPlaytime: 0, favoriteGame: null, topGames: [] },
+  })
+
+  it.each(["default", "terminal"])("leaves the total out instead of saying 0m (%s)", (style) => {
+    const html = render(withoutTotals(), style)
+    expect(html).not.toMatch(/Total playtime|Total played|>0m</i)
+    expect(html).toContain(style === "default" ? "Games in library" : "Total Games")
+  })
+
+  it("draws a dash for the total of a recent game in the terminal", () => {
+    const html = render(withoutTotals(), "terminal", "recent_games")
+    expect(html).not.toContain(">0m<")
+    expect(html).toContain(">-<")
+  })
+
+  it("keeps the total of an account with no games, where 0m is the truth", () => {
+    const statistics = { ...mock.statistics, totalGames: 0, totalPlaytime: 0, recentPlaytime: 0 }
+    const html = render({ ...mock, games: [], statistics })
+    expect(html).toContain("Total playtime")
+    expect(html).toContain(">0m<")
   })
 })

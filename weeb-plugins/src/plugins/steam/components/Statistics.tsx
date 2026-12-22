@@ -10,7 +10,7 @@ import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { SteamData, SteamNonEssentialConfig } from "../types"
 import { ExternalLink } from "../../../utils/external-link"
 import { steamStoreUrl } from "../services/store-url"
-import { formatPlaytime } from "../format-playtime"
+import { formatPlaytime, hidesTotalPlaytime } from "../format-playtime"
 
 interface StatisticsProps {
   data: SteamData
@@ -47,6 +47,7 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
   const title = config.statistics_title || "Gaming Statistics"
   const showFeatured = config.statistics_show_featured !== false // Default: true
   const stats = data.statistics
+  const showTotal = !hidesTotalPlaytime(stats)
   const activeGames = data.games.filter((g) => (g.playtime_2weeks || 0) > 0)
 
   // Get featured game (most played in last 2 weeks)
@@ -93,13 +94,17 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
               style={cardsCascade?.style}
             >
               <div className="px-4 py-3 half:px-3 half:py-2.5 rounded-xl border border-default-border/50 bg-default-card/40 flex flex-col gap-2">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-default-muted">Total playtime</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-default-muted">
+                  {showTotal ? "Total playtime" : "Games in library"}
+                </p>
                 <p className="text-xl half:text-lg font-black text-default-highlight tabular-nums">
-                  {formatPlaytime(stats.totalPlaytime)}
+                  {showTotal ? formatPlaytime(stats.totalPlaytime) : <AnimatedNumber value={stats.totalGames} />}
                 </p>
-                <p className="text-xs half:text-[10px] text-default-muted">
-                  Games in library: <AnimatedNumber value={stats.totalGames} />
-                </p>
+                {showTotal && (
+                  <p className="text-xs half:text-[10px] text-default-muted">
+                    Games in library: <AnimatedNumber value={stats.totalGames} />
+                  </p>
+                )}
               </div>
 
               <div className="px-4 py-3 half:px-3 half:py-2.5 rounded-xl border border-default-border/50 bg-default-card/40 flex flex-col gap-2">
@@ -154,7 +159,7 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
                           </p>
                           <div className="flex flex-col gap-0.5 text-xs half:text-[10px] text-white/90 font-semibold drop-shadow">
                             <p>Last 2 weeks: {formatPlaytime(featuredGame.playtime_2weeks || 0)}</p>
-                            <p>Total played: {formatPlaytime(featuredGame.playtime_forever)}</p>
+                            {showTotal && <p>Total played: {formatPlaytime(featuredGame.playtime_forever)}</p>}
                           </div>
                         </div>
                       </div>
@@ -182,7 +187,7 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
                           </p>
                           <div className="flex flex-col gap-0.5 text-xs half:text-[10px] text-default-muted">
                             <p>Last 2 weeks: {formatPlaytime(featuredGame.playtime_2weeks || 0)}</p>
-                            <p>Total played: {formatPlaytime(featuredGame.playtime_forever)}</p>
+                            {showTotal && <p>Total played: {formatPlaytime(featuredGame.playtime_forever)}</p>}
                           </div>
                         </div>
                       </div>
@@ -204,7 +209,7 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
             />
             {data.playerSummary && <TerminalLineWithDots title="Profile" value={data.playerSummary.personaname} />}
             <TerminalLineWithDots title="Total Games" value={String(stats.totalGames)} />
-            <TerminalLineWithDots title="Total Playtime" value={formatPlaytime(stats.totalPlaytime)} />
+            {showTotal && <TerminalLineWithDots title="Total Playtime" value={formatPlaytime(stats.totalPlaytime)} />}
             <TerminalLineWithDots title="Recent Playtime" value={formatPlaytime(stats.recentPlaytime)} />
             {stats.favoriteGame && <TerminalLineWithDots title="Favorite Game" value={stats.favoriteGame} />}
           </>
