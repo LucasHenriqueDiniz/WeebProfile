@@ -7,7 +7,7 @@ import { RepositoryWizard } from "@/components/wizard/RepositoryWizard"
 import { useWizardStore } from "@/stores/wizard-store"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { useSvgStore } from "@/stores/svg-store"
-import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
+import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
 import type { Svg } from "@/lib/db/schema"
 import { ApiException } from "@/lib/api"
 import LoadingScreen from "@/components/loading/LoadingScreen"
@@ -20,7 +20,7 @@ export default function EditSvgPage() {
   const router = useRouter()
   const params = useParams<{ id: string }>()
   const { getSvg } = useSvgStore()
-  const { bootstrap } = useWizardBootstrapStore()
+  useWizardBootstrap()
   const svgId = params.id as string
 
   // Set only after the SVG is in the wizard store, and the wizard mounts only then.
@@ -58,9 +58,6 @@ export default function EditSvgPage() {
       router.push("/login")
       return
     }
-
-    // Bootstrap secrets presence (for validation)
-    bootstrap()
 
     // Once per SVG id: a second load would reset the store over the user's edits.
     if (!svgId || requestedIdRef.current === svgId) return

@@ -106,6 +106,14 @@ describe("saving a plugin key", () => {
     expect(both().repository.footerProps.hasMissingEssential).toBe(false)
   })
 
+  it("frees the repository card also when the list cannot be read again", async () => {
+    await useWizardBootstrapStore.getState().bootstrap()
+    const both = await mount(() => ({ workspace: usePluginWorkspace(), repository: useRepositoryWizardController() }))
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }))
+    await act(async () => void (await both().workspace.handleEssentialConfigSave("github", "pat", "a-token")))
+    expect(both().repository.footerProps.hasMissingEssential).toBe(false)
+  })
+
   it("does not replace a saved key while the list of saved keys is on its way", async () => {
     let answer = (_: Response) => {}
     vi.stubGlobal("fetch", () => new Promise<Response>((resolve) => (answer = resolve)))

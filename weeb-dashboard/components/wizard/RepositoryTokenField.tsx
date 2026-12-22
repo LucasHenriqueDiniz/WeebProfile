@@ -10,7 +10,9 @@ import { SecretInput } from "./SecretInput"
 import { UnlockKeyDialog } from "./UnlockKeyDialog"
 import { usePluginKeys } from "./usePluginKeys"
 
-const FIELD = PLUGINS_METADATA.github_repo.essentialConfigKeysMetadata[0]!
+const PLUGIN = "github_repo"
+const FIELD = PLUGINS_METADATA[PLUGIN].essentialConfigKeysMetadata[0]!
+const CONFIG_KEY = `${PLUGIN}.${FIELD.key}`
 
 /**
  * The GitHub token of a repository card. It is the one the GitHub plugin of a profile card
@@ -24,12 +26,8 @@ export function RepositoryTokenField() {
   const keys = usePluginKeys()
   const [token, setToken] = useState("")
 
-  const saved = secretsPresence.github_repo?.[FIELD.key]
-  const isMissing = missingSecrets.some((missing) => missing.pluginName === "github_repo")
-  // An account can still have a token saved for repository cards alone, and they read that
-  // one first: saving next to it would change nothing.
-  const plugin = saved?.exists && !saved.shared ? "github_repo" : "github"
-  const configKey = `${plugin}.${FIELD.key}`
+  const saved = secretsPresence[PLUGIN]?.[FIELD.key]
+  const isMissing = missingSecrets.some((missing) => missing.pluginName === PLUGIN)
 
   const text = (name: "label" | "description" | "placeholder") =>
     tWithFallback(FIELD.i18nKey[name].replace(/^plugins\./, ""), FIELD[name])
@@ -44,19 +42,19 @@ export function RepositoryTokenField() {
       )}
     >
       <SecretInput
-        plugin={plugin}
+        plugin={PLUGIN}
         label={text("label")}
         realValue={token}
         exists={saved?.exists ?? false}
         updatedAt={saved?.updatedAt}
         onChange={setToken}
         onSave={async () => {
-          if (await keys.handleEssentialConfigSave(plugin, FIELD.key, token)) setToken("")
+          if (await keys.handleEssentialConfigSave(PLUGIN, FIELD.key, token)) setToken("")
         }}
-        onUnlock={() => keys.handleUnlockConfig(plugin, FIELD.key)}
-        unlocked={keys.unlockedConfigs.has(configKey)}
-        saving={keys.savingConfigs.has(configKey)}
-        saved={keys.savedConfigs.has(configKey)}
+        onUnlock={() => keys.handleUnlockConfig(PLUGIN, FIELD.key)}
+        unlocked={keys.unlockedConfigs.has(CONFIG_KEY)}
+        saving={keys.savingConfigs.has(CONFIG_KEY)}
+        saved={keys.savedConfigs.has(CONFIG_KEY)}
         isMissing={isMissing}
         helpUrl={FIELD.helpUrl}
         placeholder={text("placeholder")}

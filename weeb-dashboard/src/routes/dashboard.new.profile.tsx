@@ -20,6 +20,7 @@ import { useTranslations } from "@/i18n/use-translations"
 import { PREVIEW_HANDOFF_SOURCE, parsePreviewRequest } from "@/lib/preview/public-preview"
 import { forgetReturnTo, withReturnTo } from "@/lib/return-to"
 import { useToast } from "@/hooks/use-toast"
+import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
 
 export default function NewProfileSvgPage() {
   const t = useTranslations("wizard")
@@ -28,7 +29,8 @@ export default function NewProfileSvgPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { reset, loadFromTemplate, loadFromPreview } = useWizardStore()
-  const { bootstrap, initialized } = useWizardBootstrapStore()
+  const { initialized } = useWizardBootstrapStore()
+  useWizardBootstrap()
   const hasResetRef = useRef(false)
   const [showResumeDialog, setShowResumeDialog] = useState(false)
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false)
@@ -98,13 +100,6 @@ export default function NewProfileSvgPage() {
         })
     }
   }, [templateId, user, authLoading, initialized, loadFromTemplate, toast, t, searchParams, router])
-
-  // Bootstrap wizard data once on mount
-  useEffect(() => {
-    if (user && !authLoading && !initialized) {
-      bootstrap()
-    }
-  }, [user, authLoading, initialized, bootstrap])
 
   useEffect(() => {
     if (!authLoading && !user) {

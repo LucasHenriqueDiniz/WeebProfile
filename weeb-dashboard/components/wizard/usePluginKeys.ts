@@ -7,6 +7,7 @@ import { getPluginMetadata } from "@weeb/weeb-plugins/plugins/metadata"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { profileApi } from "@/lib/api/client"
 import { useToast } from "@/hooks/use-toast"
+import { ESSENTIAL_CONFIG_ALIASES } from "@/functions/api/_shared/essential-config-aliases"
 
 /** The name the field has on screen: a key's id ("pat") appears nowhere else. */
 function keyLabel(plugin: string, key: string, i18n: I18n): string {
@@ -67,8 +68,13 @@ export function usePluginKeys() {
           return false
         }
 
-        updateSecretsPresenceOptimistic(plugin, key)
-        await profileApi.updateEssentialConfig(plugin, key, value)
+        // A repository card reads the GitHub plugin's token, unless the account still has one
+        // saved for repository cards alone, which it reads first: saving next to that one
+        // would change nothing. Only the list says which it is.
+        const own = secretsPresence[plugin]?.[key]
+        const owner = own?.exists && !own.shared ? plugin : (ESSENTIAL_CONFIG_ALIASES[plugin] ?? plugin)
+        await profileApi.updateEssentialConfig(owner, key, value)
+        updateSecretsPresenceOptimistic(owner, key)
         setSavedConfigs((prev) => new Set(prev).add(configKey))
         // Locked again: the dialog let one value through, not the ones after it.
         setUnlockedConfigs((prev) => {
@@ -84,7 +90,7 @@ export function usePluginKeys() {
             return next
           })
         }, 2000)
-        // The server says what else this key covers: github_repo reads github's token.
+        // Without an answer, the update above stands.
         await refreshSecretsPresence()
         return true
       } catch (error) {

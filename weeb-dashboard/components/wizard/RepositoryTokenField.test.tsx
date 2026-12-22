@@ -146,4 +146,18 @@ describe("a repository card with a token saved", () => {
     await click(`Save ${LABEL.en}`)
     expect(saveKey.mock.calls).toEqual([["github_repo", "pat", "ghp_new"]])
   })
+
+  it("does not save next to that one while the list of saved keys is on its way", async () => {
+    server.github_repo = { exists: true }
+    const list = globalThis.fetch
+    let arrive = () => {}
+    const onItsWay = new Promise<void>((resolve) => (arrive = resolve))
+    vi.stubGlobal("fetch", async (url: string) => onItsWay.then(() => list(url)))
+    await act(async () => root.render(<Editor />))
+    await type("ghp_new")
+    await click(`Save ${LABEL.en}`)
+    await act(async () => arrive())
+    expect(saveKey).not.toHaveBeenCalled()
+    expect(field().disabled).toBe(true)
+  })
 })
