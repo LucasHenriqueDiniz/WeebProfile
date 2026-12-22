@@ -7,7 +7,6 @@ import type { BasePluginConfig, NonEssentialPluginConfig } from "../shared/types
 export interface DuolingoLanguage {
   language: string
   xp: number
-  level?: number
 }
 
 /**
