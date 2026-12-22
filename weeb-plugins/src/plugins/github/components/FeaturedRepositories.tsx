@@ -57,7 +57,7 @@ const DefaultFeaturedRepositories = ({
                 </span>
               )}
               {repo.license && size !== "half" && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-default-muted/10 text-default-muted border border-default-border/50 flex-shrink-0">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-default-muted/10 text-default-text border border-default-border/50 flex-shrink-0">
                   {repo.license.spdxId || repo.license.name}
                 </span>
               )}

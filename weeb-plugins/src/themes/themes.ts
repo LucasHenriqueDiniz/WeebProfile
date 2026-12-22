@@ -44,13 +44,13 @@ export interface TerminalThemeVariables extends Record<string, string> {
  *
  *                            on white   on #0d1117
  *   main text                4.16       4.55
- *   secondary text           3.85       3.89
+ *   secondary text           3.99       4.29
  */
 const fixedNeutrals = {
   "--default-color-default": "#717e8a",
   "--default-color-success": "#2da44e",
-  "--default-color-muted": "rgba(110, 122, 134, 0.93)",
-  "--default-color-muted-light": "rgba(110, 122, 134, 0.93)",
+  "--default-color-muted": "rgba(112, 125, 137, 0.97)",
+  "--default-color-muted-light": "rgba(112, 125, 137, 0.97)",
   "--default-color-raw": "#717e8a",
 }
 
@@ -133,18 +133,13 @@ export const defaultLightThemes: Record<string, ThemeVariables> = Object.fromEnt
 )
 
 /**
- * What a custom theme starts from, for the variables its author did not pick. The colors
- * the default theme had until 12/2026: cards with colors of their own keep them.
+ * What a custom theme starts from, for the variables its author did not pick: the default
+ * theme, with a secondary text the editor's color field can show. It takes no alpha.
  */
 export const customThemeBase: ThemeVariables = {
-  "--default-color-surface": "#ffffff",
-  "--default-color-background": "#ffffff",
-  "--default-color-default": "#9fa9b5",
-  "--default-color-success": "#2da44e",
+  ...(defaultThemes.default as ThemeVariables),
   "--default-color-muted": "#6e7781",
-  "--default-color-muted-light": "#8c959f",
-  "--default-color-raw": "#9fa9b5",
-  "--default-color-highlight": "#FF7A3D",
+  "--default-color-muted-light": "#6e7781",
 }
 
 /**

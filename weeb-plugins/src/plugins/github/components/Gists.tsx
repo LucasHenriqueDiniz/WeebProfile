@@ -49,7 +49,7 @@ const DefaultGists = ({ data, maxGists }: { data: NonNullable<GithubData["gists"
                   {gist.files.slice(0, 3).map((file, fileIndex) => (
                     <span
                       key={fileIndex}
-                      className="text-xs px-2 py-0.5 rounded-full font-medium bg-default-muted/10 text-default-muted border border-default-border/50"
+                      className="text-xs px-2 py-0.5 rounded-full font-medium bg-default-muted/10 text-default-text border border-default-border/50"
                     >
                       {file.name}
                       {file.language && <span className="ml-1 text-default-muted/60">• {file.language}</span>}

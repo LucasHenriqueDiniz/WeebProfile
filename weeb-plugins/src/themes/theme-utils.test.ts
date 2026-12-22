@@ -86,14 +86,17 @@ describe("customThemeColors in auto mode", () => {
     expect(light["--default-color-surface"]).toBe("#fef9c3")
   })
 
-  // A card saves only the colors its author picked. The rest is what the default theme had
-  // when the card was made, and a change to that theme must not repaint it.
-  it("leaves the colors its author did not pick as they always were, fixed and light", () => {
+  it("starts from the default theme for the colors its author did not pick, fixed and light", () => {
     const { "--default-color-highlight": _h, "--default-color-surface": _s, ...untouched } = customThemeBase
 
-    expect(untouched["--default-color-default"]).toBe("#9fa9b5")
+    expect(untouched["--default-color-default"]).toBe(defaultThemes.default!["--default-color-default"])
     expect(getDefaultThemeVariables("custom", custom)).toMatchObject(untouched)
     expect(getThemeVariantVariables("default", "custom", "light", custom)).toMatchObject(untouched)
+  })
+
+  // They fill <input type="color">, which turns anything else into black
+  it("starts from plain hex colors", () => {
+    for (const color of Object.values(customThemeBase)) expect(color).toMatch(/^#[0-9a-f]{6}$/i)
   })
 
   it("keeps only the custom accent in the dark variant", () => {

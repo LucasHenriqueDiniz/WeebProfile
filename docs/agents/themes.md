@@ -14,15 +14,15 @@
 | Texto      | Fixo                        | Branco / escuro | `auto` claro | Branco | `auto` escuro | Escuro |
 | ---------- | --------------------------- | --------------- | ------------ | ------ | ------------- | ------ |
 | principal  | `#717e8a`                   | 4,16 / 4,55     | `#1f2328`    | 15,80  | `#9fa9b5`     | 7,95   |
-| secundário | `rgba(110, 122, 134, 0.93)` | 3,85 / 3,89     | `#59636e`    | 6,11   | `#8b949e`     | 6,15   |
+| secundário | `rgba(112, 125, 137, 0.97)` | 3,99 / 4,29     | `#59636e`    | 6,11   | `#8b949e`     | 6,15   |
 
 O card é transparente, então no modo fixo a mesma cor cai nos dois fundos. O contraste de uma cor opaca no branco vezes o contraste dela no escuro dá sempre 18,9: nenhuma passa de 4,35 nos dois, e nenhuma é mais fraca que outra nos dois. Por isso o secundário é translúcido, puxando para o fundo que estiver embaixo; trocá-lo por uma cor opaca inverte a hierarquia num dos temas do GitHub.
 
-**Texto sobre a superfície do tema:** a superfície do modo fixo é opaca e clara em qualquer página, e ali os cinzas acima caem para 3,5. Bloco que pinta a superfície e tem texto dentro usa a classe `default-on-surface` (cards do `github_repo`, tiles do Code Habits), não `bg-default-surface`: ela pinta o fundo e troca o texto pelo do `auto` claro (`withSurfaceText` em `themes/theme-utils.ts`). Classe com opacidade, como `bg-default-surface/60`, não existe no CSS e não pinta nada.
+**Texto sobre a superfície do tema:** a superfície do modo fixo é opaca e clara em qualquer página, e ali os cinzas acima caem para 3,5. Bloco que pinta a superfície e tem texto dentro usa a classe `default-on-surface` (cards do `github_repo`, tiles do Code Habits), não `bg-default-surface`: ela pinta o fundo e troca o texto pelo do `auto` claro (`withSurfaceText` em `themes/theme-utils.ts`). CSS próprio que mude `--default-color-default` no container não alcança esse texto: ali valem `--default-surface-text`, `-muted` e `-muted-light`. Em cima de `bg-default-muted/10` (etiquetas), use `text-default-text`: o secundário cai para 3,6 no branco. Classe com opacidade, como `bg-default-surface/60`, não existe no CSS e não pinta nada.
 
 **Custom themes:** usuário pode sobrescrever qualquer variável `--default-color-*` via `customThemeColors: Record<string, string>` no wizard do dashboard. O worker e o preview só aceitam cor simples (`sanitizeCustomThemeColors`). Até 11/2026 o worker descartava o campo e o SVG gerado saía no tema base, embora o preview mostrasse as cores.
 
-O card salva só as cores que a pessoa escolheu. O resto vem de `customThemeBase`, os valores do tema default até 12/2026, para uma mudança nesse tema não repintar quem tem cores próprias.
+O card salva só as cores que a pessoa escolheu. O resto vem de `customThemeBase`: o tema default, com o secundário em hexadecimal, porque o campo de cor do editor não aceita transparência.
 
 **`ui_config` é regravado inteiro ao salvar.** O que o editor não carregar some do D1 no próximo save: o editor de perfil não carregava `customThemeColors`, e o de repositório não carregava nada do `ui_config`. Os dois wizards salvam com `buildStyleUiConfig` e os dois editores carregam com `readStyleUiConfig` (`lib/config/svg-config-helpers.ts`). Campo novo de estilo entra nas duas funções; `svg-config-helpers.test.ts` faz a ida e volta.
 
