@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { useTranslations } from "@/i18n/use-translations"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
 import { useState } from "react"
+import { RepositoryTokenField } from "./RepositoryTokenField"
 import { SectionConfigDialog } from "./SectionConfigDialog"
 
 // Rótulos de select vêm com uma explicação entre parênteses (bom no dropdown do
@@ -153,6 +154,8 @@ export function RepositoryConfigPanel() {
         />
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
+
+      <RepositoryTokenField />
 
       <div className="space-y-2.5">
         <Label className="text-sm font-semibold text-foreground">{t("template")}</Label>

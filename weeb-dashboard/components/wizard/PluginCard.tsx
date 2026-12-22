@@ -39,7 +39,7 @@ interface PluginCardProps {
   onTogglePlugin: (pluginName: string) => void
   onToggleSection: (pluginName: string, sectionId: string) => void
   onEssentialConfigChange: (plugin: string, key: string, value: string) => void // Apenas atualiza estado local
-  onEssentialConfigSave: (plugin: string, key: string, value: string) => Promise<void> // Salva no servidor
+  onEssentialConfigSave: (plugin: string, key: string, value: string) => Promise<boolean> // Salva no servidor
   onUnlockConfig: (plugin: string, key: string) => void
   onSetPluginRequiredField: (plugin: string, field: string, value: string) => void
   onSetSectionConfig: (plugin: string, sectionId: string, config: any) => void

@@ -64,7 +64,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
       .where(and(eq(essentialConfigs.userId, userId), inArray(essentialConfigs.plugin, queryPlugins)))
 
     // Build presence map: { plugin: { key: { exists, updatedAt? } } }
-    const presence: Record<string, Record<string, { exists: boolean; updatedAt?: string }>> = {}
+    const presence: Record<string, Record<string, { exists: boolean; updatedAt?: string; shared?: boolean }>> = {}
 
     for (const pluginName of enabledPlugins) {
       if (!(pluginName in PLUGINS_METADATA)) continue
@@ -98,6 +98,8 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
           presence[pluginName]![key] = {
             exists: true,
             updatedAt: secret.updatedAt ? String(secret.updatedAt) : undefined,
+            // The other plugin's: replacing it is saving it there.
+            shared: true,
           }
         }
       }

@@ -693,7 +693,7 @@
       "select": "Selecionar {{name}}",
       "previewAlt": "Prévia de {{name}}",
       "missing": "Informe um repositório (owner/repo) antes de continuar.",
-      "missingToken": "Antes de continuar, salve um token do GitHub no plugin GitHub, no editor de um card de perfil."
+      "missingToken": "Antes de continuar, salve um token do GitHub no campo abaixo do repositório."
     },
     "order": {
       "tab": "Ordem",

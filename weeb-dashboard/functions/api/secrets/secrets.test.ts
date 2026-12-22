@@ -91,7 +91,7 @@ describe("plugin keys in settings, on a real D1", () => {
     expect(presence).toEqual({
       lastfm: { apiKey: saved, username: { exists: false } },
       github: { pat: saved },
-      github_repo: { pat: saved },
+      github_repo: { pat: { ...saved, shared: true } },
     })
     expect(missingSecrets).toEqual([
       { pluginName: "lastfm", missingKeys: [expect.objectContaining({ key: "username" })] },

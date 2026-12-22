@@ -25,6 +25,8 @@ interface SecretsPresence {
     [key: string]: {
       exists: boolean
       updatedAt?: string
+      /** Another plugin's key, which this one falls back to (github_repo -> github). */
+      shared?: boolean
     }
   }
 }

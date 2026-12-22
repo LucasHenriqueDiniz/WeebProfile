@@ -8,37 +8,16 @@
  */
 
 import { useMemo, useState, useEffect, useCallback } from "react"
-import type { i18n as I18n } from "i18next"
-import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { useProfileConfig } from "@/hooks/useProfileConfig"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-import {
-  getPluginMetadata,
-  getPluginsGroupedByCategory,
-  type PluginCategory,
-} from "@weeb/weeb-plugins/plugins/metadata"
+import { getPluginsGroupedByCategory, type PluginCategory } from "@weeb/weeb-plugins/plugins/metadata"
 import { useWizardStore } from "@/stores/wizard-store"
 import { selectEnabledPluginNames, selectMissingConfigs } from "@/stores/wizard-selectors"
-import { profileApi } from "@/lib/api/client"
-import { useToast } from "@/hooks/use-toast"
 import { useWizardUIState } from "@/hooks/useWizardUIState"
-
-/** The name the field has on screen: a key's id ("pat") appears nowhere else. */
-function keyLabel(plugin: string, key: string, i18n: I18n): string {
-  const field = getPluginMetadata(plugin)?.essentialConfigKeysMetadata.find((field) => field.key === key)
-  if (!field) return key
-  return field.i18nKey?.label ? i18n.t(field.i18nKey.label, { defaultValue: field.label }) : field.label
-}
+import { usePluginKeys } from "./usePluginKeys"
 
 export function usePluginWorkspace() {
-  const { toast } = useToast()
-  const { i18n } = useTranslation()
-  // Asks for the language when the toast shows: it can change while a save is under way.
-  const t = useCallback(
-    (key: string, params?: Record<string, unknown>): string => i18n.t(`wizard.secrets.${key}`, params),
-    [i18n]
-  )
   const { plugins, pluginsOrder, style } = useWizardStore(
     useShallow((state) => ({
       plugins: state.plugins,
@@ -57,10 +36,7 @@ export function usePluginWorkspace() {
   const uiState = useWizardUIState()
   const { selectedPlugin, setSelectedPlugin } = uiState
 
-  const [unlockedConfigs, setUnlockedConfigs] = useState<Set<string>>(new Set())
-  const [unlockDialog, setUnlockDialog] = useState<{ plugin: string; key: string } | null>(null)
-  const [savingConfigs, setSavingConfigs] = useState<Set<string>>(new Set())
-  const [savedConfigs, setSavedConfigs] = useState<Set<string>>(new Set())
+  const keys = usePluginKeys()
 
   const enabledPlugins = useMemo(() => {
     return selectEnabledPluginNames({ plugins, pluginsOrder })
@@ -68,8 +44,7 @@ export function usePluginWorkspace() {
 
   const { profile, essentialConfigs } = useProfileConfig(enabledPlugins)
 
-  const { secretsPresence, missingSecrets, bootstrap, refreshSecretsPresence, updateSecretsPresenceOptimistic } =
-    useWizardBootstrapStore()
+  const { secretsPresence, missingSecrets, refreshSecretsPresence } = useWizardBootstrapStore()
 
   const missingConfigs = useMemo(() => {
     return selectMissingConfigs({ plugins, pluginsOrder }, { missingSecrets })
@@ -123,74 +98,11 @@ export function usePluginWorkspace() {
     [plugins, setPluginSections]
   )
 
-  const handleUnlockConfig = useCallback((plugin: string, key: string) => {
-    setUnlockDialog({ plugin, key })
-  }, [])
-
-  const confirmUnlock = useCallback(() => {
-    if (!unlockDialog) return
-    const { plugin, key } = unlockDialog
-    setUnlockedConfigs((prev) => new Set(prev).add(`${plugin}.${key}`))
-    setUnlockDialog(null)
-  }, [unlockDialog])
-
   const handleEssentialConfigChange = useCallback(
     (plugin: string, key: string, value: string) => {
       setPluginRequiredField(plugin, key, value)
     },
     [setPluginRequiredField]
-  )
-
-  const handleEssentialConfigSave = useCallback(
-    async (plugin: string, key: string, value: string) => {
-      const configKey = `${plugin}.${key}`
-      if (!value.trim()) {
-        toast({ title: t("emptyTitle"), description: t("emptyDescription"), variant: "destructive" })
-        return
-      }
-
-      setSavingConfigs((prev) => new Set(prev).add(configKey))
-      try {
-        // On a slow connection the field is there before the list of saved keys. Saving
-        // without it replaced a saved key with no warning.
-        await bootstrap()
-        const { initialized, secretsPresence } = useWizardBootstrapStore.getState()
-        if (!initialized) throw new Error("The list of saved keys could not be read")
-        if (secretsPresence[plugin]?.[key]?.exists && !unlockedConfigs.has(configKey)) {
-          toast({ title: t("lockedTitle"), description: t("lockedDescription"), variant: "destructive" })
-          return
-        }
-
-        updateSecretsPresenceOptimistic(plugin, key)
-        await profileApi.updateEssentialConfig(plugin, key, value)
-        setSavedConfigs((prev) => new Set(prev).add(configKey))
-        toast({ title: t("savedTitle"), description: t("savedDescription", { field: keyLabel(plugin, key, i18n) }) })
-        setTimeout(() => {
-          setSavedConfigs((prev) => {
-            const next = new Set(prev)
-            next.delete(configKey)
-            return next
-          })
-        }, 2000)
-        // The server says what else this key covers: github_repo reads github's token.
-        await refreshSecretsPresence()
-      } catch (error) {
-        console.error("Error saving essential config:", error)
-        await refreshSecretsPresence()
-        toast({
-          title: t("errorTitle"),
-          description: t("errorDescription"),
-          variant: "destructive",
-        })
-      } finally {
-        setSavingConfigs((prev) => {
-          const next = new Set(prev)
-          next.delete(configKey)
-          return next
-        })
-      }
-    },
-    [unlockedConfigs, bootstrap, updateSecretsPresenceOptimistic, refreshSecretsPresence, toast, t, i18n]
   )
 
   const hasMissingEssential = missingConfigs.length > 0
@@ -212,15 +124,8 @@ export function usePluginWorkspace() {
     setSelectedPlugin,
 
     // Unlock/save flow
-    unlockedConfigs,
-    unlockDialog,
-    setUnlockDialog,
-    savingConfigs,
-    savedConfigs,
-    confirmUnlock,
-    handleUnlockConfig,
+    ...keys,
     handleEssentialConfigChange,
-    handleEssentialConfigSave,
 
     // Plugin/section actions
     togglePlugin,

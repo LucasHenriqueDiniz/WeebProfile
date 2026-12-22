@@ -20,7 +20,7 @@ const props = (plugin: string): ComponentProps<typeof PluginCard> => ({
   onTogglePlugin: nothing,
   onToggleSection: nothing,
   onEssentialConfigChange: nothing,
-  onEssentialConfigSave: async () => {},
+  onEssentialConfigSave: async () => true,
   onUnlockConfig: nothing,
   onSetPluginRequiredField: nothing,
   onSetSectionConfig: nothing,

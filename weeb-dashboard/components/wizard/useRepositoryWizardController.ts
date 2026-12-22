@@ -47,7 +47,7 @@ export function useRepositoryWizardController({
   const repoMissingSecrets = useMemo(() => missingSecrets.find((m) => m.pluginName === "github_repo"), [missingSecrets])
   const hasMissingEssential = !!repoMissingSecrets && repoMissingSecrets.missingKeys.length > 0
   const missingConfigs = useMemo(
-    () => repoMissingSecrets?.missingKeys.map((k) => ({ plugin: "github_repo", field: k.key, label: k.label })) || [],
+    () => repoMissingSecrets?.missingKeys.map((k) => ({ plugin: "github", field: k.key, label: k.label })) || [],
     [repoMissingSecrets]
   )
 

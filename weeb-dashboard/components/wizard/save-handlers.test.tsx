@@ -110,7 +110,7 @@ describe("saving a plugin key", () => {
     let answer = (_: Response) => {}
     vi.stubGlobal("fetch", () => new Promise<Response>((resolve) => (answer = resolve)))
     const workspace = await mount(usePluginWorkspace)
-    let save = Promise.resolve()
+    let save: Promise<unknown> = Promise.resolve()
     await act(async () => void (save = workspace().handleEssentialConfigSave("github", "pat", "a-token")))
     await act(async () => {
       answer(presence(true))

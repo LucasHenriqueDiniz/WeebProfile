@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { AlertTriangle, Check } from "lucide-react"
 import { motion } from "framer-motion"
 import { useTranslations } from "@/i18n/use-translations"
+import { usePluginLabels } from "@/lib/plugins/field-label"
 import { WizardNotice } from "./WizardNotice"
 
 export interface WizardFooterProps {
@@ -31,6 +32,7 @@ export function WizardFooter({
   compact = false,
 }: WizardFooterProps) {
   const t = useTranslations("wizard.footer")
+  const { pluginName, fieldLabel } = usePluginLabels()
 
   // O rotulo do botao e sempre a acao ("Criar SVG"/"Salvar SVG"), nunca o proprio aviso
   // de erro - antes o botao virava literalmente "Configuração incompleta"/"Habilite pelo
@@ -38,13 +40,7 @@ export function WizardFooter({
   // motivo. O motivo agora só aparece na tooltip.
   const label = isSaving ? t("generating") : isEditMode ? t("saveSvg") : t("createSvg")
   const isDisabled = isSaving || hasMissingEssential || !canFinish
-  const disabledReason = hasMissingEssential
-    ? missingConfigs[0]
-      ? `${t("missingConfigs.title")}: ${missingConfigs[0].plugin} — ${missingConfigs[0].label}`
-      : t("incompleteConfig")
-    : !canFinish
-      ? t("enablePlugin")
-      : undefined
+  const disabledReason = hasMissingEssential ? t("incompleteConfig") : !canFinish ? t("enablePlugin") : undefined
 
   const button = (
     <TooltipProvider>
@@ -83,7 +79,8 @@ export function WizardFooter({
                 <ul className="text-xs space-y-1 list-disc list-inside">
                   {missingConfigs.slice(0, 5).map((missing, idx) => (
                     <li key={idx}>
-                      <span className="font-medium capitalize">{missing.plugin}</span>: {missing.label}
+                      <span className="font-medium">{pluginName(missing.plugin)}</span>:{" "}
+                      {fieldLabel(missing.plugin, missing.field)}
                     </li>
                   ))}
                   {missingConfigs.length > 5 && (
