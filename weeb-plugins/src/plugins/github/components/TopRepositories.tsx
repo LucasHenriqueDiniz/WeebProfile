@@ -10,6 +10,7 @@ import { useItemCascade, withCascade } from "../../../templates/animations"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubConfig, GithubData } from "../types"
+import { LanguageChip } from "./LanguageChip"
 import { ExternalLink } from "../../../utils/external-link"
 
 const DefaultTopRepositories = ({
@@ -43,18 +44,7 @@ const DefaultTopRepositories = ({
                 <span className="font-semibold text-base text-default-text truncate">
                   {repo.nameWithOwner || repo.name}
                 </span>
-                {repo.primaryLanguage && (
-                  <span
-                    className="text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0"
-                    style={{
-                      backgroundColor: `${repo.primaryLanguage.color}15`,
-                      color: repo.primaryLanguage.color,
-                      border: `1px solid ${repo.primaryLanguage.color}30`,
-                    }}
-                  >
-                    {repo.primaryLanguage.name}
-                  </span>
-                )}
+                {repo.primaryLanguage && <LanguageChip language={repo.primaryLanguage} />}
               </div>
               {repo.description && (
                 <p className="text-sm text-default-muted line-clamp-2 mb-2 leading-relaxed">{repo.description}</p>
