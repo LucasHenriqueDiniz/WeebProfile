@@ -3,8 +3,8 @@
   "displayName": "LastFM",
   "essentialConfig": {
     "apiKey": {
-      "description": "Clave de API de LastFM",
-      "label": "Clave de API LastFM",
+      "description": "La clave debe ser de una cuenta con suscripción activa a Last.fm Pro. Desde el 1 de diciembre de 2026, Last.fm no responde a las demás.",
+      "label": "Clave de API de LastFM (cuenta Pro)",
       "placeholder": "tu-clave-api"
     },
     "username": {

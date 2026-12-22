@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import { motion } from "framer-motion"
 import { useToast } from "@/hooks/use-toast"
+import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
 import { useRouter } from "@/i18n/navigation"
 import { svgApi, ApiException } from "@/lib/api"
 import { useSvgStore } from "@/stores/svg-store"
@@ -47,6 +48,7 @@ import { CATEGORY_STYLE } from "@/lib/landing/category-style"
 export default function SvgViewPage() {
   const t = useTranslations("view")
   const tEmbed = useTranslations("embed")
+  const errorText = useGenerationErrorText()
   const locale = useLocale()
   const params = useParams<{ id: string }>()
   const searchParams = useSearchParams()
@@ -246,7 +248,7 @@ export default function SvgViewPage() {
           errorTitle = t("toast.serviceStarting")
           errorMessage = error.data.message || t("toast.serviceStartingDescription")
         } else {
-          errorMessage = error.data.message || error.data.error || error.message
+          errorMessage = errorText(error.data.message || error.data.error || error.message)
         }
       } else if (error instanceof Error) {
         errorMessage = error.message
@@ -285,7 +287,7 @@ export default function SvgViewPage() {
           errorTitle = t("toast.serviceStarting")
           errorMessage = error.data.message || t("toast.serviceStartingDescription")
         } else {
-          errorMessage = error.data.message || error.data.error || error.message
+          errorMessage = errorText(error.data.message || error.data.error || error.message)
         }
       } else if (error instanceof Error) {
         errorMessage = error.message
@@ -491,7 +493,7 @@ export default function SvgViewPage() {
                   {svg.lastError && (
                     <div className="mb-4 max-w-md rounded-xl border-2 border-red-600 bg-red-50 p-3 text-sm text-red-800 dark:border-red-400 dark:bg-red-950/40 dark:text-red-300">
                       <p className="mb-1 font-medium">{t("preview.errorDetails")}</p>
-                      <p className="break-words text-xs">{svg.lastError}</p>
+                      <p className="whitespace-pre-line break-words text-xs">{errorText(svg.lastError)}</p>
                     </div>
                   )}
                   <p className="mb-4 text-sm text-muted-foreground">{t("preview.errorTryAgain")}</p>

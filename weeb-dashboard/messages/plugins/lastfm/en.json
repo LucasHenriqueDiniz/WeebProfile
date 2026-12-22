@@ -3,8 +3,8 @@
   "displayName": "LastFM",
   "essentialConfig": {
     "apiKey": {
-      "description": "API Key from LastFM",
-      "label": "LastFM API Key",
+      "description": "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026.",
+      "label": "LastFM API Key (Pro account)",
       "placeholder": "your-api-key"
     },
     "username": {

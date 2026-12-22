@@ -21,6 +21,7 @@ import {
 import { BUTTON_PRIMARY, BUTTON_SECONDARY_SM, CHIP, SEGMENTED, STICKER, segment } from "@/components/landing/sticker"
 import { useAuth } from "@/hooks/useAuth"
 import { useToast } from "@/hooks/use-toast"
+import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
 import { ApiException, svgApi } from "@/lib/api"
 import type { Svg } from "@/lib/db/schema"
 import { useSvgStore } from "@/stores/svg-store"
@@ -65,6 +66,7 @@ function sortSvgs(svgs: Svg[], sortBy: SortOption): Svg[] {
 
 export default function DashboardPage() {
   const t = useTranslations("dashboard")
+  const errorText = useGenerationErrorText()
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
@@ -163,7 +165,7 @@ export default function DashboardPage() {
         title: t("toast.errorGenerating"),
         description:
           error instanceof ApiException
-            ? error.data.message || error.data.error || error.message
+            ? errorText(error.data.message || error.data.error || error.message)
             : t("toast.errorGeneratingMessage"),
         variant: "destructive",
       })

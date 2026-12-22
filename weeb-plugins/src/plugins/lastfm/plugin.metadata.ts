@@ -17,10 +17,11 @@ export const lastfmPluginMetadata = {
   essentialConfigKeysMetadata: [
     {
       key: "apiKey",
-      label: "LastFM API Key",
+      label: "LastFM API Key (Pro account)",
       type: "password" as const,
       placeholder: "your-api-key",
-      description: "API Key from LastFM",
+      description:
+        "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026.",
       helpUrl: "https://www.last.fm/api/account/create",
       docKey: "lastfm.apiKey",
     },

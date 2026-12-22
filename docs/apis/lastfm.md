@@ -137,6 +137,11 @@ Página de criação:
 
 <https://www.last.fm/api/account/create>
 
+> **Desde 01/12/2026**, o Last.fm só responde aos métodos de leitura quando o dono da chave tem uma
+> assinatura ativa do Last.fm Pro. Uma chave sem Pro recebe HTTP 403 com `error: 33` no corpo. Os
+> métodos de scrobble continuam livres. Fonte: [anúncio](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030)
+> e [complemento](https://support.last.fm/t/api-update-pro-will-not-be-required-to-use-scrobbling-methods/121188).
+
 A conta da API fornece dois valores principais:
 
 ```text
@@ -1681,6 +1686,7 @@ Erros comuns documentados:
 |   `16` | Erro temporário               | Retentar com backoff                   |
 |   `26` | API key suspensa              | Contatar o Last.fm                     |
 |   `29` | Rate limit excedido           | Reduzir chamadas e aplicar backoff     |
+|   `33` | Dono da chave sem Pro         | Assinar o Pro ou trocar a chave        |
 
 ### Não confie apenas no HTTP status
 
