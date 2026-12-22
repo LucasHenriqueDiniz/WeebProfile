@@ -854,6 +854,7 @@
         "invalid": "Isso não parece um username válido.",
         "notFound": "Nenhuma conta no {{platform}} com esse nome.",
         "private": "Esse perfil do {{platform}} é privado. Deixe-o público para ver a prévia.",
+        "privateSteam": "Os detalhes dos jogos dessa conta estão privados. Na Steam, deixe \"Detalhes dos jogos\" como Público nas configurações de privacidade para ver a prévia.",
         "rateLimited": "Muitas prévias seguidas. Tente de novo em {{minutes}} min.",
         "unavailable": "Prévias do {{platform}} estão indisponíveis agora. Tente outra plataforma.",
         "generic": "Não deu para montar o card. Tente de novo em instantes."

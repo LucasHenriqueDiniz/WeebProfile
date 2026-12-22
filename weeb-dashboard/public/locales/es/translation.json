@@ -854,6 +854,7 @@
         "invalid": "Eso no parece un usuario válido.",
         "notFound": "No hay ninguna cuenta de {{platform}} con ese nombre.",
         "private": "Este perfil de {{platform}} es privado. Hazlo público para ver la vista previa.",
+        "privateSteam": "Los detalles de los juegos de esta cuenta son privados. En Steam, pon \"Detalles de los juegos\" en Público en la configuración de privacidad para ver la vista previa.",
         "rateLimited": "Demasiadas vistas previas seguidas. Inténtalo de nuevo en {{minutes}} min.",
         "unavailable": "Las vistas previas de {{platform}} no están disponibles ahora. Prueba otra plataforma.",
         "generic": "No se pudo construir la tarjeta. Inténtalo de nuevo en un momento."

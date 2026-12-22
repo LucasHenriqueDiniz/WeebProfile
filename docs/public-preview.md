@@ -146,7 +146,7 @@ as a SHA-256 hash, and the daily cron deletes rows older than a day.
 | ------ | ------------------------- | --------------------------------------------------------------------------------- |
 | 400    | `INVALID_PREVIEW_REQUEST` | unknown plugin, bad username, theme of the other style, bad Steam input           |
 | 404    | `PREVIEW_USER_NOT_FOUND`  | the plugin says the account does not exist                                        |
-| 404    | `PREVIEW_PROFILE_PRIVATE` | AniList answers a private profile like a missing one; the plugin tells them apart |
+| 404    | `PREVIEW_PROFILE_PRIVATE` | private AniList profile, or a Steam account whose game details are private        |
 | 429    | `PREVIEW_RATE_LIMITED`    | IP or global window full; `Retry-After` set                                       |
 | 502    | `PREVIEW_UPSTREAM_FAILED` | the platform failed; the plugin's message goes to `error_log`, not to the visitor |
 | 503    | `PREVIEW_UNAVAILABLE`     | GitHub without `GITHUB_PREVIEW_TOKEN` on the generator                            |

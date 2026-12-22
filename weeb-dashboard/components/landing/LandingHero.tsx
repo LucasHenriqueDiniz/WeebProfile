@@ -140,7 +140,8 @@ export function LandingHero() {
         code === "PREVIEW_USER_NOT_FOUND"
           ? tPreview("errors.notFound", { platform })
           : code === "PREVIEW_PROFILE_PRIVATE"
-            ? tPreview("errors.private", { platform })
+            ? // On Steam the profile can be public and only the games hidden
+              tPreview(plugin === "steam" ? "errors.privateSteam" : "errors.private", { platform })
             : code === "PREVIEW_UNAVAILABLE"
               ? tPreview("errors.unavailable", { platform })
               : code === "PREVIEW_RATE_LIMITED"
