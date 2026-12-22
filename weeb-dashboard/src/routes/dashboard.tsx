@@ -145,7 +145,8 @@ export default function DashboardPage() {
   const handleForceGenerate = async (svg: Svg) => {
     try {
       setGeneratingId(svg.id)
-      updateSvg(svg.id, { status: "generating" })
+      // With the moment it starts: the card's page counts from it whether it was cut off.
+      updateSvg(svg.id, { status: "generating", updatedAt: new Date().toISOString() })
       const result = await svgApi.generate(svg.id, true)
       toast({ title: t("toast.generationStarted"), description: t("toast.generationStartedDescription") })
       fetchSvgs(true)

@@ -8,6 +8,7 @@ import { nightsFrom, retryDelayNights } from "../_shared/regeneration-schedule"
 import { publishGeneratedSvg } from "../_shared/publish-svg"
 import { assertGenerationSucceeded } from "../_shared/svg-generation-validation"
 import { svgs } from "../../../lib/db/schema"
+import { STUCK_GENERATION_MINUTES } from "../../../lib/utils/stuck-generation"
 import { eq, ne, or, lte, isNull, and, lt, asc } from "drizzle-orm"
 import {
   generateSvgViaService,
@@ -37,9 +38,8 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
     await pruneErrorLog(env, now)
     await prunePreviewHits(env, now)
 
-    // Reset SVGs stuck in "generating" for more than 30 minutes
-    const STUCK_TIMEOUT_MINUTES = 30
-    const stuckTimeout = new Date(now.getTime() - STUCK_TIMEOUT_MINUTES * 60 * 1000)
+    // Reset SVGs whose generation was cut off
+    const stuckTimeout = new Date(now.getTime() - STUCK_GENERATION_MINUTES * 60 * 1000)
 
     const stuckSvgs = await db
       .select({ id: svgs.id, updatedAt: svgs.updatedAt })

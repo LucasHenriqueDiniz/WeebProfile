@@ -8,11 +8,11 @@ import SvgViewPage from "./dashboard.$id"
 
 /** The card page with the server, the session and the store faked. */
 
-const { store, generate } = vi.hoisted(() => ({
+const { store, getSvg, generate } = vi.hoisted(() => {
   /** What the server has, and what the store kept from before. */
-  store: { svg: null as unknown, cached: null as unknown },
-  generate: vi.fn(),
-}))
+  const store = { svg: null as unknown, cached: null as unknown }
+  return { store, getSvg: vi.fn(async () => store.svg), generate: vi.fn() }
+})
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "u", user_metadata: {} }, loading: false }) }))
 vi.mock("@/src/compat/next-navigation", () => ({
@@ -23,7 +23,7 @@ vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }))
 vi.mock("@/stores/svg-store", () => ({
   useSvgStore: () => ({
-    getSvg: async () => store.svg,
+    getSvg,
     getSvgSync: () => store.cached,
     updateSvg: vi.fn(),
     svgs: [],
@@ -160,5 +160,52 @@ describe("the regenerate button", () => {
     await open(card({}))
     await act(async () => regenerate().click())
     expect(regenerate().querySelector(".animate-spin")).toBeNull()
+  })
+})
+
+describe("a card left generating", () => {
+  const MINUTE = 60_000
+  const generating = (minutes: number, fields: Partial<Svg> = {}) =>
+    card({ status: "generating", updatedAt: new Date(Date.now() - minutes * MINUTE).toISOString(), ...fields })
+  const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    getSvg.mockClear()
+  })
+  afterEach(() => void vi.useRealTimers())
+
+  it("counts as failed after 30 minutes: another try is offered and the server left alone", async () => {
+    await open(generating(31, { lastError: "An error of the generation before" }))
+    expect(regenerate().disabled).toBe(false)
+    expect(page.querySelector("[role=status]")?.textContent).toContain("This card has not updated since")
+    expect(page.textContent).toContain("Failed")
+    expect(page.textContent).not.toContain("An error of the generation before")
+    await wait(MINUTE)
+    expect(getSvg).toHaveBeenCalledTimes(1)
+  })
+
+  it("is waited for until then, and turns by itself on a page left open", async () => {
+    await open(generating(29))
+    expect(regenerate().disabled).toBe(true)
+    expect(page.querySelector("[role=status]")).toBeNull()
+    await wait(30_000)
+    expect(getSvg).toHaveBeenCalledTimes(11)
+
+    // The server stops answering: only the page's own clock is left to tell.
+    getSvg.mockRejectedValueOnce(new Error("offline"))
+    await wait(MINUTE)
+    expect(regenerate().disabled).toBe(false)
+    expect(page.querySelector("[role=status]")).not.toBeNull()
+    expect(getSvg).toHaveBeenCalledTimes(12)
+  })
+
+  it("is not one that was just asked for, on a card from days ago", async () => {
+    generate.mockReturnValue(new Promise(() => {}))
+    await open(card({}))
+    await act(async () => regenerate().click())
+    expect(regenerate().disabled).toBe(true)
+    expect(page.textContent).toContain("Generating")
+    expect(page.querySelector("[role=status]")).toBeNull()
   })
 })

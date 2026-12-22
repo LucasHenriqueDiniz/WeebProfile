@@ -24,6 +24,7 @@ import {
 import { motion } from "framer-motion"
 import { useToast } from "@/hooks/use-toast"
 import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
+import { useStuckGeneration } from "@/hooks/useStuckGeneration"
 import { generationErrorNeedsEdit } from "@/lib/plugins/generation-error"
 import { useRouter } from "@/i18n/navigation"
 import { svgApi, ApiException } from "@/lib/api"
@@ -63,7 +64,11 @@ export default function SvgViewPage() {
 
   // Tentar pegar do cache imediatamente (síncrono)
   const cachedSvg = getSvgSync(svgId)
-  const [svg, setSvg] = useState<Svg | null>(cachedSvg || null)
+  const [savedSvg, setSvg] = useState<Svg | null>(cachedSvg || null)
+  // A generation that was cut off never says it failed, so the page does: it stops asking
+  // the server and offers another try. The error saved, if any, is of an older generation.
+  const stuck = useStuckGeneration(savedSvg)
+  const svg: Svg | null = savedSvg && stuck ? { ...savedSvg, status: "failed", lastError: null } : savedSvg
   const [imageFailed, setImageFailed] = useState(false)
   const [loading, setLoading] = useState(!cachedSvg) // Só loading se não tiver cache
   const [copied, setCopied] = useState(false)
@@ -204,8 +209,9 @@ export default function SvgViewPage() {
       setGenerating(true)
 
       // Atualizar status imediatamente - o useEffect vai fazer polling automaticamente
-      updateSvg(svgId, { status: "generating" })
-      setSvg({ ...svg, status: "generating" })
+      const started = { status: "generating", updatedAt: new Date().toISOString() }
+      updateSvg(svgId, started)
+      setSvg({ ...svg, ...started })
 
       const result = await svgApi.generate(svgId, true) // force = true
 
@@ -268,8 +274,9 @@ export default function SvgViewPage() {
     try {
       setGenerating(true)
       await svgApi.generate(svgId, false)
-      updateSvg(svgId, { status: "generating" })
-      if (svg) setSvg({ ...svg, status: "generating" })
+      const started = { status: "generating", updatedAt: new Date().toISOString() }
+      updateSvg(svgId, started)
+      if (svg) setSvg({ ...svg, ...started })
       toast({
         title: t("toast.generating"),
         description: t("toast.generatingDescription"),
