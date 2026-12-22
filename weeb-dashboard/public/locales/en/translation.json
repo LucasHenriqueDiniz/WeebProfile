@@ -854,6 +854,7 @@
         "invalid": "That does not look like a valid username.",
         "notFound": "No {{platform}} account with that name.",
         "private": "This {{platform}} profile is private. Make it public to preview it.",
+        "privateSteam": "This account keeps its Steam game details private. In Steam, set \"Game details\" to Public under Privacy Settings to preview it.",
         "rateLimited": "Too many previews in a row. Try again in {{minutes}} min.",
         "unavailable": "{{platform}} previews are not available right now. Try another platform.",
         "generic": "Could not build the card. Try again in a moment."

@@ -47,6 +47,9 @@ const SECTION_PERMISSIONS: Record<string, string[]> = {
   people: ["read:user", "followers"],
 }
 
+/** Sections that list repositories, some of which may belong to an organization that denies the token. */
+const REPOSITORY_LISTS = ["favorite_languages", "starred_repositories", "top_repositories"]
+
 /**
  * Whether a repository may appear on the card. The card is public, so a private
  * repository shows only when the user turned on "Include private repositories".
@@ -127,11 +130,68 @@ function isAuthError(error: unknown): boolean {
 }
 
 // Função helper para obter mensagem de erro de permissão
-function getPermissionErrorMessage(section: string): string {
+function getPermissionErrorMessage(section: string, error: unknown): string {
+  // The scopes are right here, and creating the token again would not help
+  if (/\bSAML\b/.test((error as Error)?.message ?? "")) {
+    return (
+      `The "${section}" section needs a token authorized for the organization's single sign-on. ` +
+      "On GitHub, open Settings > Developer settings > Tokens (classic) and use Configure SSO on your token."
+    )
+  }
   const permissions = SECTION_PERMISSIONS[section] || []
-  const permissionList = permissions.length > 0 ? permissions.join(", ") : "permissões específicas"
+  const permissionList = permissions.length > 0 ? `these scopes: ${permissions.join(", ")}` : "more permissions"
 
-  return `A seção "${section}" requer ${permissionList}. Verifique se seu Classic Token tem as permissões necessárias.`
+  return `The "${section}" section needs ${permissionList}. Check the scopes of your classic token.`
+}
+
+// The repository or user asked for is not there: deleted, renamed or never existed.
+function isNotFoundError(error: unknown): boolean {
+  if (error instanceof GraphqlResponseError) return hasOnlyErrorsOf(error, ["NOT_FOUND"])
+  return (error as { status?: number } | null | undefined)?.status === 404
+}
+
+function hasOnlyErrorsOf(error: GraphqlResponseError<unknown>, types: string[]): boolean {
+  return Boolean(error.errors?.length) && error.errors!.every((e) => types.includes(e.type))
+}
+
+/**
+ * The same client, except that it returns what GitHub answered when all it left out were
+ * items of a list.
+ *
+ * Octokit throws on any `errors`, even with the rest of the data beside them. One starred
+ * repository that is gone, or one repository of an organization the token has no access to
+ * (SAML answers FORBIDDEN), would then keep the card from updating for good. `types` are the
+ * errors to accept. An error about the section itself, or any other kind (rate limit,
+ * timeout), still throws.
+ */
+function acceptingMissingItems(
+  client: ReturnType<typeof graphql.defaults>,
+  types: string[]
+): ReturnType<typeof graphql.defaults> {
+  const ask = async (query: string, variables?: Record<string, unknown>) => {
+    try {
+      return await client(query, variables)
+    } catch (error) {
+      if (!(error instanceof GraphqlResponseError) || !error.data || !hasOnlyErrorsOf(error, types)) throw error
+      const answered = Object.values(error.data).every((root) => root !== null)
+      // A list index in the path: GitHub is talking about one item, not the section.
+      const aboutItems = error.errors!.every((e) => (e.path ? e.path.some((key) => typeof key === "number") : answered))
+      if (!aboutItems) throw error
+      return error.data
+    }
+  }
+  return Object.assign(ask, { defaults: client.defaults, endpoint: client.endpoint }) as typeof client
+}
+
+/**
+ * Why a section failed, for the dashboard's last_error. Octokit's message for an HTTP error
+ * is the body GitHub sent, a whole HTML page on a 502, so this names the status instead.
+ */
+function sectionFailure(section: string, error: unknown): Error {
+  const { response, message = String(error) } = error as { response?: { status?: number }; message?: string }
+  const rateLimit = /rate limit/i.test(message) ? " (rate limit exceeded)" : ""
+  const reason = response?.status ? `HTTP ${response.status}${rateLimit}` : message
+  return new Error(`GitHub request failed for the "${section}" section: ${reason}`)
 }
 
 interface GraphQLResponse {
@@ -283,12 +343,15 @@ export async function fetchGithubData(
   const budget = AbortSignal.timeout(GITHUB_BUDGET_MS)
 
   // Configure GraphQL and REST clients with Classic Token
-  const graphqlClient = graphql.defaults({
+  const octokitGraphql = graphql.defaults({
     headers: {
       authorization: `token ${githubToken}`,
     },
     request: { signal: budget },
   })
+  const graphqlClient = acceptingMissingItems(octokitGraphql, ["NOT_FOUND"])
+  // For the lists of repositories and people, which draw the items the token may read.
+  const lenientClient = acceptingMissingItems(octokitGraphql, ["NOT_FOUND", "FORBIDDEN"])
 
   const rest = new Octokit({
     auth: githubToken,
@@ -324,49 +387,36 @@ export async function fetchGithubData(
             await processGistsData(graphqlClient, rest, username, data)
           } catch (error: any) {
             console.warn(`Error fetching gists (GraphQL), trying REST API:`, error.message)
-            // Fallback para REST API se GraphQL falhar
-            await processGistsDataRest(rest, username, data)
+            // Fallback para REST API se GraphQL falhar. If REST fails too, the first error is the reason.
+            await processGistsDataRest(rest, username, data).catch(() => {
+              throw error
+            })
           }
           continue
         }
 
         // People precisa de lógica especial (profile ou repository)
         if (section === "people") {
-          try {
-            await processPeopleData(graphqlClient, config, data)
-          } catch (error: any) {
-            console.warn(`Error fetching people:`, error.message)
-            data.people = { type: config.people_type || "profile", totalCount: 0, nodes: [] }
-          }
+          await processPeopleData(lenientClient, config, data)
           continue
         }
 
         // Repository Contributors precisa de repositório específico
         if (section === "repository_contributors") {
-          try {
-            await processRepositoryContributorsData(graphqlClient, rest, config, data)
-          } catch (error: any) {
-            console.warn(`Error fetching repository contributors:`, error.message)
-            data.repositoryContributors = []
-          }
+          await processRepositoryContributorsData(lenientClient, rest, config, data)
           continue
         }
 
         // Featured Repositories precisa de URLs dos repositórios
         if (section === "featured_repositories") {
-          try {
-            await processFeaturedRepositoriesData(graphqlClient, config, data)
-          } catch (error: any) {
-            console.warn(`Error fetching featured repositories:`, error.message)
-            data.featuredRepositories = []
-          }
+          await processFeaturedRepositoriesData(graphqlClient, config, data)
           continue
         }
 
         // The calendar asks GitHub for its own ranges. Through the generic query below it first
         // asked for the default year without a range, and threw the answer away.
         if (section === "calendar") {
-          await processCalendarData(graphqlClient, username, config, data)
+          await processCalendarData(lenientClient, username, config, data)
           continue
         }
 
@@ -387,13 +437,13 @@ export async function fetchGithubData(
         }
 
         if (section === "star_lists") {
-          data.starLists = await fetchStarLists(graphqlClient, username, config)
+          data.starLists = await fetchStarLists(lenientClient, username, config)
           continue
         }
 
         // The repositories section draws the favorite license too.
         if (section === "repositories" || section === "favorite_license") {
-          ownedRepositories ??= fetchOwnedRepositories(graphqlClient, username, config)
+          ownedRepositories ??= fetchOwnedRepositories(lenientClient, username, config)
           const owned = await ownedRepositories
           if (section === "repositories") {
             data.repositories = {
@@ -409,23 +459,13 @@ export async function fetchGithubData(
 
         // Recent Activity - usa REST Events API
         if (section === "recent_activity") {
-          try {
-            await processRecentActivityData(rest, username, config, data)
-          } catch (error: any) {
-            console.warn(`Error fetching recent activity:`, error.message)
-            data.recentActivity = []
-          }
+          await processRecentActivityData(rest, username, config, data)
           continue
         }
 
         // Notable Contributions - processar de commitContributionsByRepository
         if (section === "notable_contributions") {
-          try {
-            await processNotableContributionsData(graphqlClient, username, config, data)
-          } catch (error: any) {
-            console.warn(`Error fetching notable contributions:`, error.message)
-            data.notableContributions = []
-          }
+          await processNotableContributionsData(lenientClient, username, config, data)
           continue
         }
 
@@ -435,7 +475,8 @@ export async function fetchGithubData(
           continue
         }
 
-        const result = await graphqlClient<GraphQLResponse>(query, { login: username })
+        const client = REPOSITORY_LISTS.includes(section) ? lenientClient : graphqlClient
+        const result = await client<GraphQLResponse>(query, { login: username })
 
         // Process data based on section
         switch (section) {
@@ -506,7 +547,7 @@ export async function fetchGithubData(
           case "sponsorships": {
             const sponsorships = result.user.sponsorshipsAsSponsor
             const sponsorshipsNodes = await Promise.all(
-              (sponsorships?.nodes || []).map(async (sponsorship: any) => {
+              (sponsorships?.nodes || []).filter(Boolean).map(async (sponsorship: any) => {
                 const avatarUrl = sponsorship.sponsorable?.avatarUrl || ""
                 const avatarUrlBase64 =
                   avatarUrl && (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://"))
@@ -537,7 +578,7 @@ export async function fetchGithubData(
           case "sponsors": {
             const sponsors = result.user.sponsors
             const sponsorsNodes = await Promise.all(
-              (sponsors?.nodes || []).map(async (sponsor: any) => {
+              (sponsors?.nodes || []).filter(Boolean).map(async (sponsor: any) => {
                 const avatarUrl = sponsor.avatarUrl || ""
                 const avatarUrlBase64 =
                   avatarUrl && (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://"))
@@ -572,14 +613,13 @@ export async function fetchGithubData(
           )
         }
         if (isPermissionError(sectionError)) {
-          throw new Error(getPermissionErrorMessage(section))
+          throw new Error(getPermissionErrorMessage(section, sectionError))
         }
 
-        // Anything else keeps the old behaviour: only the profile section is fatal.
-        console.warn(`Error processing section "${section}":`, sectionError.message)
-        if (section === "profile") {
-          throw sectionError
-        }
+        // Everything else (network, rate limit, 5xx, timeout) too. Only the profile section
+        // used to be fatal: any other came back empty, and the card replaced the last good
+        // one with 0 contributions, or with nothing at all.
+        throw sectionFailure(section, sectionError)
       }
     }
 
@@ -842,7 +882,7 @@ async function fetchStarLists(
 
   return result.user.lists.nodes.flatMap((list) => {
     if (!list || list.isPrivate) return []
-    const repositories = list.items.nodes.filter((item) => typeof item.nameWithOwner === "string")
+    const repositories = list.items.nodes.filter((item) => typeof item?.nameWithOwner === "string")
     const shown = repositories.filter((repo) => shownOnCard(repo, config))
     return [
       {
@@ -909,7 +949,7 @@ async function processGistsData(
 
   data.gists = {
     totalCount: gists.totalCount || 0,
-    nodes: (gists.nodes || []).map((gist: any) => ({
+    nodes: (gists.nodes || []).filter(Boolean).map((gist: any) => ({
       name: gist.name || "Untitled",
       description: gist.description,
       url: gist.url,
@@ -927,29 +967,24 @@ async function processGistsData(
  * Processa dados de gists (REST API fallback)
  */
 async function processGistsDataRest(rest: Octokit, username: string, data: Partial<GithubData>): Promise<void> {
-  try {
-    const response = await rest.gists.listForUser({
-      username,
-      per_page: 20,
-    })
+  const response = await rest.gists.listForUser({
+    username,
+    per_page: 20,
+  })
 
-    data.gists = {
-      totalCount: response.data.length,
-      nodes: response.data.map((gist) => ({
-        name: Object.keys(gist.files || {})[0] || "Untitled",
-        description: gist.description,
-        url: gist.html_url,
-        files: Object.values(gist.files || {}).map((file: any) => ({
-          name: file.filename,
-          language: file.language || null,
-        })),
-        updatedAt: gist.updated_at,
-        stargazerCount: 0, // Não disponível na REST API básica
+  data.gists = {
+    totalCount: response.data.length,
+    nodes: response.data.map((gist) => ({
+      name: Object.keys(gist.files || {})[0] || "Untitled",
+      description: gist.description,
+      url: gist.html_url,
+      files: Object.values(gist.files || {}).map((file: any) => ({
+        name: file.filename,
+        language: file.language || null,
       })),
-    }
-  } catch (error) {
-    console.warn("Error fetching gists via REST API:", error)
-    data.gists = { totalCount: 0, nodes: [] }
+      updatedAt: gist.updated_at,
+      stargazerCount: 0, // Não disponível na REST API básica
+    })),
   }
 }
 
@@ -1055,7 +1090,7 @@ async function processCalendarData(
   data: Partial<GithubData>
 ): Promise<void> {
   const yearMode = config.calendar_year_mode || "current_year"
-  const maxYears = config.calendar_full_max_years || 5
+  const maxYears = Math.max(config.calendar_full_max_years || 5, 1)
   const now = new Date()
   const currentYear = now.getFullYear()
 
@@ -1086,77 +1121,40 @@ async function processCalendarData(
   let totalContributions = 0
   let allWeeks: ContributionWeek[] = []
 
-  // Buscar dados para cada ano
+  // Buscar dados para cada ano. A year that fails fails the section: skipped, its days were
+  // left out of the total, and with no year at all the card said 0 contributions.
   for (const year of yearsToFetch) {
     const { from: fromDate, to: toDate } = calendarRange(yearMode, year, now)
 
-    try {
-      const result = await graphqlClient<GraphQLResponse>(query, {
-        login: username,
-        from: fromDate.toISOString(),
-        to: toDate.toISOString(),
-      })
+    const result = await graphqlClient<GraphQLResponse>(query, {
+      login: username,
+      from: fromDate.toISOString(),
+      to: toDate.toISOString(),
+    })
 
-      const calendar = result.user.contributionsCollection?.contributionCalendar
-      if (calendar) {
-        const yearContributions = calendar.totalContributions || 0
-        const yearWeeks = calendar.weeks || []
+    const calendar = result.user?.contributionsCollection?.contributionCalendar
+    if (!calendar) throw new Error("GitHub answered without the contribution calendar")
 
-        totalContributions += yearContributions
-        allWeeks = [...allWeeks, ...yearWeeks]
+    const yearContributions = calendar.totalContributions || 0
+    const yearWeeks = calendar.weeks || []
 
-        calendarYears.push({
-          year,
-          totalContributions: yearContributions,
-          weeks: yearWeeks,
-        })
-      }
-    } catch (error) {
-      console.warn(`Error fetching calendar for year ${year}:`, error)
-    }
+    totalContributions += yearContributions
+    allWeeks = [...allWeeks, ...yearWeeks]
+
+    calendarYears.push({
+      year,
+      totalContributions: yearContributions,
+      weeks: yearWeeks,
+    })
   }
 
-  // Se não conseguiu buscar nenhum ano, usar dados padrão (último ano)
-  if (calendarYears.length === 0) {
-    const { from: fromDate, to: toDate } = calendarRange(yearMode, currentYear, now)
-
-    try {
-      const result = await graphqlClient<GraphQLResponse>(query, {
-        login: username,
-        from: fromDate.toISOString(),
-        to: toDate.toISOString(),
-      })
-
-      const calendar = result.user.contributionsCollection?.contributionCalendar
-      data.calendar = {
-        totalContributions: calendar?.totalContributions || 0,
-        weeks: calendar?.weeks || [],
-        years: calendar
-          ? [
-              {
-                year: currentYear,
-                totalContributions: calendar.totalContributions || 0,
-                weeks: calendar.weeks || [],
-              },
-            ]
-          : undefined,
-      }
-    } catch (error) {
-      console.warn("Error fetching default calendar:", error)
-      data.calendar = {
-        totalContributions: 0,
-        weeks: [],
-      }
-    }
-  } else {
-    // last_6_months já vem do GitHub só com os últimos 6 meses (calendarRange)
-    data.calendar = {
-      totalContributions,
-      weeks: allWeeks,
-      // Para last_6_months, não setar years (sempre undefined)
-      // Para full mode com múltiplos anos, setar years
-      years: yearMode === "last_6_months" ? undefined : calendarYears.length > 1 ? calendarYears : undefined,
-    }
+  // last_6_months já vem do GitHub só com os últimos 6 meses (calendarRange)
+  data.calendar = {
+    totalContributions,
+    weeks: allWeeks,
+    // Para last_6_months, não setar years (sempre undefined)
+    // Para full mode com múltiplos anos, setar years
+    years: yearMode === "last_6_months" ? undefined : calendarYears.length > 1 ? calendarYears : undefined,
   }
 }
 
@@ -1181,7 +1179,7 @@ async function processPeopleData(
 
     const followers = result.user.followers
     const followersNodes = await Promise.all(
-      (followers?.nodes || []).map(async (follower: any) => {
+      (followers?.nodes || []).filter(Boolean).map(async (follower: any) => {
         const avatarUrl = follower.avatarUrl || ""
         const avatarUrlBase64 =
           avatarUrl && (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://"))
@@ -1224,11 +1222,14 @@ async function processPeopleData(
       owner,
       repo: repoName,
       max,
+    }).catch((error) => {
+      if (isNotFoundError(error)) return null
+      throw error
     })
 
-    const stargazers = result.repository?.stargazers
+    const stargazers = result?.repository?.stargazers
     const stargazersNodes = await Promise.all(
-      (stargazers?.nodes || []).map(async (person: any) => {
+      (stargazers?.nodes || []).filter(Boolean).map(async (person: any) => {
         const avatarUrl = person.avatarUrl || ""
         const avatarUrlBase64 =
           avatarUrl && (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://"))
@@ -1282,7 +1283,8 @@ async function processRepositoryContributorsData(
     })
 
     data.repositoryContributors = await Promise.all(
-      response.data.map(async (contributor: any) => {
+      // An empty repository answers 204, without a list
+      (Array.isArray(response.data) ? response.data : []).map(async (contributor: any) => {
         const avatarUrl = contributor.avatar_url || ""
         const avatarUrlBase64 =
           avatarUrl && (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://"))
@@ -1312,7 +1314,7 @@ async function processRepositoryContributorsData(
       >()
 
       history.forEach((commit: any) => {
-        const user = commit.author?.user
+        const user = commit?.author?.user
         if (!user) return
 
         const login = user.login
@@ -1349,7 +1351,8 @@ async function processRepositoryContributorsData(
         })
       )
     } catch (graphqlError) {
-      console.warn("Error fetching repository contributors (both REST and GraphQL failed):", graphqlError)
+      if (!isNotFoundError(graphqlError)) throw graphqlError
+      console.warn(`Repository not found: ${repo}`)
       data.repositoryContributors = []
     }
   }
@@ -1374,6 +1377,7 @@ async function processFeaturedRepositoriesData(
     .map((url) => url.trim())
     .filter(Boolean)
   const featuredRepos: GithubData["featuredRepositories"] = []
+  let denied: unknown
 
   // Processar cada URL (até 20 URLs são permitidas)
   // Se uma URL estiver quebrada/inválida, ela é ignorada e o processo continua
@@ -1419,10 +1423,15 @@ async function processFeaturedRepositoriesData(
         console.warn(`Repository not found: ${repoUrl}`)
       }
     } catch (error) {
-      // URL quebrada ou repositório não encontrado - continuar com outras URLs
-      console.warn(`Error fetching featured repository ${repoUrl}:`, error)
+      // A repository that is gone, or that the token may not read, leaves the others on the card
+      if (isPermissionError(error)) denied = error
+      else if (!isNotFoundError(error)) throw error
+      console.warn(`Error fetching featured repository ${repoUrl}:`, (error as Error).message)
     }
   }
+
+  // No repository to draw, and at least one refused: the token is why
+  if (denied && featuredRepos.length === 0) throw denied
 
   // Mostrar apenas os repositórios que foram encontrados com sucesso
   data.featuredRepositories = featuredRepos
@@ -1441,7 +1450,9 @@ async function processNotableContributionsData(
   const result = await graphqlClient<GraphQLResponse>(query, { login: username })
 
   const contributions: GithubData["notableContributions"] = []
-  const commitContributions = result.user.contributionsCollection?.commitContributionsByRepository || []
+  // `user` is null when GitHub denied one of the repositories: the schema makes every level
+  // above it non-null, so the whole answer goes with it. The card then leaves the section out.
+  const commitContributions = result.user?.contributionsCollection?.commitContributionsByRepository || []
 
   commitContributions.forEach((contribution: any) => {
     if (contribution.contributions.totalCount > 0 && shownOnCard(contribution.repository, config)) {
@@ -1471,229 +1482,226 @@ async function processRecentActivityData(
   const max = config.recent_activity_max || 10
   const activities: GithubData["recentActivity"] = []
 
-  try {
-    // Fetch user's public events (últimos 30 dias, aproximadamente 3 páginas)
-    const events: any[] = []
-    for (let page = 1; page <= 3; page++) {
-      try {
-        const response = await rest.activity.listPublicEventsForUser({
-          username,
-          per_page: 100,
-          page,
-        })
-        events.push(...response.data)
-        // Se retornou menos de 100, não há mais páginas
-        if (response.data.length < 100) break
-      } catch {
-        // Se erro 404 ou similar, usuário não tem eventos públicos
-        break
-      }
+  // Fetch user's public events (últimos 30 dias, aproximadamente 3 páginas)
+  const events: any[] = []
+  for (let page = 1; page <= 3; page++) {
+    try {
+      const response = await rest.activity.listPublicEventsForUser({
+        username,
+        per_page: 100,
+        page,
+      })
+      events.push(...response.data)
+      // Se retornou menos de 100, não há mais páginas
+      if (response.data.length < 100) break
+    } catch (error) {
+      // 404: usuário não tem eventos públicos. 422: past the last page GitHub serves.
+      const status = (error as { status?: number }).status
+      if (status !== 404 && status !== 422) throw error
+      break
     }
-
-    // Filtrar apenas eventos do próprio usuário e dos últimos 30 dias
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-    const userEvents = events.filter(
-      (event) =>
-        event.actor?.login?.toLowerCase() === username.toLowerCase() &&
-        event.created_at &&
-        new Date(event.created_at) > thirtyDaysAgo
-    )
-
-    // Mapear eventos para atividades
-    for (const event of userEvents.slice(0, max * 2)) {
-      // Limitar para ter margem ao filtrar
-      try {
-        const repoName = event.repo?.name || ""
-        const repoUrl = event.repo?.url ? `https://github.com/${event.repo.name}` : ""
-        const createdAt = event.created_at
-
-        switch (event.type) {
-          case "PushEvent": {
-            // Push com commits
-            const payload = event.payload as any
-            const commits = payload.commits || []
-            const commitsCount = commits.length
-
-            // Se só tem 1 commit, usar a mensagem do commit
-            // Se tem vários, usar formato "X commits"
-            let title: string
-            if (commitsCount === 1 && commits[0]?.message) {
-              title = commits[0].message.split("\n")[0] // Primeira linha
-              if (title.length > 80) {
-                title = title.substring(0, 77) + "..."
-              }
-            } else {
-              title = `${commitsCount} commit${commitsCount > 1 ? "s" : ""}`
-            }
-
-            // Tentar pegar stats do push (pode não estar disponível)
-            let filesChanged:
-              | {
-                  files: number
-                  additions: number
-                  deletions: number
-                }
-              | undefined
-            if (payload.size) {
-              // A API pode retornar size (additions + deletions)
-              // Mas não temos breakdown exato sem fazer requests adicionais
-              filesChanged = {
-                files: 0,
-                additions: payload.size > 0 ? payload.size : 0,
-                deletions: 0,
-              }
-            }
-
-            // Link: se 1 commit, link do commit; se vários, link do compare
-            let url = repoUrl
-            if (commitsCount === 1 && commits[0]?.sha) {
-              url = `${repoUrl}/commit/${commits[0].sha}`
-            } else if (commitsCount > 1 && payload.before && payload.head) {
-              url = `${repoUrl}/compare/${payload.before}...${payload.head}`
-            }
-
-            activities.push({
-              type: "commit",
-              title,
-              repository: repoName,
-              url,
-              date: createdAt,
-              filesChanged,
-            })
-            break
-          }
-
-          case "PullRequestEvent": {
-            const payload = event.payload as any
-            const pr = payload.pull_request
-            const action = payload.action
-
-            if (!pr) break
-
-            let type: "pr" | "merged" = "pr"
-            if (action === "closed" && pr.merged) {
-              type = "merged"
-            } else if (action !== "opened" && action !== "closed") {
-              // Ignorar outros actions (synchronize, etc)
-              break
-            }
-
-            const title = pr.title || `PR #${pr.number}`
-            const prNumber = pr.number
-            const url = pr.html_url || `${repoUrl}/pull/${prNumber}`
-
-            activities.push({
-              type,
-              title: type === "merged" ? `#${prNumber} ${title}` : title,
-              repository: repoName,
-              url,
-              date: createdAt,
-              filesChanged:
-                pr.additions && pr.deletions
-                  ? {
-                      files: pr.changed_files || 0,
-                      additions: pr.additions,
-                      deletions: pr.deletions,
-                    }
-                  : undefined,
-            })
-            break
-          }
-
-          case "IssuesEvent": {
-            const payload = event.payload as any
-            const issue = payload.issue
-            const action = payload.action
-
-            if (!issue || (action !== "opened" && action !== "closed")) break
-
-            const title = issue.title || `Issue #${issue.number}`
-            const issueNumber = issue.number
-            const url = issue.html_url || `${repoUrl}/issues/${issueNumber}`
-
-            activities.push({
-              type: "issue",
-              title: `#${issueNumber} ${title}`,
-              repository: repoName,
-              url,
-              date: createdAt,
-            })
-            break
-          }
-
-          case "IssueCommentEvent": {
-            const payload = event.payload as any
-            const comment = payload.comment
-            const issue = payload.issue
-
-            if (!comment || !issue) break
-
-            const issueNumber = issue.number
-            const isPR = issue.pull_request !== undefined
-            const url = comment.html_url || issue.html_url || `${repoUrl}/${isPR ? "pull" : "issues"}/${issueNumber}`
-
-            activities.push({
-              type: "comment",
-              title: isPR ? `Commented on PR #${issueNumber}` : `Commented on issue #${issueNumber}`,
-              repository: repoName,
-              url,
-              date: createdAt,
-            })
-            break
-          }
-
-          case "CreateEvent": {
-            const payload = event.payload as any
-            const refType = payload.ref_type
-
-            if (refType === "branch") {
-              const ref = payload.ref
-              activities.push({
-                type: "branch",
-                title: ref || "Created new branch",
-                repository: repoName,
-                url: `${repoUrl}/tree/${ref || ""}`,
-                date: createdAt,
-              })
-            }
-            // Ignorar outros tipos (tag, repository)
-            break
-          }
-
-          case "PullRequestReviewEvent": {
-            const payload = event.payload as any
-            const review = payload.review
-            const pr = payload.pull_request
-
-            if (!review || !pr) break
-
-            const prNumber = pr.number
-            const _reviewState = review.state
-            const url = review.html_url || pr.html_url || `${repoUrl}/pull/${prNumber}`
-
-            activities.push({
-              type: "comment",
-              title: `Reviewed PR #${prNumber}`,
-              repository: repoName,
-              url,
-              date: createdAt,
-            })
-            break
-          }
-        }
-      } catch (error) {
-        // Ignorar eventos que falharam ao processar
-        console.warn(`Error processing event:`, error)
-      }
-    }
-
-    // Ordenar por data (mais recente primeiro) e limitar
-    activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    data.recentActivity = activities.slice(0, max)
-  } catch (error) {
-    console.error("Error processing recent activity:", error)
-    data.recentActivity = []
   }
+
+  // Filtrar apenas eventos do próprio usuário e dos últimos 30 dias
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const userEvents = events.filter(
+    (event) =>
+      event.actor?.login?.toLowerCase() === username.toLowerCase() &&
+      event.created_at &&
+      new Date(event.created_at) > thirtyDaysAgo
+  )
+
+  // Mapear eventos para atividades
+  for (const event of userEvents.slice(0, max * 2)) {
+    // Limitar para ter margem ao filtrar
+    try {
+      const repoName = event.repo?.name || ""
+      const repoUrl = event.repo?.url ? `https://github.com/${event.repo.name}` : ""
+      const createdAt = event.created_at
+
+      switch (event.type) {
+        case "PushEvent": {
+          // Push com commits
+          const payload = event.payload as any
+          const commits = payload.commits || []
+          const commitsCount = commits.length
+
+          // Se só tem 1 commit, usar a mensagem do commit
+          // Se tem vários, usar formato "X commits"
+          let title: string
+          if (commitsCount === 1 && commits[0]?.message) {
+            title = commits[0].message.split("\n")[0] // Primeira linha
+            if (title.length > 80) {
+              title = title.substring(0, 77) + "..."
+            }
+          } else {
+            title = `${commitsCount} commit${commitsCount > 1 ? "s" : ""}`
+          }
+
+          // Tentar pegar stats do push (pode não estar disponível)
+          let filesChanged:
+            | {
+                files: number
+                additions: number
+                deletions: number
+              }
+            | undefined
+          if (payload.size) {
+            // A API pode retornar size (additions + deletions)
+            // Mas não temos breakdown exato sem fazer requests adicionais
+            filesChanged = {
+              files: 0,
+              additions: payload.size > 0 ? payload.size : 0,
+              deletions: 0,
+            }
+          }
+
+          // Link: se 1 commit, link do commit; se vários, link do compare
+          let url = repoUrl
+          if (commitsCount === 1 && commits[0]?.sha) {
+            url = `${repoUrl}/commit/${commits[0].sha}`
+          } else if (commitsCount > 1 && payload.before && payload.head) {
+            url = `${repoUrl}/compare/${payload.before}...${payload.head}`
+          }
+
+          activities.push({
+            type: "commit",
+            title,
+            repository: repoName,
+            url,
+            date: createdAt,
+            filesChanged,
+          })
+          break
+        }
+
+        case "PullRequestEvent": {
+          const payload = event.payload as any
+          const pr = payload.pull_request
+          const action = payload.action
+
+          if (!pr) break
+
+          let type: "pr" | "merged" = "pr"
+          if (action === "closed" && pr.merged) {
+            type = "merged"
+          } else if (action !== "opened" && action !== "closed") {
+            // Ignorar outros actions (synchronize, etc)
+            break
+          }
+
+          const title = pr.title || `PR #${pr.number}`
+          const prNumber = pr.number
+          const url = pr.html_url || `${repoUrl}/pull/${prNumber}`
+
+          activities.push({
+            type,
+            title: type === "merged" ? `#${prNumber} ${title}` : title,
+            repository: repoName,
+            url,
+            date: createdAt,
+            filesChanged:
+              pr.additions && pr.deletions
+                ? {
+                    files: pr.changed_files || 0,
+                    additions: pr.additions,
+                    deletions: pr.deletions,
+                  }
+                : undefined,
+          })
+          break
+        }
+
+        case "IssuesEvent": {
+          const payload = event.payload as any
+          const issue = payload.issue
+          const action = payload.action
+
+          if (!issue || (action !== "opened" && action !== "closed")) break
+
+          const title = issue.title || `Issue #${issue.number}`
+          const issueNumber = issue.number
+          const url = issue.html_url || `${repoUrl}/issues/${issueNumber}`
+
+          activities.push({
+            type: "issue",
+            title: `#${issueNumber} ${title}`,
+            repository: repoName,
+            url,
+            date: createdAt,
+          })
+          break
+        }
+
+        case "IssueCommentEvent": {
+          const payload = event.payload as any
+          const comment = payload.comment
+          const issue = payload.issue
+
+          if (!comment || !issue) break
+
+          const issueNumber = issue.number
+          const isPR = issue.pull_request !== undefined
+          const url = comment.html_url || issue.html_url || `${repoUrl}/${isPR ? "pull" : "issues"}/${issueNumber}`
+
+          activities.push({
+            type: "comment",
+            title: isPR ? `Commented on PR #${issueNumber}` : `Commented on issue #${issueNumber}`,
+            repository: repoName,
+            url,
+            date: createdAt,
+          })
+          break
+        }
+
+        case "CreateEvent": {
+          const payload = event.payload as any
+          const refType = payload.ref_type
+
+          if (refType === "branch") {
+            const ref = payload.ref
+            activities.push({
+              type: "branch",
+              title: ref || "Created new branch",
+              repository: repoName,
+              url: `${repoUrl}/tree/${ref || ""}`,
+              date: createdAt,
+            })
+          }
+          // Ignorar outros tipos (tag, repository)
+          break
+        }
+
+        case "PullRequestReviewEvent": {
+          const payload = event.payload as any
+          const review = payload.review
+          const pr = payload.pull_request
+
+          if (!review || !pr) break
+
+          const prNumber = pr.number
+          const _reviewState = review.state
+          const url = review.html_url || pr.html_url || `${repoUrl}/pull/${prNumber}`
+
+          activities.push({
+            type: "comment",
+            title: `Reviewed PR #${prNumber}`,
+            repository: repoName,
+            url,
+            date: createdAt,
+          })
+          break
+        }
+      }
+    } catch (error) {
+      // Ignorar eventos que falharam ao processar
+      console.warn(`Error processing event:`, error)
+    }
+  }
+
+  // Ordenar por data (mais recente primeiro) e limitar
+  activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  data.recentActivity = activities.slice(0, max)
 }
 
 /**

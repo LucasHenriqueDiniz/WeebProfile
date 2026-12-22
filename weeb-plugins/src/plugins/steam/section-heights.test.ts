@@ -29,6 +29,13 @@ const many = (m: SteamData, n: number): SteamData => ({
   })),
 })
 
+/** Total playtime private: Steam answers 0 minutes for every game. */
+const privatePlaytime = (m: SteamData): SteamData => ({
+  ...m,
+  games: m.games.map((g) => ({ ...g, playtime_forever: 0 })),
+  statistics: { ...m.statistics, totalPlaytime: 0, favoriteGame: null, topGames: [] },
+})
+
 const VARIANTS = {
   mock: (m: SteamData): SteamData => m,
   "12 games": (m: SteamData): SteamData => many(m, 12),
@@ -37,6 +44,8 @@ const VARIANTS = {
   "no covers": (m: SteamData): SteamData => ({ ...m, games: m.games.map((g) => ({ ...g, header_image: undefined })) }),
   // No game played in the last two weeks: no featured game, no recent games
   "no featured": (m: SteamData): SteamData => ({ ...m, games: m.games.map((g) => ({ ...g, playtime_2weeks: 0 })) }),
+  "private playtime": privatePlaytime,
+  "private playtime, no covers": (m: SteamData): SteamData => VARIANTS["no covers"](privatePlaytime(m)),
 }
 
 const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
@@ -160,6 +169,23 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [["statistics", "recent_games", "top_games"], "terminal", "half", "no featured", {}, [276, 276, 276]],
   [["statistics", "recent_games", "top_games"], "default", "full", "no featured", {}, [714, 714, 714]],
   [["statistics", "recent_games", "top_games"], "terminal", "full", "no featured", {}, [276, 276, 276]],
+  // Measured 22/12/2026 in Chrome 159 alone, its number repeated for the other two
+  [["statistics"], "default", "half", "private playtime", {}, [308, 308, 308]],
+  [["statistics"], "terminal", "half", "private playtime", {}, [92, 92, 92]],
+  [["statistics"], "default", "full", "private playtime", {}, [346, 346, 346]],
+  [["statistics"], "terminal", "full", "private playtime", {}, [92, 92, 92]],
+  [["statistics"], "default", "half", "private playtime, no covers", {}, [308, 308, 308]],
+  [["statistics"], "terminal", "half", "private playtime, no covers", {}, [92, 92, 92]],
+  [["statistics"], "default", "full", "private playtime, no covers", {}, [346, 346, 346]],
+  [["statistics"], "terminal", "full", "private playtime, no covers", {}, [92, 92, 92]],
+  [["top_games"], "default", "half", "private playtime", {}, [0, 0, 0]],
+  [["top_games"], "terminal", "half", "private playtime", {}, [8, 8, 8]],
+  [["top_games"], "default", "full", "private playtime", {}, [0, 0, 0]],
+  [["top_games"], "terminal", "full", "private playtime", {}, [8, 8, 8]],
+  [["statistics", "recent_games", "top_games"], "default", "half", "private playtime", {}, [668, 668, 668]],
+  [["statistics", "recent_games", "top_games"], "terminal", "half", "private playtime", {}, [216, 216, 216]],
+  [["statistics", "recent_games", "top_games"], "default", "full", "private playtime", {}, [754, 754, 754]],
+  [["statistics", "recent_games", "top_games"], "terminal", "full", "private playtime", {}, [216, 216, 216]],
 ]
 
 const plugin = PluginManager.getInstance().get("steam")!
@@ -173,5 +199,21 @@ beforeAll(async () => {
 describe("steam section heights", () => {
   it("covers what Chrome, Firefox and WebKit draw, at most 2px over", () => {
     expect(wrongHeights(plugin, mock, VARIANTS, MEASURED)).toEqual([])
+  })
+
+  // Steam lists the library in no useful order, and only the games that are drawn get a cover
+  it.each([
+    ["top_games", "playtime_forever"],
+    ["recent_games", "playtime_2weeks"],
+  ] as const)("measures the %s that are drawn, whatever order Steam sent", (section, playtime) => {
+    const most = [...many(mock, 12).games].sort((a, b) => b[playtime]! - a[playtime]!)
+    const games = most.map((game, i) => (i < 5 ? game : { ...game, header_image: undefined }))
+    const height = (list: SteamData["games"]) =>
+      plugin.calculateHeight!(
+        { ...plugin.config, sections: [section], [`${section}_style`]: "compact" } as never,
+        { ...mock, games: list } as never,
+        "half"
+      )
+    expect(height([...games].reverse())).toBe(height(games))
   })
 })

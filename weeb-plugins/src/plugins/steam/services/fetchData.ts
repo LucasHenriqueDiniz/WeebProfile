@@ -61,7 +61,11 @@ export async function fetchSteamData(
   }
 
   const playerSummaryData = await playerSummaryResponse.json()
-  const playerSummary: SteamPlayerSummary | null = playerSummaryData.response?.players?.[0] || null
+  const playerSummary: SteamPlayerSummary | undefined = playerSummaryData.response?.players?.[0]
+  // Steam answers an unknown ID with 200 and an empty list.
+  if (!playerSummary) {
+    throw new Error("Steam account not found. Check the Steam ID in your profile settings.")
+  }
 
   // Fetch owned games
   const gamesResponse = await fetch(
@@ -74,6 +78,15 @@ export async function fetchSteamData(
   }
 
   const gamesData = await gamesResponse.json()
+  // Private game details come as 200 with an empty response. An account with no games says
+  // `game_count: 0`, so the missing count is what tells the two apart. The public preview
+  // recognizes the word "private".
+  if (gamesData.response?.game_count === undefined) {
+    throw new Error(
+      "The game details of this Steam account are private. On Steam, open Edit Profile > Privacy Settings and set " +
+        '"My profile" and "Game details" to Public.'
+    )
+  }
   const games: SteamGame[] = gamesData.response?.games || []
 
   // Fetch recently played games (last 2 weeks)
@@ -86,6 +99,9 @@ export async function fetchSteamData(
   if (recentGamesResponse.ok) {
     const recentGamesData = await recentGamesResponse.json()
     recentGames = recentGamesData.response?.games || []
+  } else if (config.sections?.some((section) => section === "statistics" || section === "recent_games")) {
+    // These two draw the last two weeks: read as nothing played, it replaced the card with 0m
+    throw new Error(`Steam API failed to fetch recently played games: HTTP ${recentGamesResponse.status}`)
   }
 
   // Merge recent games playtime into games list

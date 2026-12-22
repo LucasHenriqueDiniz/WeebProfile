@@ -206,9 +206,25 @@ describe("GET /api/preview, on a real D1", { timeout: 60_000 }, () => {
       expect(generator.calls).toHaveLength(2)
     })
 
-    // AniList is the only platform that answers "private", so this runs through it. While
-    // AniList is suspended the endpoint refuses it before the generator and there is no
-    // way to reach this path; the test comes back when the suspension is lifted.
+    // The messages the Steam plugin throws (weeb-plugins steam/services/fetchData.ts)
+    it.each([
+      [
+        "PREVIEW_PROFILE_PRIVATE",
+        'The game details of this Steam account are private. On Steam, open Edit Profile > Privacy Settings and set "My profile" and "Game details" to Public.',
+      ],
+      ["PREVIEW_USER_NOT_FOUND", "Steam account not found. Check the Steam ID in your profile settings."],
+    ])("answers %s for what the Steam plugin says", async (code, message) => {
+      generator.reply = () =>
+        Response.json({ success: true, svg: SVG, hasErrors: true, pluginErrors: { steam: message } })
+
+      const response = await preview("plugin=steam&username=76561198000000000")
+
+      expect(response.status).toBe(404)
+      expect(((await response.json()) as { code: string }).code).toBe(code)
+    })
+
+    // While AniList is suspended the endpoint refuses it before the generator and there is
+    // no way to reach this path; the test comes back when the suspension is lifted.
     it.skipIf(isSuspended("anilist"))("tells a private profile apart from a missing one", async () => {
       generator.reply = () =>
         Response.json({

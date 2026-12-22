@@ -153,7 +153,8 @@ export function RecentGames({ data, config, style = "default", size = "half" }: 
               data={recentGames.map((game) => ({
                 title: game.name,
                 subtitle: formatPlaytime(game.playtime_2weeks || 0),
-                value: formatPlaytime(game.playtime_forever),
+                // 0 beside a recent playtime: the account keeps its totals private
+                value: game.playtime_forever > 0 ? formatPlaytime(game.playtime_forever) : "-",
               }))}
               leftText="Total"
               centerText="Recent"

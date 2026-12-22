@@ -123,6 +123,36 @@ describe("fetchDevToData", () => {
     expect(data.recentArticles).toEqual([])
   })
 
+  it.each([
+    ["an error status", { status: 503, body: {} }],
+    ["something that is not a list", { status: 200, body: { error: "busy" } }],
+  ])("reports the articles request when the card has no profile section and it gets %s", async (_, answer) => {
+    mockSequence([{ status: 200, body: profileBody }, answer])
+
+    const data = await fetchDevToData(config({ sections: ["recent_articles", "top_tags"] }))
+    expect(data._error).toBe(`Dev.to did not return the articles (HTTP ${answer.status}).`)
+  })
+
+  it("keeps a card with the profile and the articles when only the articles fail", async () => {
+    mockSequence([
+      { status: 200, body: profileBody },
+      { status: 503, body: {} },
+    ])
+
+    const data = await fetchDevToData(config({ sections: ["profile", "recent_articles"] }))
+    expect(data._error).toBeUndefined()
+    expect(data.profile.name).toBe("Some One")
+  })
+
+  it("accepts an account without articles on a card without the profile section", async () => {
+    mockSequence([
+      { status: 200, body: profileBody },
+      { status: 200, body: [] },
+    ])
+
+    expect((await fetchDevToData(config({ sections: ["recent_articles"] })))._error).toBeUndefined()
+  })
+
   it("reports rate limiting as its own thing", async () => {
     mockSequence([{ status: 429, body: {} }])
     expect((await fetchDevToData(config()))._error).toMatch(/rate limit/i)

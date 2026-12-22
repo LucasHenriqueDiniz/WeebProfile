@@ -20,7 +20,7 @@
  * - Merge and empty commits are not counted, as on the repository's Insights > Contributors.
  *
  * Bounds: one GraphQL call for the repositories, then at most `lines_repositories_max` (50)
- * repositories, asked again only while they answer 202, at most `RETRY_DELAYS_MS.length`
+ * repositories, asked again only while they answer 202 or 5xx, at most `RETRY_DELAYS_MS.length`
  * times: 1 + 50 * 4 = 201 subrequests at worst, against the 10,000 of the paid plan. The
  * waits add up to 7 s, inside the card's 45 s budget.
  */
@@ -31,7 +31,7 @@ import type { GithubConfig, GithubData } from "../types"
 
 type Lines = NonNullable<GithubData["lines"]>
 
-/** Waits before asking again the repositories that answered 202, in order. */
+/** Waits before asking again the repositories that answered 202 or 5xx, in order. */
 export const RETRY_DELAYS_MS = [1000, 2000, 4000]
 /** Weeks kept for the chart: the longest period it offers. */
 export const HISTORY_WEEKS = 104
@@ -85,7 +85,13 @@ type RepositoryAnswer =
   | { status: "ready"; stats: ContributorStats[] }
   | { status: "pending" }
   | { status: "empty" }
-  | { status: "failed" }
+  /** Gone, blocked, or not for this token: it will not answer another time either. */
+  | { status: "refused" }
+  /** GitHub failed (5xx). */
+  | { status: "unavailable"; error: unknown }
+
+/** Octokit's error. `response` is missing when GitHub did not answer. */
+type RequestFailure = Error & { response?: { status: number; headers: Record<string, unknown> } }
 
 export interface LinesFetchOptions {
   /** Injected by the tests; a real wait otherwise. */
@@ -115,6 +121,15 @@ async function inPool<T, R>(items: T[], limit: number, task: (item: T) => Promis
   return results
 }
 
+/** Whether GitHub refused this one repository, as opposed to the token or every request. */
+function isAboutRepository(error: RequestFailure): boolean {
+  if (![403, 404, 451].includes(error.response?.status ?? 0)) return false
+  const headers = error.response?.headers ?? {}
+  const rateLimited =
+    headers["x-ratelimit-remaining"] === "0" || "retry-after" in headers || /rate limit/i.test(error.message)
+  return !rateLimited
+}
+
 async function askContributorStats(rest: Octokit, nameWithOwner: string): Promise<RepositoryAnswer> {
   const [owner, repo] = nameWithOwner.split("/") as [string, string]
   try {
@@ -125,11 +140,13 @@ async function askContributorStats(rest: Octokit, nameWithOwner: string): Promis
     if (status === 204 || !Array.isArray(response.data)) return { status: "empty" }
     return { status: "ready", stats: response.data as ContributorStats[] }
   } catch (error) {
-    const status = (error as { status?: number }).status
-    // A rejected token fails the whole card (see isAuthError in fetchGithub.ts)
-    if (status === 401) throw error
-    console.warn(`[GitHub lines] ${nameWithOwner}: ${(error as Error).message}`)
-    return { status: "failed" }
+    const failure = error as RequestFailure
+    const refused = isAboutRepository(failure)
+    // A rejected token, the rate limit or no answer at all: the other repositories would fail
+    // too, and the card would replace the last good one with fewer lines, or with 0.
+    if (!refused && !((failure.response?.status ?? 0) >= 500)) throw error
+    console.warn(`[GitHub lines] ${nameWithOwner}: ${failure.message}`)
+    return refused ? { status: "refused" } : { status: "unavailable", error }
   }
 }
 
@@ -167,7 +184,14 @@ export async function fetchLinesData(
     if (attempt > 0) await wait(RETRY_DELAYS_MS[attempt - 1] as number)
     const round = await inPool(toAsk, CONCURRENCY, (name) => askContributorStats(rest, name))
     round.forEach((answer, i) => answers.set(toAsk[i] as string, answer))
-    toAsk = toAsk.filter((name) => answers.get(name)?.status === "pending")
+    toAsk = toAsk.filter((name) => ["pending", "unavailable"].includes(answers.get(name)?.status ?? ""))
+  }
+
+  // GitHub is down for all of them: no total to publish
+  const all = [...answers.values()]
+  const failed = all.find((answer) => answer.status === "unavailable")
+  if (failed && all.every((answer) => answer.status === "unavailable" || answer.status === "refused")) {
+    throw failed.error
   }
 
   const login = username.toLowerCase()
@@ -178,7 +202,9 @@ export async function fetchLinesData(
 
   for (const name of repositories) {
     const answer = answers.get(name)
-    if (answer?.status === "pending") pending++
+    // One that keeps failing is counted with the ones GitHub is computing, so the card says
+    // that its total is missing a repository
+    if (answer?.status === "pending" || answer?.status === "unavailable") pending++
     if (answer?.status !== "ready") continue
 
     const mine = answer.stats.find((stats) => stats.author?.login?.toLowerCase() === login)

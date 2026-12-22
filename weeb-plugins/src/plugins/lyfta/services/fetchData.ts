@@ -60,6 +60,8 @@ export async function fetchLyftaData(
   }
 
   const workoutsData = await workoutsResponse.json()
+  // A refusal inside a 200. Read as no workouts, it replaced the card with zeros.
+  if (workoutsData.status === false) throw refusedByLyfta("workouts", workoutsData.message)
   const workouts = workoutsData.status && workoutsData.workouts ? workoutsData.workouts : []
 
   // The catalog only feeds the `exercises` section, which draws nothing without it.
@@ -72,7 +74,11 @@ export async function fetchLyftaData(
         Authorization: `Bearer ${apiKey}`,
       },
     })
-    const exercisesData = exercisesResponse.ok ? await exercisesResponse.json() : { exercises: [] }
+    if (!exercisesResponse.ok) {
+      throw new Error(`Lyfta API failed to fetch exercises: HTTP ${exercisesResponse.status}`)
+    }
+    const exercisesData = await exercisesResponse.json()
+    if (exercisesData.status === false) throw refusedByLyfta("exercises", exercisesData.message)
     exercises = exercisesData.exercises || []
   }
 
@@ -89,6 +95,11 @@ export async function fetchLyftaData(
     { workouts, workoutSummaries, exercises, statistics: calculateStatistics(workouts) },
     config
   )
+}
+
+function refusedByLyfta(what: string, message: unknown): Error {
+  const reason = typeof message === "string" ? message : "no reason given"
+  return new Error(`Lyfta refused the ${what} request: ${reason}. Check your Lyfta API key in your profile settings.`)
 }
 
 /**

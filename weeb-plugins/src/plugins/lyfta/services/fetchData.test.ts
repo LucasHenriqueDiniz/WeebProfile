@@ -94,6 +94,34 @@ describe("fetchLyftaData: subrequests per card", () => {
   })
 })
 
+describe("fetchLyftaData: an answer without workouts", () => {
+  const answers = (body: unknown) => vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(body))
+
+  it("fails on status: false instead of drawing zeros", async () => {
+    answers({ status: false, message: "Invalid API key" })
+    await expect(fetchLyftaData(card(["statistics"]), false, "key")).rejects.toThrow(
+      "Lyfta refused the workouts request: Invalid API key"
+    )
+  })
+
+  it.each([
+    ["an error", () => Response.json({}, { status: 503 }), "Lyfta API failed to fetch exercises: HTTP 503"],
+    ["status: false", () => Response.json({ status: false }), "Lyfta refused the exercises request"],
+  ])("fails when the exercises answer %s, instead of leaving their section out", async (_, exercises, reason) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) =>
+      String(input).includes("/api/v1/exercises") ? exercises() : Response.json({ status: true, workouts: [] })
+    )
+    await expect(fetchLyftaData(card(["statistics", "exercises"]), false, "key")).rejects.toThrow(reason)
+    await expect(fetchLyftaData(card(["statistics"]), false, "key")).resolves.toBeTruthy()
+  })
+
+  it("draws an account that has not trained yet", async () => {
+    answers({ status: true, workouts: [] })
+    const data = await fetchLyftaData(card(["statistics"]), false, "key")
+    expect(data.statistics.totalWorkouts).toBe(0)
+  })
+})
+
 describe("fetchLyftaData: the images that are drawn are the ones embedded", () => {
   it("embeds every image the exercises and last_workout sections show", async () => {
     serveLyfta()
