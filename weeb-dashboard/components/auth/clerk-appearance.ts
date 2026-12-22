@@ -18,9 +18,11 @@ export const clerkAppearance = {
     // Clerk renders card INSIDE a separate cardBox wrapper that ships its own default
     // box-shadow/border-radius/overflow-hidden (a full modal elevation) - zeroing only
     // `card` (the inner element) left this outer wrapper's shadow forming an invisible
-    // panel around the whole form. Both must be neutralized.
-    cardBox: "shadow-none bg-transparent border-0 rounded-none overflow-visible",
+    // panel around the whole form. Both must be neutralized. It also ships its own width
+    // (400px), wider than the panel on a phone and narrower on a tablet.
+    cardBox: "w-full max-w-full shadow-none bg-transparent border-0 rounded-none overflow-visible",
     card: "bg-transparent shadow-none p-0 w-full gap-4",
+    main: "w-full",
     headerTitle: "hidden",
     headerSubtitle: "hidden",
     // Clerk's own footer ("Secured by Clerk" / dev-mode notice) ships a dot-grid
