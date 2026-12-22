@@ -91,6 +91,24 @@ function repositoryCards(n: number, hideTitle: boolean | undefined, more: boolea
   return title(hideTitle) + stack(Array(n).fill(120), 16) + (more ? DEFAULT_MORE : 0)
 }
 
+/** The name in the profile's header: `text-lg font-semibold` beside the 45px avatar and its `gap-1.5`. */
+const PROFILE_NAME_LINE = 28
+const PROFILE_NAME_OFFSET = 45 + 6
+
+/**
+ * Lines the profile's name is drawn on: one when it fits, two when it does not, the second
+ * cut with an ellipsis. Profile.tsx clamps the name to this same count, so a width that is
+ * a little off here (kerning, another font) moves the ellipsis, never the height.
+ */
+export function profileNameLines(name: string, size: Size): 1 | 2 {
+  return textWidth(name, 18, "poppins", 600) > CONTENT_WIDTH[size] - PROFILE_NAME_OFFSET ? 2 : 1
+}
+
+export function profileHeight(gh: GithubData, size: Size, isTerminal: boolean): number {
+  if (isTerminal) return 132
+  return (size === "full" ? 127 : 119) + (profileNameLines(gh.user?.name ?? "", size) - 1) * PROFILE_NAME_LINE
+}
+
 export function favoriteLanguagesHeight(cfg: GithubConfig, languages: GithubData["languages"], isTerminal: boolean) {
   const ignored = cfg.favorite_languages_ignore_languages
     ? cfg.favorite_languages_ignore_languages.split(",").map((lang) => lang.trim().toLowerCase())

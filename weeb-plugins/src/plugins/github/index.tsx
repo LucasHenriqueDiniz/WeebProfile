@@ -25,6 +25,7 @@ import {
   linesHeight,
   notableContributionsHeight,
   peopleHeight,
+  profileHeight,
   recentActivityHeight,
   repositoryContributorsHeight,
   sponsorsHeight,
@@ -109,7 +110,7 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
       const before = h
       switch (s) {
         case "profile":
-          h += isTerminal ? 132 : size === "full" ? 127 : 119
+          h += profileHeight(gh, size, isTerminal)
           break
         case "repositories":
           // The title, then the stats grid
