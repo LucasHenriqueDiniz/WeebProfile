@@ -212,6 +212,46 @@ describe("fetchLinesData", () => {
     expect(wait).not.toHaveBeenCalled()
   })
 
+  const down = (status = 502) => Response.json({ message: "Server Error" }, { status })
+  const limited = () =>
+    Response.json({ message: "API rate limit exceeded" }, { status: 403, headers: { "x-ratelimit-remaining": "0" } })
+  const three = ready([contributor("octocat", [week(0, 3, 4)])])
+
+  it("fails when GitHub is down for every repository, instead of saying 0 lines", async () => {
+    fakeGithub([
+      { name: "app", answers: [down()] },
+      { name: "gone", answers: [down(404)] },
+    ])
+    const { rest, gql } = clients()
+    await expect(
+      fetchLinesData(rest, gql, "octocat", config(), { wait: async () => {}, now: NOW })
+    ).rejects.toMatchObject({ status: 502 })
+  })
+
+  it("fails on the rate limit, even with other repositories already read", async () => {
+    fakeGithub([
+      { name: "app", answers: [three] },
+      { name: "lib", answers: [limited()] },
+    ])
+    const { rest, gql } = clients()
+    await expect(
+      fetchLinesData(rest, gql, "octocat", config(), { wait: async () => {}, now: NOW })
+    ).rejects.toMatchObject({ status: 403 })
+  })
+
+  it("asks again a repository that failed, and says the total is missing one that keeps failing", async () => {
+    fakeGithub([
+      { name: "app", answers: [three] },
+      { name: "slow", answers: [down(), ready([contributor("octocat", [week(0, 10, 0)])])] },
+      { name: "broken", answers: [down()] },
+      // SAML, or blocked: the token will not read it another time either
+      { name: "denied", answers: [down(403)] },
+    ])
+    const { rest, gql } = clients()
+    const lines = await fetchLinesData(rest, gql, "octocat", config(), { wait: async () => {}, now: NOW })
+    expect(lines).toMatchObject({ added: 13, deleted: 4, pending: 1 })
+  })
+
   it("asks for private repositories only when the card includes them, and at most 50", async () => {
     const { calls, graphqlBodies } = fakeGithub([
       { name: "secret", isPrivate: true, answers: [ready([contributor("octocat", [week(0, 3, 4)])])] },
