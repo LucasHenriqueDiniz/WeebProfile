@@ -92,9 +92,10 @@ export const es: LegalTexts = {
           [
             "Clerk, que se encarga de las cuentas y del acceso.",
             "Cloudflare, que aloja el sitio, la base de datos y las imágenes. Como cualquier alojamiento, ve la dirección IP de quien visita.",
-            "Los servicios de tus tarjetas, como GitHub o Steam: el sitio les envía tu nombre de usuario y, cuando la necesitan, tu clave.",
+            "Los servicios de tus tarjetas, como GitHub o Steam: el sitio les envía tu nombre de usuario y, cuando la necesitan, tu clave. Una vista previa en la página de inicio envía el nombre de usuario escrito en ella.",
+            "GitHub, cuando escribes tu nombre de usuario para encontrar el README de tu perfil: tu navegador le pregunta directamente, así que GitHub ve tu dirección IP.",
             "Los sitios que pones en una tarjeta: el servidor visita cada uno para obtener una imagen.",
-            "Google, que ofrece las fuentes del sitio: tu navegador las descarga de allí, así que Google ve tu dirección IP.",
+            "Google, que ofrece las fuentes del sitio: tu navegador las descarga de allí, así que Google ve tu dirección IP. También ofrece el icono de cada sitio que pones en una tarjeta, así que recibe el dominio de ese sitio.",
           ],
           "Estas empresas pueden tratar los datos fuera de tu país.",
         ],
@@ -102,7 +103,7 @@ export const es: LegalTexts = {
       {
         heading: "Qué queda en tu navegador",
         body: [
-          "Las cookies de Clerk, que mantienen tu sesión abierta. El almacenamiento del navegador también guarda el idioma, el tema, cómo dejaste los paneles y la tarjeta que estás editando.",
+          "Las cookies de Clerk, que mantienen tu sesión abierta. El almacenamiento del navegador también guarda el idioma, el tema, cómo dejaste los paneles, tu lista de tarjetas, la tarjeta que estás editando y las descripciones de imagen y el nombre de usuario de GitHub que escribiste para copiar una tarjeta. Eliminar la cuenta borra lo que es sobre ti.",
         ],
       },
       {

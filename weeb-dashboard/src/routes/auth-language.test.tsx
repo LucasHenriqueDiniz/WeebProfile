@@ -37,7 +37,11 @@ vi.mock("@clerk/react", () => ({
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+  Link: ({ href, target, children }: { href: string; target?: string; children: React.ReactNode }) => (
+    <a href={href} target={target}>
+      {children}
+    </a>
+  ),
 }))
 
 let root: Root
@@ -146,8 +150,9 @@ describe("the visitor's language", () => {
     ["sign-up", <SignupPage key="page" />],
   ])("links the terms and the privacy policy from %s", async (_, element) => {
     await show(element)
-    expect(page.querySelector('a[href="/terms"]')?.textContent).toBe("terms of service")
-    expect(page.querySelector('a[href="/privacy"]')?.textContent).toBe("privacy policy")
+    // In a new tab: going there in this one would empty the form.
+    expect(page.querySelector('a[href="/terms"][target="_blank"]')?.textContent).toBe("terms of service")
+    expect(page.querySelector('a[href="/privacy"][target="_blank"]')?.textContent).toBe("privacy policy")
   })
 
   it("gives Clerk's own forms the same language", async () => {

@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { WIZARD_UI_STATE_KEY } from "@/hooks/useWizardUIState"
 import { useTranslations } from "@/i18n/use-translations"
 import { accountApi } from "@/lib/api/client"
+import { forgetEmbedPrefs } from "@/lib/utils/embed-prefs"
 import { useSvgStore } from "@/stores/svg-store"
 import { useWizardStore } from "@/stores/wizard-store"
 
@@ -29,8 +30,8 @@ const ITEMS = ["svgs", "secrets", "templates", "login"] as const
 const SIGN_OUT_GRACE_MS = 3000
 
 /**
- * Drafts and generated SVGs this browser kept for the account, in memory and in
- * storage. The state is reset first: `persist` writes every change to storage, which
+ * Drafts, generated SVGs and what was typed to copy them, kept by this browser for the
+ * account, in memory and in storage. The state is reset first: `persist` writes every change to storage, which
  * is cleared after it. The theme stays: it is a preference of the browser, not data of
  * the account.
  */
@@ -39,6 +40,7 @@ function forgetAccountInThisBrowser() {
   useWizardStore.persist.clearStorage()
   useSvgStore.setState(useSvgStore.getInitialState(), true)
   useSvgStore.persist.clearStorage()
+  forgetEmbedPrefs()
   try {
     localStorage.removeItem(WIZARD_UI_STATE_KEY)
   } catch {

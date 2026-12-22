@@ -92,9 +92,10 @@ export const pt: LegalTexts = {
           [
             "Clerk, que cuida das contas e do acesso.",
             "Cloudflare, que hospeda o site, o banco de dados e as imagens. Como qualquer hospedagem, ela vê o endereço IP de quem visita.",
-            "Os serviços dos seus cards, como GitHub ou Steam: o site envia a eles seu nome de usuário e, quando precisam, sua chave.",
+            "Os serviços dos seus cards, como GitHub ou Steam: o site envia a eles seu nome de usuário e, quando precisam, sua chave. Uma prévia na página inicial envia o nome de usuário digitado nela.",
+            "GitHub, quando você digita seu nome de usuário para achar o README do seu perfil: seu navegador pergunta direto a ele, então o GitHub vê seu endereço IP.",
             "Os sites que você coloca num card: o servidor visita cada um para pegar uma imagem.",
-            "Google, que fornece as fontes do site: seu navegador baixa de lá, então o Google vê seu endereço IP.",
+            "Google, que fornece as fontes do site: seu navegador baixa de lá, então o Google vê seu endereço IP. Ele também fornece o ícone de cada site que você coloca num card, então recebe o domínio desse site.",
           ],
           "Essas empresas podem tratar os dados fora do seu país.",
         ],
@@ -102,7 +103,7 @@ export const pt: LegalTexts = {
       {
         heading: "O que fica no seu navegador",
         body: [
-          "Os cookies da Clerk, que mantêm você conectado. O armazenamento do navegador também guarda o idioma, o tema, como você deixou os painéis e o card que está editando.",
+          "Os cookies da Clerk, que mantêm você conectado. O armazenamento do navegador também guarda o idioma, o tema, como você deixou os painéis, sua lista de cards, o card que está editando e as descrições de imagem e o nome de usuário do GitHub que você digitou para copiar um card. Excluir a conta apaga o que é sobre você.",
         ],
       },
       {

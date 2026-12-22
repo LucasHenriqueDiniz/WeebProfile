@@ -5,9 +5,12 @@
  * nothing is remembered and the defaults apply.
  */
 
-const altKey = (svgId: string) => `weeb:embed-alt:${svgId}`
+const ALT_PREFIX = "weeb:embed-alt:"
+const GITHUB_LOGIN_PREFIX = "weeb:github-login:"
+
+const altKey = (svgId: string) => `${ALT_PREFIX}${svgId}`
 /** Per account: another account signed in on the same browser must not inherit it. */
-const githubLoginKey = (userId: string) => `weeb:github-login:${userId}`
+const githubLoginKey = (userId: string) => `${GITHUB_LOGIN_PREFIX}${userId}`
 
 function read(key: string): string | null {
   try {
@@ -36,3 +39,14 @@ export const writeEmbedAlt = (svgId: string, alt: string) => write(altKey(svgId)
 
 export const readGithubLogin = (userId: string) => read(githubLoginKey(userId))
 export const writeGithubLogin = (userId: string, login: string) => write(githubLoginKey(userId), login.trim() || null)
+
+/** Everything typed here in this browser, for when the account is deleted. */
+export function forgetEmbedPrefs(): void {
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith(ALT_PREFIX) || key.startsWith(GITHUB_LOGIN_PREFIX)) window.localStorage.removeItem(key)
+    }
+  } catch {
+    // Storage blocked: there is nothing stored to forget.
+  }
+}

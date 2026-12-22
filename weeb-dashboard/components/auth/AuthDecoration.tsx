@@ -94,11 +94,14 @@ const featureChips = [
   { id: 4, label: "Games" },
 ]
 
+// A new tab: leaving this page would throw away what was typed in the form.
 const legalLink = (href: string) =>
   function LegalLink(text: ReactNode) {
     return (
       <Link
         href={href}
+        target="_blank"
+        rel="noopener noreferrer"
         className="text-cyan-400 underline underline-offset-2 decoration-cyan-400/40 hover:text-cyan-300"
       >
         {text}

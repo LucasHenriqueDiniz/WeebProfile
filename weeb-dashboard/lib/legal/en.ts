@@ -92,9 +92,10 @@ export const en: LegalTexts = {
           [
             "Clerk, which handles accounts and sign-in.",
             "Cloudflare, which hosts the site, the database and the images. Like any host, it sees the IP address of visitors.",
-            "The services on your cards, such as GitHub or Steam: the site sends them your username and, when they need it, your key.",
+            "The services on your cards, such as GitHub or Steam: the site sends them your username and, when they need it, your key. A preview on the home page sends the username typed in it.",
+            "GitHub, when you type your username to find your profile README: your browser asks it directly, so GitHub sees your IP address.",
             "The websites you add to a card: the server visits them to get an image.",
-            "Google, which serves the site's fonts: your browser downloads them, so Google sees your IP address.",
+            "Google, which serves the site's fonts: your browser downloads them, so Google sees your IP address. It also supplies the icon of each website on a card, so it receives that website's domain.",
           ],
           "These companies may process data outside your country.",
         ],
@@ -102,7 +103,7 @@ export const en: LegalTexts = {
       {
         heading: "What stays in your browser",
         body: [
-          "Clerk's cookies, which keep you signed in. The browser's storage also holds your language, your theme, how you left the panels and the card you are editing.",
+          "Clerk's cookies, which keep you signed in. The browser's storage also holds your language, your theme, how you left the panels, your list of cards, the card you are editing, and the image descriptions and GitHub username you typed to copy a card. Deleting the account clears what is about you.",
         ],
       },
       {
