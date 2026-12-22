@@ -37,6 +37,11 @@ describe("fetchCodewarsData, completed kata", () => {
     await expect(fetchCodewarsData(card("rank_honor", "completed_kata"))).rejects.toThrow(/Codewars.*503/)
   })
 
+  it("fails the card when the answer has no list", async () => {
+    kata = () => Response.json({ success: false, reason: "not found" })
+    await expect(fetchCodewarsData(card("rank_honor", "completed_kata"))).rejects.toThrow(/no list of completed kata/)
+  })
+
   it("accepts an account that has completed none", async () => {
     kata = () => Response.json({ totalPages: 0, totalItems: 0, data: [] })
     expect((await fetchCodewarsData(card("completed_kata"))).completedKata).toEqual([])

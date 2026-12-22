@@ -3,7 +3,8 @@ import type { SteamStatistics } from "./types"
 /**
  * Whether the account keeps its total playtime private, an option under Game details in
  * Steam's Privacy Settings: Steam then answers 0 minutes for every game. The card leaves the
- * total out instead of saying nothing was ever played.
+ * total out instead of saying nothing was ever played. An account that really never played
+ * any of its games gives the same answer, and loses only a "0m".
  */
 export function hidesTotalPlaytime(statistics: SteamStatistics): boolean {
   return statistics.totalGames > 0 && statistics.totalPlaytime === 0

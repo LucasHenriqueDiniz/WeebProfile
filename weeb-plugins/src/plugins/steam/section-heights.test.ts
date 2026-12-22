@@ -200,4 +200,20 @@ describe("steam section heights", () => {
   it("covers what Chrome, Firefox and WebKit draw, at most 2px over", () => {
     expect(wrongHeights(plugin, mock, VARIANTS, MEASURED)).toEqual([])
   })
+
+  // Steam lists the library in no useful order, and only the games that are drawn get a cover
+  it.each([
+    ["top_games", "playtime_forever"],
+    ["recent_games", "playtime_2weeks"],
+  ] as const)("measures the %s that are drawn, whatever order Steam sent", (section, playtime) => {
+    const most = [...many(mock, 12).games].sort((a, b) => b[playtime]! - a[playtime]!)
+    const games = most.map((game, i) => (i < 5 ? game : { ...game, header_image: undefined }))
+    const height = (list: SteamData["games"]) =>
+      plugin.calculateHeight!(
+        { ...plugin.config, sections: [section], [`${section}_style`]: "compact" } as never,
+        { ...mock, games: list } as never,
+        "half"
+      )
+    expect(height([...games].reverse())).toBe(height(games))
+  })
 })

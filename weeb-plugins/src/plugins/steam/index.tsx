@@ -112,7 +112,10 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
         }
       } else if (s === "recent_games") {
         const max = ne.recent_games_max ?? 5
-        const recentGames = steamData.games?.filter((g) => (g.playtime_2weeks || 0) > 0).slice(0, max) ?? []
+        const recentGames = (steamData.games ?? [])
+          .filter((g) => (g.playtime_2weeks || 0) > 0)
+          .sort((a, b) => (b.playtime_2weeks || 0) - (a.playtime_2weeks || 0))
+          .slice(0, max)
         const n = recentGames.length
         if (n === 0) continue
         if (isTerminal) {
@@ -123,7 +126,11 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
       } else if (s === "top_games") {
         const max = ne.top_games_max ?? 5
         // Ranked by total playtime: with it private, the section draws nothing
-        const topGames = steamData.games?.filter((g) => g.playtime_forever > 0).slice(0, max) ?? []
+        // Sorted as TopGames draws them: only those have a cover, and its height counts
+        const topGames = (steamData.games ?? [])
+          .filter((g) => g.playtime_forever > 0)
+          .sort((a, b) => b.playtime_forever - a.playtime_forever)
+          .slice(0, max)
         const n = topGames.length
         if (n === 0) continue
         if (isTerminal) {

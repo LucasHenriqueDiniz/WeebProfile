@@ -104,6 +104,17 @@ describe("fetchLyftaData: an answer without workouts", () => {
     )
   })
 
+  it.each([
+    ["an error", () => Response.json({}, { status: 503 }), "Lyfta API failed to fetch exercises: HTTP 503"],
+    ["status: false", () => Response.json({ status: false }), "Lyfta refused the exercises request"],
+  ])("fails when the exercises answer %s, instead of leaving their section out", async (_, exercises, reason) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) =>
+      String(input).includes("/api/v1/exercises") ? exercises() : Response.json({ status: true, workouts: [] })
+    )
+    await expect(fetchLyftaData(card(["statistics", "exercises"]), false, "key")).rejects.toThrow(reason)
+    await expect(fetchLyftaData(card(["statistics"]), false, "key")).resolves.toBeTruthy()
+  })
+
   it("draws an account that has not trained yet", async () => {
     answers({ status: true, workouts: [] })
     const data = await fetchLyftaData(card(["statistics"]), false, "key")

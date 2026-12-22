@@ -91,25 +91,26 @@ export async function fetchCodewarsData(config: CodewarsConfig, dev = false): Pr
       const kataUrl = `${CODEWARS_API_BASE}/users/${encodeURIComponent(username)}/code-challenges/completed`
       const kataResponse = await fetchJson<CodewarsCompletedKataResponse>(kataUrl)
 
-      if (kataResponse && kataResponse.data) {
-        completedKata = kataResponse.data.slice(0, 50).map((kata) => {
-          // Tentar extrair dificuldade do slug se possível
-          // Ex: "persistent-bugger-6kyu" -> "6 kyu"
-          let difficulty = "Unknown"
-          if (kata.slug) {
-            const difficultyMatch = kata.slug.match(/(\d+)\s*kyu/i)
-            if (difficultyMatch) {
-              difficulty = `${difficultyMatch[1]} kyu`
-            }
-          }
-
-          return {
-            name: kata.name,
-            difficulty,
-            completedAt: kata.completedAt,
-          }
-        })
+      if (!Array.isArray(kataResponse?.data)) {
+        throw new Error("no list of completed kata in the answer")
       }
+      completedKata = kataResponse.data.slice(0, 50).map((kata) => {
+        // Tentar extrair dificuldade do slug se possível
+        // Ex: "persistent-bugger-6kyu" -> "6 kyu"
+        let difficulty = "Unknown"
+        if (kata.slug) {
+          const difficultyMatch = kata.slug.match(/(\d+)\s*kyu/i)
+          if (difficultyMatch) {
+            difficulty = `${difficultyMatch[1]} kyu`
+          }
+        }
+
+        return {
+          name: kata.name,
+          difficulty,
+          completedAt: kata.completedAt,
+        }
+      })
     }
 
     // Processar rank

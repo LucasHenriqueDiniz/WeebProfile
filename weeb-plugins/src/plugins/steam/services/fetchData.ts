@@ -99,6 +99,9 @@ export async function fetchSteamData(
   if (recentGamesResponse.ok) {
     const recentGamesData = await recentGamesResponse.json()
     recentGames = recentGamesData.response?.games || []
+  } else if (config.sections?.some((section) => section === "statistics" || section === "recent_games")) {
+    // These two draw the last two weeks: read as nothing played, it replaced the card with 0m
+    throw new Error(`Steam API failed to fetch recently played games: HTTP ${recentGamesResponse.status}`)
   }
 
   // Merge recent games playtime into games list
