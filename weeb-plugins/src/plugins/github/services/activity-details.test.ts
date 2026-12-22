@@ -267,6 +267,37 @@ describe("recent activity, details", () => {
     ])
   })
 
+  // Its name, its branch and the pull request's number used to stay on the card
+  it("leaves out a repository made private, and shows older activity in its place", async () => {
+    const branch = { type: "CreateEvent", payload: { ref_type: "branch", ref: "secret-plan" } }
+    const events = [
+      ...[push(), pull("opened", 1), branch].map((event) => ({ ...event, repo: "acme/secret" })),
+      pull("opened", 2, "acme/app"),
+      push({}, "acme/secret"),
+      push({}, "acme/hidden"),
+      pull("merged", 3, "acme/lib"),
+      pull("merged", 4, "acme/lib"),
+    ]
+    const madePrivate = ["acme/secret", "acme/hidden"]
+    const shown = await activity({ events, madePrivate }, { recent_activity_max: 2 })
+    expect(shown.map((a) => `${a.repository} ${a.title}`)).toEqual(["acme/app #2 Title of 2", "acme/lib #3 Title of 3"])
+    // One query for each round that left something out, one for the last, and no comparison
+    expect(asked.filter((path) => path.includes("/compare/"))).toEqual([])
+    expect(queries.length).toBeLessThanOrEqual(3)
+  })
+
+  it("keeps a repository GitHub says nothing about, without details", async () => {
+    const events = [push(), pull("opened")]
+    const graphql = () => new Response("<html></html>", { status: 502 })
+    expect((await activity({ events, graphql })).map((a) => a.title)).toEqual(["Pushed to main", "Opened #12"])
+  })
+
+  // Only the first `max * 2` events were looked at, whatever they were
+  it("goes past the events it does not show until the card is full", async () => {
+    const events = [...Array(30).fill(pull("labeled")), ...Array.from({ length: 8 }, (_, i) => pull("opened", i + 1))]
+    expect(await activity({ events }, { recent_activity_max: 5 })).toHaveLength(5)
+  })
+
   it("asks only for what the card shows: one query, and one comparison per push", async () => {
     const events = Array.from({ length: 40 }, (_, i) => (i % 2 === 0 ? push({}, `acme/r${i}`) : pull("opened", i)))
     expect(await activity({ events, compare: () => comparison(["x"]) }, { recent_activity_max: 6 })).toHaveLength(6)
@@ -277,7 +308,7 @@ describe("recent activity, details", () => {
 
   it("asks for nothing when no activity needs it", async () => {
     const events = [{ type: "CreateEvent", payload: { ref_type: "branch", ref: "next" } }]
-    expect(await activity({ events })).toMatchObject([
+    expect(await activity({ events }, { repositories_use_private: true })).toMatchObject([
       { type: "branch", title: "next" },
     ])
     expect(asked).toEqual(["/users/octocat/events/public"])

@@ -14,7 +14,7 @@ import {
   FOLLOWUP_QUERY,
 } from "./queries"
 import { getMockGithubData } from "./mock-data"
-import { type Activity, type ActivitySource, addActivityDetails } from "./activity-details"
+import { type Activity, type ActivitySource, completeActivities } from "./activity-details"
 import { fetchLinesData } from "./fetchLines"
 import { lastSixMonthsStart, firstDayOfLastSixMonths } from "../utils"
 import { duration, isocalendarFromCalendar, isocalendarWindow } from "../isocalendar"
@@ -1529,15 +1529,14 @@ async function processRecentActivityData(
   )
 
   // Mapear eventos para atividades
-  for (const event of userEvents.slice(0, max * 2)) {
-    // Limitar para ter margem ao filtrar
+  for (const event of userEvents) {
     try {
       const repoName = event.repo?.name || ""
       const repoUrl = event.repo?.url ? `https://github.com/${event.repo.name}` : ""
       const createdAt = event.created_at
 
       switch (event.type) {
-        // The payload has no commits: addActivityDetails asks for them
+        // The payload has no commits: completeActivities asks for them
         case "PushEvent": {
           const { ref, before, head } = event.payload as { ref?: string; before?: string; head?: string }
           const branch = ref?.replace(/^refs\/(heads|tags)\//, "")
@@ -1660,15 +1659,14 @@ async function processRecentActivityData(
     }
   }
 
-  // Ordenar por data (mais recente primeiro) e limitar
+  // Ordenar por data (mais recente primeiro)
   activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  const shown = activities.slice(0, max)
-  await addActivityDetails(rest, shown, sources, {
+  data.recentActivity = await completeActivities(rest, activities, sources, {
     login: username,
+    max,
     showPrivate: Boolean(config.repositories_use_private),
     budget,
   })
-  data.recentActivity = shown
 }
 
 /**

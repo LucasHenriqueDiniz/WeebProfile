@@ -145,40 +145,62 @@ function describePullRequest(activity: Activity, number: number, details: PullRe
 }
 
 /**
- * Completes the activities in place. `sources` has the ones that need it.
+ * The activities the card shows, newest first like the ones it is given, each with what its
+ * event left out. `sources` has the ones that need it.
  *
- * `showPrivate`: the events are public, but the repository may have been made private since,
- * and then its titles and messages stay off the card unless the user wants private ones there.
+ * `showPrivate`: the events are public, but the repository may have been made private since.
+ * Unless the user wants private ones on the card, its activities give way to older ones, as
+ * in the other sections. The repositories are asked about as they come in, so a card with
+ * nothing to leave out costs one query. One GitHub says nothing about stays, without details.
  */
-export async function addActivityDetails(
+export async function completeActivities(
   rest: Octokit,
-  shown: Activity[],
+  activities: Activity[],
   sources: Map<Activity, ActivitySource>,
-  { login, showPrivate, budget }: { login: string; showPrivate: boolean; budget: AbortSignal }
-): Promise<void> {
-  const pending = shown.filter((activity) => sources.has(activity))
-  const pullRequests = new Map<string, Set<number>>()
-  for (const activity of pending) {
-    const numbers = pullRequests.get(activity.repository) ?? new Set<number>()
-    pullRequests.set(activity.repository, numbers)
-    const source = sources.get(activity)!
-    if ("pullRequest" in source) numbers.add(source.pullRequest)
+  { login, max, showPrivate, budget }: { login: string; max: number; showPrivate: boolean; budget: AbortSignal }
+): Promise<Activity[]> {
+  const signal = AbortSignal.any([budget, AbortSignal.timeout(DETAILS_BUDGET_MS)])
+  /** What GitHub answered, null for the ones it did not. */
+  const repositories = new Map<string, RepositoryDetails | null>()
+  const mayShow = ({ repository }: Activity) => showPrivate || !repositories.get(repository)?.isPrivate
+
+  const shown: Activity[] = []
+  let left = activities
+  while (shown.length < max && left.length > 0) {
+    const next = left.slice(0, max - shown.length)
+
+    const toAsk = new Map<string, Set<number>>()
+    for (const activity of next) {
+      const source = sources.get(activity)
+      const isPullRequest = source && "pullRequest" in source
+      if (!isPullRequest && (showPrivate || repositories.has(activity.repository))) continue
+      const numbers = toAsk.get(activity.repository) ?? new Set<number>()
+      toAsk.set(activity.repository, numbers)
+      if (isPullRequest) numbers.add(source.pullRequest)
+    }
+    const answers = await fetchRepositories(rest, toAsk, signal)
+    for (const name of toAsk.keys()) {
+      const answer = answers.get(name)
+      const known = repositories.get(name)
+      repositories.set(name, answer ? { ...known, ...answer } : (known ?? null))
+    }
+
+    shown.push(...next.filter(mayShow))
+    left = left.slice(next.length).filter(mayShow)
   }
 
-  const signal = AbortSignal.any([budget, AbortSignal.timeout(DETAILS_BUDGET_MS)])
-  const repositories = await fetchRepositories(rest, pullRequests, signal)
-
   await Promise.all(
-    pending.map(async (activity) => {
+    shown.map(async (activity) => {
+      const source = sources.get(activity)
       const repository = repositories.get(activity.repository)
       // Without an answer there is no telling whether it is private
-      if (!repository || (repository.isPrivate && !showPrivate)) return
-      const source = sources.get(activity)!
+      if (!source || !(showPrivate || repository)) return
       if ("pullRequest" in source) {
-        describePullRequest(activity, source.pullRequest, repository[`p${source.pullRequest}`])
+        describePullRequest(activity, source.pullRequest, repository?.[`p${source.pullRequest}`])
       } else {
         await describePush(rest, activity, source, login, signal).catch(() => {})
       }
     })
   )
+  return shown
 }
