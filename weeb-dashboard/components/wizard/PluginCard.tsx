@@ -70,6 +70,7 @@ export const PluginCard = React.memo(
     const metadata = PLUGINS_METADATA[plugin.name as keyof typeof PLUGINS_METADATA]
     const { tWithFallback } = usePluginI18n()
     const t = useTranslations("wizard.plugins")
+    const tSecrets = useTranslations("wizard.secrets")
 
     const getSectionName = useCallback(
       (section: any) => {
@@ -467,7 +468,7 @@ export const PluginCard = React.memo(
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-primary hover:text-primary/80 transition-colors"
-                            aria-label={`Ajuda para ${fieldMetadata.label}`}
+                            aria-label={tSecrets("help", { field: fieldMetadata.label })}
                           >
                             <ExternalLink className="w-3 h-3" />
                           </a>
