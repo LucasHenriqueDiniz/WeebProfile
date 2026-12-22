@@ -43,7 +43,7 @@ export const PREVIEW_PLACEHOLDERS: Record<PreviewPluginId, string> = {
   codeforces: "tourist",
   duolingo: "luis",
   devto: "ben",
-  steam: "steamcommunity.com/id/gabelogannewell",
+  steam: "steamcommunity.com/id/st4ck",
   chess: "lichess.org/@/thibault",
 }
 export type PreviewStyle = "default" | "terminal"
