@@ -21,6 +21,18 @@ interface CompletedKataProps {
   size?: "half" | "full"
 }
 
+/**
+ * The color Codewars gives the kyu, for a dot next to it. The text stays in the theme's color:
+ * no color reads well on both a white card and a dark one, and "6 kyu" was white on white.
+ */
+function kyuColor(difficulty: string): string {
+  const kyu = parseInt(difficulty)
+  if (kyu >= 7) return "#E6E6E6" // White
+  if (kyu >= 5) return "#ECB613" // Yellow
+  if (kyu >= 3) return "#3C7EBB" // Blue
+  return "#866CC7" // Purple
+}
+
 export function CompletedKata({
   data,
   config,
@@ -37,35 +49,18 @@ export function CompletedKata({
 
   const limitedData = data.slice(0, maxItems)
 
-  // Helper para obter cor do rank do Codewars
-  const getDifficultyColor = (difficulty: string): string => {
-    const kyu = parseInt(difficulty.match(/\d+/)?.[0] || "0")
-    if (kyu >= 7) return "#CCCCCC" // White/Gray
-    if (kyu >= 6) return "#FFFFFF" // White
-    if (kyu >= 5) return "#FEFF99" // Yellow
-    if (kyu >= 4) return "#99FEFF" // Blue
-    if (kyu >= 3) return "#85F3FF" // Cyan
-    if (kyu >= 2) return "#00D9FF" // Light Blue
-    if (kyu >= 1) return "#0059FF" // Blue
-    return "#B900B4" // Purple (dan)
-  }
-
   const listItems: ListItemProps[] = limitedData.map((kata) => {
     const { difficulty } = kata
-    const difficultyColor = difficulty ? getDifficultyColor(difficulty) : null
 
     return {
       right: kata.name,
       center: difficulty
         ? ((
-            <span
-              className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border"
-              style={{
-                backgroundColor: `${difficultyColor}20`,
-                color: difficultyColor || "inherit",
-                borderColor: `${difficultyColor}40`,
-              }}
-            >
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block w-2 h-2 rounded-full"
+                style={{ backgroundColor: kyuColor(difficulty), border: "1px solid currentColor" }}
+              />
               {difficulty}
             </span>
           ) as any)
