@@ -432,6 +432,7 @@
     "emptyCard": "The card came out empty: none of its sections had anything to show.",
     "githubToken": "GitHub rejected the token: it is invalid, expired or revoked. Create a new classic token and update it in Settings.",
     "lastfmPro": "Last.fm only answers API keys whose owner has an active Last.fm Pro subscription, since December 1, 2026. Subscribe with the account that created this key, or use a key from an account that has Pro.",
+    "missingFields": "A required field or key of one of the plugins is missing. Open Edit and fill it in.",
     "myanimelistRefused": "MyAnimeList refused the request, so there is no fresh data. Nothing to fix on your side: the card tries again on its own.",
     "steamPrivate": "The game details of this Steam account are private. On Steam, open Edit Profile > Privacy Settings and set \"My profile\" and \"Game details\" to Public."
   },
@@ -503,7 +504,8 @@
       "toastError": "Error",
       "toastErrorDescription": "Could not copy the URL"
     },
-    "edit": "Edit"
+    "edit": "Edit",
+    "pending": "Not generated yet"
   },
   "wizard": {
     "error": {

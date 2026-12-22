@@ -161,6 +161,9 @@ export default function DashboardPage() {
       // Generation can finish after the response: look again once it likely has.
       setTimeout(() => fetchSvgs(true), 5000)
     } catch (error) {
+      // Without this the card stayed "generating", with the action off, until the list expired
+      updateSvg(svg.id, { status: svg.status })
+      fetchSvgs(true)
       toast({
         title: t("toast.errorGenerating"),
         description:

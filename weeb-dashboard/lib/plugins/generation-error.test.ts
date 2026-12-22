@@ -43,6 +43,7 @@ describe("generationErrorText", () => {
 
   it("shows any other failure without the code in front", () => {
     expect(generationErrorText("[TIMEOUT] The generator did not answer", t)).toBe("The generator did not answer")
+    expect(generationErrorText('[HTTP_502] Bad gateway | Details: {"a":"[1]"}', t)).toBe("Bad gateway")
     expect(generationErrorText("Plugin error(s): not json", t)).toBe("Plugin error(s): not json")
   })
 })

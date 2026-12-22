@@ -76,20 +76,19 @@ export default function SvgViewPage() {
       return
     }
 
-    // Buscar SVG do store apenas se não tiver em cache válido
     if (user && svgId) {
       const cached = getSvgSync(svgId)
       if (cached) {
-        // Se já tem cache válido, usar ele
         setSvg(cached)
         setLoading(false)
-      } else {
-        // Só buscar se não tiver cache
-        loadSvg()
       }
+      // The cached row may be from before an edit, which generates again and comes here:
+      // on its own it said a card that had just been fixed was not updating.
+      loadSvg(cached)
     }
+    // The id, not the user: useAuth builds a new object on every render, and this fetches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, authLoading, svgId])
+  }, [user?.id, authLoading, svgId])
 
   // The other SVGs: the half ones can share a row with this one, and a github plugin
   // username is a guess at the README's owner. Cached by the store for 5 minutes.
@@ -98,12 +97,10 @@ export default function SvgViewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
-  const loadSvg = async (force = false) => {
+  const loadSvg = async (cached: Svg | null) => {
     // Só mostrar loading se realmente não tiver dados
-    if (!svg) {
-      setLoading(true)
-    }
-    const svgData = await getSvg(svgId, force)
+    if (!cached) setLoading(true)
+    const svgData = await getSvg(svgId, true)
     if (svgData) {
       setSvg(svgData)
     }
@@ -278,7 +275,7 @@ export default function SvgViewPage() {
       })
       // Recarregar após um delay com force para pegar dados atualizados
       setTimeout(() => {
-        loadSvg(true) // force refresh
+        loadSvg(svg)
       }, 2000)
     } catch (error) {
       let errorMessage = t("toast.errorMessage")
@@ -384,7 +381,13 @@ export default function SvgViewPage() {
     .filter(Boolean)
 
   const statusLabel =
-    svg?.status === "completed" ? t("completed") : svg?.status === "generating" ? t("generating") : t("error")
+    svg?.status === "completed"
+      ? t("completed")
+      : svg?.status === "generating"
+        ? t("generating")
+        : svg?.status === "pending"
+          ? t("pending")
+          : t("error")
 
   const headerTitle = svg?.name || t("title")
 

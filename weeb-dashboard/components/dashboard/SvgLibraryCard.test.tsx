@@ -30,12 +30,15 @@ function draw(fields: Partial<Svg>) {
 
 beforeAll(setUpEnglish)
 
-describe("SvgLibraryCard of a card whose last generation failed", () => {
-  it("keeps the last good image, which the README still shows, next to the failed status", () => {
-    const html = draw({ status: "failed", storageUrl: "https://r2.example/svg_1.svg" })
-    expect(html).toContain("https://r2.example/svg_1.svg")
-    expect(html).toContain("status.failed")
-  })
+describe("SvgLibraryCard of a card that is not ready", () => {
+  it.each(["failed", "generating", "pending"])(
+    "keeps the last good image, which the README shows, when %s",
+    (status) => {
+      const html = draw({ status, storageUrl: "https://r2.example/svg_1.svg" })
+      expect(html).toContain("https://r2.example/svg_1.svg")
+      expect(html).toContain(`status.${status}`)
+    }
+  )
 
   it("shows the empty frame when there never was an image", () => {
     const html = draw({ status: "failed", storageUrl: null })

@@ -20,14 +20,17 @@ const TRANSLATED: Array<{ plugins: string[] | null; phrase: RegExp; key: string 
   { plugins: ["myanimelist"], phrase: /refreshFailed|UPSTREAM_SUSPICIOUS/, key: "myanimelistRefused" },
   { plugins: ["steam"], phrase: /game details of this Steam account are private/, key: "steamPrivate" },
   { plugins: null, phrase: /^The card came out empty/, key: "emptyCard" },
+  { plugins: null, phrase: /^Missing required (secrets|config)/i, key: "missingFields" },
 ]
 
 const PLUGIN_ERRORS = /Plugin error\(s\): (\{.*\})/s
-const CODE_PREFIX = /^\[[A-Z_]+\]\s*/
+const CODE_PREFIX = /^\[[A-Z0-9_]+\]\s*/
+/** What the cron adds for whoever reads the database (functions/api/cron/generate-svgs.ts). */
+const DETAILS = / \| Details: .*$/s
 
 function pluginErrors(raw: string): Array<[string, string]> | null {
   try {
-    const parsed: unknown = JSON.parse(PLUGIN_ERRORS.exec(raw)?.[1] ?? "")
+    const parsed: unknown = JSON.parse(PLUGIN_ERRORS.exec(raw.replace(DETAILS, ""))?.[1] ?? "")
     if (!parsed || typeof parsed !== "object") return null
     return Object.entries(parsed).map(([plugin, message]) => [plugin, String(message)])
   } catch {
@@ -38,7 +41,8 @@ function pluginErrors(raw: string): Array<[string, string]> | null {
 /** One line per plugin that failed, or the whole text when it is not a plugin failure. */
 export function generationErrorLines(raw: string): GenerationErrorLine[] {
   const errors = pluginErrors(raw)
-  if (!errors || errors.length === 0) return [{ plugin: null, message: raw.replace(CODE_PREFIX, "") }]
+  if (!errors || errors.length === 0)
+    return [{ plugin: null, message: raw.replace(DETAILS, "").replace(CODE_PREFIX, "") }]
   return errors.map(([plugin, message]) => ({ plugin, message }))
 }
 

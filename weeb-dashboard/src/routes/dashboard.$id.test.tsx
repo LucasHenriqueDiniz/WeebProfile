@@ -8,7 +8,11 @@ import SvgViewPage from "./dashboard.$id"
 
 /** The card page with the server, the session and the store faked. */
 
-const { store, generate } = vi.hoisted(() => ({ store: { svg: null as unknown }, generate: vi.fn() }))
+const { store, generate } = vi.hoisted(() => ({
+  /** What the server has, and what the store kept from before. */
+  store: { svg: null as unknown, cached: null as unknown },
+  generate: vi.fn(),
+}))
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "u", user_metadata: {} }, loading: false }) }))
 vi.mock("@/src/compat/next-navigation", () => ({
@@ -20,7 +24,7 @@ vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }))
 vi.mock("@/stores/svg-store", () => ({
   useSvgStore: () => ({
     getSvg: async () => store.svg,
-    getSvgSync: () => store.svg,
+    getSvgSync: () => store.cached,
     updateSvg: vi.fn(),
     svgs: [],
     fetchSvgs: vi.fn(),
@@ -64,8 +68,9 @@ const card = (fields: Partial<Svg>) =>
 let root: Root
 let page: HTMLElement
 
-async function open(svg: Svg) {
+async function open(svg: Svg, cached: Svg | null = svg) {
   store.svg = svg
+  store.cached = cached
   await act(async () => root.render(<SvgViewPage />))
 }
 
@@ -101,6 +106,12 @@ describe("a card that stopped updating", () => {
     await open(card({ ...failed, storageUrl: null, lastGeneratedAt: null }))
     expect(page.querySelector("img[alt='My card']")).toBeNull()
     expect(page.textContent?.split("GitHub rejected the token")).toHaveLength(2)
+  })
+
+  it("drops the notice of a card that was edited and generated again", async () => {
+    await open(card({}), card(failed))
+    expect(page.querySelector("[role=status]")).toBeNull()
+    expect(page.textContent).toContain("Ready")
   })
 
   it("shows no notice on a card that works", async () => {

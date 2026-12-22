@@ -86,8 +86,9 @@ export function SvgLibraryCard({
 }: SvgLibraryCardProps) {
   const locale = useLocale()
   const { tWithFallback } = usePluginI18n()
-  // A failed generation leaves the last good image published: it is what the README shows.
-  const hasImage = svg.storageUrl && (svg.status === "completed" || svg.status === "failed") && !imageErrored
+  // Whatever the status: a generation that failed, or has not finished, leaves the last good
+  // image published, and it is what the README shows.
+  const hasImage = svg.storageUrl && !imageErrored
   const cacheBuster = svg.lastGeneratedAt
     ? new Date(svg.lastGeneratedAt).getTime()
     : svg.updatedAt
