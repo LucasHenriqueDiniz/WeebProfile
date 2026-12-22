@@ -19,7 +19,7 @@ export function LegalPage({ page }: { page: "terms" | "privacy" }) {
   useDocumentTitle(text.title)
 
   // A date without a time is midnight UTC, so it is formatted in UTC: the same day for everyone.
-  const updatedAt = new Date(LEGAL_UPDATED_AT).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })
+  const updatedAt = new Date(LEGAL_UPDATED_AT[page]).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })
 
   return (
     <div className="relative bg-background">

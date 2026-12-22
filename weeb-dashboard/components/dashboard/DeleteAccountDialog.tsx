@@ -35,12 +35,16 @@ const SIGN_OUT_GRACE_MS = 3000
  * is cleared after it. The theme stays: it is a preference of the browser, not data of
  * the account.
  */
-function forgetAccountInThisBrowser() {
+function forgetAccountInThisBrowser(userId: string | undefined) {
+  // Before the list of cards is reset
+  forgetEmbedPrefs(
+    userId,
+    useSvgStore.getState().svgs.map((svg) => svg.id)
+  )
   useWizardStore.setState(useWizardStore.getInitialState(), true)
   useWizardStore.persist.clearStorage()
   useSvgStore.setState(useSvgStore.getInitialState(), true)
   useSvgStore.persist.clearStorage()
-  forgetEmbedPrefs()
   try {
     localStorage.removeItem(WIZARD_UI_STATE_KEY)
   } catch {
@@ -55,7 +59,7 @@ function matchesConfirmWord(typed: string, confirmWord: string): boolean {
 
 export function DeleteAccountDialog() {
   const t = useTranslations("settings.account")
-  const { signOut } = useAuth()
+  const { user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState("")
   const [deleting, setDeleting] = useState(false)
@@ -83,7 +87,7 @@ export function DeleteAccountDialog() {
       setDeleting(false)
       return
     }
-    forgetAccountInThisBrowser()
+    forgetAccountInThisBrowser(user?.id)
     // The Clerk user is gone, and its sessions with it, so signing out can fail or
     // never settle. The landing page is where this ends either way.
     await Promise.race([

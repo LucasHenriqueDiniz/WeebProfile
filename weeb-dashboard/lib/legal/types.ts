@@ -1,5 +1,5 @@
-/** The day the texts last changed, shown at the top of both pages. */
-export const LEGAL_UPDATED_AT = "2026-12-22"
+/** The day each text last changed, shown at the top of its page. */
+export const LEGAL_UPDATED_AT = { terms: "2026-12-22", privacy: "2026-12-22" }
 
 export interface LegalSection {
   heading: string

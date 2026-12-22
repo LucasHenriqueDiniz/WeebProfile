@@ -5,17 +5,19 @@ import { forgetEmbedPrefs, readEmbedAlt, readGithubLogin, writeEmbedAlt, writeGi
 describe("forgetEmbedPrefs", () => {
   beforeEach(() => localStorage.clear())
 
-  it("forgets every typed alt text and GitHub login, and nothing else", () => {
+  it("forgets what the deleted account typed, not what another one did", () => {
     writeEmbedAlt("card-1", "My stats")
     writeEmbedAlt("card-2", "My anime")
-    writeGithubLogin("user-1", "octocat")
-    localStorage.setItem("i18nextLng", "pt")
+    writeGithubLogin("deleted", "octocat")
+    writeEmbedAlt("card-3", "Not mine")
+    writeGithubLogin("other", "hubot")
 
-    forgetEmbedPrefs()
+    forgetEmbedPrefs("deleted", ["card-1", "card-2"])
 
     expect(readEmbedAlt("card-1")).toBeNull()
     expect(readEmbedAlt("card-2")).toBeNull()
-    expect(readGithubLogin("user-1")).toBeNull()
-    expect(localStorage.getItem("i18nextLng")).toBe("pt")
+    expect(readGithubLogin("deleted")).toBeNull()
+    expect(readEmbedAlt("card-3")).toBe("Not mine")
+    expect(readGithubLogin("other")).toBe("hubot")
   })
 })
