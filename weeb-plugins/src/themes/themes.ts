@@ -128,6 +128,23 @@ export const defaultThemes: Record<string, ThemeVariables> = {
 }
 
 /**
+ * The default themes as the light variant of the "auto" color mode, which only a light page
+ * shows: the same accents and surfaces with GitHub's own text grays, 4.5:1 or more on white
+ * and on the theme's surface. Fixed mode cannot use them: its one palette has to be read on
+ * dark pages too.
+ */
+const lightText = {
+  "--default-color-default": "#1f2328",
+  "--default-color-muted": "#59636e",
+  "--default-color-muted-light": "#656d76",
+  "--default-color-raw": "#1f2328",
+}
+
+export const defaultLightThemes: Record<string, ThemeVariables> = Object.fromEntries(
+  Object.entries(defaultThemes).map(([name, theme]) => [name, { ...theme, ...lightText }])
+)
+
+/**
  * Terminal themes
  */
 export const terminalThemes: Record<string, TerminalThemeVariables> = {
@@ -172,7 +189,7 @@ export const terminalThemes: Record<string, TerminalThemeVariables> = {
 /**
  * Dark counterparts of the default themes, used by the "auto" color mode.
  *
- * The default style is light, so in auto mode these apply inside
+ * In auto mode `defaultLightThemes` is the base and these apply inside
  * `@media (prefers-color-scheme: dark)`. Surfaces are GitHub's dark canvas
  * (#0d1117 / #161b22) tinted with the theme's accent, the way the light themes tint
  * white. Accents that fell under 4.5:1 on that canvas are swapped for a lighter
