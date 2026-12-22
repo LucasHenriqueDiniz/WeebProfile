@@ -94,6 +94,18 @@ const featureChips = [
   { id: 4, label: "Games" },
 ]
 
+const legalLink = (href: string) =>
+  function LegalLink(text: ReactNode) {
+    return (
+      <Link
+        href={href}
+        className="text-cyan-400 underline underline-offset-2 decoration-cyan-400/40 hover:text-cyan-300"
+      >
+        {text}
+      </Link>
+    )
+  }
+
 interface AuthDecorationProps {
   title: string
   subtitle?: string
@@ -303,6 +315,10 @@ export function AuthDecoration({ title, subtitle, children }: AuthDecorationProp
               </div>
 
               {children}
+
+              <p className="mt-7 text-center text-xs leading-relaxed text-muted-foreground">
+                {t.rich("legal", { terms: legalLink("/terms"), privacy: legalLink("/privacy") })}
+              </p>
             </div>
           </div>
         </motion.div>

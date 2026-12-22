@@ -33,6 +33,13 @@ export function LandingFooter() {
         { label: t("footer.discussions"), href: `${GITHUB_REPO_URL}/issues`, external: true },
       ],
     },
+    {
+      heading: t("footer.legal"),
+      links: [
+        { label: t("footer.terms"), href: "/terms" },
+        { label: t("footer.privacy"), href: "/privacy" },
+      ],
+    },
   ]
 
   return (

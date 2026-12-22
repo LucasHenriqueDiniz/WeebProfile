@@ -129,7 +129,10 @@
       "notConfigured": "Sign-in is not set up in this environment (VITE_CLERK_PUBLISHABLE_KEY is missing from the build).",
       "blocked": "The sign-in service did not load. A network or browser extension block is the usual reason (ad blocker, tracking protection).",
       "retry": "Try again"
-    }
+    },
+    "legal": "By continuing, you accept the {terms}. The {privacy} says what is stored.",
+    "terms": "terms of service",
+    "privacy": "privacy policy"
   },
   "homepage": {
     "comparison": {
@@ -1205,5 +1208,12 @@
     "title": "Page not found",
     "description": "This address does not lead anywhere on WeebProfile. The link may be old or mistyped.",
     "backHome": "Back to the home page"
+  },
+  "legal": {
+    "backHome": "Back to home",
+    "updatedAt": "Last updated on {{date}}",
+    "contact": "Contact",
+    "contactText": "Questions and requests go to the project's page on GitHub. It is public: do not post keys or personal data there.",
+    "contactLink": "Open an issue"
   }
 }

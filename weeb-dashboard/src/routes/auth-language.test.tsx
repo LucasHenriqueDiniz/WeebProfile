@@ -141,6 +141,15 @@ describe("the visitor's language", () => {
     expect(shown()).toContain("ad blocker")
   })
 
+  it.each([
+    ["sign-in", <LoginPage key="page" />],
+    ["sign-up", <SignupPage key="page" />],
+  ])("links the terms and the privacy policy from %s", async (_, element) => {
+    await show(element)
+    expect(page.querySelector('a[href="/terms"]')?.textContent).toBe("terms of service")
+    expect(page.querySelector('a[href="/privacy"]')?.textContent).toBe("privacy policy")
+  })
+
   it("gives Clerk's own forms the same language", async () => {
     await show(<LocalizedClerkProvider publishableKey="pk_test">{null}</LocalizedClerkProvider>)
     expect(localizations.at(-1)?.locale).toBe("en-US")

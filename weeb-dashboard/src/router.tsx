@@ -28,6 +28,8 @@ const SettingsPage = Lazy(() => import("./routes/dashboard.settings"))
 const TemplatesPage = Lazy(() => import("./routes/templates"))
 const PluginsGalleryPage = Lazy(() => import("./routes/plugins"))
 const TemplateDetailPage = Lazy(() => import("./routes/templates.$id"))
+const TermsPage = Lazy(() => import("./routes/terms"))
+const PrivacyPage = Lazy(() => import("./routes/privacy"))
 const NotFoundPage = Lazy(() => import("@/components/layout/NotFoundPage"))
 
 // Root layout
@@ -131,6 +133,18 @@ const templateDetailRoute = createRoute({
   component: TemplateDetailPage,
 })
 
+const termsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/terms",
+  component: TermsPage,
+})
+
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/privacy",
+  component: PrivacyPage,
+})
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   loginRoute,
@@ -147,6 +161,8 @@ const routeTree = rootRoute.addChildren([
   templatesRoute,
   pluginsGalleryRoute,
   templateDetailRoute,
+  termsRoute,
+  privacyRoute,
 ])
 
 export const router = createRouter({

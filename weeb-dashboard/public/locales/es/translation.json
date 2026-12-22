@@ -129,7 +129,10 @@
       "notConfigured": "El inicio de sesión no está configurado en este entorno (falta VITE_CLERK_PUBLISHABLE_KEY en el build).",
       "blocked": "No se pudo cargar el servicio de inicio de sesión. Suele ser un bloqueo de la red o de una extensión del navegador (bloqueador de anuncios, protección contra rastreo).",
       "retry": "Intentar de nuevo"
-    }
+    },
+    "legal": "Al continuar, aceptas los {terms}. La {privacy} dice qué se guarda.",
+    "terms": "términos de servicio",
+    "privacy": "política de privacidad"
   },
   "homepage": {
     "comparison": {
@@ -1205,5 +1208,12 @@
     "title": "Página no encontrada",
     "description": "Esta dirección no lleva a ninguna parte en WeebProfile. El enlace puede ser antiguo o estar mal escrito.",
     "backHome": "Volver al inicio"
+  },
+  "legal": {
+    "backHome": "Volver al inicio",
+    "updatedAt": "Última actualización: {{date}}",
+    "contact": "Contacto",
+    "contactText": "Las dudas y los pedidos van a la página del proyecto en GitHub. Es pública: no publiques ahí claves ni datos personales.",
+    "contactLink": "Abrir un issue"
   }
 }
