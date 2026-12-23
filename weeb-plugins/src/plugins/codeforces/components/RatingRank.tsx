@@ -3,17 +3,41 @@
  */
 
 import React from "react"
-import { FaTrophy } from "react-icons/fa"
 import { IoStatsChartOutline } from "react-icons/io5"
-import { AnimatedNumber } from "../../../templates/AnimatedNumber"
-import { CascadeGroup, useItemCascade, withCascade } from "../../../templates/animations"
+import { CascadeGroup } from "../../../templates/animations"
+import { BigStats, BIG_STATS_HEIGHT } from "../../../templates/Default/BigStats"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
-import { abbreviateNumber } from "../../../utils/number"
+import { formatNumber } from "../../shared/utils/formatting"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { CodeforcesConfig } from "../types"
+
+/**
+ * Codeforces' titles, lowest first, in its colors moved to tones that read on a light page and
+ * on a dark one (its own expert is pure blue, unreadable on GitHub's dark). The last words
+ * match: "international master" and "legendary grandmaster" are steps of their own.
+ */
+const TIERS = [
+  { name: "newbie", color: "#8b949e" },
+  { name: "pupil", color: "#3f9c35" },
+  { name: "specialist", color: "#12a594" },
+  { name: "expert", color: "#4c7dfa" },
+  { name: "candidate master", color: "#b65fd0" },
+  { name: "international master", color: "#e08a1e" },
+  { name: "international grandmaster", color: "#e5484d" },
+  { name: "legendary grandmaster", color: "#e5484d" },
+] as const
+
+/** "master" and "grandmaster" share the step of the longer title next to them. */
+function tierOf(rank: string): number {
+  const name = rank.toLowerCase()
+  const exact = TIERS.findIndex((step) => step.name === name)
+  if (exact >= 0) return exact
+  if (name.endsWith("grandmaster")) return 6
+  return name.endsWith("master") ? 5 : 0
+}
 
 interface RatingRankProps {
   rating: number
@@ -32,7 +56,8 @@ export function RatingRank({
 }: RatingRankProps): React.ReactElement {
   const hideTitle = config.nonEssential?.rating_rank_hide_title || false
   const title = config.nonEssential?.rating_rank_title || "Codeforces Rating & Rank"
-  const cascade = useItemCascade(2)
+  const tierIndex = tierOf(rank)
+  const tier = TIERS[tierIndex]!
 
   return (
     <section id="codeforces-rating-rank">
@@ -41,16 +66,31 @@ export function RatingRank({
         defaultComponent={
           <div className="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5">
             {!hideTitle && <DefaultTitle title={title} icon={<IoStatsChartOutline />} />}
-            <div className={withCascade("flex gap-4 half:gap-3 items-center w-full", cascade)} style={cascade?.style}>
-              <div className="flex items-center gap-2 flex-1">
-                <FaTrophy className="text-yellow-500 flex-shrink-0" />
-                <p className="text-base font-semibold text-default-highlight">{rank}</p>
+            <div className="flex items-start gap-6 w-full" style={{ height: BIG_STATS_HEIGHT }}>
+              <div className="flex-shrink-0">
+                <BigStats items={[{ value: formatNumber(rating), label: "Rating", color: tier.color }]} />
               </div>
-              <div className="flex items-center gap-2">
-                <p className="text-sm text-default-muted">Rating:</p>
-                <p className="text-base font-semibold text-default-highlight">
-                  <AnimatedNumber value={abbreviateNumber(rating)} />
+              <div className="flex flex-col flex-1 min-w-0">
+                <p
+                  className="text-base font-semibold truncate capitalize"
+                  style={{ color: tier.color, lineHeight: "32px" }}
+                >
+                  {rank}
                 </p>
+                {/* The ladder: a step per title, filled up to this one. */}
+                <div className="flex w-full" style={{ gap: 3, height: 8, marginTop: 5 }}>
+                  {TIERS.map((step, i) => (
+                    <span
+                      key={step.name}
+                      className="flex-1"
+                      style={{
+                        borderRadius: 2,
+                        backgroundColor: i <= tierIndex ? step.color : "var(--default-color-muted)",
+                        opacity: i <= tierIndex ? 1 : 0.25,
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -66,7 +106,7 @@ export function RatingRank({
             />
             <CascadeGroup count={2}>
               <TerminalLineWithDots title="Rank" value={rank} />
-              <TerminalLineWithDots title="Rating" value={abbreviateNumber(rating)} />
+              <TerminalLineWithDots title="Rating" value={formatNumber(rating)} />
             </CascadeGroup>
           </>
         }

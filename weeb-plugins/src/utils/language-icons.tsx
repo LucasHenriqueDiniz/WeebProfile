@@ -100,10 +100,30 @@ export function getLanguageIcon(languageName: string): IconType {
   return LANGUAGE_ICONS[normalized] || FaCode
 }
 
+/** Names a capital first letter gets wrong. */
+const LANGUAGE_NAMES: Record<string, string> = {
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  coffeescript: "CoffeeScript",
+  php: "PHP",
+  sql: "SQL",
+  html: "HTML",
+  css: "CSS",
+  "node.js": "Node.js",
+  jquery: "jQuery",
+  "asp.net": "ASP.NET",
+  ios: "iOS",
+  mysql: "MySQL",
+  postgresql: "PostgreSQL",
+  mongodb: "MongoDB",
+}
+
 /**
  * Capitaliza o nome da linguagem (primeira letra maiúscula)
  */
 export function capitalizeLanguage(languageName: string): string {
+  const known = LANGUAGE_NAMES[languageName.toLowerCase()]
+  if (known) return known
   return languageName
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())

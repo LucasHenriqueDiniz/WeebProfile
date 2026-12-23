@@ -7,7 +7,9 @@ import type { Plugin } from "../shared/types/plugin"
 import type { PluginData } from "../../types/index"
 import type { CodeforcesConfig, CodeforcesData } from "./types"
 import { RenderCodeforces } from "./components/RenderCodeforces"
-import { DIFFICULTY_COLUMNS } from "./components/ProblemsSolved"
+import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
+import { LINE_ROW_HEIGHT } from "../../templates/Default/LineRows"
+import { PROBLEMS_SOLVED_HEIGHT } from "./components/ProblemsSolved"
 import { fetchCodeforcesData } from "./services/fetchData"
 
 export const codeforcesPlugin: Plugin<CodeforcesConfig, PluginData & CodeforcesData> = {
@@ -42,29 +44,20 @@ export const codeforcesPlugin: Plugin<CodeforcesConfig, PluginData & CodeforcesD
     let h = 0
     for (const s of config.sections) {
       if (s === "rating_rank") {
-        // The rank and rating row: text-base lines beside icons.
-        h += isTerminal ? 64 : title(ne.rating_rank_hide_title) + 24
+        h += isTerminal ? 64 : title(ne.rating_rank_hide_title) + BIG_STATS_HEIGHT
       } else if (s === "contests_participated") {
-        // A text-lg line.
-        h += isTerminal ? 44 : title(ne.contests_participated_hide_title) + 28
+        h += isTerminal ? 44 : title(ne.contests_participated_hide_title) + BIG_STATS_HEIGHT
       } else if (s === "problems_solved") {
         const byDifficulty = cfData.problemsSolved?.byDifficulty ?? {}
         const n = Object.values(byDifficulty).filter((count) => (count ?? 0) > 0).length
         // Terminal: the command and the total take 44px, and each difficulty is a 20px
-        // line. Default: the total is a 24px line, and each grid row is a 20px line plus
-        // an 8px gap; with no difficulty there is no grid.
-        if (isTerminal) {
-          h += 44 + n * 20
-        } else {
-          const rows = Math.ceil(n / DIFFICULTY_COLUMNS[size === "full" ? "full" : "half"])
-          h += title(ne.problems_solved_hide_title) + 24 + rows * 28
-        }
+        // line. Default: the total beside its columns.
+        h += isTerminal ? 44 + n * 20 : title(ne.problems_solved_hide_title) + PROBLEMS_SOLVED_HEIGHT
       } else if (s === "recent_submissions") {
         const max = ne.recent_submissions_max ?? 5
         const n = Math.min(cfData.recentSubmissions?.length ?? max, max)
         if (n === 0) continue
-        // Default: 50px rows, `gap-1`.
-        h += isTerminal ? 24 + n * 16 : title(ne.recent_submissions_hide_title) + n * 50 + (n - 1) * 4
+        h += isTerminal ? 24 + n * 16 : title(ne.recent_submissions_hide_title) + n * LINE_ROW_HEIGHT
       }
     }
     return h
