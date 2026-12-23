@@ -106,7 +106,8 @@ jobs:
   # opens a README on an iPhone at each change. WebKit is the engine of both.
   safari:
     name: Cards in Safari
-    runs-on: ubuntu-latest
+    # The WebKit that draws with the system's graphics, as Safari does.
+    runs-on: macos-15
 
     steps:
       - uses: actions/checkout@v4
@@ -126,7 +127,7 @@ jobs:
 
       - name: Install browsers
         working-directory: svg-generator
-        run: pnpm exec playwright-core install --with-deps chromium webkit
+        run: pnpm exec playwright-core install chromium webkit
 
       - name: Compare every card, reduced, in WebKit and Chrome
         working-directory: svg-generator
