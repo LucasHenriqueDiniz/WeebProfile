@@ -58,6 +58,7 @@ export function CurrentlyWatching({
                   key={entry.id}
                   href={anilistAnimeUrl(entry.id)}
                   className="flex items-center gap-3 w-full"
+                  style={{ height: WATCHING_ROW_HEIGHT }}
                 >
                   {entry.cover && (
                     <img

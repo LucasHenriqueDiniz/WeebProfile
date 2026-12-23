@@ -71,21 +71,21 @@ const DefaultFeaturedRepositories = ({
             style={{ fontSize: 13, lineHeight: "18px", marginTop: 8 }}
           >
             {repo.primaryLanguage && (
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 min-w-0">
                 <LanguageDot language={repo.primaryLanguage} />
-                {repo.primaryLanguage.name}
+                <span className="truncate">{repo.primaryLanguage.name}</span>
               </span>
             )}
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 flex-shrink-0">
               <FaStar className="text-yellow-500 fill-yellow-500" size={13} />
               <AnimatedNumber value={abbreviateNumber(repo.stargazerCount)} />
             </span>
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 flex-shrink-0">
               <FaCodeBranch size={13} />
               <AnimatedNumber value={abbreviateNumber(repo.forkCount)} />
             </span>
             {repo.issuesCount !== undefined && repo.issuesCount > 0 && (
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 flex-shrink-0">
                 <FaExclamationCircle size={13} />
                 <AnimatedNumber value={abbreviateNumber(repo.issuesCount)} />
               </span>

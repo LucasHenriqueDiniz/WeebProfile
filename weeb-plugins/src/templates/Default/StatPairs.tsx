@@ -52,7 +52,10 @@ export function StatPairs({ items, columns }: { items: StatPair[]; columns: numb
             </span>
           )}
           <span className="flex-1 truncate text-default-muted">{item.label}</span>
-          <span className="flex-shrink-0 font-semibold text-default-text tabular-nums">
+          <span
+            className="flex-shrink-0 truncate font-semibold text-default-text tabular-nums"
+            style={{ maxWidth: "70%" }}
+          >
             <AnimatedNumber value={item.value} />
           </span>
         </div>
