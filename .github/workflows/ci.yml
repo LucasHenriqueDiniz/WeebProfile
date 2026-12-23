@@ -127,24 +127,14 @@ jobs:
 
       - name: Install browsers
         working-directory: svg-generator
-        run: pnpm exec playwright-core install chromium webkit firefox
+        run: pnpm exec playwright-core install chromium webkit
 
       - name: Compare every card, reduced, in WebKit and Chrome
         working-directory: svg-generator
         run: pnpm audit:scaling --shots=scaling-shots
 
-      - name: TEMP future
-        if: always()
-        working-directory: svg-generator
-        run: TEMP_FUTURE=1 pnpm audit:scaling --shots=scaling-shots/future || true
-
-      - name: TEMP animated
-        if: always()
-        working-directory: svg-generator
-        run: TEMP_ANIM=1 pnpm audit:scaling --plugin=github,myanimelist,codewars,lastfm,github_repo --shots=scaling-shots/anim || true
-
       - name: Keep the pictures
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: scaling-shots
