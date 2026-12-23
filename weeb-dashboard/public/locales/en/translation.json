@@ -54,44 +54,27 @@
       "title": "Free plan",
       "label": "{{count}} of {{max}} SVGs used"
     },
-    "newPage": {
-      "title": "Create new",
-      "subtitle": "What kind of card do you want?",
-      "profileTitle": "Profile",
-      "profileDesc": "A complete personal stats card combining code, anime, music and gaming plugins.",
-      "repoTitle": "Repository",
-      "repoDesc": "A standalone card for a single GitHub repository — banner, stats, star curve.",
-      "cta": "Start"
-    },
     "readyCount_one": "{{count}} ready",
     "readyCount_other": "{{count}} ready",
     "generatingCount_one": "{{count}} generating",
     "generatingCount_other": "{{count}} generating",
-    "emptyState": {
-      "badge": "New here",
-      "title": "Your first profile card starts here",
-      "description": "Connect GitHub, anime, music, games and more, and get a dynamic SVG for the top of your README that keeps itself up to date.",
-      "steps": {
-        "signIn": {
-          "title": "Sign in",
-          "description": "GitHub, Google or email. Takes 10 seconds."
-        },
-        "plugins": {
-          "title": "Pick plugins",
-          "description": "GitHub, anime, music, games and over a dozen more sources."
-        },
-        "readme": {
-          "title": "Paste it in your README",
-          "description": "Copy the ready-made markdown to the top of your profile."
-        }
-      },
-      "cta": "Create my first SVG",
-      "freeTier": "Free for up to {{max}} SVGs"
-    },
     "moreActions": "More actions",
     "filterAll": "All",
     "failedCount_one": "{{count}} failed",
-    "failedCount_other": "{{count}} failed"
+    "failedCount_other": "{{count}} failed",
+    "changeKey": "Change the key",
+    "start": {
+      "title": "What goes on your card?",
+      "subtitle": "Pick one or more. You can change everything later.",
+      "build_one": "Build the card with {{count}} platform",
+      "build_other": "Build the card with {{count}} platforms",
+      "blank": "Start with an empty card",
+      "previewEmpty": "Pick something and it shows up here",
+      "otherWays": "Other ways to start",
+      "template": "Template",
+      "repository": "Repository card",
+      "repositoryHint": "One GitHub repository"
+    }
   },
   "header": {
     "language": "Language",
@@ -468,13 +451,13 @@
   "view": {
     "backToDashboard": "Back to Dashboard",
     "completed": "Ready",
-    "cooldownWarning": "Cooldown active: wait {{minutes}} minute(s) before generating again. Use \"Regenerate\" to override.",
     "created": "Created",
     "error": "Failed",
     "failure": {
       "oldImage": "Your README still shows the last version that worked.",
       "stopped": "This card is not updating",
-      "stoppedSince": "This card has not updated since {{date}}"
+      "stoppedSince": "This card has not updated since {{date}}",
+      "changeKey": "Change the key"
     },
     "generating": "Generating",
     "info": {
@@ -494,7 +477,10 @@
       "toastCopied": "Copied!",
       "toastCopiedDescription": "Markdown code copied to clipboard",
       "toastError": "Error",
-      "toastErrorDescription": "Could not copy the code"
+      "toastErrorDescription": "Could not copy the code",
+      "pasteTitle": "Paste it in your README",
+      "pasteHint": "Copy the code and paste it at the top of your README.md on GitHub. It updates by itself.",
+      "copyCode": "Copy the code"
     },
     "notFound": {
       "description": "This image doesn't exist or you don't have permission to view it",
@@ -595,7 +581,7 @@
     },
     "style": {
       "title": "Style",
-      "size": "Size",
+      "size": "Width",
       "theme": "Theme",
       "colorMode": "Light / dark",
       "colorModeDescription": "Auto follows the theme of the page that shows the card: light on GitHub's light theme, dark on its dark theme. In Safari and on iPhone and iPad the card may stay light.",
@@ -624,11 +610,12 @@
       "options": {
         "default": "default",
         "terminal": "terminal",
-        "halfWidth": "Half Width",
-        "fullWidth": "Full Width"
+        "halfWidth": "half",
+        "fullWidth": "full"
       },
       "customCssShow": "Show custom CSS",
-      "customCssHide": "Hide custom CSS"
+      "customCssHide": "Hide custom CSS",
+      "sizeDescription": "Two half-width cards fit side by side in the README."
     },
     "plugins": {
       "activePlugins": "Active plugins:",
@@ -687,14 +674,15 @@
       "placeholder": "owner/repo or https://github.com/owner/repo",
       "invalid": "Use the format owner/repo or a full github.com URL",
       "template": "Template",
-      "templateHint": "Choose one visual for the repository - not a stack of sections like the Profile card.",
+      "templateHint": "Pick one. It can be changed later.",
       "defaults": "Using default settings.",
       "on": "On",
       "off": "Off",
       "select": "Select {{name}}",
       "previewAlt": "{{name}} preview",
       "missing": "Enter a repository (owner/repo) before continuing.",
-      "missingToken": "Before continuing, save a GitHub token in the field below the repository."
+      "missingToken": "Before continuing, save a GitHub token in the field below the repository.",
+      "options": "Adjust {{name}}"
     },
     "order": {
       "tab": "Order",
@@ -753,7 +741,11 @@
       "addItem": "Add {{item}}",
       "arrayPlaceholder": "Type a value and press Enter",
       "arrayEmpty": "No items yet. Type a value and press Enter or click +.",
-      "removeValue": "Remove {{item}}"
+      "removeValue": "Remove {{item}}",
+      "titleGroup": "Title",
+      "help": "Help with {{option}}",
+      "range": "{{min}} to {{max}}",
+      "arrayAdd": "Add to the list"
     },
     "objectArray": {
       "add": "Add item",
@@ -783,7 +775,8 @@
       "savedTitle": "Setting saved",
       "savedDescription": "{{field}} was updated.",
       "errorTitle": "Could not save",
-      "errorDescription": "The setting was not saved. Try again."
+      "errorDescription": "The setting was not saved. Try again.",
+      "getOne": "Get one"
     },
     "profile": {
       "title": "Set up your profile",
@@ -815,6 +808,78 @@
       "pluginFailed": "The {{plugin}} plugin could not be drawn",
       "unknownError": "Unknown error",
       "retry": "Try again"
+    },
+    "editor": {
+      "tabs": {
+        "add": "Add",
+        "onCard": "On the card",
+        "style": "Style"
+      },
+      "search": "Search platforms and sections",
+      "searchPlaceholder": "Search {{plugins}} platforms and {{sections}} sections",
+      "searchClear": "Clear search",
+      "searchEmpty": "Nothing found for “{{query}}”.",
+      "categories": "Categories",
+      "all": "All",
+      "platforms": "Platforms",
+      "sections_one": "{{count}} section",
+      "sections_other": "{{count}} sections",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "sectionCount_one": "{{count}} section",
+      "sectionCount_other": "{{count}} sections",
+      "rowOnCard": "{{count}} of {{total}} on the card",
+      "rowMissing": "Something is missing here",
+      "needs": {
+        "nothing": "asks for nothing",
+        "user": "asks for your user",
+        "key": "asks for a key",
+        "both": "asks for user and key",
+        "ready": "key saved"
+      },
+      "backToAll": "All platforms",
+      "account": "Your account",
+      "accountOn": "Your {{plugin}} account",
+      "accountMissing": "missing",
+      "accountEdit": "Change",
+      "keySaved_one": "key saved",
+      "keySaved_other": "{{count}} keys saved",
+      "fieldNeeded": "Needed before you can save the card.",
+      "sectionsTitle": "Sections",
+      "onCardOf": "{{count}} of {{total}} on the card",
+      "addAll": "Add all",
+      "removeAll": "Remove all",
+      "removePlugin": "Take {{plugin}} off the card",
+      "addSection": "Add {{name}}",
+      "removeSection": "Remove {{name}}",
+      "adjust": "Adjust",
+      "adjustSection": "Adjust {{name}}",
+      "noOptions": "This section has nothing to adjust.",
+      "done": "Done",
+      "removeFromCard": "Take off the card",
+      "addToCard": "Add to the card",
+      "empty": "Nothing here yet. Pick a platform and add its first section.",
+      "emptyAdd": "Add something",
+      "fromTemplate": "Start from a template",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "missing_one": "{{count}} missing",
+      "missing_other": "{{count}} missing",
+      "missingTitle": "Needed before saving",
+      "preview": "Card preview",
+      "sample": "sample data",
+      "page": {
+        "label": "GitHub page",
+        "light": "GitHub in light mode",
+        "dark": "GitHub in dark mode"
+      },
+      "expand": "Open the preview full screen",
+      "collapse": "Close the full screen",
+      "show": "Show the preview",
+      "hide": "Hide the preview",
+      "stageEmpty": "Your card shows up here",
+      "stageEmptyHint": "Add a section and it appears right away.",
+      "keyRefused": "This key was refused: it expired or was revoked. Create another one and save it here."
     }
   },
   "templatesPage": {
@@ -1121,7 +1186,6 @@
       "sections": "sections",
       "viewTerminal": "terminal",
       "viewDefault": "default",
-      "backHome": "Back to home",
       "cta": "Create my SVG",
       "index": "Jump to a plugin",
       "search": {
@@ -1145,7 +1209,12 @@
         "list": "a list you fill in",
         "text": "your text",
         "image": "upload or link"
-      }
+      },
+      "style": "Card style",
+      "all": "{{count}} plugins",
+      "createWith": "Create a card with {{plugin}}",
+      "next": "Next: {{plugin}}",
+      "backHome": "Back to home"
     }
   },
   "embed": {

@@ -1,6 +1,16 @@
 "use client"
 
-import { Hash, Heading, ImageIcon, ListChecks, ListOrdered, ToggleRight, Type, type LucideIcon } from "lucide-react"
+import {
+  ChevronDown,
+  Hash,
+  Heading,
+  ImageIcon,
+  ListChecks,
+  ListOrdered,
+  ToggleRight,
+  Type,
+  type LucideIcon,
+} from "lucide-react"
 import { useTranslations } from "@/i18n/use-translations"
 import type { OptionView, SectionView } from "@/lib/plugins/catalog"
 import { cn } from "@/lib/utils"
@@ -41,31 +51,26 @@ function OptionHint({ option }: { option: OptionView }) {
 function OptionRow({ option }: { option: OptionView }) {
   const Icon = KIND_ICON[option.kind]
   return (
-    <li title={option.description} className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5 px-3 py-2">
-      <Icon aria-hidden className="h-3.5 w-3.5 flex-none translate-y-0.5 text-muted-foreground" />
-      <span className="font-medium text-foreground">{option.label}</span>
+    <li title={option.description} className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5 py-2">
+      <Icon aria-hidden className="h-4 w-4 flex-none translate-y-0.5 text-muted-foreground" />
+      <span className="font-bold">{option.label}</span>
       {option.kind === "choice" ? (
         // The values themselves: they say more than "a choice" would.
-        <span className="flex w-full flex-wrap gap-1.5 pl-[22px]">
-          {option.choices.map((choice) => {
-            const isDefault = choice.value === option.defaultValue
-            return (
-              <span
-                key={choice.value}
-                className={cn(
-                  "rounded-md border px-1.5 py-0.5 text-[11.5px] leading-tight",
-                  isDefault
-                    ? "border-foreground bg-cyan-300 font-semibold text-slate-950"
-                    : "border-foreground/25 text-muted-foreground"
-                )}
-              >
-                {choice.label}
-              </span>
-            )
-          })}
+        <span className="flex w-full flex-wrap gap-1.5 pl-6">
+          {option.choices.map((choice) => (
+            <span
+              key={choice.value}
+              className={cn(
+                "rounded-lg px-2 py-0.5 text-[13px]",
+                choice.value === option.defaultValue ? "bg-foreground font-bold text-background" : "bg-muted"
+              )}
+            >
+              {choice.label}
+            </span>
+          ))}
         </span>
       ) : (
-        <span className="ml-auto text-right text-[12px] text-muted-foreground">
+        <span className="ml-auto text-right text-[13px] text-muted-foreground">
           <OptionHint option={option} />
         </span>
       )}
@@ -74,36 +79,36 @@ function OptionRow({ option }: { option: OptionView }) {
 }
 
 /**
- * What one section lets the user change, as the catalog shows it: a row per option with
- * its kind, its translated label and its range, choices or default. The title pair every
- * section has is one line at the end instead of two rows each.
+ * What one section lets the user change, folded under its card: a row per option with its
+ * kind, its translated label and its range, choices or default. The title pair every section
+ * has is one line at the end instead of two rows each.
  */
-export function SectionOptions({ section, className }: { section: SectionView; className?: string }) {
+export function SectionOptions({ section }: { section: SectionView }) {
   const t = useTranslations("landing.pluginsPage.options")
   const titleActions = [section.title.rename && t("rename"), section.title.hide && t("hide")].filter(Boolean)
+  const count = section.options.length + (titleActions.length > 0 ? 1 : 0)
 
-  if (section.options.length === 0 && titleActions.length === 0) {
-    return <p className={cn("px-0.5 text-[12.5px] text-muted-foreground", className)}>{t("none")}</p>
-  }
+  if (count === 0) return <p className="mt-2 text-[14px] text-muted-foreground">{t("none")}</p>
 
   return (
-    <ul
-      aria-label={t("heading")}
-      className={cn(
-        "divide-y divide-foreground/10 rounded-xl border-2 border-foreground/15 bg-card text-[13px]",
-        className
-      )}
-    >
-      {section.options.map((option) => (
-        <OptionRow key={option.key} option={option} />
-      ))}
-      {titleActions.length > 0 && (
-        <li className="flex items-baseline gap-2 px-3 py-2">
-          <Heading aria-hidden className="h-3.5 w-3.5 flex-none translate-y-0.5 text-muted-foreground" />
-          <span className="font-medium text-foreground">{t("title")}</span>
-          <span className="ml-auto text-[12px] text-muted-foreground">{titleActions.join(" · ")}</span>
-        </li>
-      )}
-    </ul>
+    <details className="group mt-1">
+      <summary className="-mb-1 flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[14px] font-bold text-link [&::-webkit-details-marker]:hidden">
+        {t("heading")}
+        <span className="font-mono text-[13px] font-medium">{count}</span>
+        <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <ul className="divide-y divide-border border-t-2 border-border text-[14px]">
+        {section.options.map((option) => (
+          <OptionRow key={option.key} option={option} />
+        ))}
+        {titleActions.length > 0 && (
+          <li className="flex items-baseline gap-2 py-2">
+            <Heading aria-hidden className="h-4 w-4 flex-none translate-y-0.5 text-muted-foreground" />
+            <span className="font-bold">{t("title")}</span>
+            <span className="ml-auto text-[13px] text-muted-foreground">{titleActions.join(" · ")}</span>
+          </li>
+        )}
+      </ul>
+    </details>
   )
 }

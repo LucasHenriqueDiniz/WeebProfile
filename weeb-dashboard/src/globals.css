@@ -8,69 +8,85 @@
        CSS): without it, that is the system's theme, also when the site is on the other. */
     color-scheme: light;
 
-    /* GitHub Light Theme Colors - Baseado no Primer Design System */
-    --background: 0 0% 100%; /* #ffffff - GitHub white */
-    --foreground: 210 7% 15%; /* #24292f - GitHub fg-default */
-    --card: 0 0% 100%; /* #ffffff */
-    --card-foreground: 210 7% 15%; /* #24292f */
-    --popover: 0 0% 100%; /* #ffffff */
-    --popover-foreground: 210 7% 15%; /* #24292f */
-    --primary: 258 90% 66%; /* #8b5cf6 - Purple (WeebProfile brand) */
-    --primary-foreground: 0 0% 100%; /* #ffffff */
-    --secondary: 330 81% 60%; /* #ec4899 - Pink (WeebProfile accent) */
-    --secondary-foreground: 0 0% 100%; /* #ffffff */
-    --muted: 210 24% 96%; /* #f6f8fa */
-    --muted-foreground: 215 16% 47%; /* #656d76 - GitHub fg-muted */
-    --accent: 210 24% 96%; /* #f6f8fa */
-    --accent-foreground: 210 7% 15%; /* #24292f */
-    --destructive: 0 72% 51%; /* #da3633 - GitHub danger */
-    --destructive-foreground: 0 0% 100%; /* #ffffff */
-    --border: 210 14% 83%; /* #d0d7de - GitHub border-default */
-    --input: 210 14% 83%; /* #d0d7de */
-    --ring: 212 92% 45%; /* #0969da */
-    --radius: 0.375rem; /* 6px - GitHub border radius */
-    --sidebar-background: 210 24% 96%; /* #f6f8fa */
-    --sidebar-foreground: 210 7% 15%; /* #24292f */
-    --sidebar-primary: 212 92% 45%; /* #0969da */
-    --sidebar-primary-foreground: 0 0% 100%; /* #ffffff */
-    --sidebar-accent: 210 24% 96%; /* #f6f8fa */
-    --sidebar-accent-foreground: 210 7% 15%; /* #24292f */
-    --sidebar-border: 210 14% 83%; /* #d0d7de */
-    --sidebar-ring: 212 92% 45%; /* #0969da */
+    /* Ink on paper over a pale cyan desk (BRAND.md). Pink creates and saves, cyan marks what
+       is in use, amber is what is missing. */
+    --background: 192 71% 97%;
+    --foreground: 240 37% 12%; /* #14142b, the ink */
+    --card: 0 0% 100%;
+    --card-foreground: 240 37% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 37% 12%;
+    --primary: 329 86% 70%; /* #f472b6 */
+    --primary-foreground: 240 37% 12%;
+    --secondary: 188 86% 82%;
+    --secondary-foreground: 240 37% 12%;
+    --muted: 195 42% 94%;
+    --muted-foreground: 231 17% 32%;
+    --accent: 188 72% 90%;
+    --accent-foreground: 240 37% 12%;
+    --destructive: 350 78% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 199 35% 84%;
+    --input: 240 37% 12%;
+    --ring: 193 82% 31%; /* #0e7490 */
+    --link: 193 82% 28%;
+    --radius: 0.75rem;
+
+    --line: 240 37% 12%; /* outlines, 2px */
+    --ledge: 240 37% 12%; /* the edge under what can be picked up */
+    --desk: 188 86% 81%; /* #a5ecf8, under the public pages */
+    --desk-dot: 188 72% 65%;
+    --paper: 0 0% 100%; /* GitHub's page, under a card */
+
+    /* One colour per category, the same everywhere. */
+    --cat-coding: 251 91% 95%;
+    --cat-music: 326 78% 95%;
+    --cat-anime: 186 94% 90%;
+    --cat-gaming: 141 79% 90%;
+    --cat-profile: 208 86% 93%;
+    --cat-fitness: 32 98% 88%;
+    --cat-languages: 78 78% 87%;
+    --cat-repository: 48 97% 85%;
   }
 
   .dark {
     color-scheme: dark;
 
-    /* Navy Terminal - anime cyber-cute escuro. Navy profundo (não cinza-GitHub),
-       violeta + cyan como par de acento operante. Ver AGENTS.md/BRAND.md. */
-    --background: 222 47% 7%; /* #0a0f1e - navy profundo */
-    --foreground: 210 20% 88%; /* #dde3ec */
-    --card: 222 39% 11%; /* #131a2b */
-    --card-foreground: 210 20% 88%; /* #dde3ec */
-    --popover: 222 39% 11%; /* #131a2b */
-    --popover-foreground: 210 20% 88%; /* #dde3ec */
-    --primary: 258 90% 66%; /* #8b5cf6 - Violet (WeebProfile brand) */
-    --primary-foreground: 0 0% 100%; /* #ffffff */
-    --secondary: 330 81% 60%; /* #ec4899 - Pink (rare accent, not the main pair) */
-    --secondary-foreground: 0 0% 100%; /* #ffffff */
-    --muted: 222 33% 13%; /* #171f33 */
-    --muted-foreground: 220 14% 65%; /* #9aa5ba */
-    --accent: 222 30% 16%; /* #1c2438 */
-    --accent-foreground: 210 20% 88%; /* #dde3ec */
-    --destructive: 0 84% 65%; /* #f87171 */
-    --destructive-foreground: 0 0% 100%; /* #ffffff */
-    --border: 222 24% 20%; /* #262f47 */
-    --input: 222 24% 20%; /* #262f47 */
-    --ring: 189 94% 55%; /* #22d3ee - Cyan */
-    --sidebar-background: 222 42% 8%; /* #0c1220 */
-    --sidebar-foreground: 210 20% 88%; /* #dde3ec */
-    --sidebar-primary: 189 94% 55%; /* #22d3ee - Cyan (active nav state) */
-    --sidebar-primary-foreground: 222 47% 7%; /* #0a0f1e */
-    --sidebar-accent: 222 30% 16%; /* #1c2438 */
-    --sidebar-accent-foreground: 210 20% 88%; /* #dde3ec */
-    --sidebar-border: 222 24% 20%; /* #262f47 */
-    --sidebar-ring: 189 94% 55%; /* #22d3ee */
+    --background: 219 52% 8%;
+    --foreground: 228 56% 96%;
+    --card: 222 38% 12%;
+    --card-foreground: 228 56% 96%;
+    --popover: 222 38% 13%;
+    --popover-foreground: 228 56% 96%;
+    --primary: 329 86% 70%;
+    --primary-foreground: 240 37% 12%;
+    --secondary: 193 65% 24%;
+    --secondary-foreground: 228 56% 96%;
+    --muted: 220 36% 16%;
+    --muted-foreground: 223 27% 76%;
+    --accent: 217 37% 21%;
+    --accent-foreground: 228 56% 96%;
+    --destructive: 0 91% 73%;
+    --destructive-foreground: 240 37% 12%;
+    --border: 217 28% 25%;
+    --input: 214 20% 52%;
+    --ring: 187 92% 69%; /* #67e8f9 */
+    --link: 187 85% 70%;
+
+    --line: 214 20% 52%;
+    --ledge: 194 70% 27%;
+    --desk: 219 52% 10%;
+    --desk-dot: 212 44% 20%;
+    --paper: 215 28% 7%; /* #0d1117 */
+
+    --cat-coding: 249 36% 23%;
+    --cat-music: 326 40% 21%;
+    --cat-anime: 197 58% 20%;
+    --cat-gaming: 158 48% 18%;
+    --cat-profile: 209 47% 22%;
+    --cat-fitness: 28 55% 20%;
+    --cat-languages: 78 50% 16%;
+    --cat-repository: 42 55% 18%;
   }
 }
 
@@ -90,6 +106,7 @@
   h5,
   h6 {
     font-family: var(--font-heading);
+    text-wrap: balance;
   }
 
   code,
@@ -99,12 +116,45 @@
   }
 }
 
-/* Typography */
+/* Typography. The Latin subsets, hosted with the site: Google's stylesheet for the two Japanese
+   families is 460KB of unicode ranges, and it blocks the first paint. Licence: OFL. */
+@font-face {
+  font-family: "Dela Gothic One";
+  src: url("/fonts/dela-gothic-one.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("/fonts/m-plus-rounded-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("/fonts/m-plus-rounded-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("/fonts/m-plus-rounded-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+/* The nine letters of the name in the logo. */
+@font-face {
+  font-family: "Sora Logo";
+  src: url("/fonts/sora-logo.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
 :root {
-  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Sora", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", "Consolas", "Monaco", monospace;
+  --font-body: "M PLUS Rounded 1c", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-body);
+  --font-display: "Dela Gothic One", var(--font-body);
+  --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
 }
 
 /* Base Styles */
@@ -161,6 +211,23 @@ body {
  * checks the name against the installed Radix packages.
  */
 @layer utilities {
+  /* It has one weight, and a browser would smear a bolder one out of it. */
+  .font-display {
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: -0.01em;
+  }
+  /* The dotted desk under the public pages and behind the live card. */
+  .desk {
+    background-color: hsl(var(--desk));
+    background-image: radial-gradient(hsl(var(--desk-dot)) 1.6px, transparent 1.9px);
+    background-size: 15px 15px;
+  }
+  .desk-soft {
+    background-color: hsl(var(--muted));
+    background-image: radial-gradient(hsl(var(--desk-dot) / 0.45) 1.4px, transparent 1.7px);
+    background-size: 15px 15px;
+  }
   .right-scroll-lock {
     right: var(--removed-body-scroll-bar-size, 0px);
   }
@@ -168,7 +235,7 @@ body {
 
 /* Focus States */
 *:focus-visible {
-  outline: 2px solid hsl(var(--ring));
+  outline: 3px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
@@ -240,7 +307,19 @@ input[type="color"]::-moz-color-swatch {
     translate: 0 -6px;
   }
 }
+/* A section put on the card: it lands like a sticker pressed down. */
+@keyframes stick {
+  0% {
+    transform: scale(1.12) rotate(-3deg);
+  }
+  60% {
+    transform: scale(0.97) rotate(0.5deg);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .stick {
+    animation: stick 0.28s ease-out;
+  }
   .hero-float {
     animation: hero-float 6s ease-in-out infinite;
   }
