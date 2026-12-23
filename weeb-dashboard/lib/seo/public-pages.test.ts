@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
+import { APP_TITLE } from "../../hooks/useDocumentTitle"
 import { publicPagesOf, renderPublicPage } from "./public-pages"
 
 const root = path.resolve(__dirname, "../..")
@@ -28,6 +29,10 @@ describe("public pages", () => {
     const html = renderPublicPage(template, pages[0]!)
     expect(html).toContain("<strong>MyAnimeList</strong>: Anime and manga stats")
     expect(html).toContain("Steam &lt;&quot;&amp;&quot;&gt;")
+  })
+
+  it("keeps the title index.html has as the app's own", () => {
+    expect(template).toContain(`<title>${APP_TITLE}</title>`)
   })
 
   it("stops the build when index.html loses a tag it fills", () => {

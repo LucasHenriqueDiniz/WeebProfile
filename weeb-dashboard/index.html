@@ -35,6 +35,8 @@
       // Aplica o tema (dark/light) antes do primeiro paint para evitar flash de tema errado
       // (o ThemeProvider real só roda depois que o React monta e o zustand reidrata).
       ;(function () {
+        // Esconde o corpo estático de /plugins e /templates (lib/seo/public-pages.ts) de quem roda script.
+        document.documentElement.classList.add("js")
         try {
           var stored = localStorage.getItem("theme-storage")
           var theme = stored ? JSON.parse(stored)?.state?.theme : null
