@@ -90,7 +90,7 @@ const DefaultFeaturedRepositories = ({
                 <AnimatedNumber value={abbreviateNumber(repo.issuesCount)} />
               </span>
             )}
-            {repo.license && (
+            {repo.license && featuredColumns(data.length, size) < 3 && (
               <span className="truncate text-default-muted">{repo.license.spdxId || repo.license.name}</span>
             )}
           </span>

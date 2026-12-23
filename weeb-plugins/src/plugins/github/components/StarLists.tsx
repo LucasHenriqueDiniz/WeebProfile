@@ -57,7 +57,7 @@ const DefaultStarLists = ({
     >
       {data.slice(0, max).map((list, index) => (
         <div key={index} className="flex flex-col min-w-0">
-          <p className="flex items-baseline gap-3" style={{ lineHeight: "22px" }}>
+          <p className="flex items-baseline gap-3 overflow-hidden" style={{ lineHeight: "22px", height: 22 }}>
             <span className="flex-1 truncate font-semibold text-default-text" style={{ fontSize: 15 }}>
               {list.name}
             </span>
