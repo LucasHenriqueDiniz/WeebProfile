@@ -9,7 +9,7 @@
 
 export const lastfmPluginMetadata = {
   displayName: "LastFM",
-  description: "Show your LastFM music statistics",
+  description: "Show your LastFM music statistics. Needs a paid Last.fm Pro account",
   category: "music" as const,
   icon: "Music",
   requiredFields: ["username"],

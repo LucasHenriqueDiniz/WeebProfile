@@ -738,7 +738,7 @@ Show a card with stats for a single GitHub repository
 <details close>
   <summary><b>LastFM</b></summary>
 
-Show your LastFM music statistics
+Show your LastFM music statistics. Needs a paid Last.fm Pro account
 
 ### Default Style
 

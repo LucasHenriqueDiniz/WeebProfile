@@ -3298,7 +3298,7 @@ export const PLUGINS_METADATA = {
   lastfm: {
     name: "lastfm",
     displayName: "LastFM",
-    description: "Show your LastFM music statistics",
+    description: "Show your LastFM music statistics. Needs a paid Last.fm Pro account",
     category: "music",
     icon: "Music",
     requiredFields: ["username"],

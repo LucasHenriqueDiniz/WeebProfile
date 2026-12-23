@@ -19,6 +19,27 @@ interface SimpleStatisticsProps {
   hideTerminalEmojis?: boolean
 }
 
+const displayNumber = (value: number | null) => (value === null ? "—" : abbreviateNumber(value))
+
+/** The sum of the numbers the API sent, or null when it sent none of them. */
+function sumKnown(values: Array<number | null>): number | null {
+  const known = values.filter((value): value is number => value !== null)
+  return known.length > 0 ? known.reduce((sum, value) => sum + value, 0) : null
+}
+
+/** The mean score of anime and manga together, each weighed by its entries. Null without any.
+ *  A mean of 0 is a list with nothing scored: scores go from 1 to 10. */
+function meanOfKnown(lists: Array<{ mean_score: number | null; total_entries: number | null }>): number | null {
+  let score = 0
+  let entries = 0
+  for (const { mean_score, total_entries } of lists) {
+    if (!mean_score || total_entries === null) continue
+    score += mean_score * total_entries
+    entries += total_entries
+  }
+  return entries > 0 ? score / entries : null
+}
+
 export function SimpleStatistics({
   data,
   config,
@@ -32,14 +53,11 @@ export function SimpleStatistics({
   const title = config.statistics_simple_title || "Anime & Manga Statistics"
   const hideTitle = config.statistics_simple_hide_title || false
 
-  const anime = data.anime as Record<keyof MyAnimeListData["statistics"]["anime"], number>
-  const manga = data.manga as Record<keyof MyAnimeListData["statistics"]["manga"], number>
-  const TotalDays = anime.days_watched + manga.days_read
-  const TotalMeanScore =
-    (anime.mean_score * anime.total_entries + manga.mean_score * manga.total_entries) /
-    (anime.total_entries + manga.total_entries)
-  const ChaptersRead = manga.chapters_read
-  const EpisodesWatched = anime.episodes_watched
+  const { anime, manga } = data
+  const totalDays = sumKnown([anime.days_watched, manga.days_read])?.toFixed(1) ?? "—"
+  const totalMeanScore = meanOfKnown([anime, manga])?.toFixed(2) ?? "—"
+  const chaptersRead = displayNumber(manga.chapters_read)
+  const episodesWatched = displayNumber(anime.episodes_watched)
 
   return (
     <section id="mal-simple-statistics">
@@ -52,14 +70,14 @@ export function SimpleStatistics({
                 <Stat
                   key="days-wasted"
                   title="Days Wasted"
-                  value={TotalDays.toFixed(1)}
+                  value={totalDays}
                   strong
                   icon={<FaCalendar className="text-default-highlight" />}
                 />
                 <Stat
                   key="mean-score"
                   title="Mean Score"
-                  value={TotalMeanScore.toFixed(2)}
+                  value={totalMeanScore}
                   strong
                   icon={<FaStar className="text-default-highlight" />}
                 />
@@ -68,7 +86,7 @@ export function SimpleStatistics({
                 <Stat
                   key="chapters-read"
                   title="CH's Read"
-                  value={abbreviateNumber(ChaptersRead)}
+                  value={chaptersRead}
                   strong
                   icon={<FaBookOpen className="text-default-highlight" />}
                   smallInHalf
@@ -76,7 +94,7 @@ export function SimpleStatistics({
                 <Stat
                   key="episodes-watched"
                   title="EP's Watched"
-                  value={abbreviateNumber(EpisodesWatched)}
+                  value={episodesWatched}
                   strong
                   icon={<FaVideo className="text-default-highlight" />}
                   smallInHalf
@@ -96,19 +114,19 @@ export function SimpleStatistics({
             />
             <TerminalLineWithDots
               title={`${emojiStatus("days_wasted", hideTerminalEmojis)} Days Wasted`}
-              value={TotalDays.toFixed(1)}
+              value={totalDays}
             />
             <TerminalLineWithDots
               title={`${emojiStatus("mean_score", hideTerminalEmojis)} Mean Score`}
-              value={TotalMeanScore.toFixed(2)}
+              value={totalMeanScore}
             />
             <TerminalLineWithDots
               title={`${emojiStatus("chapters_read", hideTerminalEmojis)} Chapters Read`}
-              value={abbreviateNumber(ChaptersRead)}
+              value={chaptersRead}
             />
             <TerminalLineWithDots
               title={`${emojiStatus("episodes_watched", hideTerminalEmojis)} Episodes Watched`}
-              value={abbreviateNumber(EpisodesWatched)}
+              value={episodesWatched}
             />
           </>
         }

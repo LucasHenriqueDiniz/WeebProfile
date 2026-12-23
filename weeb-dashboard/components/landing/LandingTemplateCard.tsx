@@ -65,7 +65,7 @@ export function LandingTemplateCard({ template, href }: { template: Template; hr
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="font-heading text-base font-bold text-foreground">{template.name}</div>
-        <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
           {templateDescription(template)}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3.5">
