@@ -162,7 +162,7 @@ function EmptyCard({ page }: { page: GithubPage }) {
         )}
       >
         <img
-          src="/sora/sora_main.png"
+          src="/sora/sora_main.webp"
           alt=""
           width={112}
           height={112}

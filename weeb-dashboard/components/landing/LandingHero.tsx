@@ -190,7 +190,7 @@ export function LandingHero() {
 
         <div className="relative mx-auto w-full max-w-[460px] pt-[112px]">
           <img
-            src="/sora/sora_main.png"
+            src="/sora/sora_main.webp"
             alt={t("soraAlt")}
             width={751}
             height={748}

@@ -334,7 +334,7 @@ export default function SvgViewPage() {
       <DashboardLayout>
         <div className="flex min-h-[60vh] items-center justify-center px-6">
           <div className={cn(STICKER, "w-full max-w-md p-8 text-center")}>
-            <img src="/sora/sora-head.png" alt="" className="mx-auto mb-4 h-12 w-12 object-contain" />
+            <img src="/sora/sora-head.webp" alt="" className="mx-auto mb-4 h-12 w-12 object-contain" />
             <h2 className="font-display text-xl">{t("notFound.title")}</h2>
             <p className="mt-2 text-[15px] text-muted-foreground">{t("notFound.description")}</p>
             <Button onClick={() => router.push("/dashboard")} className="mt-6 w-full">
@@ -528,7 +528,7 @@ export default function SvgViewPage() {
                   </>
                 ) : svg?.status === "failed" ? (
                   <>
-                    <img src="/sora/sora-head.png" alt="" width={56} height={56} className="h-14 w-14 object-contain" />
+                    <img src="/sora/sora-head.webp" alt="" width={56} height={56} className="h-14 w-14 object-contain" />
                     <p className="text-[17px] font-extrabold">{t("preview.errorGenerating")}</p>
                     {svg.lastError && (
                       <p className="max-w-md whitespace-pre-line break-words text-[15px]">{errorText(svg.lastError)}</p>

@@ -285,7 +285,7 @@ export function AuthDecoration({ title, subtitle, children }: AuthDecorationProp
               {/* Header */}
               <div className="text-center mb-7">
                 <motion.img
-                  src="/sora/sora-head.png"
+                  src="/sora/sora-head.webp"
                   alt=""
                   className="w-12 h-12 object-contain mx-auto mb-4 drop-shadow-[0_0_16px_rgba(56,189,248,0.45)]"
                   animate={reducedMotion ? undefined : { y: [0, -4, 0] }}

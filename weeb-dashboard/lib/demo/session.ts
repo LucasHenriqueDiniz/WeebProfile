@@ -30,8 +30,8 @@ export const DEMO_USER = {
     preferred_username: "sora-demo",
     login: "sora-demo",
     full_name: "Sora",
-    avatar_url: "/sora/sora-head.png",
-    picture: "/sora/sora-head.png",
+    avatar_url: "/sora/sora-head.webp",
+    picture: "/sora/sora-head.webp",
     name: "Sora",
   },
 }

@@ -10,7 +10,7 @@ export function Logo({ href, ink = "border-foreground", compact }: { href: strin
       className="group relative flex min-h-11 flex-none items-center rounded-xl pl-5"
     >
       <img
-        src="/sora/sora-head.png"
+        src="/sora/sora-head.webp"
         alt=""
         width={36}
         height={36}

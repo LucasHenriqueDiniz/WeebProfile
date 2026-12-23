@@ -21,7 +21,7 @@ export function FinalCTA() {
     <section id="cta" className="desk border-t-2 border-foreground">
       <div className="mx-auto flex max-w-6xl flex-col gap-x-12 gap-y-6 px-5 py-16 sm:px-6 md:flex-row md:items-center md:py-20">
         <img
-          src="/sora/sora_main.png"
+          src="/sora/sora_main.webp"
           alt={tHero("soraAlt")}
           width={751}
           height={748}

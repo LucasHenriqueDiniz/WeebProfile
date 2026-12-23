@@ -113,7 +113,7 @@ function Readme({ picked }: { picked: string[] }) {
         {picked.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-foreground/40 text-center">
             <img
-              src="/sora/sora_main.png"
+              src="/sora/sora_main.webp"
               alt=""
               width={144}
               height={144}
