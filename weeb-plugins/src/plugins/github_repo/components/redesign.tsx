@@ -50,8 +50,14 @@ export function Card({
 }): React.ReactElement {
   return (
     <div
-      className={`default-on-surface overflow-hidden rounded-xl border border-default-border ${className}`}
-      style={style}
+      className={`default-on-surface overflow-hidden rounded-xl ${className}`}
+      // An outline inside the edge: it was a `border` with no style, so never drawn, and a white
+      // card had no edge on a white page. As an outline it takes no height from the content.
+      style={{
+        outline: "1px solid color-mix(in srgb, var(--default-surface-muted) 32%, transparent)",
+        outlineOffset: -1,
+        ...style,
+      }}
     >
       {children}
     </div>

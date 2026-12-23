@@ -125,7 +125,14 @@ export const getDarkPageText = (theme: string): Record<string, string> => {
   if (name === "custom") return {}
   const dark = withSurfaceText(defaultDarkThemes[name] ?? (defaultDarkThemes["default"] as ThemeVariables))
   const surfaces = Object.entries(dark).filter(([key]) => /surface|background/.test(key))
-  return { ...fixedDarkPageText, ...Object.fromEntries(surfaces) }
+  return {
+    ...fixedDarkPageText,
+    ...Object.fromEntries(surfaces),
+    // Stronger than the text on the page itself: these are titles and numbers on their own card.
+    "--default-surface-text": "#dfe5ec",
+    "--default-surface-muted": "#9aa4af",
+    "--default-surface-muted-light": "#8b949e",
+  }
 }
 
 /**
