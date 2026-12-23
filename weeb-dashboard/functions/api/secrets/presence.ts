@@ -7,6 +7,24 @@ import { eq, and, inArray } from "drizzle-orm"
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { ESSENTIAL_CONFIG_ALIASES } from "../_shared/essential-config-aliases"
 
+interface KeyMeta {
+  key: string
+  label?: string
+}
+
+const keysOf = (plugin: string): KeyMeta[] => {
+  const metadata = (PLUGINS_METADATA as Record<string, any>)[plugin]
+  return metadata?.essentialConfigKeysMetadata ?? metadata?.requiredSecretsMetadata ?? []
+}
+
+/**
+ * Rows are stored in lowercase and the editor looks a key up as the metadata spells it.
+ * Answering "apikey" next to an "apiKey" that does not exist left the field of a saved
+ * Last.fm key empty and unlocked.
+ */
+const declaredKey = (plugin: string, key: string): string =>
+  keysOf(plugin).find((meta) => meta.key.toLowerCase() === key.toLowerCase())?.key ?? key.toLowerCase()
+
 /**
  * GET /api/secrets/presence - Check which secrets exist (without values)
  */
@@ -46,14 +64,12 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
       .where(and(eq(essentialConfigs.userId, userId), inArray(essentialConfigs.plugin, queryPlugins)))
 
     // Build presence map: { plugin: { key: { exists, updatedAt? } } }
-    const presence: Record<string, Record<string, { exists: boolean; updatedAt?: string }>> = {}
+    const presence: Record<string, Record<string, { exists: boolean; updatedAt?: string; shared?: boolean }>> = {}
 
     for (const pluginName of enabledPlugins) {
-      const metadata = (PLUGINS_METADATA as Record<string, any>)[pluginName]
-      if (!metadata) continue
-      const secretsMeta = metadata.essentialConfigKeysMetadata ?? metadata.requiredSecretsMetadata ?? []
+      if (!(pluginName in PLUGINS_METADATA)) continue
       presence[pluginName] ??= {}
-      for (const keyMeta of secretsMeta) {
+      for (const keyMeta of keysOf(pluginName)) {
         presence[pluginName]![keyMeta.key] = { exists: false }
       }
     }
@@ -61,7 +77,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
     for (const secret of secrets) {
       const plugin = secret.plugin.toLowerCase()
       presence[plugin] ??= {}
-      presence[plugin]![secret.key.toLowerCase()] = {
+      presence[plugin]![declaredKey(plugin, secret.key)] = {
         exists: true,
         updatedAt: secret.updatedAt ? String(secret.updatedAt) : undefined,
       }
@@ -76,12 +92,14 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
       if (!alias) continue
       for (const secret of secrets) {
         if (secret.plugin.toLowerCase() !== alias) continue
-        const key = secret.key.toLowerCase()
+        const key = declaredKey(pluginName, secret.key)
         if (!presence[pluginName]?.[key]?.exists) {
           presence[pluginName] ??= {}
           presence[pluginName]![key] = {
             exists: true,
             updatedAt: secret.updatedAt ? String(secret.updatedAt) : undefined,
+            // The other plugin's: replacing it is saving it there.
+            shared: true,
           }
         }
       }
@@ -89,12 +107,9 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
 
     const missingSecrets: Array<{ pluginName: string; missingKeys: Array<{ key: string; label: string }> }> = []
     for (const pluginName of enabledPlugins) {
-      const metadata = (PLUGINS_METADATA as Record<string, any>)[pluginName]
-      if (!metadata) continue
-      const secretsMeta = metadata.essentialConfigKeysMetadata ?? metadata.requiredSecretsMetadata ?? []
       const missingKeys: Array<{ key: string; label: string }> = []
-      for (const keyMeta of secretsMeta) {
-        if (!presence[pluginName]?.[keyMeta.key.toLowerCase()]?.exists) {
+      for (const keyMeta of keysOf(pluginName)) {
+        if (!presence[pluginName]?.[keyMeta.key]?.exists) {
           missingKeys.push({ key: keyMeta.key, label: keyMeta.label ?? keyMeta.key })
         }
       }

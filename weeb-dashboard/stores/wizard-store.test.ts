@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { useWizardStore } from "./wizard-store"
 import { selectHasResumableDraft } from "./wizard-selectors"
 import { PREVIEW_PLUGINS, type PreviewPluginId, type PreviewRequest } from "@/lib/preview/public-preview"
@@ -72,5 +72,33 @@ describe("selectHasResumableDraft", () => {
 
     expect(useWizardStore.getState().editingSvgId).toBeNull()
     expect(selectHasResumableDraft(useWizardStore.getState())).toBe(false)
+  })
+})
+
+describe("a draft from before the account's keys left the card", () => {
+  afterEach(() => void vi.unstubAllGlobals())
+
+  it("loses them, in the browser too, and nothing else", async () => {
+    const draft = {
+      name: "My card",
+      plugins: {
+        github: { enabled: true, username: "someone", sections: ["profile"], sectionConfigs: {}, pat: "a-token" },
+        lastfm: { enabled: false, username: "listener", sections: [], fields: { apiKey: "a-token" } },
+      },
+    }
+    const saved = new Map([["wizard-storage", JSON.stringify({ state: draft, version: 0 })]])
+    vi.stubGlobal("localStorage", {
+      getItem: (name: string) => saved.get(name) ?? null,
+      setItem: (name: string, value: string) => void saved.set(name, value),
+      removeItem: (name: string) => void saved.delete(name),
+    })
+    await useWizardStore.persist.rehydrate()
+
+    expect(useWizardStore.getState().name).toBe("My card")
+    expect(plugin("github")).toMatchObject({ enabled: true, username: "someone", sections: ["profile"] })
+    expect(plugin("lastfm").username).toBe("listener")
+    expect(JSON.stringify(useWizardStore.getState().plugins)).not.toContain("a-token")
+    expect(saved.get("wizard-storage")).toContain("My card")
+    expect(saved.get("wizard-storage")).not.toContain("a-token")
   })
 })

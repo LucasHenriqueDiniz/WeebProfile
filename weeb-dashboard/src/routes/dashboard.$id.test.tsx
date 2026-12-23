@@ -4,15 +4,12 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
 import type { Svg } from "@/lib/db/schema"
+import { useSvgStore } from "@/stores/svg-store"
 import SvgViewPage from "./dashboard.$id"
 
-/** The card page with the server, the session and the store faked. */
+/** The card page with the server and the session faked. */
 
-const { store, generate } = vi.hoisted(() => ({
-  /** What the server has, and what the store kept from before. */
-  store: { svg: null as unknown, cached: null as unknown },
-  generate: vi.fn(),
-}))
+const { get, generate } = vi.hoisted(() => ({ get: vi.fn(), generate: vi.fn() }))
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "u", user_metadata: {} }, loading: false }) }))
 vi.mock("@/src/compat/next-navigation", () => ({
@@ -21,18 +18,9 @@ vi.mock("@/src/compat/next-navigation", () => ({
 }))
 vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }))
-vi.mock("@/stores/svg-store", () => ({
-  useSvgStore: () => ({
-    getSvg: async () => store.svg,
-    getSvgSync: () => store.cached,
-    updateSvg: vi.fn(),
-    svgs: [],
-    fetchSvgs: vi.fn(),
-  }),
-}))
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
-  svgApi: { generate },
+  svgApi: { get, generate, list: async () => ({ svgs: [] }) },
 }))
 vi.mock("@/components/dashboard/DashboardLayout", () => ({
   DashboardLayout: ({ actions, children }: { actions?: React.ReactNode; children: React.ReactNode }) => (
@@ -68,9 +56,16 @@ const card = (fields: Partial<Svg>) =>
 let root: Root
 let page: HTMLElement
 
-async function open(svg: Svg, cached: Svg | null = svg) {
-  store.svg = svg
-  store.cached = cached
+const serverHas = (svg: Svg) => void get.mockImplementation(async () => ({ svg }))
+const serverIsDown = () => void get.mockRejectedValue(new Error("offline"))
+
+/** Opens the page of a card the server has, with one kept from a read `minutesAgo`. */
+async function open(svg: Svg, cached: Svg = svg, minutesAgo = 0) {
+  serverHas(svg)
+  await openKept(cached, minutesAgo)
+}
+async function openKept(cached: Svg, minutesAgo: number) {
+  useSvgStore.setState({ svgCache: { svg_1: { svg: cached, timestamp: Date.now() - minutesAgo * 60_000 } } })
   await act(async () => root.render(<SvgViewPage />))
 }
 
@@ -85,6 +80,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount())
   page.remove()
+  get.mockReset()
   generate.mockReset()
 })
 
@@ -160,5 +156,98 @@ describe("the regenerate button", () => {
     await open(card({}))
     await act(async () => regenerate().click())
     expect(regenerate().querySelector(".animate-spin")).toBeNull()
+  })
+
+  it("is ready again when the request did not get to the server", async () => {
+    generate.mockRejectedValue(new Error("offline"))
+    await open(card({}))
+    serverIsDown()
+    await act(async () => regenerate().click())
+    expect(regenerate().disabled).toBe(false)
+    expect(page.textContent).toContain("Ready")
+    expect(useSvgStore.getState().svgCache.svg_1?.svg).toEqual(card({}))
+  })
+})
+
+describe("a card left generating", () => {
+  const MINUTE = 60_000
+  const generating = (minutes: number, fields: Partial<Svg> = {}) =>
+    card({ status: "generating", updatedAt: new Date(Date.now() - minutes * MINUTE).toISOString(), ...fields })
+  const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
+
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  it("counts as failed after 30 minutes: another try is offered and the server left alone", async () => {
+    await open(generating(31, { lastError: "An error of the generation before" }))
+    expect(regenerate().disabled).toBe(false)
+    expect(page.querySelector("[role=status]")?.textContent).toContain("This card has not updated since")
+    expect(page.textContent).toContain("Failed")
+    expect(page.textContent).not.toContain("An error of the generation before")
+    await wait(MINUTE)
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  it("is waited for until then, and turns by itself on a page left open", async () => {
+    await open(generating(29))
+    expect(regenerate().disabled).toBe(true)
+    expect(page.querySelector("[role=status]")).toBeNull()
+    await wait(30_000)
+    expect(get).toHaveBeenCalledTimes(11)
+
+    await wait(MINUTE)
+    expect(regenerate().disabled).toBe(false)
+    expect(page.querySelector("[role=status]")).not.toBeNull()
+    const asked = get.mock.calls.length
+    await wait(10 * MINUTE)
+    expect(get).toHaveBeenCalledTimes(asked)
+  })
+
+  it("is not called failed before the server says how it ended", async () => {
+    // Read 2 minutes ago, when it could still end well, and it did.
+    let answer = (_: { svg: Svg }) => {}
+    get.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    await openKept(generating(31), 2)
+    expect(page.textContent).toContain("Generating")
+    expect(page.querySelector("[role=status]")).toBeNull()
+
+    await act(async () => answer({ svg: card({}) }))
+    expect(page.textContent).toContain("Ready")
+  })
+
+  it("is asked about again, less and less often, while the server does not answer", async () => {
+    await open(generating(29))
+    serverIsDown()
+    await wait(2 * MINUTE)
+    expect(page.textContent).toContain("Generating")
+    const asked = get.mock.calls.length
+    await wait(10 * MINUTE)
+    expect(get.mock.calls.length - asked).toBeGreaterThan(0)
+    expect(get.mock.calls.length - asked).toBeLessThan(5)
+
+    serverHas(card({}))
+    await wait(20 * MINUTE)
+    expect(page.textContent).toContain("Ready")
+  })
+
+  it("is asked about right away once back online", async () => {
+    await open(generating(29))
+    serverIsDown()
+    await wait(12 * MINUTE)
+    const asked = get.mock.calls.length
+
+    serverHas(card({}))
+    await act(async () => void window.dispatchEvent(new Event("online")))
+    expect(get).toHaveBeenCalledTimes(asked + 1)
+    expect(page.textContent).toContain("Ready")
+  })
+
+  it("is not one that was just asked for, on a card from days ago", async () => {
+    generate.mockReturnValue(new Promise(() => {}))
+    await open(card({}))
+    await act(async () => regenerate().click())
+    expect(regenerate().disabled).toBe(true)
+    expect(page.textContent).toContain("Generating")
+    expect(page.querySelector("[role=status]")).toBeNull()
   })
 })

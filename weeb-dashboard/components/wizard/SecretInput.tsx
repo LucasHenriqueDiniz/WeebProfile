@@ -67,14 +67,11 @@ export function SecretInput({
     }
   }, [realValue, isLocked]) // Remover localValue da dependência para evitar loop
 
-  // Verificar se o valor local é diferente do valor salvo
-  // hasChanges = true se:
-  // - Não está locked
-  // - O valor local é diferente do valor salvo
-  // - O valor local não está vazio
-  const realValueNormalized = (realValue || "").trim()
+  // Qualquer valor digitado conta como mudança. O valor salvo nunca chega ao navegador, e o
+  // realValue é o próprio valor digitado, devolvido pelo pai: comparar com ele deixava o
+  // botão Salvar desligado depois de desbloquear uma chave.
   const localValueNormalized = (localValue || "").trim()
-  const hasChanges = !isLocked && localValueNormalized !== realValueNormalized && localValueNormalized !== ""
+  const hasChanges = !isLocked && localValueNormalized !== ""
 
   // CRÍTICO: Separar displayValue de realValue
   // displayValue é o que aparece (placeholder quando locked)
@@ -94,7 +91,7 @@ export function SecretInput({
     }
 
     // Permitir salvar se:
-    // 1. Há mudanças (valor diferente do salvo)
+    // 1. Há mudanças (um valor digitado)
     // 2. Campo não existe (campo novo) e tem valor
     if (!hasChanges && exists) {
       return
@@ -156,7 +153,9 @@ export function SecretInput({
             aria-label={label}
             aria-required={isMissing}
           />
-          {isLocked && <Lock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />}
+          {isLocked && !saving && !saved && (
+            <Lock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+          )}
           {saving && (
             <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-primary animate-spin" />
           )}

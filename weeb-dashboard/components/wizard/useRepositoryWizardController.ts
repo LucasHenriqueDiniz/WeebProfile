@@ -12,6 +12,13 @@ interface UseRepositoryWizardControllerProps {
   editSvgId?: string
 }
 
+type MissingSecrets = ReturnType<typeof useWizardBootstrapStore.getState>["missingSecrets"]
+
+const missingRepositoryKeys = (missingSecrets: MissingSecrets) =>
+  missingSecrets
+    .filter((missing) => missing.pluginName === "github_repo")
+    .flatMap((missing) => missing.missingKeys.map((k) => ({ plugin: "github", field: k.key, label: k.label })))
+
 export function useRepositoryWizardController({
   isEditMode = false,
   editSvgId,
@@ -44,12 +51,8 @@ export function useRepositoryWizardController({
   // github_repo's secret presence is aliased server-side to "github" (see
   // functions/api/secrets/presence.ts), so this reflects the shared PAT automatically.
   const { missingSecrets } = useWizardBootstrapStore()
-  const repoMissingSecrets = useMemo(() => missingSecrets.find((m) => m.pluginName === "github_repo"), [missingSecrets])
-  const hasMissingEssential = !!repoMissingSecrets && repoMissingSecrets.missingKeys.length > 0
-  const missingConfigs = useMemo(
-    () => repoMissingSecrets?.missingKeys.map((k) => ({ plugin: "github_repo", field: k.key, label: k.label })) || [],
-    [repoMissingSecrets]
-  )
+  const missingConfigs = useMemo(() => missingRepositoryKeys(missingSecrets), [missingSecrets])
+  const hasMissingEssential = missingConfigs.length > 0
 
   const hasContent = !!(owner && repo)
 
@@ -62,7 +65,11 @@ export function useRepositoryWizardController({
       })
       return
     }
-    if (hasMissingEssential) {
+    setIsSaving(true)
+    // The editor opens before the list of saved keys arrives, and until then none is missing.
+    await useWizardBootstrapStore.getState().bootstrap()
+    if (missingRepositoryKeys(useWizardBootstrapStore.getState().missingSecrets).length > 0) {
+      setIsSaving(false)
       toast({
         title: t("missingConfigTitle"),
         description: tRepository("missingToken"),
@@ -71,7 +78,6 @@ export function useRepositoryWizardController({
       return
     }
 
-    setIsSaving(true)
     try {
       const pluginsConfig = {
         github_repo: {
@@ -161,6 +167,7 @@ export function useRepositoryWizardController({
     hasMissingEssential,
     missingConfigs,
     canFinish: hasContent,
+    cannotFinishReason: tRepository("missing"),
   }
 
   return {

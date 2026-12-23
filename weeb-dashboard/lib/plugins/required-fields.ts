@@ -16,3 +16,14 @@ export function publicRequiredFields(metadata: FieldsMetadata): string[] {
   const secretKeys = (metadata.essentialConfigKeysMetadata ?? []).map((meta) => (meta as { key: string }).key)
   return (metadata.requiredFields ?? []).filter((field) => !secretKeys.includes(field))
 }
+
+/**
+ * The keys a card does not carry: every secret that is not one of its required fields too, as
+ * Last.fm's username is. They are saved in the account, apart from the card and its draft.
+ */
+export function accountKeys(metadata: FieldsMetadata | undefined): string[] {
+  const required = metadata?.requiredFields ?? []
+  return (metadata?.essentialConfigKeysMetadata ?? [])
+    .map((meta) => (meta as { key: string }).key)
+    .filter((key) => !required.includes(key))
+}

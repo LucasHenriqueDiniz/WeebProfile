@@ -24,6 +24,7 @@ import {
 import { motion } from "framer-motion"
 import { useToast } from "@/hooks/use-toast"
 import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
+import { useCutOffCheck } from "@/hooks/useCutOffCheck"
 import { generationErrorNeedsEdit } from "@/lib/plugins/generation-error"
 import { useRouter } from "@/i18n/navigation"
 import { svgApi, ApiException } from "@/lib/api"
@@ -33,6 +34,7 @@ import { SvgViewSkeleton } from "@/components/sections/TemplateCardSkeleton"
 import { generateMarkdown } from "@/lib/utils/markdown"
 import { publicSvgUrl } from "@/lib/utils/svg-url"
 import { nextRefreshAt } from "@/lib/utils/nightly-run"
+import { asShown, generationStuckAt } from "@/lib/utils/stuck-generation"
 import { guessGithubLogin } from "@/lib/utils/github-profile"
 import { readEmbedAlt, writeEmbedAlt } from "@/lib/utils/embed-prefs"
 import { CardFailureNotice } from "@/components/dashboard/CardFailureNotice"
@@ -59,11 +61,13 @@ export default function SvgViewPage() {
   const { toast } = useToast()
   const svgId = params.id as string
   const urlFromQuery = searchParams.get("url")
-  const { getSvg, getSvgSync, updateSvg, svgs: allSvgs, fetchSvgs } = useSvgStore()
+  const { getSvg, getSvgSync, svgReadAt, updateSvg, svgs: allSvgs, fetchSvgs } = useSvgStore()
 
   // Tentar pegar do cache imediatamente (síncrono)
   const cachedSvg = getSvgSync(svgId)
-  const [svg, setSvg] = useState<Svg | null>(cachedSvg || null)
+  const [savedSvg, setSvg] = useState<Svg | null>(cachedSvg || null)
+  const [readAt, setReadAt] = useState(() => svgReadAt(svgId))
+  const svg = savedSvg && asShown(savedSvg, readAt)
   const [imageFailed, setImageFailed] = useState(false)
   const [loading, setLoading] = useState(!cachedSvg) // Só loading se não tiver cache
   const [copied, setCopied] = useState(false)
@@ -81,6 +85,7 @@ export default function SvgViewPage() {
       const cached = getSvgSync(svgId)
       if (cached) {
         setSvg(cached)
+        setReadAt(svgReadAt(svgId))
         setLoading(false)
       }
       // The cached row may be from before an edit, which generates again and comes here:
@@ -95,44 +100,49 @@ export default function SvgViewPage() {
   // username is a guess at the README's owner. Cached by the store for 5 minutes.
   useEffect(() => {
     if (user) fetchSvgs()
+    // The id here too: while the list could not be read, every render asked for it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user])
+  }, [user?.id])
+
+  /** Asks the server for the card. When it does not answer, the one on screen stays. */
+  const readSvg = async () => {
+    const svgData = await getSvg(svgId, true)
+    if (svgData) {
+      setSvg(svgData)
+      setReadAt(svgReadAt(svgId))
+    }
+    return svgData
+  }
+  useCutOffCheck(savedSvg ? [savedSvg] : [], readAt, readSvg)
 
   const loadSvg = async (cached: Svg | null) => {
     // Só mostrar loading se realmente não tiver dados
     if (!cached) setLoading(true)
-    const svgData = await getSvg(svgId, true)
-    if (svgData) {
-      setSvg(svgData)
-    }
+    await readSvg()
     setLoading(false)
   }
 
-  // Polling para verificar status da geração
-  // Só fazer polling se o status for "generating"
+  // Polling para verificar status da geração, só enquanto ela pode estar rodando: do limite
+  // em diante, quem pergunta é o useCutOffCheck, até uma resposta chegar.
+  const waitUntil = svg?.status === "generating" ? generationStuckAt(svg.updatedAt) : null
   useEffect(() => {
-    if (!svg || svg.status !== "generating") {
-      return
-    }
+    if (waitUntil === null) return
 
     // Verificar se já está gerando antes de iniciar polling
     let isPolling = true
 
     const interval = setInterval(async () => {
-      if (!isPolling) {
+      if (!isPolling || Date.now() > waitUntil) {
         clearInterval(interval)
         return
       }
 
       try {
-        const updatedSvg = await getSvg(svgId, true) // force refresh
-        if (updatedSvg) {
-          setSvg(updatedSvg)
-          // Se completou ou falhou, parar polling
-          if (updatedSvg.status === "completed" || updatedSvg.status === "failed") {
-            isPolling = false
-            clearInterval(interval)
-          }
+        const updatedSvg = await readSvg()
+        // Se completou ou falhou, parar polling
+        if (updatedSvg?.status === "completed" || updatedSvg?.status === "failed") {
+          isPolling = false
+          clearInterval(interval)
         }
       } catch (error) {
         console.error("Error polling SVG status:", error)
@@ -147,7 +157,7 @@ export default function SvgViewPage() {
       clearInterval(interval)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [svg?.status, svgId]) // Só re-executar se o status mudar
+  }, [waitUntil, svgId]) // Só re-executar se for outra geração
 
   const altText = typedAlt?.trim() || svg?.name || "Profile"
 
@@ -198,14 +208,15 @@ export default function SvgViewPage() {
   }
 
   const handleForceGenerate = async () => {
-    if (!svg) return
+    if (!svg || !savedSvg) return
 
     try {
       setGenerating(true)
 
       // Atualizar status imediatamente - o useEffect vai fazer polling automaticamente
-      updateSvg(svgId, { status: "generating" })
-      setSvg({ ...svg, status: "generating" })
+      const started = { status: "generating", updatedAt: new Date().toISOString() }
+      updateSvg(svgId, started)
+      setSvg({ ...svg, ...started })
 
       const result = await svgApi.generate(svgId, true) // force = true
 
@@ -231,13 +242,14 @@ export default function SvgViewPage() {
 
       // Recarregar do servidor após um delay para pegar dados atualizados
       // O useEffect já vai fazer polling, mas vamos forçar um refresh inicial
-      setTimeout(async () => {
-        const updatedSvg = await getSvg(svgId, true) // force refresh
-        if (updatedSvg) {
-          setSvg(updatedSvg)
-        }
-      }, 3000)
+      setTimeout(readSvg, 3000)
     } catch (error) {
+      // Back to how it was, and then to what the server says: the attempt can have failed
+      // there. Left as started, it waited 30 minutes for a generation that did not exist.
+      updateSvg(svgId, { status: savedSvg.status, updatedAt: savedSvg.updatedAt })
+      setSvg(savedSvg)
+      void readSvg()
+
       let errorMessage = t("toast.errorMessage")
       let errorTitle = t("toast.error")
 
@@ -268,8 +280,9 @@ export default function SvgViewPage() {
     try {
       setGenerating(true)
       await svgApi.generate(svgId, false)
-      updateSvg(svgId, { status: "generating" })
-      if (svg) setSvg({ ...svg, status: "generating" })
+      const started = { status: "generating", updatedAt: new Date().toISOString() }
+      updateSvg(svgId, started)
+      if (svg) setSvg({ ...svg, ...started })
       toast({
         title: t("toast.generating"),
         description: t("toast.generatingDescription"),
