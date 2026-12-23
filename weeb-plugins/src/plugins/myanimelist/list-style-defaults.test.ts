@@ -52,6 +52,20 @@ describe("list styles of MyAnimeList", () => {
     expect(new Set(styles).size).toBe(option.options!.length)
   })
 
+  it("portraits break a name where its surname ends", () => {
+    const config = { enabled: true, sections: ["character_favorites"], character_favorites_list_style: "portraits" }
+    const characters = ["Monkey D., Luffy", "Senjougahara, Hitagi", "Noda Megumi", "Guts"].map((name, mal_id) => ({
+      name,
+      mal_id,
+      image: null,
+    }))
+    const html = renderToStaticMarkup(
+      myAnimeListPlugin.render(config as never, { favorites: { characters } } as never) as never
+    )
+    const lines = [...html.matchAll(/<span class="block truncate[^>]*>([^<]*)</g)].map((match) => match[1])
+    expect(lines).toEqual(["Monkey D.", "Luffy", "Senjougahara", "Hitagi", "Noda", "Megumi", "Guts"])
+  })
+
   it.each(["character_favorites", "people_favorites"])("%s: portraits have the whole name under them", (section) => {
     const { html } = draw(section, "default", { [`${section}_list_style`]: "portraits" })
     expect(html).not.toContain("favorite-overlay")

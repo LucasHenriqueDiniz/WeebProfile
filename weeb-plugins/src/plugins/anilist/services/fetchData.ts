@@ -1,4 +1,5 @@
 import { embedImageOrNull } from "../../../utils/image-to-base64"
+import { FAVORITES_COVER_HEIGHT, favoritesLayout } from "../components/FavoritesAnime"
 import type { AniListConfig, AniListData, AniListMedia, AniListWatchingEntry } from "../types"
 import { getMockAniListData } from "./mock-data"
 
@@ -28,7 +29,7 @@ query ($name: String, $favoritesPerPage: Int) {
     }
     favourites {
       anime(perPage: $favoritesPerPage) {
-        nodes { id title { romaji english } coverImage { medium } }
+        nodes { id title { romaji english } coverImage { medium large } }
       }
     }
   }
@@ -46,7 +47,7 @@ interface GraphQLMedia {
   id: number
   title?: { romaji?: string | null; english?: string | null }
   episodes?: number | null
-  coverImage?: { medium?: string | null }
+  coverImage?: { medium?: string | null; large?: string | null }
 }
 
 /** english quando existe, romaji como fallback — é o que o AniList mostra por padrão. */
@@ -144,11 +145,18 @@ export async function fetchAniListData(config: AniListConfig, dev = false, previ
   const mangaStats = user.statistics?.manga ?? {}
 
   const favouriteNodes: GraphQLMedia[] = user.favourites?.anime?.nodes ?? []
+  // `medium` is 100px wide, half of what a cover that fills the card is drawn in. `large` can be
+  // a PNG over the limit, and then `medium` is what there is.
+  const { size = "half", style } = config
+  const layout = favoritesLayout(favouriteNodes.length, size, config.favorites_anime_fill_width)
+  const large = style !== "terminal" && layout.coverHeight > FAVORITES_COVER_HEIGHT
   const favoritesAnime: AniListMedia[] = await Promise.all(
     favouriteNodes.map(async (node) => ({
       id: node.id,
       title: pickTitle(node),
-      cover: await embedCover(node.coverImage?.medium, previewMode),
+      cover:
+        (large ? await embedCover(node.coverImage?.large, previewMode) : null) ??
+        (await embedCover(node.coverImage?.medium, previewMode)),
     }))
   )
 

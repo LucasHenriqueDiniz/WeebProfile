@@ -40,6 +40,8 @@ export function MediaRows({
 }): React.ReactElement {
   const cascade = useItemCascade(rows.length)
   const coverWidth = COVER_WIDTH[cover]
+  // One cover that failed keeps its place, or its title would leave the line of the others.
+  const hasCovers = rows.some((row) => row.image)
   return (
     <div className={withCascade("flex flex-col w-full", cascade)} style={{ gap: MEDIA_ROW_GAP, ...cascade?.style }}>
       {rows.map((row, index) => (
@@ -57,18 +59,20 @@ export function MediaRows({
               {row.rank}
             </span>
           )}
-          {row.image && (
+          {hasCovers && (
             <span
-              className="block flex-shrink-0 overflow-hidden rounded-md"
+              className="block flex-shrink-0 overflow-hidden rounded-md bg-default-15"
               style={{ width: coverWidth, height: MEDIA_ROW_HEIGHT }}
             >
-              <ImageComponent
-                url64={row.image}
-                alt={row.title}
-                className="w-full h-full object-cover"
-                width={coverWidth}
-                height={MEDIA_ROW_HEIGHT}
-              />
+              {row.image && (
+                <ImageComponent
+                  url64={row.image}
+                  alt={row.title}
+                  className="w-full h-full object-cover"
+                  width={coverWidth}
+                  height={MEDIA_ROW_HEIGHT}
+                />
+              )}
             </span>
           )}
           <span className="flex flex-col flex-1 min-w-0">

@@ -33,17 +33,21 @@ export interface FullFavorites {
   people: BasicPeopleFavorite[]
 }
 
-/** The list styles that draw score, popularity, genres and the rest of a title's page. */
-const STYLES_WITH_DETAILS = new Set(["detailed", "minimal"])
+/**
+ * Whether a list style draws what a title's page says (score, episodes, genres). The compact
+ * list does only in the default style: the terminal's is a list of names.
+ */
+const drawsDetails = (listStyle: string, style: string | undefined): boolean =>
+  listStyle === "detailed" || listStyle === "minimal" || (listStyle === "compact" && style !== "terminal")
 
 /**
  * MAL's CDN serves any of its images resized under `/r/{w}x{h}/`, re-encoded as JPEG.
- * 150x240 is twice the largest box a favorite is drawn in (75x120, cropped to cover).
+ * 300x480 is about twice the largest box a favorite is drawn in: a portrait, 155x200 in a full card.
  */
 const MAL_IMAGE = /^https:\/\/cdn\.myanimelist\.net\/images\/([^?#]+)/
 export function malResizedImageUrl(url: string): string | null {
   const match = MAL_IMAGE.exec(url)
-  return match ? `https://cdn.myanimelist.net/r/150x240/images/${match[1]}` : null
+  return match ? `https://cdn.myanimelist.net/r/300x480/images/${match[1]}` : null
 }
 
 async function image(imageUrl: string | null): Promise<{ image: string | null; failed: boolean }> {
@@ -57,7 +61,7 @@ async function image(imageUrl: string | null): Promise<{ image: string | null; f
 
   // The original can be larger than the limit (Aisaka Taiga's is 450x700, 158 KB) or a
   // PNG served as image/jpeg, which the magic-byte check refuses. The resized copy is a
-  // real JPEG of ~12 KB, so it rescues both.
+  // real JPEG of ~30 KB, so it rescues both.
   const resized = malResizedImageUrl(imageUrl)
   const fallback = resized ? await embedImageOrNull(resized, options) : null
   return { image: fallback, failed: fallback === null }
@@ -156,17 +160,18 @@ export async function fetchFavorites(
   // Same defaults as RenderMyAnimeList.
   const animeStyle = config.anime_favorites_list_style || "detailed"
   const mangaStyle = config.manga_favorites_list_style || "detailed"
+  const { style } = config as { style?: string }
 
   const requests = [
     ...detailRequests(
       "anime",
-      withDetails && sections.includes("anime_favorites") && STYLES_WITH_DETAILS.has(animeStyle),
+      withDetails && sections.includes("anime_favorites") && drawsDetails(animeStyle, style),
       () => profile.favorites.anime,
       animeMax
     ),
     ...detailRequests(
       "manga",
-      withDetails && sections.includes("manga_favorites") && STYLES_WITH_DETAILS.has(mangaStyle),
+      withDetails && sections.includes("manga_favorites") && drawsDetails(mangaStyle, style),
       () => profile.favorites.manga,
       mangaMax
     ),

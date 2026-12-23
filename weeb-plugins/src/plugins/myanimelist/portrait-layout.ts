@@ -7,7 +7,7 @@ export const PORTRAIT_NAME_HEIGHT = 38
 const CONTENT_WIDTH = { half: 399, full: 814 } as const
 const MOST_COLUMNS = { half: 5, full: 10 } as const
 
-/** Fewer than a full row share the whole width, and the portraits keep their 2:3. */
+/** Five to nine share the whole width of a full card, and the portraits keep their 2:3. */
 export function portraitLayout(count: number, size: "half" | "full"): { columns: number; portraitHeight: number } {
   const columns = Math.min(MOST_COLUMNS[size], Math.max(5, count))
   const width = (CONTENT_WIDTH[size] - (columns - 1) * PORTRAIT_GAP) / columns

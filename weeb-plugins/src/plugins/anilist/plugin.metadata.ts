@@ -74,7 +74,7 @@ export const anilistPluginMetadata = {
           label: "Fill the card width",
           type: "boolean" as const,
           defaultValue: true,
-          description: "On a full-width card with fewer than ten covers, they grow to fill the row",
+          description: "On a full-width card, five to nine covers grow to fill the row",
         },
       ],
     },

@@ -220,6 +220,12 @@ function RenderSimpleFavorites({
 // PORTRAITS STYLE - Characters and people
 // ============================================================================
 
+/** "Monkey D., Luffy" is "Monkey D." over "Luffy"; a name with no comma breaks at its first space. */
+function nameLines(name: string): [string, string] {
+  const at = name.indexOf(name.includes(",") ? "," : " ")
+  return at < 0 ? [name, ""] : [name.slice(0, at).trim(), name.slice(at + 1).trim()]
+}
+
 /**
  * A character or a person is a face first: the portrait whole, the name under it on two lines
  * ("Senjougahara" / "Hitagi"). The simple grid covers the picture with it, on one line.
@@ -246,7 +252,7 @@ function PortraitGrid({
       }}
     >
       {data.map((item, index) => {
-        const [first, ...rest] = (treatJapaneseName(item.name) ?? "").split(" ")
+        const [first, rest] = nameLines(item.name)
         return (
           <ExternalLink
             key={`portrait-${item.mal_id}-${index}`}
@@ -267,7 +273,7 @@ function PortraitGrid({
               style={{ fontSize: 12, lineHeight: "16px", height: PORTRAIT_NAME_HEIGHT, paddingTop: 6 }}
             >
               <span className="block truncate">{first}</span>
-              {rest.length > 0 && <span className="block truncate text-default-muted">{rest.join(" ")}</span>}
+              {rest && <span className="block truncate text-default-muted">{rest}</span>}
             </span>
           </ExternalLink>
         )

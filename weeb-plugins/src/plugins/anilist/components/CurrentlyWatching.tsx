@@ -4,7 +4,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
-import { CascadeGroup, useItemCascade, withCascade } from "../../../templates/animations"
+import { CascadeGroup, useAnimations, useItemCascade, withCascade } from "../../../templates/animations"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { AniListConfig, AniListWatchingEntry } from "../types"
 import { ExternalLink } from "../../../utils/external-link"
@@ -33,6 +33,7 @@ export function CurrentlyWatching({
 }: CurrentlyWatchingProps): React.ReactElement {
   const shown = (entries ?? []).slice(0, config.currently_watching_max ?? 5)
   const cascade = useItemCascade(shown.length)
+  const bar = useAnimations() ? " weeb-bar" : ""
 
   // A lista pode ser privada, e nesse caso a API devolve vazio. A seção some em vez
   // de mostrar um bloco sem conteúdo -- e calculateHeight devolve zero para a mesma
@@ -88,7 +89,7 @@ export function CurrentlyWatching({
                       style={{ height: 6, marginTop: 8 }}
                     >
                       <span
-                        className="block h-full rounded-full"
+                        className={`block h-full rounded-full${bar}`}
                         style={
                           entry.totalEpisodes === null
                             ? { background: "linear-gradient(to right, var(--default-color-highlight), transparent)" }

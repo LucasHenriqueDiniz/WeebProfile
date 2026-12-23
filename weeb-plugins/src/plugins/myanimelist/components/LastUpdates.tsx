@@ -92,6 +92,7 @@ function compactUpdate(update: LastUpdatesAnime | LastUpdatesManga): MediaRow {
 }
 
 function DefaultUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga }): React.ReactElement {
+  const bar = useAnimations() ? " weeb-bar" : ""
   const isAnime = "episodes_total" in update
   const title = update.title
   const imgSrc = update.image
@@ -132,7 +133,7 @@ function DefaultUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga
         >
           {!planned && (
             <span
-              className="block h-full rounded-full"
+              className={`block h-full rounded-full${bar}`}
               style={
                 share === null
                   ? { background: "linear-gradient(to right, currentColor, transparent)" }
@@ -267,6 +268,8 @@ export function LastUpdates({ data, config, style, hideTerminalEmojis = false }:
   if (maxItems && allUpdates.length > maxItems) {
     allUpdates = allUpdates.slice(0, maxItems)
   }
+  // Nothing to list: no title either, as calculateHeight counts it.
+  if (allUpdates.length === 0) return <></>
   const cascade = animations ? itemCascade(allUpdates.length) : null
   const compact = config.last_activity_list_style === "compact"
 

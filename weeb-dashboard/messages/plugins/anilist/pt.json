@@ -21,7 +21,7 @@
     "favorites_anime": {
       "config": {
         "favorites_anime_fill_width": {
-          "description": "No card de largura inteira com menos de dez capas, elas crescem até preencher a linha",
+          "description": "No card de largura inteira, de cinco a nove capas crescem até preencher a linha",
           "label": "Preencher a largura do card"
         },
         "favorites_anime_hide_title": {

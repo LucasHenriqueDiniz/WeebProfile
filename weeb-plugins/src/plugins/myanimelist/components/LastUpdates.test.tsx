@@ -80,6 +80,13 @@ describe("MyAnimeList activity progress", () => {
     expect(draw("default", completed)).not.toBe(draw("default", completed, "compact"))
   })
 
+  // The card counts 0px for it, and the title was drawn past its end
+  it.each(["default", "terminal"] as const)("draws nothing without an update to list, %s", (style) => {
+    const config = { last_activity_hide_anime: true, last_activity_hide_manga: true } as MyAnimeListConfig
+    const data = { anime: [completed], manga: [readingNoTotal] }
+    expect(renderToString(<LastUpdates data={data} config={config} style={style} size="half" />)).toBe("")
+  })
+
   it("compact: keeps the score and the day, on one line in the terminal", () => {
     expect(render("default", completed, "compact")).toMatch(/Season 2 Completed · 13 of 13 6 Apr 14 /)
     expect(render("terminal", readingNoTotal, "compact")).toContain("* The Shepherd Wizard Reading 41 / ?")

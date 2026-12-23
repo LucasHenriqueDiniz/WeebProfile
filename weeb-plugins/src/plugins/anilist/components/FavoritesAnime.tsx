@@ -24,8 +24,8 @@ export const FAVORITES_GAP = 8
 
 /**
  * A full row holds ten; fewer than that used to sit on the left with the rest of the card empty.
- * Now they share the whole width, and the covers grow with their column, unless the person turned
- * `favorites_anime_fill_width` off.
+ * Now five to nine share the whole width, and the covers grow with their column, unless the person
+ * turned `favorites_anime_fill_width` off. Fewer keep the size of five, or three would be posters.
  */
 export function favoritesLayout(
   count: number,
