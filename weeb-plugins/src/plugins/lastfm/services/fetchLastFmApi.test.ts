@@ -93,7 +93,7 @@ describe("the top track of the statistics", () => {
   const card = async (sections: string[], nonEssential: object = {}, style = "default"): Promise<LastFmData> => {
     const config = { enabled: true, sections, nonEssential, style } as never
     const plugin = PluginManager.getInstance().get("lastfm")!
-    return (await plugin.fetchData(config, false, { apiKey: KEY, username: "rj" } as never)) as LastFmData
+    return (await plugin.fetchData(config, false, { apiKey: KEY, username: "rj" } as never)) as unknown as LastFmData
   }
 
   it.each([[["statistics"]], [["statistics", "recent_tracks"]]])(
