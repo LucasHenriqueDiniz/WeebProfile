@@ -124,7 +124,6 @@ const DEFAULT_STYLE_CSS = `/* Default Style CSS */
   --default-color-raw: var(--default-surface-text);
   --default-color-muted: var(--default-surface-muted);
   --default-color-muted-light: var(--default-surface-muted-light);
-  --default-color-highlight: var(--default-surface-highlight);
   background-color: var(--default-color-surface);
 }
 

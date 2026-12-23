@@ -21,12 +21,14 @@ export interface LineRow {
 
 interface LineRowsProps {
   rows: LineRow[]
-  /** Width of the `lead` column, kept in a row without one, so the titles start at the same place. */
+  /** Width of the `lead` column, so the titles start at the same place. */
   leadWidth?: number
 }
 
 export function LineRows({ rows, leadWidth }: LineRowsProps): React.ReactElement {
   const cascade = useItemCascade(rows.length)
+  // A row without a lead keeps its place, unless no row has one.
+  const hasLeads = rows.some((row) => row.lead)
   return (
     <div className={withCascade("flex flex-col w-full", cascade)} style={cascade?.style}>
       {rows.map((row, index) => (
@@ -36,7 +38,7 @@ export function LineRows({ rows, leadWidth }: LineRowsProps): React.ReactElement
           className="flex items-center gap-2.5 w-full overflow-hidden"
           style={{ height: LINE_ROW_HEIGHT, lineHeight: `${LINE_ROW_HEIGHT}px` }}
         >
-          {(row.lead || leadWidth !== undefined) && (
+          {hasLeads && (
             <span className="inline-flex items-center flex-shrink-0" style={{ width: leadWidth }}>
               {row.lead}
             </span>

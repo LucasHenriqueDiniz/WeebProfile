@@ -29,9 +29,11 @@ describe("Codewars completed kata", () => {
     expect(html).not.toMatch(/[";]color:#/)
   })
 
-  it("keeps the place of the badge for a kata still in beta, which has no kyu", () => {
-    const leads = draw("default", ["6 kyu", null]).match(/<span class="inline-flex items-center flex-shrink-0"/g)
-    expect(leads).toHaveLength(2)
+  it("keeps the place of the badge for a kata still in beta, unless every kata is", () => {
+    const leads = (kyu: Array<string | null>) =>
+      draw("default", kyu).match(/<span class="inline-flex items-center flex-shrink-0"/g) ?? []
+    expect(leads(["6 kyu", null])).toHaveLength(2)
+    expect(leads([null, null])).toHaveLength(0)
   })
 
   // Codewars' own white, for 8 and 7 kyu, would be a badge nobody sees on a light page

@@ -119,7 +119,7 @@ const TerminalRepositories = ({
     },
     {
       title: "License",
-      value: `${favoriteLicense.name} (${favoriteLicense.count})`,
+      value: licenseLabel(favoriteLicense),
     },
   ]
 

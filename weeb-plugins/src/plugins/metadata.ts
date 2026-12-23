@@ -603,7 +603,7 @@ export const PLUGINS_METADATA = {
           label: "Fill the card width",
           type: "boolean",
           defaultValue: true,
-          description: "On a full-width card with fewer than ten covers, they grow to fill the row",
+          description: "On a full-width card, five to nine covers grow to fill the row",
           i18nKey: {
             label: "plugins.anilist.sections.favorites_anime.config.favorites_anime_fill_width.label",
             description: "plugins.anilist.sections.favorites_anime.config.favorites_anime_fill_width.description"

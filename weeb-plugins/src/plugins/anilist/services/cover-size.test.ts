@@ -30,6 +30,7 @@ it.each<[string, number, Partial<AniListConfig>]>([
   ["with a full row of ten", 10, { size: "full" }],
   ["with the option off", 1, { size: "full", favorites_anime_fill_width: false }],
   ["in the terminal, which draws none", 1, { size: "full", style: "terminal" }],
+  ["without the section on the card", 1, { size: "full", sections: ["statistics"] }],
 ])("keeps the small one %s", async (_, count, options) => {
   expect((await covers(count, options))[0]).toBe("medium-0")
 })

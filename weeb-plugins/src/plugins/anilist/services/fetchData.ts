@@ -147,9 +147,10 @@ export async function fetchAniListData(config: AniListConfig, dev = false, previ
   const favouriteNodes: GraphQLMedia[] = user.favourites?.anime?.nodes ?? []
   // `medium` is 100px wide, half of what a cover that fills the card is drawn in. `large` can be
   // a PNG over the limit, and then `medium` is what there is.
-  const { size = "half", style } = config
+  const { size = "half", style, sections } = config
   const layout = favoritesLayout(favouriteNodes.length, size, config.favorites_anime_fill_width)
-  const large = style !== "terminal" && layout.coverHeight > FAVORITES_COVER_HEIGHT
+  const drawn = sections.includes("favorites_anime") && style !== "terminal"
+  const large = drawn && layout.coverHeight > FAVORITES_COVER_HEIGHT
   const favoritesAnime: AniListMedia[] = await Promise.all(
     favouriteNodes.map(async (node) => ({
       id: node.id,

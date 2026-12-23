@@ -72,7 +72,7 @@ const TerminalStargazers = ({ data }: { data: NonNullable<GithubData["stargazers
 
 /** The total is on the card once: in the title, or over the list when no title says it. */
 export const showsStarTotal = (config: GithubConfig): boolean =>
-  config.stargazers_hide_title === true || !(config.stargazers_title ?? "<qnt>").includes("<qnt>")
+  Boolean(config.stargazers_hide_title) || !(config.stargazers_title ?? "<qnt>").includes("<qnt>")
 
 interface StargazersProps {
   data: GithubData["stargazers"]
