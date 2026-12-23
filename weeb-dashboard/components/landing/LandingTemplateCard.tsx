@@ -6,6 +6,7 @@ import { getPluginIcon } from "@/lib/plugin-icons"
 import type { Template } from "@/types/template"
 import { useTemplateDescription } from "@/lib/templates/template-description"
 import { templatePlugins } from "@/lib/templates/template-view"
+import { pluginMeta } from "@/lib/plugins/use-plugin-text"
 import { cn } from "@/lib/utils"
 import { CHIP, STICKER, STICKER_LIFT } from "./sticker"
 
@@ -43,7 +44,7 @@ export function LandingTemplateCard({ template, href }: { template: Template; hr
       href={href ?? `/templates/${template.id}`}
       className={cn(STICKER, STICKER_LIFT, "group flex flex-col overflow-hidden")}
     >
-      <div className="relative h-[196px] overflow-hidden border-b-2 border-foreground bg-background" aria-hidden>
+      <div className="relative h-[196px] overflow-hidden border-b-2 border-foreground bg-paper" aria-hidden>
         {showImage ? (
           <img
             src={template.preview}
@@ -64,8 +65,8 @@ export function LandingTemplateCard({ template, href }: { template: Template; hr
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <div className="font-heading text-base font-bold text-foreground">{template.name}</div>
-        <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
+        <div className="text-[18px] font-extrabold leading-tight text-foreground">{template.name}</div>
+        <p className="mt-1.5 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">
           {templateDescription(template)}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3.5">
@@ -74,7 +75,7 @@ export function LandingTemplateCard({ template, href }: { template: Template; hr
             return (
               <span key={id} className={CHIP}>
                 {Icon ? <Icon className="h-3 w-3" /> : null}
-                {id}
+                {pluginMeta(id)?.displayName ?? id}
               </span>
             )
           })}

@@ -5,7 +5,6 @@ import { FinalCTA } from "@/components/landing/FinalCTA"
 import { HowItWorks } from "@/components/landing/HowItWorks"
 import { LandingFooter } from "@/components/landing/LandingFooter"
 import { LandingHero } from "@/components/landing/LandingHero"
-import { PlatformStrip } from "@/components/landing/PlatformStrip"
 import { PluginsShowcase } from "@/components/landing/PluginsShowcase"
 import { RepoShowcase } from "@/components/landing/RepoShowcase"
 import { StylesShowcase } from "@/components/landing/StylesShowcase"
@@ -34,15 +33,13 @@ export default function HomePageClient() {
   return (
     <div className="relative overflow-hidden bg-background">
       <Header />
-      {/* No top padding: the hero's band runs under the header, which has no bar of its
-          own, so the band itself makes room for it. */}
+      {/* No top padding: the hero runs under the header and makes the room itself. */}
       <main className="relative">
         <LandingHero />
-        {/* The "try it" block that sat here asked for a username and showed the card: the
-            hero does that now. */}
-        <PlatformStrip />
-        <HowItWorks />
+        {/* The album says which platforms there are, with a card of each: the strip of their
+            names that sat here said it twice. */}
         <PluginsShowcase />
+        <HowItWorks />
         <TemplatesShowcase templates={templates} loading={loading} />
         <RepoShowcase />
         <StylesShowcase />

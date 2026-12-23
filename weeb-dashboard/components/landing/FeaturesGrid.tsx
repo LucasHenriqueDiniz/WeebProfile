@@ -43,17 +43,15 @@ export function FeaturesGrid() {
   const [first, ...rest] = items
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20 md:py-24">
+    <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 md:py-24">
       <SectionHeading
-        kicker={t("kicker")}
-        tone="lime"
         title={
           <>
             {t("title")} <Marker>{t("titleHighlight")}</Marker>
           </>
         }
       />
-      <div className="mt-12 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <div className="mt-9 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         {first && (
           <div className={cn(STICKER, "flex flex-col p-6")}>
             <div className="flex items-start gap-4">
@@ -61,19 +59,19 @@ export function FeaturesGrid() {
                 <Zap className="h-5 w-5" />
               </span>
               <div>
-                <h3 className="font-heading text-lg font-bold text-foreground">{first.title}</h3>
-                <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{first.body}</p>
+                <h3 className="font-body text-[19px] font-extrabold leading-tight">{first.title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{first.body}</p>
               </div>
             </div>
-            <pre className="mt-5 whitespace-pre-wrap rounded-lg border-2 border-foreground bg-background px-4 py-3 font-mono text-xs leading-relaxed">
+            <pre className="mt-5 whitespace-pre-wrap rounded-xl bg-muted px-4 py-3 font-mono text-[14px] leading-relaxed">
               <code className="[overflow-wrap:anywhere]">
                 <span className="text-muted-foreground"># README.md</span>
                 {"\n"}
-                <span className="text-pink-500">![</span>
+                <span className="text-pink-700 dark:text-pink-400">![</span>
                 <span className="text-foreground">WeebProfile</span>
-                <span className="text-pink-500">](</span>
+                <span className="text-pink-700 dark:text-pink-400">](</span>
                 {/* The address the dashboard gives, on whatever origin this is served from. */}
-                <span className="text-cyan-600 dark:text-cyan-400">
+                <span className="text-link">
                   {/* On a phone the address wraps after a slash, not inside a word. */}
                   {/* split("/") and the slash put back, not a lookbehind: (?<=…) throws a
                       SyntaxError before Safari 16.4, and Vite's default target still
@@ -87,7 +85,7 @@ export function FeaturesGrid() {
                       </Fragment>
                     ))}
                 </span>
-                <span className="text-pink-500">)</span>
+                <span className="text-pink-700 dark:text-pink-400">)</span>
               </code>
             </pre>
             {/* The line turns into the card: a dashed lead that takes the card's spare height. */}
@@ -95,7 +93,7 @@ export function FeaturesGrid() {
               <span className="w-0 flex-1 border-l-2 border-dashed border-current" />
               <ArrowDown className="-mt-1 h-5 w-5" strokeWidth={2.5} />
             </div>
-            <p className="text-xs font-semibold text-muted-foreground">{t("rendersAs")}</p>
+            <p className="text-[14px] font-bold text-muted-foreground">{t("rendersAs")}</p>
             <img
               src={`/previews/${README_RESULT.plugin}/default/${README_RESULT.section}.svg`}
               alt=""
@@ -116,8 +114,8 @@ export function FeaturesGrid() {
                   <Icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="font-heading text-base font-bold text-foreground">{item.title}</h3>
-                  <p className="mt-0.5 text-[14px] leading-relaxed text-muted-foreground">{item.body}</p>
+                  <h3 className="font-body text-[18px] font-extrabold leading-tight">{item.title}</h3>
+                  <p className="mt-0.5 text-[15px] leading-relaxed text-muted-foreground">{item.body}</p>
                 </div>
               </li>
             )
