@@ -818,6 +818,7 @@
     }
   },
   "templatesPage": {
+    "seoTitle": "Plantillas de tarjetas para el README de GitHub",
     "title": "Galería de Templates",
     "subtitle": "Combinaciones listas de plugins, secciones y tema. Elige una y ajústala con tus datos.",
     "searchPlaceholder": "Buscar templates...",
@@ -1113,6 +1114,7 @@
       "license": "Licencia"
     },
     "pluginsPage": {
+      "seoTitle": "Tarjetas de anime, música, juegos y código para el README de GitHub",
       "title": "Plugins y secciones",
       "subtitle": "Cada plugin trae secciones listas — esta es la galería completa, renderizada por el generador real.",
       "sections": "secciones",

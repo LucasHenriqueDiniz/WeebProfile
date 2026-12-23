@@ -259,3 +259,8 @@ input[type="color"]::-moz-color-swatch {
     scroll-behavior: auto !important;
   }
 }
+
+/* The body of /plugins and /templates for who runs no script (lib/seo/public-pages.ts). */
+.js .static-page {
+  visibility: hidden;
+}

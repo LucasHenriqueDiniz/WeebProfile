@@ -4,20 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon-32x32.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WeebProfile</title>
+    <title>WeebProfile: anime, music, game and code cards for your GitHub README</title>
     <meta
       name="description"
       content="Code, anime, music and gaming stats as SVG cards for your GitHub profile README. Pick the sections, paste one line of markdown, and the card keeps itself up to date."
     />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <!-- Link previews (Discord, X, WhatsApp...). No og:url: every route gets this same
-         HTML, and og:url would make each shared page claim to be the home page. The image
+    <!-- Link previews (Discord, X, WhatsApp...). No og:url and no canonical: the app's routes
+         get this same HTML, and either would make each of them claim to be the home page.
+         /plugins and /templates have their own files (lib/seo/public-pages.ts). The image
          URL is absolute because crawlers do not resolve relative ones; it names the
          pages.dev host, like robots.txt and sitemap.xml. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WeebProfile" />
-    <meta property="og:title" content="WeebProfile" />
+    <meta property="og:title" content="WeebProfile: anime, music, game and code cards for your GitHub README" />
     <meta
       property="og:description"
       content="Code, anime, music and gaming stats as SVG cards for your GitHub profile README."
@@ -34,6 +35,8 @@
       // Aplica o tema (dark/light) antes do primeiro paint para evitar flash de tema errado
       // (o ThemeProvider real só roda depois que o React monta e o zustand reidrata).
       ;(function () {
+        // Esconde o corpo estático de /plugins e /templates (lib/seo/public-pages.ts) de quem roda script.
+        document.documentElement.classList.add("js")
         try {
           var stored = localStorage.getItem("theme-storage")
           var theme = stored ? JSON.parse(stored)?.state?.theme : null
