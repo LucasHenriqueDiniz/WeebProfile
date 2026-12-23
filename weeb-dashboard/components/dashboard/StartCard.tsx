@@ -132,7 +132,7 @@ function Readme({ picked }: { picked: string[] }) {
                   alt=""
                   width={size[0]}
                   height={size[1]}
-                  className="stick mb-1 block h-auto w-full"
+                  className="stick mx-auto mb-1 block h-auto max-w-full"
                 />
               ) : null
             })
@@ -186,7 +186,7 @@ function OtherWays() {
                 width={SECTION_PREVIEWS.github_repo?.banner?.default?.[0]}
                 height={SECTION_PREVIEWS.github_repo?.banner?.default?.[1]}
                 loading="lazy"
-                className="block h-auto w-full"
+                className="mx-auto block h-auto max-w-full"
               />
             </span>
             <span className="flex items-center gap-2 px-4 py-3">
@@ -205,7 +205,8 @@ function OtherWays() {
 
 /** The top of a template's card: its picture when it has one, or the examples of its sections. */
 function TemplatePicture({ template }: { template: Template }) {
-  if (template.preview) return <img src={template.preview} alt="" loading="lazy" className="block h-auto w-full" />
+  if (template.preview)
+    return <img src={template.preview} alt="" loading="lazy" className="mx-auto block h-auto max-w-full" />
   return (
     <>
       {templatePlugins(template)
@@ -223,7 +224,7 @@ function TemplatePicture({ template }: { template: Template }) {
               width={size[0]}
               height={size[1]}
               loading="lazy"
-              className="mb-1 block h-auto w-full"
+              className="mx-auto mb-1 block h-auto max-w-full"
             />
           ) : null
         })}

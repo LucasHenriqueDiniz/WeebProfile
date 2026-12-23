@@ -83,7 +83,7 @@ export function StylesShowcase() {
                   alt=""
                   loading="lazy"
                   className={cn(
-                    "col-start-1 row-start-1 w-full self-start transition-opacity duration-500",
+                    "col-start-1 row-start-1 max-w-full self-start justify-self-center transition-opacity duration-500",
                     active === option.id ? "opacity-100" : "pointer-events-none opacity-0"
                   )}
                 />

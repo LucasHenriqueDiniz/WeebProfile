@@ -198,15 +198,18 @@ export default function PluginsGalleryPage() {
                     key={sectionId}
                     className="mb-5 break-inside-avoid overflow-hidden rounded-2xl border-2 border-foreground bg-card"
                   >
-                    {/* width/height reserve the card's space before the lazy image loads. */}
-                    <img
-                      src={`/previews/${plugin.name}/${style}/${sectionId}.svg`}
-                      alt={`${displayName}: ${sectionName}`}
-                      width={size?.[0]}
-                      height={size?.[1]}
-                      loading="lazy"
-                      className="block h-auto w-full bg-paper"
-                    />
+                    <div className="bg-paper">
+                      {/* width/height reserve the card's space before the lazy image loads. */}
+                      <img
+                        src={`/previews/${plugin.name}/${style}/${sectionId}.svg`}
+                        alt={`${displayName}: ${sectionName}`}
+                        width={size?.[0]}
+                        height={size?.[1]}
+                        loading="lazy"
+                        // Never wider than it is: Chrome cuts an enlarged card on the right.
+                        className="mx-auto block h-auto max-w-full"
+                      />
+                    </div>
                     <div className="border-t-2 border-border px-3.5 pb-3 pt-2.5">
                       <h3 className="font-body text-[16px] font-extrabold leading-tight">{sectionName}</h3>
                       {view?.description && (
@@ -222,7 +225,7 @@ export default function PluginsGalleryPage() {
             <button
               type="button"
               onClick={() => select(next.name)}
-              className="mt-1 flex min-h-14 w-full items-center justify-end gap-2 border-t-2 border-foreground/20 pt-3 text-right text-[16px] font-extrabold hover:underline hover:decoration-2 hover:underline-offset-4"
+              className="mt-4 flex min-h-14 w-full items-center justify-end gap-2 border-t-2 border-foreground/20 pt-3 text-right text-[16px] font-extrabold hover:underline hover:decoration-2 hover:underline-offset-4"
             >
               {t("next", { plugin: text.pluginName(next.name) })}
               <ArrowRight className="h-5 w-5 flex-none" aria-hidden />

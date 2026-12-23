@@ -180,8 +180,8 @@ export function LandingHero() {
               t("check2"),
               t("check3"),
             ].map((text) => (
-              <li key={text} className="flex items-center gap-2">
-                <Check className="h-4 w-4 flex-none" strokeWidth={3.5} aria-hidden />
+              <li key={text} className="flex gap-2">
+                <Check className="mt-1 h-4 w-4 flex-none" strokeWidth={3.5} aria-hidden />
                 {text}
               </li>
             ))}
@@ -234,7 +234,7 @@ export function LandingHero() {
                     platform: pluginName(state.request.plugin),
                     username: state.request.username,
                   })}
-                  className="stick block w-full"
+                  className="stick mx-auto block max-w-full"
                 />
               ) : (
                 <div key={plugin} className={cn("stick", state.status === "loading" && "animate-pulse opacity-40")}>
@@ -245,7 +245,7 @@ export function LandingHero() {
                       width={real.width}
                       height={real.height}
                       onLoad={measureClip}
-                      className="block h-auto w-full"
+                      className="mx-auto block h-auto max-w-full"
                     />
                   ) : (
                     example.map((item) => (
@@ -256,7 +256,7 @@ export function LandingHero() {
                         width={item.width}
                         height={item.height}
                         onLoad={measureClip}
-                        className="block h-auto w-full"
+                        className="mx-auto block h-auto max-w-full"
                       />
                     ))
                   )}
@@ -272,7 +272,11 @@ export function LandingHero() {
 
             {/* The stickers that swap it, and the field that makes it the visitor's. */}
             <div className="border-t-2 border-foreground p-3">
-              <div role="group" aria-label={t("showLegend")} className="flex justify-between gap-1">
+              <div
+                role="group"
+                aria-label={t("showLegend")}
+                className="grid grid-cols-4 gap-1.5 sm:flex sm:justify-between sm:gap-1"
+              >
                 {PLATFORMS.map((id) => {
                   const Icon = getPluginIcon(id)
                   const selected = id === plugin
@@ -286,7 +290,7 @@ export function LandingHero() {
                       title={pluginName(id)}
                       onClick={() => choose(id)}
                       className={cn(
-                        "flex h-11 max-w-12 flex-1 items-center justify-center rounded-xl border-2 text-[#14142b] transition-[transform,box-shadow] duration-150",
+                        "flex h-11 flex-1 items-center sm:max-w-12 justify-center rounded-xl border-2 text-[#14142b] transition-[transform,box-shadow] duration-150",
                         selected
                           ? "-translate-y-0.5 border-foreground bg-cyan-300 shadow-ledge-sm"
                           : cn(

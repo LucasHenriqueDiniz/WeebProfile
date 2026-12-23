@@ -987,7 +987,8 @@
       "stats": "Stats",
       "starGrowth": "Star growth",
       "languages": "Languages",
-      "topics": "Topics"
+      "topics": "Topics",
+      "mode": "Repository"
     },
     "styles": {
       "title": "The same content, any skin you like",

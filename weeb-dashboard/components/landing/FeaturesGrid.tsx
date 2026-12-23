@@ -100,7 +100,7 @@ export function FeaturesGrid() {
               width={README_RESULT_SIZE?.[0]}
               height={README_RESULT_SIZE?.[1]}
               loading="lazy"
-              className="mt-2 block h-auto w-full rounded-lg"
+              className="mx-auto mt-2 block h-auto max-w-full"
             />
           </div>
         )}

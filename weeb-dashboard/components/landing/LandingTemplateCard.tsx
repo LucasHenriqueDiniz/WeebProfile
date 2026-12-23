@@ -53,7 +53,7 @@ export function LandingTemplateCard({ template, href }: { template: Template; hr
             onError={() => setImageFailed(true)}
             // Full width at its own aspect ratio, from the top. object-cover filled the
             // 196px height instead and cut the sides off a wide card.
-            className={cn("block h-auto w-full", ELEVATOR_IMAGE)}
+            className={cn("mx-auto block h-auto max-w-full", ELEVATOR_IMAGE)}
           />
         ) : (
           <div className="pointer-events-none p-3">

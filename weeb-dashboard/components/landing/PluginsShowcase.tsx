@@ -32,10 +32,14 @@ const PLUGINS = groupByCategory(
   PLUGIN_CATEGORIES
 ).flatMap((group) => group.plugins)
 
+/** Four rows of five. A phone shows eight: its two columns made the album ten rows long. */
+const SHOWN = 20
+const SHOWN_ON_PHONE = 8
+
 /**
  * The album: every platform as a sticker with one of its real cards, on the colour of its
- * category. Each leads to its page in /plugins, where all its sections are. The chips leave
- * one category at a time, which is how the grid holds with twice as many.
+ * category. Each leads to its page in /plugins, where all its sections are. It stops at
+ * SHOWN: the chips bring the rest of a category, and the gallery has them all.
  */
 export function PluginsShowcase() {
   const t = useTranslations("landing.plugins")
@@ -81,12 +85,12 @@ export function PluginsShowcase() {
           })}
         </div>
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-          {plugins.map((plugin) => {
+          {plugins.slice(0, SHOWN).map((plugin, index) => {
             const Icon = getPluginIcon(plugin.name)
             const style = CATEGORY_STYLE[plugin.category]
             const preview = firstPreview(plugin.name)
             return (
-              <li key={plugin.name}>
+              <li key={plugin.name} className={cn(index >= SHOWN_ON_PHONE && "max-sm:hidden")}>
                 <Link
                   href="/plugins"
                   hash={plugin.name}
@@ -96,7 +100,7 @@ export function PluginsShowcase() {
                     style.page
                   )}
                 >
-                  <span className="block h-[116px] overflow-hidden rounded-xl bg-paper">
+                  <span className="block h-[92px] overflow-hidden rounded-xl bg-paper sm:h-[116px]">
                     {preview && (
                       <img
                         src={`/previews/${plugin.name}/default/${preview.section}.svg`}
@@ -109,10 +113,10 @@ export function PluginsShowcase() {
                     )}
                   </span>
                   <span className="flex flex-1 items-center gap-2 px-1 pb-0.5 pt-2">
-                    <span className={cn(TILE, "h-8 w-8 rounded-[10px]", style.sticker)}>
+                    <span className={cn(TILE, "h-7 w-7 rounded-[9px] sm:h-8 sm:w-8", style.sticker)}>
                       {Icon ? <Icon className="h-4 w-4" /> : null}
                     </span>
-                    <span className="min-w-0 text-[15px] font-extrabold leading-tight [overflow-wrap:anywhere]">
+                    <span className="min-w-0 text-[14px] font-extrabold leading-tight sm:text-[15px]">
                       {plugin.displayName}
                       <SuspendedBadge pluginId={plugin.name} className="mt-0.5" />
                     </span>
@@ -121,24 +125,19 @@ export function PluginsShowcase() {
               </li>
             )
           })}
-          <li>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-full min-h-[172px] flex-col justify-center gap-1 rounded-[20px] border-2 border-dashed border-foreground/60 p-4 transition-colors hover:border-foreground hover:bg-card"
-            >
-              <span className="text-[17px] font-extrabold">{t("missingTitle")}</span>
-              <span className="text-[14px] leading-snug text-muted-foreground">
-                {t("missingBody")}{" "}
-                <span className="inline-flex items-center font-bold text-link underline decoration-2 underline-offset-2">
-                  {t("missingLink")}
-                  <ArrowUpRight className="h-4 w-4" aria-hidden />
-                </span>
-              </span>
-            </a>
-          </li>
         </ul>
+        <p className="mt-6 text-[16px] text-muted-foreground">
+          <b className="font-extrabold text-foreground">{t("missingTitle")}</b> {t("missingBody")}{" "}
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center font-bold text-link underline decoration-2 underline-offset-4"
+          >
+            {t("missingLink")}
+            <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
+        </p>
       </div>
     </section>
   )

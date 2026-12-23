@@ -987,7 +987,8 @@
       "stats": "Contadores",
       "starGrowth": "Curva de estrellas",
       "languages": "Lenguajes",
-      "topics": "Temas"
+      "topics": "Temas",
+      "mode": "Repositorio"
     },
     "styles": {
       "title": "El mismo contenido, la piel que quieras",
