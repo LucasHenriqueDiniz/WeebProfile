@@ -142,6 +142,31 @@
   font-weight: 800;
   font-display: swap;
 }
+/* The cards' own font, for the ones the hero draws (components/landing/hero). Nothing else asks for it. */
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
 /* The nine letters of the name in the logo. */
 @font-face {
   font-family: "Sora Logo";
@@ -320,6 +345,15 @@ input[type="color"]::-moz-color-swatch {
     transform: scale(0.97) rotate(0.5deg);
   }
 }
+/* A word or a label that just changed, in the hero's show. */
+@keyframes show-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
 @keyframes loading-in {
   0%,
   40% {
@@ -340,6 +374,9 @@ input[type="color"]::-moz-color-swatch {
   }
   .stick {
     animation: stick 0.28s ease-out;
+  }
+  .show-pop {
+    animation: show-pop 0.26s ease-out;
   }
   .hero-float {
     animation: hero-float 6s ease-in-out infinite;

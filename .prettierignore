@@ -22,3 +22,5 @@ weeb-plugins/src/styles/tailwind-output.css
 weeb-dashboard/lib/config/section-previews.ts
 # Written by scripts/fetch-hero-real-cards.mjs.
 weeb-dashboard/lib/landing/hero-real-cards.json
+# Written by weeb-dashboard/scripts/build-live-cards.mjs.
+weeb-dashboard/lib/landing/live-cards.json

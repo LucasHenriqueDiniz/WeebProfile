@@ -864,7 +864,7 @@
       "badge": "{{plugins}} plugins · {{sections}}+ seções · perfil e repositório",
       "title": "Seu README,",
       "titleHighlight": "vivo",
-      "subtitle": "Código, anime, música, jogos e repositórios em cards SVG que se atualizam sozinhos. Uma linha de markdown e pronto.",
+      "subtitle": "Cards SVG com seu código, anime, música, jogos e repositórios, para o README do seu GitHub. Você cola uma linha e eles se atualizam sozinhos.",
       "ctaPrimary": "Criar meu SVG grátis",
       "ctaSecondary": "Ver todas as seções",
       "check1": "{{max}} SVGs no plano grátis",
@@ -872,12 +872,31 @@
       "check3": "Login com GitHub",
       "showLegend": "O que mostrar",
       "submit": "Ver meu card",
-      "example": "exemplo",
       "soraAlt": "Sora, a mascote do WeebProfile",
       "sora": {
-        "idle": "Escolhe o que mostrar e me diz seu usuário.",
         "loading": "Montando o seu, um segundo…",
         "ready": "Prontinho, {{username}}! É seu, de verdade."
+      },
+      "show": {
+        "pick": "Toque no que você usa.",
+        "lands": "O card vai para o seu README.",
+        "copy": "Copie uma linha e cole no GitHub.",
+        "done": "Pronto! Agora é a sua vez.",
+        "yours": "Sua vez: toque no que você usa.",
+        "sample": "Essa linha é de exemplo. Crie o seu card e pegue a sua.",
+        "replay": "Ver de novo",
+        "you": "você",
+        "draft": "Prévia",
+        "live": "No seu GitHub",
+        "alt": "Meu card",
+        "copyButton": "Copiar",
+        "copied": "Copiado",
+        "more": "+{{count}} plugins",
+        "moreLabel": "Ver todos os plugins",
+        "mine": "Ou veja o seu agora, sem criar conta",
+        "back": "Voltar ao exemplo",
+        "used": "no README",
+        "remove": "Tirar {{platform}} do README"
       }
     },
     "preview": {

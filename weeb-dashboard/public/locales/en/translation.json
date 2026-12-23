@@ -864,7 +864,7 @@
       "badge": "{{plugins}} plugins · {{sections}}+ sections · profile & repository",
       "title": "Your README,",
       "titleHighlight": "alive",
-      "subtitle": "Code, anime, music, games and repositories in SVG cards that update themselves. One line of markdown and you're done.",
+      "subtitle": "SVG cards with your code, anime, music, games and repositories, for your GitHub README. Paste one line and they update themselves.",
       "ctaPrimary": "Create my SVG — free",
       "ctaSecondary": "See all sections",
       "check1": "{{max}} SVGs on the free plan",
@@ -872,12 +872,31 @@
       "check3": "Sign in with GitHub",
       "showLegend": "What to show",
       "submit": "See my card",
-      "example": "example",
       "soraAlt": "Sora, WeebProfile's mascot",
       "sora": {
-        "idle": "Pick what to show and tell me your username.",
         "loading": "Building yours, one second…",
         "ready": "All set, {{username}}! It's really yours."
+      },
+      "show": {
+        "pick": "Tap what you use.",
+        "lands": "The card goes to your README.",
+        "copy": "Copy one line, paste it on GitHub.",
+        "done": "Done! Now it is your turn.",
+        "yours": "Your turn: tap what you use.",
+        "sample": "This line is an example. Create your card to get yours.",
+        "replay": "Watch again",
+        "you": "you",
+        "draft": "Preview",
+        "live": "On your GitHub",
+        "alt": "My card",
+        "copyButton": "Copy",
+        "copied": "Copied",
+        "more": "+{{count}} plugins",
+        "moreLabel": "See all plugins",
+        "mine": "Or see yours now, no account needed",
+        "back": "Back to the example",
+        "used": "in the README",
+        "remove": "Take {{platform}} off the README"
       }
     },
     "preview": {
