@@ -5,6 +5,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { HorizontalMultipleItemsBar } from "../../../templates/Default/HorizontalMultipleItemsBar"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
+import { TerminalHorizontalMultipleItemsBar } from "../../../templates/Terminal/TerminalHorizontalMultipleItemsBar"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
@@ -106,33 +107,13 @@ const DefaultGroup = ({ group, size }: { group: Group; size: "half" | "full" }) 
 )
 
 /**
- * The terminal bar: each state a box as wide as its share, filled with blocks it clips.
- * TerminalHorizontalMultipleItemsBar counts blocks instead, 58 in half, wider than the line
- * (391px fit about 46), and centers them: both ends were cut, and with them the red of the
- * closed pull requests (antfu, 185 of 2128) and the green of the open ones.
- */
-const TerminalBar = ({ group }: { group: Group }) => (
-  <div className="flex w-full h-5 px-1 overflow-hidden text-sm leading-5 font-mono" style={{ boxSizing: "border-box" }}>
-    {barItems(group, "color").map((item, i) => (
-      <span
-        key={i}
-        className="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0"
-        style={{ width: `${(item.value / Math.max(1, totalOf(group))) * 100}%`, ...item.style }}
-      >
-        {"█".repeat(120)}
-      </span>
-    ))}
-  </div>
-)
-
-/**
  * Terminal: per group, the label and total, the bar, then the legend two states a line;
  * every line 20px, the groups `gap-2` apart.
  */
 const TerminalGroup = ({ group }: { group: Group }) => (
   <div className="flex flex-col">
     <TerminalLineWithDots title={group.label} value={abbreviateNumber(totalOf(group))} />
-    <TerminalBar group={group} />
+    <TerminalHorizontalMultipleItemsBar items={barItems(group, "color")} total={totalOf(group)} />
     <div className="grid grid-cols-2">
       {group.states.map((state) => (
         <TerminalLineWithDots

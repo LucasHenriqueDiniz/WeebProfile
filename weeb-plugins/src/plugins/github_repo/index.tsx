@@ -60,7 +60,7 @@ export const githubRepoPlugin: Plugin<PluginConfig & GithubRepoConfig, PluginDat
     if (cfg.sections.includes("star_graph")) h += scaled(starGraphHeight(cfg, repo, isTerminal))
     if (cfg.sections.includes("languages")) h += scaled(languagesHeight(cfg, repo, isTerminal, width, scale))
     if (cfg.sections.includes("topics")) h += scaled(topicsHeight(cfg, repo, isTerminal, width, scale))
-    if (cfg.sections.includes("overview")) h += scaled(overviewHeight(repo, isTerminal, width, scale))
+    if (cfg.sections.includes("overview")) h += scaled(overviewHeight(repo, isTerminal))
     if (cfg.sections.includes("traffic")) h += scaled(trafficHeight(cfg, repo, isTerminal, size))
 
     if (isTerminal && h > 0) {

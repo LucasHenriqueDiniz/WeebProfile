@@ -86,7 +86,7 @@ describe("layout behind the section heights", () => {
 
   it("keeps the repository banner's stars and forks on one line: zoomed in half they wrapped", async () => {
     const html = await render("github_repo", ["banner"], { style: "default", size: "half", content_size: "xl" })
-    expect(html).toContain("flex items-center gap-3.5 text-xs text-default-muted whitespace-nowrap overflow-hidden")
+    expect(html).toMatch(/class="flex flex-wrap [^"]*overflow-hidden whitespace-nowrap[^"]*" style="height:16px"/)
   })
 
   it("hides each MyAnimeList bar's title by its own option, as calculateHeight reads it", async () => {

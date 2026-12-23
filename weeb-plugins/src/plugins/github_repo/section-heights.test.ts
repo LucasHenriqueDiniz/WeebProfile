@@ -312,16 +312,17 @@ const MEASURED: Case[] = [
   ["overview", "default", "full", "mock", {}, [225, 226, 226]],
   ["overview", "default", "half", "no description", {}, [203, 204, 204]],
   ["overview", "default", "half", "no history", {}, [127, 128, 128]],
-  ["overview", "default", "half", "big numbers", {}, [241, 242, 242]], // the meta row wraps
+  ["overview", "default", "half", "big numbers", {}, [225, 226, 226]], // the meta row leaves out what does not fit
   ["overview", "default", "full", "big numbers", {}, [225, 226, 226]],
-  ["overview", "default", "half", "long meta row", {}, [241, 242, 242]],
+  ["overview", "default", "half", "long meta row", {}, [225, 226, 226]],
   ["overview", "default", "half", "transformers", {}, [127, 128, 128]],
   ["overview", "terminal", "half", "mock", {}, [52, 52, 52]],
   ["overview", "terminal", "full", "mock", {}, [52, 52, 52]],
-  ["overview", "terminal", "half", "big numbers", {}, [72, 72, 72]], // the line wraps
-  ["overview", "terminal", "half", "long name", { content_size: "xl" }, [148, 180, 148]],
+  ["overview", "terminal", "half", "big numbers", {}, [52, 52, 52]], // and so does the terminal line
+  // Chrome 159 alone, 23/12/2026: the overview is one line of facts since then
+  ["overview", "terminal", "half", "long name", { content_size: "xl" }, [84, 84, 84]],
   ["overview", "default", "half", "mock", { content_size: "sm" }, [184, 186, 184]],
-  ["overview", "default", "half", "mock", { content_size: "lg" }, [314, 314, 292]],
+  ["overview", "default", "half", "mock", { content_size: "lg" }, [293, 293, 293]],
   // Traffic, measured 19/11/2026 (same engines)
   ["traffic", "default", "half", "mock", {}, [210, 210, 210]],
   ["traffic", "default", "full", "mock", {}, [210, 210, 210]],

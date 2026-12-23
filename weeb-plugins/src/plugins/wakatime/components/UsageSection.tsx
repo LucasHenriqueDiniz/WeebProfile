@@ -97,7 +97,7 @@ export function UsageSection({
                 total={total}
               />
               {shown.map((item, i) => (
-                <div key={item.name} className="grid grid-cols-3 items-center">
+                <div key={item.name} className="grid grid-cols-3 half:grid-cols-[minmax(0,1fr)_72px_84px] items-center">
                   {/* One line: a long project name is cut, never wrapped (the height counts 24px). */}
                   <span className="text-base text-default flex items-center min-w-0">
                     <GoDotFill color={colorOf(item, i)} className="mr-2 flex-shrink-0" />
@@ -118,21 +118,23 @@ export function UsageSection({
               command={getPseudoCommands({ plugin: "wakatime", section, period: rangeLabel(stats.range), size })}
             />
             <div className="flex flex-col gap-1">
-              {/* A fixed line: left to the font it drew 19px in Chrome and Firefox, 18 in WebKit. */}
-              <div style={{ height: 20, lineHeight: "20px", overflow: "hidden" }}>
-                <TerminalHorizontalMultipleItemsBar
-                  items={bar("color", "var(--terminal-color-muted, #6b7280)")}
-                  total={total}
-                  size={size}
-                />
-              </div>
+              <TerminalHorizontalMultipleItemsBar
+                items={bar("color", "var(--terminal-color-muted, #6b7280)")}
+                total={total}
+              />
               {shown.map((item, i) => (
                 <TerminalLineWithDots
                   key={item.name}
-                  title={`██ ${item.name}`}
+                  // The color on the block, the name in the theme's color: JSON's #292929 was
+                  // unreadable on the terminal's background.
+                  title={
+                    <>
+                      <span style={{ color: colorOf(item, i) }}>██</span> {item.name}
+                    </>
+                  }
                   value={`${percent(item, 1)} • ${formatDuration(item.seconds)}`}
                   titleClassName="font-semibold"
-                  titleStyle={{ color: colorOf(item, i) }}
+                  titleStyle={{ color: "var(--terminal-color-default)" }}
                 />
               ))}
             </div>

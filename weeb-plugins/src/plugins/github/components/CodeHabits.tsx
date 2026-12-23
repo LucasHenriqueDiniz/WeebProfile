@@ -4,7 +4,7 @@ import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
-import { TerminalHorizontalMultipleItemsBar } from "../../../templates/Terminal/TerminalHorizontalMultipleItems"
+import { TerminalHorizontalMultipleItemsBar } from "../../../templates/Terminal/TerminalHorizontalMultipleItemsBar"
 import { TerminalLine } from "../../../templates/Terminal/TerminalLine"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { useAnimations, useItemCascade, withCascade } from "../../../templates/animations"
@@ -284,9 +284,9 @@ const TerminalCodeHabits = ({
           <TerminalLabel>Recent Languages:</TerminalLabel>
           <TerminalHorizontalMultipleItemsBar
             total={Object.values(data.languages).reduce((acc, curr) => acc + curr.count, 0)}
-            items={Object.entries(data.languages).map(([_, { count, color }]) => ({
+            items={Object.entries(data.languages).map(([lang, { count, color }]) => ({
               value: count,
-              style: { color },
+              style: { color: color ?? randomColorWithString(lang) },
             }))}
           />
           {Object.entries(data.languages)
@@ -299,10 +299,14 @@ const TerminalCodeHabits = ({
                   // A fixed line: with the font's own line height Firefox drew each row
                   // 21px, Chrome and WebKit 20.
                   style={{
-                    right: { color: color ?? randomColorWithString(lang), lineHeight: "1rem" },
+                    right: { lineHeight: "1rem" },
                     left: { lineHeight: "1rem" },
                   }}
-                  right={`██ ${lang}`}
+                  right={
+                    <>
+                      <span style={{ color: color ?? randomColorWithString(lang) }}>██</span> {lang}
+                    </>
+                  }
                   left={abbreviateNumber(count)}
                 />
               </span>

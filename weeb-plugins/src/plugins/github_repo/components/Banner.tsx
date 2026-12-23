@@ -11,12 +11,12 @@ import { ExternalLink } from "../../../utils/external-link"
 import {
   Card,
   Delta,
-  DotSep,
   Eyebrow,
   HL,
   HL_SOFT,
   HL_SOFTER,
   LangDot,
+  MetaItems,
   computeStarDelta,
   formatCount,
 } from "./redesign"
@@ -29,34 +29,36 @@ interface BannerProps {
 }
 
 // Linha de metadados compartilhada: linguagem primária, stars, forks, licença.
-function MetaRow({ data, showLanguage }: { data: GithubRepoData; showLanguage: boolean }): React.ReactElement {
+function MetaRow({
+  data,
+  showLanguage,
+  className,
+}: {
+  data: GithubRepoData
+  showLanguage: boolean
+  className?: string
+}): React.ReactElement {
   const stars = <AnimatedNumber value={formatCount(data.stargazerCount)} />
   const forks = <AnimatedNumber value={formatCount(data.forkCount)} />
   return (
-    // One line, clipped at the edge: the height counts one. Zoomed to content size lg or xl
-    // in a half card, "128 stars" and "24 forks" each broke onto two lines (26px cut).
-    <div className="flex items-center gap-3.5 text-xs text-default-muted whitespace-nowrap overflow-hidden">
-      {showLanguage && data.primaryLanguage && (
-        <span className="flex items-center gap-1.5">
-          <LangDot color={data.primaryLanguage.color} />
-          {data.primaryLanguage.name}
-        </span>
-      )}
-      {showLanguage && data.primaryLanguage && <DotSep />}
-      <span>
-        <b className="font-semibold text-default-text">{stars}</b> stars
-      </span>
-      <DotSep />
-      <span>
-        <b className="font-semibold text-default-text">{forks}</b> forks
-      </span>
-      {data.licenseInfo?.spdxId && (
-        <>
-          <DotSep />
-          <span>{data.licenseInfo.spdxId}</span>
-        </>
-      )}
-    </div>
+    <MetaItems
+      className={className}
+      items={[
+        showLanguage && data.primaryLanguage && (
+          <>
+            <LangDot color={data.primaryLanguage.color} />
+            {data.primaryLanguage.name}
+          </>
+        ),
+        <span key="stars">
+          <b className="font-semibold text-default-text">{stars}</b> stars
+        </span>,
+        <span key="forks">
+          <b className="font-semibold text-default-text">{forks}</b> forks
+        </span>,
+        data.licenseInfo?.spdxId,
+      ]}
+    />
   )
 }
 
@@ -305,8 +307,8 @@ function CenteredBanner({ data, config }: { data: GithubRepoData; config: Github
             {description}
           </p>
         )}
-        <div className="mt-3 flex justify-center">
-          <MetaRow data={data} showLanguage={showLanguage} />
+        <div className="mt-3 max-w-full">
+          <MetaRow data={data} showLanguage={showLanguage} className="justify-center" />
         </div>
       </div>
     </Card>
@@ -454,7 +456,7 @@ export function Banner({ config, data, style = "default", size = "half" }: Banne
                   <span className="text-terminal-highlight font-bold">{`${data.owner.login}/${title}`}</span>
                 </ExternalLink>
                 {showTerminalDescription && (
-                  <p className="m-0 px-1 pb-1 text-sm text-terminal-muted line-clamp-2">{description}</p>
+                  <p className="m-0 mb-1 px-1 text-sm text-terminal-muted line-clamp-2">{description}</p>
                 )}
               </CascadeGroup>
             </>

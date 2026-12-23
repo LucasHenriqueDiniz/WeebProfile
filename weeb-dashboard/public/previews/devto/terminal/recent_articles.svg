@@ -917,6 +917,10 @@
   min-width: 0px
 }
 
+#svg-main .min-w-2 {
+  min-width: 0.5rem
+}
+
 #svg-main .max-w-\[300px\] {
   max-width: 300px
 }
@@ -951,6 +955,10 @@
 
 #svg-main .flex-shrink-0 {
   flex-shrink: 0
+}
+
+#svg-main .shrink {
+  flex-shrink: 1
 }
 
 #svg-main .shrink-0 {
@@ -1490,6 +1498,16 @@
   padding: 1.5rem
 }
 
+#svg-main .px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+#svg-main .px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
+}
+
 #svg-main .px-1 {
   padding-left: 0.25rem;
   padding-right: 0.25rem
@@ -1620,6 +1638,10 @@
 
 #svg-main .pl-1 {
   padding-left: 0.25rem
+}
+
+#svg-main .pl-2 {
+  padding-left: 0.5rem
 }
 
 #svg-main .pl-3 {
@@ -1903,6 +1925,10 @@
   letter-spacing: -0.05em
 }
 
+#svg-main .tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 #svg-main .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -2129,6 +2155,10 @@
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
 }
 
+#svg-main .outline {
+  outline-style: solid
+}
+
 #svg-main .ring {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
@@ -2317,6 +2347,14 @@
   grid-template-columns: repeat(5, minmax(0, 1fr))
 }
 
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
+}
+
 #svg-main.half .half\:flex-col {
   flex-direction: column
 }
@@ -2409,22 +2447,22 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><section id="devto-plugin"><section id="devto-recent-articles"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run devto recent_articles</span></div><a href="https://dev.to/weebprofile/rendering-react-to-svg" target="_top" rel="noopener noreferrer" class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Rendering React to SVG inside a Cloudflare Worker</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><section id="devto-plugin"><section id="devto-recent-articles"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run devto recent_articles</span></div><a href="https://dev.to/weebprofile/rendering-react-to-svg" target="_top" rel="noopener noreferrer" class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Rendering React to SVG inside a Cloudflare Worker</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">184 ♥</span></a><a href="https://dev.to/weebprofile/d1-migrations" target="_top" rel="noopener noreferrer" class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Why your D1 migrations are lying to you</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">184 ♥</span></a><a href="https://dev.to/weebprofile/d1-migrations" target="_top" rel="noopener noreferrer" class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Why your D1 migrations are lying to you</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">97 ♥</span></a><a href="https://dev.to/weebprofile/static-height" target="_top" rel="noopener noreferrer" class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Static height calculation, or: how to render SVG without a browser</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">97 ♥</span></a><a href="https://dev.to/weebprofile/static-height" target="_top" rel="noopener noreferrer" class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Static height calculation, or: how to render SVG without a browser</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">61 ♥</span></a></section></section></div></div></div></div></foreignObject></svg>
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">61 ♥</span></a></section></section></div></div></div></div></foreignObject></svg>

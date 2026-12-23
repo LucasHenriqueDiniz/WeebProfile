@@ -14,7 +14,7 @@ function GridItem({ title, image, value }: GridItemProps): React.ReactElement {
         <ImageComponent url64={image} alt={title} className="image-square" width={100} height={100} />
       </div>
       <div className="favorite-overlay">
-        <div className="flex flex-col">
+        <div className="flex flex-col min-w-0">
           <p className="font-semibold text-default truncate text-xs">{title}</p>
           <p className="text-xs text-default leading-none">{value}</p>
         </div>

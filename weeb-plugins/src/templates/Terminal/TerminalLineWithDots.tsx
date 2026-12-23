@@ -18,6 +18,9 @@ interface TerminalLineWithDotsProps {
   href?: string
 }
 
+/** "Current Streak", "Contributed to": a label, not the name of a thing. */
+const LABEL_LENGTH = 22
+
 export function TerminalLineWithDots({
   title,
   value,
@@ -27,6 +30,10 @@ export function TerminalLineWithDots({
   titleStyle,
   href,
 }: TerminalLineWithDotsProps): React.ReactElement {
+  // One side gives way. A short label stays and its value is cut ("Favorite Game"); a long
+  // title is cut and its value stays: it used to push the value out of the card and get cut
+  // there itself, with no "…" (Dev.to articles, 23/12/2026).
+  const isLabel = typeof title === "string" && title.length <= LABEL_LENGTH
   return (
     <ExternalLink
       href={href}
@@ -38,7 +45,7 @@ export function TerminalLineWithDots({
       }}
     >
       <span
-        className={`font-semibold whitespace-nowrap truncate flex-shrink-0 ${titleClassName}`}
+        className={`font-semibold whitespace-nowrap truncate ${isLabel ? "flex-shrink-0" : "min-w-0"} ${titleClassName}`}
         style={{
           fontFamily: "monospace, 'Courier New', Courier, 'Lucida Console', Monaco, ui-monospace",
           fontSize: "0.875rem",
@@ -49,7 +56,7 @@ export function TerminalLineWithDots({
         {title}
       </span>
       <span
-        className="flex-1 h-px opacity-50 self-end mb-1"
+        className="flex-1 h-px opacity-50 self-end mb-1 min-w-2"
         style={{
           background: `repeating-linear-gradient(
             to right,
@@ -61,10 +68,11 @@ export function TerminalLineWithDots({
         }}
       ></span>
       <span
-        className={`text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 ${valueClassName}`}
+        className={`text-terminal-muted whitespace-nowrap truncate pr-1 ${isLabel ? "min-w-0" : "flex-shrink-0"} ${valueClassName}`}
         style={{
           fontFamily: "monospace, 'Courier New', Courier, 'Lucida Console', Monaco, ui-monospace",
           fontSize: "0.875rem",
+          maxWidth: isLabel ? undefined : "75%",
         }}
       >
         <AnimatedNumber value={value} />

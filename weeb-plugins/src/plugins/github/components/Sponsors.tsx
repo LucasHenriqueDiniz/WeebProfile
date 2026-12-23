@@ -46,10 +46,11 @@ const DefaultSponsors = ({ data, max }: { data: GithubData["sponsors"]; max: num
             height={40}
             className="w-10 h-10 rounded-full"
           />
-          <div className="flex-1">
-            <div className="font-semibold text-sm text-default-text">{sponsor.name || sponsor.login}</div>
+          {/* One line each: the row is a fixed 64px. */}
+          <div className="flex-1 min-w-0">
+            <div className="font-semibold text-sm text-default-text truncate">{sponsor.name || sponsor.login}</div>
             {sponsor.tier && (
-              <div className="text-xs text-default-muted">
+              <div className="text-xs text-default-muted truncate">
                 {sponsor.tier.name} • $<AnimatedNumber value={sponsor.tier.monthlyPriceInDollars} />
                 /month
               </div>

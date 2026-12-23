@@ -43,7 +43,16 @@ export function RankHonor({
             {!hideTitle && <DefaultTitle title={title} icon={<IoStatsChartOutline />} />}
             <div className={withCascade("flex gap-4 half:gap-3 items-center w-full", cascade)} style={cascade?.style}>
               <div className="flex items-center gap-2 flex-1">
-                <FaMedal style={{ color: rank.color }} className="flex-shrink-0" />
+                {/* The outline keeps a white rank (7 and 8 kyu) on a light page, and a black one on a dark page. */}
+                <FaMedal
+                  style={{
+                    color: rank.color,
+                    stroke: "var(--default-color-default)",
+                    strokeWidth: 28,
+                    overflow: "visible",
+                  }}
+                  className="flex-shrink-0"
+                />
                 <p className="text-base font-semibold text-default-highlight">{rank.name}</p>
               </div>
               <div className="flex items-center gap-2">
