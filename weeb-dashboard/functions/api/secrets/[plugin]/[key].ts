@@ -2,6 +2,8 @@ import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../../_shared/auth"
 import { getAuthUserId, unauthorized, notFound, serverError } from "../../_shared/auth"
 import { getDb } from "../../_shared/db"
+import { ESSENTIAL_CONFIG_ALIASES } from "../../_shared/essential-config-aliases"
+import { retryFailedCards } from "../../_shared/retry-failed-cards"
 import { essentialConfigs } from "../../../../lib/db/schema"
 import { and, eq } from "drizzle-orm"
 
@@ -21,7 +23,8 @@ export const onRequestDelete: PagesFunction<CloudflareEnv> = async ({ request, e
     const plugin = String(params.plugin ?? "").toLowerCase()
     const key = String(params.key ?? "").toLowerCase()
 
-    const deleted = await getDb(env)
+    const db = getDb(env)
+    const deleted = await db
       .delete(essentialConfigs)
       .where(
         and(eq(essentialConfigs.userId, userId), eq(essentialConfigs.plugin, plugin), eq(essentialConfigs.key, key))
@@ -29,6 +32,8 @@ export const onRequestDelete: PagesFunction<CloudflareEnv> = async ({ request, e
       .returning({ id: essentialConfigs.id })
 
     if (deleted.length === 0) return notFound("Secret")
+    // Its cards read the other plugin's key from now on, which may work where this one failed.
+    if (ESSENTIAL_CONFIG_ALIASES[plugin]) await retryFailedCards(db, userId, [plugin])
     return Response.json({ success: true })
   } catch (e) {
     return serverError(e)

@@ -20,7 +20,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  */
 const EARLY_MS = 60 * 60 * 1000
 
-/** Nights to wait after the n-th consecutive failure: 1, 2, 4, then a week. */
+/** Nights to wait after the n-th consecutive failure: 1, 2, 4, then a week. A new key starts it over. */
 export function retryDelayNights(failCount: number): number {
   return Math.min(2 ** Math.max(failCount - 1, 0), 7)
 }
