@@ -12,8 +12,9 @@ import type { Plugin } from "../shared/types/plugin"
 import type { PluginConfig, PluginData } from "../../types/index"
 import type { AniListConfig, AniListData } from "./types"
 import { RenderAniList } from "./components/RenderAniList"
-import { FAVORITES_COLUMNS, FAVORITES_COVER_HEIGHT, FAVORITES_GAP } from "./components/FavoritesAnime"
+import { FAVORITES_COLUMNS, FAVORITES_GAP, favoritesLayout } from "./components/FavoritesAnime"
 import { WATCHING_ROW_GAP, WATCHING_ROW_HEIGHT } from "./components/CurrentlyWatching"
+import { STATISTICS_HEIGHT } from "./components/Statistics"
 import { fetchAniListData } from "./services/fetchData"
 
 /**
@@ -29,12 +30,8 @@ import { fetchAniListData } from "./services/fetchData"
 
 /** DefaultTitle (28px plus `my-1.5`), and the `gap-2.5`/`gap-3` after it. */
 const titleH = (hidden: boolean, size: "half" | "full"): number => (hidden ? 0 : 40 + (size === "half" ? 10 : 12))
-/** StatisticRow: four 20px rows, `gap-1`. */
-const STAT_BLOCK_H = 4 * 20 + 3 * 4
-/** `gap-4` between the anime and manga blocks, stacked in half. */
-const STAT_BLOCK_GAP = 16
-/** A watching entry without a cover: a text-sm line and a text-xs line. */
-const WATCHING_TEXT_H = 20 + 16
+/** A watching entry without a cover: its line, and the bar under it. */
+const WATCHING_TEXT_H = 22 + 8 + 6
 /** TerminalCommand ocupa uma linha antes do conteúdo da seção. */
 const TERMINAL_COMMAND_H = 24
 /** TerminalLineWithDots. */
@@ -88,13 +85,8 @@ export const aniListPlugin: Plugin<PluginConfig & AniListConfig, PluginData & An
             // Quatro linhas por bloco, empilhadas sempre.
             height += TERMINAL_COMMAND_H + blocks * 4 * TERMINAL_LINE_H
           } else {
-            // No half os blocos empilham; no full ficam lado a lado, então a altura
-            // é a de um bloco só.
-            const stacked = size === "half" ? blocks : 1
-            height +=
-              titleH(isHidden(cfg.statistics_hide_title), size) +
-              stacked * STAT_BLOCK_H +
-              (stacked - 1) * STAT_BLOCK_GAP
+            // Lado a lado nos dois tamanhos: a altura é a de um bloco.
+            height += titleH(isHidden(cfg.statistics_hide_title), size) + STATISTICS_HEIGHT
           }
           break
         }
@@ -102,16 +94,14 @@ export const aniListPlugin: Plugin<PluginConfig & AniListConfig, PluginData & An
         case "favorites_anime": {
           const favorites = anilist.favoritesAnime ?? []
           if (favorites.length === 0) break
-          const columns = FAVORITES_COLUMNS[size]
-          const shown = Math.min(favorites.length, cfg.favorites_anime_max ?? columns * 2)
+          const shown = Math.min(favorites.length, cfg.favorites_anime_max ?? FAVORITES_COLUMNS[size] * 2)
+          const { columns, coverHeight } = favoritesLayout(shown, size)
           if (isTerminal) {
             height += TERMINAL_COMMAND_H + shown * TERMINAL_SHORT_LINE_H
           } else {
             const rows = Math.ceil(shown / columns)
             height +=
-              titleH(isHidden(cfg.favorites_anime_hide_title), size) +
-              rows * FAVORITES_COVER_HEIGHT +
-              (rows - 1) * FAVORITES_GAP
+              titleH(isHidden(cfg.favorites_anime_hide_title), size) + rows * coverHeight + (rows - 1) * FAVORITES_GAP
           }
           break
         }

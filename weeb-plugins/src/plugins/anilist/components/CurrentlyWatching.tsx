@@ -57,7 +57,7 @@ export function CurrentlyWatching({
                 <ExternalLink
                   key={entry.id}
                   href={anilistAnimeUrl(entry.id)}
-                  className="flex items-center gap-2 w-full"
+                  className="flex items-center gap-3 w-full"
                 >
                   {entry.cover && (
                     <img
@@ -68,8 +68,36 @@ export function CurrentlyWatching({
                     />
                   )}
                   <div className="flex flex-col min-w-0 flex-1">
-                    <p className="text-sm truncate text-default-highlight">{entry.title}</p>
-                    <p className="text-xs text-default-muted">{formatProgress(entry)} episodes</p>
+                    <p className="flex items-baseline gap-3" style={{ lineHeight: "22px" }}>
+                      <span className="flex-1 truncate font-semibold text-default-text" style={{ fontSize: 15 }}>
+                        {entry.title}
+                      </span>
+                      <span
+                        className="flex-shrink-0 whitespace-nowrap font-medium text-default-muted tabular-nums"
+                        style={{ fontSize: 13 }}
+                      >
+                        {entry.totalEpisodes === null
+                          ? `episode ${entry.progress.toLocaleString("en-US")}`
+                          : `${entry.progress} of ${entry.totalEpisodes}`}
+                      </span>
+                    </p>
+                    {/* Still airing with no announced end: the bar has no share to show, so it fades out. */}
+                    <span
+                      className="block w-full overflow-hidden rounded-full bg-default-15"
+                      style={{ height: 6, marginTop: 8 }}
+                    >
+                      <span
+                        className="block h-full rounded-full"
+                        style={
+                          entry.totalEpisodes === null
+                            ? { background: "linear-gradient(to right, var(--default-color-highlight), transparent)" }
+                            : {
+                                width: `${Math.min(100, (entry.progress / Math.max(1, entry.totalEpisodes)) * 100)}%`,
+                                background: "var(--default-color-highlight)",
+                              }
+                        }
+                      />
+                    </span>
                   </div>
                 </ExternalLink>
               ))}
