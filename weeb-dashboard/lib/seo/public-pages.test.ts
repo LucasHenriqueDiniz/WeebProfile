@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { APP_TITLE } from "../../hooks/useDocumentTitle"
+import { en as legal } from "../legal/en"
 import { publicPagesOf, renderPublicPage } from "./public-pages"
 
 const root = path.resolve(__dirname, "../..")
@@ -29,6 +30,13 @@ describe("public pages", () => {
     const html = renderPublicPage(template, pages[0]!)
     expect(html).toContain("<strong>MyAnimeList</strong>: Anime and manga stats")
     expect(html).toContain("Steam &lt;&quot;&amp;&quot;&gt;")
+  })
+
+  it("prints the whole text of the terms and the privacy policy", () => {
+    const privacy = pages.find((page) => page.route === "/privacy")!
+    const html = renderPublicPage(template, privacy)
+    expect(html).toContain("<strong>What is kept</strong>: Account: your email address")
+    expect(privacy.items).toHaveLength(legal.privacy.sections.length)
   })
 
   it("keeps the title index.html has as the app's own", () => {

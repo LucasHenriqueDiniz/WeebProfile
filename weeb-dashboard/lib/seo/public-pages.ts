@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { en as legal } from "../legal/en"
 
 /**
  * The public pages besides the home, each written to `dist` as its own HTML file.
@@ -52,6 +53,13 @@ export function publicPagesOf(copy: Copy, pluginNames: Readonly<Record<string, s
       heading: copy.templatesPage.title,
       items: [],
     },
+    ...(["terms", "privacy"] as const).map((page) => ({
+      route: `/${page}`,
+      title: legal[page].title,
+      description: legal[page].intro,
+      heading: legal[page].title,
+      items: legal[page].sections.map(({ heading, body }) => ({ name: heading, description: body.flat().join(" ") })),
+    })),
   ]
 }
 

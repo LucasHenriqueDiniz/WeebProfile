@@ -24,7 +24,7 @@ function publishableKeyFromWranglerToml(): string | undefined {
 
 process.env.VITE_CLERK_PUBLISHABLE_KEY ||= publishableKeyFromWranglerToml()
 
-/** `/plugins` and `/templates` as HTML files of their own, once index.html is written. */
+/** The public pages as HTML files of their own, once index.html is written. */
 function publicPages(): Plugin {
   return {
     name: "weeb-public-pages",
