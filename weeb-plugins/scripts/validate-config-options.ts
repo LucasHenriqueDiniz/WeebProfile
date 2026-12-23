@@ -42,6 +42,8 @@ function codigoConsumidor(plugin: string): string {
   const lidos = new Set<string>()
 
   const ler = (arquivo: string) => {
+    // The files that declare the options: each key would find itself there.
+    if (/^(plugin\.)?metadata\.ts$/.test(path.basename(arquivo))) return
     if (lidos.has(arquivo)) return
     lidos.add(arquivo)
     const codigo = fs.readFileSync(arquivo, "utf8")
@@ -65,7 +67,6 @@ function codigoConsumidor(plugin: string): string {
       }
       if (!/\.tsx?$/.test(nome)) continue
       if (/\.test\.tsx?$/.test(nome)) continue
-      if (nome === "plugin.metadata.ts") continue
       ler(p)
     }
   }
