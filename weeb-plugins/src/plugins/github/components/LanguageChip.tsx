@@ -4,7 +4,7 @@ import React from "react"
  * A repository's main language: the color GitHub gives it in a dot, the name in the theme's
  * color. The name used to be written in the language's color, which knows nothing of the page
  * under a card with no background: JavaScript was 1.35:1 on white, PowerShell 1.25:1 on
- * GitHub's dark page. The outline keeps the dot visible where its color is the page's.
+ * GitHub's dark page. The line around the dot keeps it visible where its color is the page's.
  */
 export function LanguageChip({ language }: { language: { name: string; color: string } }): React.ReactElement {
   return (
