@@ -58,7 +58,7 @@ const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeA
 const header = () => document.querySelector("header")!.textContent
 const names = () => [...document.querySelectorAll("article h3")].map((title) => title.textContent)
 const article = (name: string) => [...document.querySelectorAll("article")].find((a) => a.textContent?.includes(name))!
-async function choose(menu: Element, pick: (item: HTMLElement, index: number) => boolean) {
+async function choose(menu: Element, pick: (item: HTMLElement) => boolean) {
   // Radix opens a menu on pointerdown, which jsdom does not have, or on Enter.
   await act(async () => void menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
   const items = [...document.querySelectorAll<HTMLElement>("[role^=menuitem]")]
@@ -89,7 +89,7 @@ describe("a generation that was cut off, in the library", () => {
     expect(header()).toContain("1 failed")
     expect(header()).toContain("1 generating")
 
-    await choose(document.querySelector("[aria-label='Sort by']")!, (_, index) => index === 3) // by status
+    await choose(document.querySelector("[aria-label='Sort by']")!, (item) => item.textContent === "Status")
     expect(names()).toEqual(["a", "b", "c", "d", "e", "cut off", "running"])
 
     const filter = [...document.querySelectorAll("button")].find((b) => b.textContent === "Failed1")!
@@ -128,8 +128,9 @@ describe("a generation that was cut off, in the library", () => {
     await open()
     serverIsDown()
     await wait(60 * MINUTE)
-    expect(list.mock.calls.length).toBeGreaterThan(2)
-    expect(list.mock.calls.length).toBeLessThan(10)
+    expect(list.mock.calls.length).toBeGreaterThan(10)
+    // Every 5 minutes from the fourth try on.
+    expect(list.mock.calls.length).toBeLessThan(20)
     expect(article("mine").textContent).toContain("Generating")
 
     serverHas(card("mine"))

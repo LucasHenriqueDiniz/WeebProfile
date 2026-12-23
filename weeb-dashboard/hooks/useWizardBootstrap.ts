@@ -1,14 +1,12 @@
 import { useEffect } from "react"
 import { useAuth } from "@/hooks/useAuth"
+import { keepReading } from "@/lib/utils/keep-reading"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-
-/** The wait before a failed read is made again; it doubles each time. */
-const RETRY_MS = 2000
 
 /**
  * Reads what the editors need (the profile, which keys are saved) when one opens, and again
  * if a later read of the keys fails, which clears `initialized`. A read that fails is
- * repeated, less and less often, until one lands.
+ * repeated until one lands.
  */
 export function useWizardBootstrap(): void {
   const { user, loading } = useAuth()
@@ -19,14 +17,7 @@ export function useWizardBootstrap(): void {
 
   useEffect(() => {
     if (!userId || initialized) return
-    let wait = RETRY_MS
-    let timer: ReturnType<typeof setTimeout>
-    const read = () => {
-      void bootstrap()
-      timer = setTimeout(read, wait)
-      wait *= 2
-    }
-    read()
-    return () => clearTimeout(timer)
+    void bootstrap()
+    return keepReading(bootstrap, { from: Date.now() + 2000, retry: 4000 })
   }, [userId, initialized, bootstrap])
 }

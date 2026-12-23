@@ -32,6 +32,7 @@
       "pending": "Pending",
       "failed": "Failed"
     },
+    "sortStatus": "Status",
     "subtitle": "Paste the generated markdown at the top of your GitHub README",
     "title": "My SVGs",
     "toast": {

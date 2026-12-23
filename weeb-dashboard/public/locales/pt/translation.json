@@ -32,6 +32,7 @@
       "pending": "Pendente",
       "failed": "Erro"
     },
+    "sortStatus": "Status",
     "subtitle": "Cole o markdown gerado no topo do seu README do GitHub",
     "title": "Meus SVGs",
     "toast": {

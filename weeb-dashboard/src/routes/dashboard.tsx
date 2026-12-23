@@ -44,7 +44,7 @@ const SORT_OPTIONS: { id: SortOption; key: string }[] = [
   { id: "newest", key: "newestFirst" },
   { id: "oldest", key: "oldestFirst" },
   { id: "name", key: "nameAZ" },
-  { id: "status", key: "status" },
+  { id: "status", key: "sortStatus" },
 ]
 
 /** The filters only earn their room once the library no longer fits a screen or two. */

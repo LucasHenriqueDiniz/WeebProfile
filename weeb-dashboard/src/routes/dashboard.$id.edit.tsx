@@ -8,6 +8,8 @@ import { useWizardStore } from "@/stores/wizard-store"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { useSvgStore } from "@/stores/svg-store"
 import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
+import { getPluginMetadata } from "@weeb/weeb-plugins/plugins/metadata"
+import { accountKeys } from "@/lib/plugins/required-fields"
 import type { Svg } from "@/lib/db/schema"
 import { ApiException } from "@/lib/api"
 import LoadingScreen from "@/components/loading/LoadingScreen"
@@ -135,6 +137,9 @@ export default function EditSvgPage() {
           // config too (cards written through the API), which the save would drop.
           const activeSectionConfigs = readSectionConfigs(pluginName, pluginConfig, activeSections)
 
+          // An account's key is not the card's, whatever a card written through the API has.
+          const notFields = ["enabled", "sections", "sectionConfigs", ...accountKeys(getPluginMetadata(pluginName))]
+
           setPluginConfig(pluginName, {
             enabled: pluginConfig.enabled === true,
             sections: activeSections,
@@ -144,7 +149,7 @@ export default function EditSvgPage() {
             // Include any other requiredFields that might be in the config
             ...Object.keys(pluginConfig).reduce(
               (acc, key) => {
-                if (key !== "enabled" && key !== "sections" && key !== "sectionConfigs" && pluginConfig[key]) {
+                if (!notFields.includes(key) && pluginConfig[key]) {
                   acc[key] = pluginConfig[key]
                 }
                 return acc

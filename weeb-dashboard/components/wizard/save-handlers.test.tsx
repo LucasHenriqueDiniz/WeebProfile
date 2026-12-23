@@ -9,6 +9,7 @@ import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { useWizardStore } from "@/stores/wizard-store"
 import { usePluginWorkspace } from "./usePluginWorkspace"
 import { useRepositoryWizardController } from "./useRepositoryWizardController"
+import { useWizardController } from "./useWizardController"
 
 /** What the wizards send and say on save, when something changed since the handler was made. */
 
@@ -66,6 +67,7 @@ async function mount<T>(useHook: () => T): Promise<() => T> {
 
 describe("saving a repository card", () => {
   it("sends the theme and the section picked after the repository", async () => {
+    vi.stubGlobal("fetch", async () => presence(true))
     const wizard = await mount(() => useRepositoryWizardController())
     await act(async () => useRepositoryWizardStore.getState().setOwnerRepo("owner", "repo"))
     await act(async () => {
@@ -79,6 +81,54 @@ describe("saving a repository card", () => {
         pluginsConfig: { github_repo: expect.objectContaining({ sections: ["stats"] }) },
       })
     )
+  })
+})
+
+describe("saving a card before the list of saved keys arrives", () => {
+  let answer: (_: Response) => void
+  beforeEach(() => void vi.stubGlobal("fetch", () => new Promise<Response>((resolve) => (answer = resolve))))
+
+  const wizards = {
+    repository: async () => {
+      const wizard = await mount(() => useRepositoryWizardController())
+      await act(async () => useRepositoryWizardStore.getState().setOwnerRepo("owner", "repo"))
+      return wizard
+    },
+    profile: async () => {
+      const wizard = await mount(() => useWizardController())
+      const github = { enabled: true, username: "someone", sections: ["profile"], sectionConfigs: {} }
+      await act(async () =>
+        useWizardStore.getState().loadFromTemplate({ pluginsOrder: ["github"], pluginsConfig: { github } })
+      )
+      await act(async () => useWizardStore.getState().setPluginRequiredField("github", "username", "someone"))
+      return wizard
+    },
+  }
+
+  it.each(["repository", "profile"] as const)("waits to know whether the %s card lacks one", async (kind) => {
+    const wizard = await wizards[kind]()
+    let save: Promise<unknown> = Promise.resolve()
+    await act(async () => void (save = wizard().handleFinish()))
+    expect(create).not.toHaveBeenCalled()
+
+    await act(async () => {
+      answer(presence(false))
+      await save
+    })
+    expect(create).not.toHaveBeenCalled()
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ variant: "destructive" }))
+    expect(wizard().footerProps.isSaving).toBe(false)
+  })
+
+  it.each(["repository", "profile"] as const)("saves the %s card once it is known to lack none", async (kind) => {
+    const wizard = await wizards[kind]()
+    let save: Promise<unknown> = Promise.resolve()
+    await act(async () => void (save = wizard().handleFinish()))
+    await act(async () => {
+      answer(presence(true))
+      await save
+    })
+    expect(create).toHaveBeenCalledTimes(1)
   })
 })
 

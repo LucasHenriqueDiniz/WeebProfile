@@ -123,7 +123,7 @@ export default function SvgViewPage() {
   }
 
   // Polling para verificar status da geração, só enquanto ela pode estar rodando: do limite
-  // em diante, quem pergunta é o useCutOffCheck, uma vez.
+  // em diante, quem pergunta é o useCutOffCheck, até uma resposta chegar.
   const waitUntil = svg?.status === "generating" ? generationStuckAt(svg.updatedAt) : null
   useEffect(() => {
     if (waitUntil === null) return

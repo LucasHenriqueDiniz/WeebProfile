@@ -3,12 +3,17 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
+import { useSvgStore } from "@/stores/svg-store"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
+import { useWizardStore } from "@/stores/wizard-store"
 import EditSvgPage from "./dashboard.$id.edit"
 
 /** The edit page around an empty editor: what it asks the server about the saved keys. */
 
-const { session } = vi.hoisted(() => ({ session: { user: () => ({ id: "u" }) } }))
+const { session, server } = vi.hoisted(() => ({
+  session: { user: () => ({ id: "u" }) },
+  server: { card: {} as Record<string, unknown> },
+}))
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: session.user(), loading: false }) }))
 vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
@@ -17,7 +22,7 @@ vi.mock("@/components/wizard/Wizard", () => ({ Wizard: () => null }))
 vi.mock("@/components/wizard/RepositoryWizard", () => ({ RepositoryWizard: () => null }))
 vi.mock("@/lib/api", () => ({
   ApiException: class extends Error {},
-  svgApi: { get: async () => ({ svg: { id: "svg_1", entityType: "repository", pluginsConfig: {} } }) },
+  svgApi: { get: async () => ({ svg: { id: "svg_1", ...server.card } }) },
   profileApi: { get: async () => ({ profile: null }) },
 }))
 
@@ -31,6 +36,7 @@ beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   vi.stubGlobal("fetch", readList)
   readList.mockReset()
+  server.card = { entityType: "repository", pluginsConfig: {} }
   useWizardBootstrapStore.getState().reset()
   await setUpEnglish()
   root = createRoot(document.body.appendChild(document.createElement("div")))
@@ -76,5 +82,24 @@ describe("the list of saved keys on the edit page", () => {
     const asked = readList.mock.calls.length
     await act(async () => void (await vi.advanceTimersByTimeAsync(60_000)))
     expect(readList).toHaveBeenCalledTimes(asked)
+  })
+})
+
+describe("a card written through the API", () => {
+  it("opens without an account's key that came in its config", async () => {
+    readList.mockImplementation(list)
+    server.card = {
+      entityType: "profile",
+      style: "default",
+      size: "half",
+      name: "My card",
+      pluginsConfig: { github: { enabled: true, sections: ["profile"], username: "someone", pat: "a-token" } },
+    }
+    useSvgStore.setState({ svgCache: {} })
+    await act(async () => root.render(<EditSvgPage />))
+
+    const { github } = useWizardStore.getState().plugins
+    expect(github).toMatchObject({ enabled: true, username: "someone", sections: ["profile"] })
+    expect(JSON.stringify(github)).not.toContain("a-token")
   })
 })
