@@ -34,7 +34,7 @@ O `safariScalingCss` (`src/renderer/safari-scaling.ts`) resolve no contêiner do
 
 - **Não ponha outra camada entre o `<foreignObject>` e a `div` que leva a regra**, nem mude a altura dela por CSS que venha depois: em `%`, o WebKit mede pela altura mostrada e corta.
 - **Para conferir:** `pnpm --filter @weeb/svg-generator audit:scaling` compara cada seção e cada tile, reduzidos (330 e 500 px) e ampliados, no WebKit e no Chrome, e no tamanho real o WebKit com e sem a regra, no claro e no escuro. O CI roda no job "Cards in Safari" e, na falha, guarda as fotos. Com `--without-rule` dá para ver o que ele pega.
-- **SVG guardado no repo** (prévias, `public/hero/real`, `public/template-previews`) leva a regra que tinha quando foi gerado. Mudou a regra, gere de novo.
+- **SVG guardado no repo** (prévias, `lib/landing/live-cards.json`, `public/template-previews`) leva a regra que tinha quando foi gerado. Mudou a regra, gere de novo.
 
 ### Deploy do gerador
 

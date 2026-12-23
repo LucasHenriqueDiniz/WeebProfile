@@ -35,7 +35,7 @@ export function FinalCTA() {
           <p className="mt-4 text-[18px] font-medium leading-relaxed">{t("subtitle", { max: MAX_SVGS_FREE_TIER })}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href={user ? "/dashboard/new" : "/signup"} className={BUTTON_PRIMARY}>
-              {t("primary")}
+              {user ? tHero("ctaUser") : t("primary")}
               <ArrowRight className="h-5 w-5" aria-hidden />
             </Link>
             <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={cn(BUTTON_SECONDARY)}>

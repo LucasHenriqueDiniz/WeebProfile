@@ -29,29 +29,9 @@ export function burst(stage: HTMLElement, x: number, y: number) {
   }
 }
 
-/** The copied line going to the README's address. */
-export function pasteLine(stage: HTMLElement) {
-  const line = stage.querySelector("[data-line]")?.getBoundingClientRect()
-  const address = stage.querySelector("[data-address]")?.getBoundingClientRect()
-  if (!line || !address) return
-  const origin = stage.getBoundingClientRect()
-  const [x, y] = [address.left - line.left, address.top - line.top]
-  spark(
-    stage,
-    `left:${line.left - origin.left}px;top:${line.top - origin.top - 4}px;width:190px;height:26px;border-radius:9px;border:2px solid ${INK};background:#22d3ee`,
-    [
-      { transform: "scale(0.6)", opacity: 0 },
-      { transform: "translateY(-14px) rotate(-3deg)", opacity: 1, offset: 0.2 },
-      { transform: `translate(${x + 40}px, ${y - 10}px) rotate(4deg)`, opacity: 1, offset: 0.85 },
-      { transform: `translate(${x}px, ${y}px) scale(0.5)`, opacity: 0 },
-    ],
-    { duration: 700, easing: "cubic-bezier(0.45, 0, 0.2, 1)" }
-  )
-}
-
 /** Bits of sticker paper thrown up from the top of the README. */
 export function cheer(stage: HTMLElement) {
-  const address = stage.querySelector("[data-address]")?.getBoundingClientRect()
+  const address = stage.querySelector("[data-readme]")?.getBoundingClientRect()
   if (!address) return
   const origin = stage.getBoundingClientRect()
   for (let i = 0; i < 18; i++) {

@@ -853,62 +853,74 @@
       "repos": "Repositories",
       "styles": "Styles",
       "signIn": "Sign in",
-      "cta": "Create my SVG"
+      "cta": "Sign up"
     },
     "hero": {
       "badge": "{{plugins}} plugins · {{sections}}+ sections · profile & repository",
       "title": "Your README,",
       "titleHighlight": "alive",
-      "subtitle": "SVG cards with your code, anime, music, games and repositories, for your GitHub README. Paste one line and they update themselves.",
-      "ctaPrimary": "Create my SVG — free",
+      "subtitle": "Build a card in the dashboard with your code, anime, music and games. It lives in your GitHub README and updates itself.",
+      "ctaPrimary": "Create free account",
       "ctaSecondary": "See all sections",
       "check1": "{{max}} SVGs on the free plan",
       "check2": "No GitHub Action, no YAML",
       "check3": "Sign in with GitHub",
-      "showLegend": "What to show",
-      "submit": "See my card",
       "soraAlt": "Sora, WeebProfile's mascot",
       "sora": {
         "loading": "Building yours, one second…",
-        "ready": "All set, {{username}}! It's really yours."
+        "ready": "Here is yours, {{username}}!"
       },
-      "show": {
-        "pick": "Tap what you use.",
-        "lands": "The card goes to your README.",
-        "copy": "Copy one line, paste it on GitHub.",
-        "done": "Done! Now it is your turn.",
-        "yours": "Your turn: tap what you use.",
-        "sample": "This line is an example. Create your card to get yours.",
-        "replay": "Watch again",
-        "you": "you",
-        "draft": "Preview",
-        "live": "On your GitHub",
-        "alt": "My card",
-        "copyButton": "Copy",
-        "copied": "Copied",
+      "ctaUser": "Create my SVG",
+      "ctaNote": "Free, no credit card. It takes a few minutes.",
+      "film": {
+        "label": "How it works, in three steps",
+        "steps": {
+          "1": "Create your account",
+          "2": "Build in the dashboard",
+          "3": "Paste in your README"
+        },
+        "says": {
+          "account": "First, create your account.",
+          "pick": "Pick what you use.",
+          "draws": "The card builds itself right there.",
+          "save": "Looks good? Save it.",
+          "saved": "Card saved! It gets its own line.",
+          "paste": "The line goes in your README.",
+          "done": "Done! And it updates itself."
+        },
+        "over": "Create your account and start with {{platform}}.",
+        "overUser": "Start a card with {{platform}}.",
+        "startWith": "Create an account and start with {{platform}}",
+        "search": "Search platforms",
         "more": "+{{count}} plugins",
         "moreLabel": "See all plugins",
-        "mine": "Or see yours now, no account needed",
-        "back": "Back to the example",
-        "used": "in the README",
-        "remove": "Take {{platform}} off the README"
+        "saved": "Card saved. This is its line:",
+        "alt": "My card",
+        "fresh": "updates itself",
+        "you": "you",
+        "replay": "Watch again",
+        "pause": "Pause",
+        "play": "Continue",
+        "account": {
+          "title": "Create your account",
+          "github": "Continue with GitHub",
+          "others": "or with Google or email"
+        }
+      },
+      "sample": {
+        "title": "Curious? See a sample with your own data",
+        "submit": "See my card",
+        "platform": "Platform",
+        "tag": "Sample",
+        "close": "Close the sample",
+        "next": "Create an account to use it in your README.",
+        "create": "Sign up with this card"
       }
     },
     "preview": {
-      "title": "See your own card, with your real data",
-      "subtitle": "No account needed. Type a username and get the card you would put on your GitHub profile.",
       "usernameLabel": "Your {{platform}} username",
       "steamLabel": "Your Steam profile URL or SteamID64",
-      "submit": "Show my card",
-      "style": "Style",
-      "styles": {
-        "default": "Default",
-        "terminal": "Terminal"
-      },
-      "empty": "Your card shows up here, built from your public profile.",
-      "loading": "Building your card",
       "alt": "{{platform}} card for {{username}}",
-      "save": "Save to my profile",
       "errors": {
         "invalid": "That does not look like a valid username.",
         "notFound": "No {{platform}} account with that name.",
@@ -1016,12 +1028,12 @@
       "check3": "Per-section options: order, count, detail"
     },
     "features": {
-      "title": "In your README, just",
+      "title": "You build it in the dashboard. Your README only gets",
       "titleHighlight": "one line",
       "items": [
         {
           "title": "No GitHub Action",
-          "body": "No workflow, no YAML, no gist to configure. We host the SVG for you."
+          "body": "No workflow, YAML or gist. Save the card in the dashboard and it gives you this line."
         },
         {
           "title": "Updates itself",
@@ -1049,8 +1061,8 @@
     "cta": {
       "title": "Ready to level up your",
       "titleHighlight": "profile",
-      "subtitle": "First card in under 2 minutes. {{max}} SVGs on the free plan, no credit card.",
-      "primary": "Create my SVG — free",
+      "subtitle": "Create your account, build the card in the dashboard and paste it in your README. {{max}} SVGs on the free plan, no credit card.",
+      "primary": "Create free account",
       "secondary": "View on GitHub"
     },
     "footer": {

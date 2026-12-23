@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { useTranslations } from "@/i18n/use-translations"
-import { pluginMeta } from "@/lib/plugins/use-plugin-text"
 import {
   parsePreviewRequest,
   previewQuery,
@@ -10,6 +9,7 @@ import {
   type PreviewRequest,
 } from "@/lib/preview/public-preview"
 import { withReturnTo } from "@/lib/return-to"
+import { platformName } from "./platforms"
 
 type State =
   | { status: "idle" }
@@ -17,12 +17,11 @@ type State =
   | { status: "ready"; src: string; request: PreviewRequest }
   | { status: "error"; message: string }
 
-export const platformName = (id: string) => pluginMeta(id)?.displayName ?? id
-
 /** The visitor's own card, from a username and with no account (GET /api/preview). */
-export function usePublicCard(plugin: PreviewPluginId) {
+export function usePublicCard() {
   const t = useTranslations("landing.preview")
   const { user } = useAuth()
+  const [plugin, setPlugin] = useState<PreviewPluginId>("github")
   const [username, setUsername] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
 
@@ -72,6 +71,11 @@ export function usePublicCard(plugin: PreviewPluginId) {
 
   const wizard = state.status === "ready" ? wizardPathFor(state.request) : null
   return {
+    plugin,
+    setPlugin: (next: PreviewPluginId) => {
+      setPlugin(next)
+      setState({ status: "idle" })
+    },
     username,
     setUsername,
     state,

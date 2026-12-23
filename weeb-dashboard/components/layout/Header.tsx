@@ -143,7 +143,7 @@ export function Header({ className }: { className?: string }) {
               <Link href="/login" className={cn(BUTTON_SECONDARY_SM, "hidden md:inline-flex")}>
                 {tNav("signIn")}
               </Link>
-              <Link href="/login" className={BUTTON_PRIMARY_SM}>
+              <Link href="/signup" className={BUTTON_PRIMARY_SM}>
                 {tNav("cta")}
               </Link>
             </>
