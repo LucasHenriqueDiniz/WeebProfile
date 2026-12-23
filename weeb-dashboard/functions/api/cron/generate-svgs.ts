@@ -177,7 +177,9 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
         // Out of tonight's due set, and later each time it fails again. forceRegenerate
         // is cleared too: it asked for one attempt, and a failed manual regenerate used
         // to leave it on, which made the SVG due in every batch.
-        const failCount = (svg.failCount || 0) + 1
+        // Read again: a key saved since this run started sets the count to 0.
+        const [current] = await db.select({ failCount: svgs.failCount }).from(svgs).where(eq(svgs.id, svg.id))
+        const failCount = (current?.failCount ?? 0) + 1
         await db
           .update(svgs)
           .set({

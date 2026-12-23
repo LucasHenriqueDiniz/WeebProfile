@@ -52,7 +52,10 @@ export async function setPluginSecret(
     })
 }
 
-/** Saves the keys, and lets the cards that failed for want of one try again on the next night. */
+/**
+ * Saves the keys, and lets the cards that failed for want of one try again on the next night.
+ * If that last part fails, so does the request: saving again does both.
+ */
 export async function setEssentialConfigs(
   db: Db,
   userId: string,
