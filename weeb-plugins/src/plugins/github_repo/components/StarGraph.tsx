@@ -43,12 +43,12 @@ function AreaChart({ points, gradientId }: { points: StarHistoryPoint[]; gradien
   const last = coords[coords.length - 1]
   const animations = useAnimations()
   return (
-    <div className="relative mt-2" style={{ height: CHART_H }}>
+    <div className={animations ? "relative mt-2 weeb-bar" : "relative mt-2"} style={{ height: CHART_H }}>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox={`0 0 ${CHART_W} ${CHART_H}`}
         preserveAspectRatio="none"
-        className={animations ? "block w-full weeb-bar" : "block w-full"}
+        className="block w-full"
         style={{ height: CHART_H }}
         aria-hidden="true"
       >

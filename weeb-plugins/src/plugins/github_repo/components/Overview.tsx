@@ -109,20 +109,20 @@ export function Overview({ config, data, style = "default", size = "half" }: Ove
               <ExternalLink
                 href={data.url}
                 className={withCascade(
-                  "flex flex-wrap items-center gap-4 mx-1 my-1 text-sm leading-5 whitespace-nowrap overflow-hidden",
+                  "flex items-center gap-4 mx-1 my-1 text-sm leading-5 whitespace-nowrap overflow-hidden",
                   cascade
                 )}
-                // One line, what wraps hidden: see MetaItems.
+                // One line: a long name gives way with a "…", the numbers stay.
                 style={{ height: 20, ...cascade?.style }}
               >
-                <span className="text-terminal-highlight font-bold truncate max-w-full">{data.nameWithOwner}</span>
-                <span className="text-terminal-muted">
+                <span className="text-terminal-highlight font-bold truncate min-w-0">{data.nameWithOwner}</span>
+                <span className="text-terminal-muted flex-shrink-0">
                   ★ <AnimatedNumber value={data.stargazerCount} />
                 </span>
-                <span className="text-terminal-muted">
+                <span className="text-terminal-muted flex-shrink-0">
                   ⑂ <AnimatedNumber value={data.forkCount} />
                 </span>
-                <span className="text-terminal-muted">
+                <span className="text-terminal-muted flex-shrink-0">
                   issues <AnimatedNumber value={data.openIssuesCount} />
                 </span>
               </ExternalLink>

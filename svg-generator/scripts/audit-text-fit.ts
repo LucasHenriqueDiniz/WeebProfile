@@ -127,7 +127,7 @@ const MEASURE = `(() => {
   }
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
     const a = texts[i], b = texts[j]
-    if (a.p === b.p || a.p.closest("svg") || b.p.closest("svg")) continue
+    if (a.p === b.p || a.p.closest("svg") !== svg || b.p.closest("svg") !== svg) continue
     const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t)
     if (w > 2 && h > Math.min(a.b - a.t, b.b - b.t) * 0.45) issues.push({ k: "overlap", v: +w.toFixed(1), txt: a.txt.slice(0, 24) + " x " + b.txt.slice(0, 24) })
   }

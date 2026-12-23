@@ -284,9 +284,9 @@ const TerminalCodeHabits = ({
           <TerminalLabel>Recent Languages:</TerminalLabel>
           <TerminalHorizontalMultipleItemsBar
             total={Object.values(data.languages).reduce((acc, curr) => acc + curr.count, 0)}
-            items={Object.entries(data.languages).map(([_, { count, color }]) => ({
+            items={Object.entries(data.languages).map(([lang, { count, color }]) => ({
               value: count,
-              style: { color },
+              style: { color: color ?? randomColorWithString(lang) },
             }))}
           />
           {Object.entries(data.languages)

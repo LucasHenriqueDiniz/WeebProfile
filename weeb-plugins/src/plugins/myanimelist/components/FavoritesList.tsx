@@ -345,11 +345,13 @@ function DefaultDetailedFavorite({
           )}
         </div>
         {/* One line of whole tags: the ones that wrap are hidden. They used to shrink to "Rom…". */}
-        <div className="flex flex-wrap mt-0.5 gap-x-1 gap-y-2 overflow-hidden flex-shrink-0" style={{ height: 23 }}>
-          {genres.map((genre) => (
-            <EnhancedGenreTag key={genre} genre={genre} />
-          ))}
-        </div>
+        {genres.length > 0 && (
+          <div className="flex flex-wrap mt-0.5 gap-x-1 gap-y-2 overflow-hidden flex-shrink-0" style={{ height: 23 }}>
+            {genres.map((genre) => (
+              <EnhancedGenreTag key={genre} genre={genre} />
+            ))}
+          </div>
+        )}
         {synopsis !== null && (
           <div className="w-full overflow-hidden mt-1">
             <span className="synopsis-text line-clamp-2 text-default-muted leading-tight">{synopsis}</span>

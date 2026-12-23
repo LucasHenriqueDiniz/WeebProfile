@@ -58,7 +58,7 @@ const DefaultPersonality = ({ data, config }: { data: Personality16Data; config:
 
 /** The address as people read it: whole, it is wider than a half terminal and was cut mid-word. */
 function shortUrl(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/?([?#].*)?$/, "")
 }
 
 /**

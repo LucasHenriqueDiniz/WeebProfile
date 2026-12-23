@@ -36,6 +36,23 @@ describe("long text gives way before the card's edge", () => {
     expect(value).toContain("flex-shrink-0")
   })
 
+  it("cuts the value beside a short label, never the label", () => {
+    const html = renderToStaticMarkup(
+      <TerminalLineWithDots title="Favorite Game" value={"The Elder Scrolls ".repeat(5)} />
+    )
+    const [label, , value] = [...html.matchAll(/<span class="([^"]*)"/g)].map((match) => match[1]!)
+    expect(label).toContain("flex-shrink-0")
+    expect(value).toContain("min-w-0")
+  })
+
+  it("keeps a repository's numbers beside a long name", async () => {
+    const html = await draw("github_repo", "overview", "terminal", (data) => {
+      data.nameWithOwner = "antoinebou12/yugioh-tournament-deck-builder"
+    })
+    expect(html).toMatch(/truncate min-w-0">antoinebou12/)
+    expect(html).toMatch(/text-terminal-muted flex-shrink-0">★/)
+  })
+
   it("gives a terminal table's values the room they need", () => {
     const row = { title: "weebprofile/tavern-sim-test", subtitle: "commits", value: "163 contributions" }
     expect(renderToStaticMarkup(<TerminalGrid data={[row]} />)).toContain("fit-content(50%)")

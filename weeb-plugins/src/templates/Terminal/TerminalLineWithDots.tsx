@@ -18,6 +18,9 @@ interface TerminalLineWithDotsProps {
   href?: string
 }
 
+/** "Current Streak", "Contributed to": a label, not the name of a thing. */
+const LABEL_LENGTH = 22
+
 export function TerminalLineWithDots({
   title,
   value,
@@ -27,6 +30,10 @@ export function TerminalLineWithDots({
   titleStyle,
   href,
 }: TerminalLineWithDotsProps): React.ReactElement {
+  // One side gives way. A short label stays and its value is cut ("Favorite Game"); a long
+  // title is cut and its value stays: it used to push the value out of the card and get cut
+  // there itself, with no "…" (Dev.to articles, 23/12/2026).
+  const isLabel = typeof title === "string" && title.length <= LABEL_LENGTH
   return (
     <ExternalLink
       href={href}
@@ -38,9 +45,7 @@ export function TerminalLineWithDots({
       }}
     >
       <span
-        // The title gives way, never the value: a long title used to push the value out of the
-        // card and get cut there itself, with no "…" (Dev.to articles, 23/12/2026).
-        className={`font-semibold whitespace-nowrap truncate min-w-0 ${titleClassName}`}
+        className={`font-semibold whitespace-nowrap truncate ${isLabel ? "flex-shrink-0" : "min-w-0"} ${titleClassName}`}
         style={{
           fontFamily: "monospace, 'Courier New', Courier, 'Lucida Console', Monaco, ui-monospace",
           fontSize: "0.875rem",
@@ -63,11 +68,11 @@ export function TerminalLineWithDots({
         }}
       ></span>
       <span
-        className={`text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 ${valueClassName}`}
+        className={`text-terminal-muted whitespace-nowrap truncate pr-1 ${isLabel ? "min-w-0" : "flex-shrink-0"} ${valueClassName}`}
         style={{
           fontFamily: "monospace, 'Courier New', Courier, 'Lucida Console', Monaco, ui-monospace",
           fontSize: "0.875rem",
-          maxWidth: "75%",
+          maxWidth: isLabel ? undefined : "75%",
         }}
       >
         <AnimatedNumber value={value} />

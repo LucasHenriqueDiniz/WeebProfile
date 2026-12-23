@@ -382,9 +382,10 @@ under it. Each row is the worst case of that section, style and size over every 
 The audit above measures heights with the mock data. This one renders the whole SVG with the
 data real accounts bring (one item, many, none, zeros, long names, big numbers, no images) and
 looks for text that leaves the card, gets cut without a "…", or is drawn over other text.
-`pnpm --filter @weeb/svg-generator audit:text` repeats it (Chrome only).
+`pnpm --filter @weeb/svg-generator audit:text` repeats the variants that found something (Chrome only).
 
-Measured in Chrome 159: 5644 cases, the 100 sections in both styles and both sizes. Outside the
+Measured in Chrome 159: 5644 cases, the 100 sections in both styles and both sizes, each with up
+to 31 versions of its data and options. Outside the
 GitHub repository terminal, which hands in 24px less by design, what was wrong and is fixed:
 
 | section                                                  | with                         | before                                                    | after                                       |
