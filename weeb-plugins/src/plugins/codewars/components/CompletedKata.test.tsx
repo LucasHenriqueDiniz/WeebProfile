@@ -9,9 +9,13 @@ import { PluginManager } from "../../manager"
 
 const KYU = [8, 7, 6, 5, 4, 3, 2, 1].map((kyu) => `${kyu} kyu`)
 
-const draw = (style: "default" | "terminal") => {
+const draw = (style: "default" | "terminal", difficulties: Array<string | null> = KYU) => {
   const config = { enabled: true, sections: ["completed_kata"], completed_kata_max: 8, style, size: "half" }
-  const completedKata = KYU.map((difficulty) => ({ name: `A kata of ${difficulty}`, difficulty, completedAt: "" }))
+  const completedKata = difficulties.map((difficulty) => ({
+    name: `A kata of ${difficulty}`,
+    difficulty,
+    completedAt: "",
+  }))
   const plugin = PluginManager.getInstance().get("codewars")!
   return renderToStaticMarkup(
     plugin.render({ ...config, nonEssential: config } as never, { completedKata, languages: {} } as never)
@@ -23,6 +27,11 @@ describe("Codewars completed kata", () => {
     const html = draw(style)
     for (const kyu of KYU) expect(html).toContain(kyu)
     expect(html).not.toMatch(/[";]color:#/)
+  })
+
+  it("keeps the place of the badge for a kata still in beta, which has no kyu", () => {
+    const leads = draw("default", ["6 kyu", null]).match(/<span class="inline-flex items-center flex-shrink-0"/g)
+    expect(leads).toHaveLength(2)
   })
 
   // Codewars' own white, for 8 and 7 kyu, would be a badge nobody sees on a light page

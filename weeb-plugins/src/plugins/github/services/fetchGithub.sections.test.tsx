@@ -32,16 +32,17 @@ const UNDRAWN_CONNECTIONS = /\b(issues|pullRequests|releases|deployments|environ
 interface Repo {
   stars: number
   license: string | null
+  spdxId?: string
 }
 
-const repository = ({ stars, license }: Repo) => ({
+const repository = ({ stars, license, spdxId }: Repo) => ({
   stargazerCount: stars,
   // The old query asked for the count this way
   stargazers: { totalCount: stars },
   forkCount: 2,
   watchers: { totalCount: 1 },
   packages: { totalCount: 0 },
-  licenseInfo: license ? { name: license } : null,
+  licenseInfo: license ? { name: license, spdxId } : null,
 })
 
 const ACTIVITY = {
@@ -210,6 +211,17 @@ describe("github repositories with real data", () => {
     // 1 + 2 + ... + 258 stars
     expect(drawn(["repositories"], data, "default")).toContain("258 Repositories Stars 33.4K Forks 516")
     expect(data.favoriteLicense).toEqual({ name: "MIT License", count: 193, total: 258 })
+  })
+
+  // The name of the GPL is wider than its column: the card lost the version and the count
+  it.each([
+    [{ stars: 1, license: "GNU General Public License v3.0", spdxId: "GPL-3.0" }, "GPL-3.0 (1)"],
+    [{ stars: 1, license: "Other", spdxId: "NOASSERTION" }, "Other (1)"],
+    [{ stars: 1, license: null }, "None"],
+  ])("names the license by its short name: %j", async (repo, label) => {
+    fakeGithub([repo])
+    const data = await fetchCard(["repositories"])
+    expect(drawn(["repositories"], data, "default")).toContain(`License ${label} `)
   })
 
   it("stops after five pages, keeping the count of all of them", async () => {

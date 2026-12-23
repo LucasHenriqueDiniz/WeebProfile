@@ -107,8 +107,9 @@ export function TopItems({
               ) : (
                 <MediaRows
                   rows={limitedData.map((item) => {
-                    const { title: name, image, subtitle, value } = mapToGridItem(item)
-                    return { title: name, image, subtitle, meta: value }
+                    const { title: name, image, value } = mapToGridItem(item)
+                    // The artist of an album or a track
+                    return { title: name, image, subtitle: mapToListItem(item).center, meta: value }
                   })}
                 />
               )}

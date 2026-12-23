@@ -20,8 +20,9 @@ function verdictOf(verdict: string): { color: string; label: string | null; Icon
   const lower = verdict.toLowerCase()
   if (lower.includes("accepted") || lower === "ok") return { color: "#2da44e", label: null, Icon: FaCheckCircle }
   if (lower.includes("wrong")) return { color: "#e5484d", label: verdict, Icon: FaTimesCircle }
-  if (lower.includes("time") || lower.includes("memory")) return { color: "#d98a00", label: verdict, Icon: FaClock }
+  // Before the time limit: "runtime" has "time" in it.
   if (lower.includes("runtime")) return { color: "#8e6bd8", label: verdict, Icon: FaExclamationCircle }
+  if (lower.includes("time") || lower.includes("memory")) return { color: "#d98a00", label: verdict, Icon: FaClock }
   return { color: "#8b949e", label: verdict, Icon: FaExclamationCircle }
 }
 

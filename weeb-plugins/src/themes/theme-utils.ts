@@ -67,6 +67,8 @@ const withSurfaceText = (variables: ThemeVariables, text: Record<string, string>
   "--default-surface-text": text["--default-color-default"]!,
   "--default-surface-muted": text["--default-color-muted"]!,
   "--default-surface-muted-light": text["--default-color-muted-light"]!,
+  // The accent that goes with the surface: a dark page changes both under a fixed card.
+  "--default-surface-highlight": variables["--default-color-highlight"]!,
 })
 
 /**

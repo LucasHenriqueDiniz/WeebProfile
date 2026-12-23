@@ -24,6 +24,7 @@ import { listColumns, MORE_HEIGHT, peopleColumns, rowsHeight } from "./component
 import { DEFAULT_CHART_HEIGHT, TERMINAL_CHART_HEIGHT, linesView } from "./components/Lines"
 import { barRowsHeight, HOURS_HEIGHT } from "./components/CodeHabitsBars"
 import { CHART_LABEL_HEIGHT, CODE_HABITS_GAP } from "./components/CodeHabits"
+import { showsStarTotal } from "./components/Stargazers"
 import { codeHabitsVariant } from "./components/code-habits-insights"
 import {
   HOUR_AXIS_HEIGHT,
@@ -44,8 +45,6 @@ export const TERMINAL_BODY_PADDING = 8
 const LINE = 20
 /** "+N more" under a terminal list: `mt-2` and a `text-sm` line. */
 const TERMINAL_MORE = 8 + LINE
-/** "+N more" under a default list of cards: `mt-3` and a `text-sm` line. */
-const DEFAULT_MORE = 12 + LINE
 
 /** Width a section's content gets: the card minus the section's 8px side padding. */
 const CONTENT_WIDTH: Record<Size, number> = { half: 415 - 16, full: 830 - 16 }
@@ -237,11 +236,10 @@ export function stargazersHeight(cfg: GithubConfig, gh: GithubData, isTerminal: 
   const more = stargazers.repositories.length > 10
   // Terminal: a "Total Stars" row before the repositories.
   if (isTerminal) return terminalGrid(n + 1, more)
-  // The total only when the title, which says it, is hidden.
   return (
     title(cfg.stargazers_hide_title) +
     4 +
-    (cfg.stargazers_hide_title ? BIG_STATS_HEIGHT + 10 : 0) +
+    (showsStarTotal(cfg) ? BIG_STATS_HEIGHT + 10 : 0) +
     countBarsHeight(n, "default") +
     (more ? MORE_HEIGHT : 0)
   )

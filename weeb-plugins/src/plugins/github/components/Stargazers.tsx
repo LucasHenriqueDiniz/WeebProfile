@@ -70,6 +70,10 @@ const TerminalStargazers = ({ data }: { data: NonNullable<GithubData["stargazers
   )
 }
 
+/** The total is on the card once: in the title, or over the list when no title says it. */
+export const showsStarTotal = (config: GithubConfig): boolean =>
+  config.stargazers_hide_title === true || !(config.stargazers_title ?? "<qnt>").includes("<qnt>")
+
 interface StargazersProps {
   data: GithubData["stargazers"]
   config: GithubConfig
@@ -92,7 +96,7 @@ export function GithubStargazers({ data, config, style, size }: StargazersProps)
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<RiStarFill />} />}
-            <DefaultStargazers data={data} size={size} showTotal={hideTitle} />
+            <DefaultStargazers data={data} size={size} showTotal={showsStarTotal(config)} />
           </>
         }
         terminalComponent={

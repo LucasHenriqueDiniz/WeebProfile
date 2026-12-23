@@ -14,8 +14,8 @@ import { steamStoreUrl } from "../services/store-url"
 
 export const GAME_ROW_HEIGHT = 56
 export const GAME_ROW_GAP = 10
-/** The store's cover is 460x215. */
-const COVER_WIDTH = 120
+/** Steam's small capsule, 231x87, whole. The most played one is the store's header, cut by a strip. */
+const COVER = { width: 120, height: 46 } as const
 
 export interface GameRow {
   appid: number
@@ -47,8 +47,7 @@ export function GameRows({ games }: { games: GameRow[] }): React.ReactElement {
           <span
             className="flex items-center justify-center flex-shrink-0 overflow-hidden rounded-md text-default-muted"
             style={{
-              width: COVER_WIDTH,
-              height: GAME_ROW_HEIGHT,
+              ...COVER,
               background: "color-mix(in srgb, var(--default-color-muted) 18%, transparent)",
             }}
           >

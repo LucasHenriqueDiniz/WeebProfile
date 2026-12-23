@@ -30,13 +30,20 @@ const TIERS = [
   { name: "legendary grandmaster", color: "#e5484d" },
 ] as const
 
-/** "master" and "grandmaster" share the step of the longer title next to them. */
-function tierOf(rank: string): number {
+/** The rating each step after the first starts at. */
+const TIER_RATINGS = [1200, 1400, 1600, 1900, 2100, 2400, 3000]
+
+/**
+ * "master" and "grandmaster" share the step of the longer title next to them. A title of its own
+ * (past 4000 it is the person's handle) goes by the rating. -1 for who was never rated.
+ */
+export function tierOf(rank: string, rating: number): number {
   const name = rank.toLowerCase()
   const exact = TIERS.findIndex((step) => step.name === name)
   if (exact >= 0) return exact
   if (name.endsWith("grandmaster")) return 6
-  return name.endsWith("master") ? 5 : 0
+  if (name.endsWith("master")) return 5
+  return rating > 0 ? TIER_RATINGS.filter((start) => rating >= start).length : -1
 }
 
 interface RatingRankProps {
@@ -56,8 +63,8 @@ export function RatingRank({
 }: RatingRankProps): React.ReactElement {
   const hideTitle = config.nonEssential?.rating_rank_hide_title || false
   const title = config.nonEssential?.rating_rank_title || "Codeforces Rating & Rank"
-  const tierIndex = tierOf(rank)
-  const tier = TIERS[tierIndex]!
+  const tierIndex = tierOf(rank, rating)
+  const color = TIERS[tierIndex]?.color ?? "var(--default-color-muted)"
 
   return (
     <section id="codeforces-rating-rank">
@@ -68,13 +75,10 @@ export function RatingRank({
             {!hideTitle && <DefaultTitle title={title} icon={<IoStatsChartOutline />} />}
             <div className="flex items-start gap-6 w-full" style={{ height: BIG_STATS_HEIGHT }}>
               <div className="flex-shrink-0">
-                <BigStats items={[{ value: formatNumber(rating), label: "Rating", color: tier.color }]} />
+                <BigStats items={[{ value: formatNumber(rating), label: "Rating", color }]} />
               </div>
               <div className="flex flex-col flex-1 min-w-0">
-                <p
-                  className="text-base font-semibold truncate capitalize"
-                  style={{ color: tier.color, lineHeight: "32px" }}
-                >
+                <p className="text-base font-semibold truncate capitalize" style={{ color, lineHeight: "32px" }}>
                   {rank}
                 </p>
                 {/* The ladder: a step per title, filled up to this one. */}

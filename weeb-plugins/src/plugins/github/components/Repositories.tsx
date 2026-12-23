@@ -14,6 +14,14 @@ import { statColumns } from "./Activity"
 
 export const REPOSITORIES_ITEMS = 7
 
+/** "MIT (12)", "GPL-3.0 (12)": the whole name of the GPL lost its version and the count. */
+function licenseLabel({ name, spdxId, count }: GithubData["favoriteLicense"]): string {
+  if (count === 0) return "None"
+  // NOASSERTION is what GitHub answers for a license it does not know ("Other")
+  const short = spdxId && spdxId !== "NOASSERTION" ? spdxId : name.replace(/ License$/, "")
+  return `${short} (${count})`
+}
+
 const DefaultRepositories = ({
   data,
   totalDiskUsage,
@@ -59,9 +67,10 @@ const DefaultRepositories = ({
       value: formatDiskUsage(totalDiskUsage),
     },
     {
-      icon: <TbLicense className="fill-current" />,
+      // Drawn in strokes: filled, it is a blot.
+      icon: <TbLicense />,
       label: "License",
-      value: `${favoriteLicense.name.replace(/ License$/, "")} (${favoriteLicense.count})`,
+      value: licenseLabel(favoriteLicense),
     },
   ]
 

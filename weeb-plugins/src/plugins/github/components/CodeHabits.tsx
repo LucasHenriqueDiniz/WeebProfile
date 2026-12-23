@@ -161,10 +161,6 @@ const TerminalCodeHabits = ({
   variant?: CodeHabitsVariant
   size?: "half" | "full"
 }) => {
-  const maxCommitsByHour =
-    data.commitsByHour && Object.values(data.commitsByHour).length > 0
-      ? Math.max(...Object.values(data.commitsByHour))
-      : 0
   const maxCommitsByDay =
     data.commitsByDay && Object.values(data.commitsByDay).length > 0 ? Math.max(...Object.values(data.commitsByDay)) : 0
 

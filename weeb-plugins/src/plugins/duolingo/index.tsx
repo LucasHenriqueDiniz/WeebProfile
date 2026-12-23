@@ -53,8 +53,7 @@ export const duolingoPlugin: Plugin<DuolingoConfig, PluginData & DuolingoData> =
         const max = ne.languages_learning_max ?? 5
         const n = Math.min((data as DuolingoData).languages?.length ?? max, max)
         if (n === 0) continue
-        // DefaultList: 50px rows, `gap-1`. Counted with 8px of padding that is not drawn and a
-        // 45px title shown or hidden until 11/2026 (53px of blank space with it hidden).
+        // The default style draws a bar per course (CountBars).
         h += isTerminal ? 24 + n * 16 : title(ne.languages_learning_hide_title ?? false) + countBarsHeight(n, "default")
       }
     }

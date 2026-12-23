@@ -12,7 +12,7 @@ type Submission = {
   id: number
   creationTimeSeconds: number
   problem: { contestId?: number; problemsetName?: string; index?: string; name: string }
-  verdict: string
+  verdict?: string
 }
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -118,6 +118,13 @@ describe("Codeforces problems solved", () => {
     expect(statusUrls.map((u) => u.searchParams.get("count"))).toEqual(["50"])
     expect(data.recentSubmissions).toHaveLength(50)
     expect(data.recentSubmissions[0]).toMatchObject({ problem: "1000A - P0", verdict: "Accepted" })
+  })
+
+  // The API leaves the verdict out until there is one, and the card broke on it
+  it("says that a submission is in the queue", async () => {
+    codeforcesApi([{ ...solvedProblems(1)[0]!, verdict: undefined }])
+    const data = await fetchCodeforcesData(config(["recent_submissions"]))
+    expect(data.recentSubmissions[0]).toMatchObject({ verdict: "In Queue" })
   })
 
   // The landing page's preview shows only these two: each call is one more against the

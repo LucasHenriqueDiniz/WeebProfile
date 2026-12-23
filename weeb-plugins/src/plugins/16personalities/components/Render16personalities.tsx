@@ -58,7 +58,8 @@ const DefaultPersonality = ({ data, config }: { data: Personality16Data; config:
               <span className="font-bold" style={{ fontSize: 20, lineHeight: "28px", color }}>
                 {data.type[index]}
               </span>
-              <span className="text-default-text" style={{ fontSize: 11, lineHeight: "16px" }}>
+              {/* 10px: "Prospecting" is 65px wide at 11, past the tile. */}
+              <span className="text-default-text" style={{ fontSize: 10, lineHeight: "16px" }}>
                 {trait}
               </span>
             </div>

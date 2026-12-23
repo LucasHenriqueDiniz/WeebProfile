@@ -11,7 +11,8 @@ import React from "react"
 export function rankColor(rank: string): string {
   const level = parseInt(rank)
   if (rank.toLowerCase().includes("dan")) return level >= 3 ? "#e5484d" : "#8b949e"
-  if (level >= 7) return "#8b949e"
+  // No number is "Unranked"
+  if (level >= 7 || Number.isNaN(level)) return "#8b949e"
   if (level >= 5) return "#c99700"
   if (level >= 3) return "#3c7ebb"
   return "#866cc7"
