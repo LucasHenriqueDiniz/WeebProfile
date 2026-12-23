@@ -51,6 +51,25 @@ describe("when the system changes theme", () => {
     expect(store.getState()).toMatchObject({ theme: "system", resolvedTheme: "dark" })
   })
 
+  it("keeps the fixed theme another tab saved meanwhile", async () => {
+    const store = await open("system")
+    localStorage.setItem("theme-storage", JSON.stringify({ state: { theme: "light" }, version: 0 }))
+    systemTurns("dark")
+
+    expect(drawn()).toBe("light")
+    expect(store.getState()).toMatchObject({ theme: "light", resolvedTheme: "light" })
+    expect(localStorage.getItem("theme-storage")).toContain('"light"')
+  })
+
+  it("tells the components, which read the resolved theme", async () => {
+    const store = await open()
+    const seen: string[] = []
+    store.subscribe(({ resolvedTheme }) => seen.push(resolvedTheme))
+    systemTurns("dark")
+
+    expect(seen.at(-1)).toBe("dark")
+  })
+
   it("follows it again after going back to the system, with one listener", async () => {
     const store = await open("dark")
     store.getState().setTheme("system")
