@@ -5,11 +5,14 @@ import { generationStuckAt } from "@/lib/utils/stuck-generation"
 /** A page that is opening reads the cards itself: that answer gets this long to land first. */
 const OPENING_MS = 3000
 
+/** The wait before a failed read is made again; it doubles each time. */
+const RETRY_MS = 30_000
+
 /**
  * Reads the cards again once one of them has been "generating" past the limit since they were
  * last read, which tells a generation that was cut off from one that ended meanwhile (see
- * `asShown`). One read per card that gets there: one that fails is repeated only when the
- * browser is back online, as after a laptop's sleep.
+ * `asShown`). One read per card that gets there. One that fails is repeated, less and less
+ * often, and right away when the browser is back online, as after a laptop's sleep.
  */
 export function useCutOffCheck(
   svgs: Pick<Svg, "status" | "updatedAt">[],
@@ -24,10 +27,17 @@ export function useCutOffCheck(
 
   useEffect(() => {
     if (next === null) return
+    let wait = RETRY_MS
+    let timer: ReturnType<typeof setTimeout>
+    // A read that lands moves `next`, which ends this.
     const check = () => {
-      if (Date.now() > next) read()
+      if (Date.now() <= next) return
+      clearTimeout(timer)
+      read()
+      timer = setTimeout(check, wait)
+      wait *= 2
     }
-    const timer = setTimeout(check, Math.max(OPENING_MS, next - Date.now() + 1000))
+    timer = setTimeout(check, Math.max(OPENING_MS, next - Date.now() + 1000))
     window.addEventListener("online", check)
     return () => {
       clearTimeout(timer)

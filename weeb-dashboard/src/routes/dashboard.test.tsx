@@ -123,12 +123,13 @@ describe("a generation that was cut off, in the library", () => {
     expect(article("mine").textContent).toContain("Generating")
   })
 
-  it("is asked about once when the server does not answer, and again back online", async () => {
+  it("is asked about less and less often while the server does not answer, and right away back online", async () => {
     serverHas(generating("mine", 29))
     await open()
     serverIsDown()
     await wait(60 * MINUTE)
-    expect(list).toHaveBeenCalledTimes(2)
+    expect(list.mock.calls.length).toBeGreaterThan(2)
+    expect(list.mock.calls.length).toBeLessThan(10)
     expect(article("mine").textContent).toContain("Generating")
 
     serverHas(card("mine"))

@@ -38,6 +38,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount())
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 describe("the list of saved keys on the edit page", () => {
@@ -61,5 +62,19 @@ describe("the list of saved keys on the edit page", () => {
     readList.mockImplementation(() => (readList.mock.calls.length > 9 ? new Promise(() => {}) : down()))
     await act(async () => root.render(<EditSvgPage />))
     expect(readList).toHaveBeenCalledTimes(1)
+  })
+
+  it("is read again by itself after the page opened to a server that failed", async () => {
+    vi.useFakeTimers()
+    readList.mockImplementation(down)
+    await act(async () => root.render(<EditSvgPage />))
+    expect(useWizardBootstrapStore.getState().initialized).toBe(false)
+
+    readList.mockImplementation(list)
+    await act(async () => void (await vi.advanceTimersByTimeAsync(5000)))
+    expect(useWizardBootstrapStore.getState().initialized).toBe(true)
+    const asked = readList.mock.calls.length
+    await act(async () => void (await vi.advanceTimersByTimeAsync(60_000)))
+    expect(readList).toHaveBeenCalledTimes(asked)
   })
 })

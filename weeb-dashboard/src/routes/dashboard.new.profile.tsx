@@ -6,7 +6,6 @@ import LoadingScreen from "@/components/loading/LoadingScreen"
 import { Wizard } from "@/components/wizard/Wizard"
 import { useWizardStore } from "@/stores/wizard-store"
 import { selectHasResumableDraft } from "@/stores/wizard-selectors"
-import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -29,7 +28,6 @@ export default function NewProfileSvgPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { reset, loadFromTemplate, loadFromPreview } = useWizardStore()
-  const { initialized } = useWizardBootstrapStore()
   useWizardBootstrap()
   const hasResetRef = useRef(false)
   const [showResumeDialog, setShowResumeDialog] = useState(false)
@@ -64,7 +62,7 @@ export default function NewProfileSvgPage() {
   // template in a loop and never left the loading screen.
   const requestedTemplateRef = useRef<string | null>(null)
   useEffect(() => {
-    if (templateId && user && !authLoading && initialized && requestedTemplateRef.current !== templateId) {
+    if (templateId && user && !authLoading && requestedTemplateRef.current !== templateId) {
       requestedTemplateRef.current = templateId
       setIsLoadingTemplate(true)
 
@@ -99,7 +97,7 @@ export default function NewProfileSvgPage() {
           setIsLoadingTemplate(false)
         })
     }
-  }, [templateId, user, authLoading, initialized, loadFromTemplate, toast, t, searchParams, router])
+  }, [templateId, user, authLoading, loadFromTemplate, toast, t, searchParams, router])
 
   useEffect(() => {
     if (!authLoading && !user) {

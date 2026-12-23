@@ -215,14 +215,26 @@ describe("a card left generating", () => {
     expect(page.textContent).toContain("Ready")
   })
 
-  it("is asked about once when the server does not answer, and again back online", async () => {
+  it("is asked about again, less and less often, while the server does not answer", async () => {
     await open(generating(29))
     serverIsDown()
     await wait(2 * MINUTE)
     expect(page.textContent).toContain("Generating")
     const asked = get.mock.calls.length
     await wait(10 * MINUTE)
-    expect(get).toHaveBeenCalledTimes(asked)
+    expect(get.mock.calls.length - asked).toBeGreaterThan(0)
+    expect(get.mock.calls.length - asked).toBeLessThan(5)
+
+    serverHas(card({}))
+    await wait(20 * MINUTE)
+    expect(page.textContent).toContain("Ready")
+  })
+
+  it("is asked about right away once back online", async () => {
+    await open(generating(29))
+    serverIsDown()
+    await wait(12 * MINUTE)
+    const asked = get.mock.calls.length
 
     serverHas(card({}))
     await act(async () => void window.dispatchEvent(new Event("online")))
