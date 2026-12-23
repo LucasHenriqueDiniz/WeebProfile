@@ -6,7 +6,7 @@ import { PLUGIN_CATEGORIES, type PluginCategory, type PluginMetadata } from "@we
 import { SuspendedBadge } from "@/components/plugins/SuspendedBadge"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
-import { SECTION_PREVIEWS } from "@/lib/config/section-previews"
+import { PHONE_STICKERS, stickerImages } from "@/lib/landing/album"
 import { CATEGORY_STYLE } from "@/lib/landing/category-style"
 import { LANDING_PLUGINS } from "@/lib/landing/landing-plugins"
 import { getPluginIcon } from "@/lib/plugin-icons"
@@ -18,21 +18,13 @@ import { BUTTON_SECONDARY, TILE } from "./sticker"
 
 const GITHUB_REPO_URL = "https://github.com/LucasHenriqueDiniz/WeebProfile"
 
-/** The first section of the plugin that has a default-style preview, with its size. */
-function firstPreview(plugin: string) {
-  for (const [section, sizes] of Object.entries(SECTION_PREVIEWS[plugin] ?? {})) {
-    if (sizes.default) return { section, width: sizes.default[0], height: sizes.default[1] }
-  }
-  return null
-}
-
 // By category, so that each colour of the album comes together.
 const PLUGINS = groupByCategory(
   LANDING_PLUGINS.map(pluginMeta).filter((plugin): plugin is PluginMetadata => !!plugin),
   PLUGIN_CATEGORIES
 ).flatMap((group) => group.plugins)
 
-/** Four rows of five. A phone shows eight: its two columns made the album ten rows long. */
+/** Five rows of four. A phone shows eight: its two columns made the album ten rows long. */
 const SHOWN = 20
 const SHOWN_ON_PHONE = 8
 
@@ -84,13 +76,13 @@ export function PluginsShowcase() {
             )
           })}
         </div>
-        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {plugins.slice(0, SHOWN).map((plugin, index) => {
             const Icon = getPluginIcon(plugin.name)
             const style = CATEGORY_STYLE[plugin.category]
-            const preview = firstPreview(plugin.name)
+            const onPhone = category ? index < SHOWN_ON_PHONE : PHONE_STICKERS.includes(plugin.name)
             return (
-              <li key={plugin.name} className={cn(index >= SHOWN_ON_PHONE && "max-sm:hidden")}>
+              <li key={plugin.name} className={cn(!onPhone && "max-sm:hidden")}>
                 <Link
                   href="/plugins"
                   hash={plugin.name}
@@ -100,17 +92,21 @@ export function PluginsShowcase() {
                     style.page
                   )}
                 >
-                  <span className="block h-[92px] overflow-hidden rounded-xl bg-paper sm:h-[116px]">
-                    {preview && (
-                      <img
-                        src={`/previews/${plugin.name}/default/${preview.section}.svg`}
-                        alt=""
-                        width={preview.width}
-                        height={preview.height}
-                        loading="lazy"
-                        className="block h-auto w-full"
-                      />
-                    )}
+                  {/* On a narrow sticker, the left of the card at a size that can be read. */}
+                  <span className="block aspect-[4/3] overflow-hidden rounded-xl bg-paper lg:aspect-[11/7]">
+                    <span className="block w-[150%] sm:w-[125%] lg:w-full">
+                      {stickerImages(plugin.name).map((image) => (
+                        <img
+                          key={image.section}
+                          src={`/previews/${plugin.name}/default/${image.section}.svg`}
+                          alt=""
+                          width={image.width}
+                          height={image.height}
+                          loading="lazy"
+                          className="block h-auto w-full"
+                        />
+                      ))}
+                    </span>
                   </span>
                   <span className="flex flex-1 items-center gap-2 px-1 pb-0.5 pt-2">
                     <span className={cn(TILE, "h-7 w-7 rounded-[9px] sm:h-8 sm:w-8", style.sticker)}>
