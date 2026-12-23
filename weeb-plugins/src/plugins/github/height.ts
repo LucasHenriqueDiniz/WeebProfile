@@ -16,9 +16,14 @@
 
 import { type TextFont, textWidth, wrappedLineCount } from "../../utils/text-lines"
 import type { GithubConfig, GithubData } from "./types"
-import { groupActivitiesByDay } from "./components/RecentActivity"
-import { shownRepositories } from "./components/StarLists"
+import { countBarsHeight } from "../../templates/CountBars"
+import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
+import { FEATURED_CARD_GAP, FEATURED_CARD_HEIGHT, featuredColumns } from "./components/FeaturedRepositories"
+import { LIST_GAP, starListHeight } from "./components/StarLists"
+import { listColumns, MORE_HEIGHT, peopleColumns, rowsHeight } from "./components/rows"
 import { DEFAULT_CHART_HEIGHT, TERMINAL_CHART_HEIGHT, linesView } from "./components/Lines"
+import { barRowsHeight, HOURS_HEIGHT } from "./components/CodeHabitsBars"
+import { CHART_LABEL_HEIGHT, CODE_HABITS_GAP } from "./components/CodeHabits"
 import { codeHabitsVariant } from "./components/code-habits-insights"
 import {
   HOUR_AXIS_HEIGHT,
@@ -86,9 +91,9 @@ function wrappedRows(widths: number[], available: number, gap: number): number {
   return rows
 }
 
-/** Repository cards (starred, gists, top repositories): 120px each, 16px apart. */
-function repositoryCards(n: number, hideTitle: boolean | undefined, more: boolean): number {
-  return title(hideTitle) + stack(Array(n).fill(120), 16) + (more ? DEFAULT_MORE : 0)
+/** The default lists (rows.tsx): 40px rows 12px apart, 4px under the title. */
+function listRows(n: number, columns: number, hideTitle: boolean | undefined, more: boolean): number {
+  return title(hideTitle) + 4 + rowsHeight(n, columns) + (more ? MORE_HEIGHT : 0)
 }
 
 /** The name in the profile's header: `text-lg font-semibold` beside the 45px avatar and its `gap-1.5`. */
@@ -167,7 +172,7 @@ export function codeHabitsHeight(
     // hour strip and its axis.
     if (variant === "punchcard") lines.push(label, ...Array(7 + 1).fill(LINE))
     if (variant === "summary") lines.push(label, ...Array(3 + 2).fill(LINE))
-    if (variant === "bars" && hours) lines.push(label, ...Array(24).fill(LINE))
+    if (variant === "bars" && hours) lines.push(label, HOURS_HEIGHT)
     if (variant === "bars" && weekdays) lines.push(label, ...Array(7).fill(LINE))
     // The bar, then the top 5
     if (variant === "bars" && languages > 0) lines.push(label, LINE, ...Array(Math.min(languages, 5)).fill(LINE))
@@ -177,71 +182,51 @@ export function codeHabitsHeight(
     return TERMINAL_COMMAND_HEIGHT + stack(lines, 4) + TERMINAL_BODY_PADDING
   }
 
-  // One `gap-2` column: the hour chart (title and 128px bars), the grid of the weekday and
-  // language charts (always there, even empty), the statistics and the footer.
-  const width = CONTENT_WIDTH[size]
-  const weekdayChart = 7 * 28 + 6 * 4 // 7 rows (a `text-xs` line, `mb-1`, an 8px bar), `gap-1`
-  const weekdayTitle = (columnWidth: number) =>
-    textLines("Commit activity per day of week", columnWidth, 14, "poppins") * LINE
-  let grid = 0
-  if (weekdays && languages > 0) {
-    // Two columns, `gap-x-2`: titles, then charts. The language chart is at most 7 rows,
-    // never taller. The weekday title wraps to two lines in a half card's column.
-    grid = weekdayTitle((width - 8) / 2) + 8 + weekdayChart
-  } else if (weekdays) {
-    grid = weekdayTitle(width) + 8 + weekdayChart
-  } else if (languages > 0) {
-    // Title and chart side by side in the two columns.
-    grid = Math.max(LINE, Math.min(languages, 7) * 32 - 4)
-  }
+  // One column: the hours, the weekdays beside the languages (7 rows and at most 7), the numbers
+  // and the footer, under the 4px that separate them from the title.
   const blocks: number[] = []
   if (variant === "punchcard") {
-    // Its label, `gap-2`, seven rows and the hour axis.
+    // Its label, the gap, seven rows and the hour axis.
     blocks.push(LINE, 7 * PUNCHCARD_GEOMETRY[size].row + HOUR_AXIS_HEIGHT)
   } else if (variant === "summary") {
-    // The tiles, the strip's label, the strip and its axis, each `gap-2` apart.
+    // The tiles, the strip's label, the strip and its axis.
     blocks.push(SUMMARY_TILE_HEIGHT, LINE, SUMMARY_STRIP_HEIGHT + HOUR_AXIS_HEIGHT)
   } else {
-    if (hours) blocks.push(LINE + 128)
-    blocks.push(grid)
+    if (hours) blocks.push(CHART_LABEL_HEIGHT + HOURS_HEIGHT)
+    if (weekdays || languages > 0) {
+      blocks.push(CHART_LABEL_HEIGHT + barRowsHeight(weekdays ? 7 : Math.min(languages, 7)))
+    }
   }
-  if (stats) {
-    // Title, `gap-2`, then three columns (`gap-2`, `px-4`) of a `text-2xl` number over a
-    // `text-xs` label: three lines in a half card, one in a full card.
-    const column = (width - 16) / 3 - 32
-    const labels = ["Avg. Changes per Commit", "Total Files Changed", "Largest Commit (changes)"]
-    const labelLines = Math.max(...labels.map((label) => textLines(label, column, 12, "poppins")))
-    blocks.push(LINE + 8 + 32 + labelLines * 16)
-  }
+  if (stats) blocks.push(BIG_STATS_HEIGHT)
   if (footer) blocks.push(16)
-  return title(cfg.code_habits_hide_title) + stack(blocks, 8)
+  return title(cfg.code_habits_hide_title) + 4 + stack(blocks, CODE_HABITS_GAP)
 }
 
-export function starredRepositoriesHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
+export function starredRepositoriesHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
   const starred = gh.starredRepositories
   if (!starred || starred.totalCount === 0) return 0
   const max = cfg.starred_repositories_max ?? 10
   const n = Math.min(starred.nodes.length, max)
   const more = starred.totalCount > max
-  return isTerminal ? terminalGrid(n, more) : repositoryCards(n, cfg.starred_repositories_hide_title, more)
+  return isTerminal ? terminalGrid(n, more) : listRows(n, listColumns(size), cfg.starred_repositories_hide_title, more)
 }
 
-export function gistsHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
+export function gistsHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
   const gists = gh.gists
   if (!gists || gists.totalCount === 0) return 0
   const max = cfg.gists_max ?? 10
   const n = Math.min(gists.nodes.length, max)
   const more = gists.totalCount > max
-  return isTerminal ? terminalGrid(n, more) : repositoryCards(n, cfg.gists_hide_title, more)
+  return isTerminal ? terminalGrid(n, more) : listRows(n, listColumns(size), cfg.gists_hide_title, more)
 }
 
-export function topRepositoriesHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
+export function topRepositoriesHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
   const repos = gh.topRepositories ?? []
   if (repos.length === 0) return 0
   const max = cfg.top_repositories_max ?? 10
   const n = Math.min(repos.length, max)
   const more = repos.length > max
-  return isTerminal ? terminalGrid(n, more) : repositoryCards(n, cfg.top_repositories_hide_title, more)
+  return isTerminal ? terminalGrid(n, more) : listRows(n, listColumns(size), cfg.top_repositories_hide_title, more)
 }
 
 export function stargazersHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
@@ -252,26 +237,26 @@ export function stargazersHeight(cfg: GithubConfig, gh: GithubData, isTerminal: 
   const more = stargazers.repositories.length > 10
   // Terminal: a "Total Stars" row before the repositories.
   if (isTerminal) return terminalGrid(n + 1, more)
-  // The 84px total box and its `mb-4`, then 73px rows `gap-4` apart; "+N more" has `mt-4`.
-  return title(cfg.stargazers_hide_title) + 84 + 16 + stack(Array(n).fill(73), 16) + (more ? 16 + LINE : 0)
+  // The total only when the title, which says it, is hidden.
+  return (
+    title(cfg.stargazers_hide_title) +
+    4 +
+    (cfg.stargazers_hide_title ? BIG_STATS_HEIGHT + 10 : 0) +
+    countBarsHeight(n, "default") +
+    (more ? MORE_HEIGHT : 0)
+  )
 }
 
 export function starListsHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
   const lists = (gh.starLists ?? []).slice(0, cfg.star_lists_max ?? 5)
   if (lists.length === 0) return 0
   if (isTerminal) return terminalGrid(lists.length)
-  const inner = CONTENT_WIDTH[size] - 24 // the card's `p-3`
-  const cards = lists.map((list) => {
-    const repos = shownRepositories(list)
-    const repoLines: number[] = Array(repos).fill(LINE)
-    // "+N more" is a `text-xs` line with `mt-1`
-    if (list.totalCount > repos) repoLines.push(4 + 16)
-    // The description is clamped to two lines.
-    const description = list.description ? textLines(list.description, inner, 14, "poppins", 2) * LINE + 12 : 0
-    // `p-3`, the name (24px, `mb-2`), the description (`mb-3`), the repositories `gap-2`
-    return 24 + 24 + 8 + description + stack(repoLines, 8)
-  })
-  return title(cfg.star_lists_hide_title) + stack(cards, 16)
+  // Side by side in full: a row is as tall as its tallest list.
+  const columns = listColumns(size)
+  const rows: number[] = []
+  for (let i = 0; i < lists.length; i += columns)
+    rows.push(Math.max(...lists.slice(i, i + columns).map(starListHeight)))
+  return title(cfg.star_lists_hide_title) + 4 + stack(rows, LIST_GAP)
 }
 
 export function notableContributionsHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
@@ -282,44 +267,12 @@ export function notableContributionsHeight(cfg: GithubConfig, gh: GithubData, is
   return title(cfg.notable_contributions_hide_title) + n * 40
 }
 
-const ACTIVITY_BADGES = new Set(["commit", "pr", "issue", "comment", "branch", "merged", "closed"])
-
 export function recentActivityHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
-  const activities = (gh.recentActivity ?? []).slice(0, cfg.recent_activity_max ?? 10)
-  if (activities.length === 0) return 0
+  const n = Math.min(gh.recentActivity?.length ?? 0, cfg.recent_activity_max ?? 10)
+  if (n === 0) return 0
   // One truncated 20px line per activity, no gap
-  if (isTerminal) return TERMINAL_COMMAND_HEIGHT + activities.length * LINE + TERMINAL_BODY_PADDING
-
-  // Event content beside the 14px icon and its `gap-3`; the event has no side padding.
-  const inner = CONTENT_WIDTH[size] - 14 - 12
-  const activityHeight = (activity: (typeof activities)[number]): number => {
-    // Badge and time: the badge is 20px, the time alone a 16px `text-xs` line.
-    const header = ACTIVITY_BADGES.has(activity.type) ? 20 : 16
-    // The title, `text-sm`, clamped to two lines
-    const titleLines = textLines(activity.title, inner, 14, "poppins", 2)
-    // Files, additions, deletions and repository: `text-xs` items, `gap-x-2`, wrapping into
-    // 16px rows with no gap between them. The file count is in the card's font, the rest
-    // `font-mono`. The repository is truncated to one line: before, a long name wrapped at
-    // its hyphens and the rows had `gap-2` between them, 24px the formula did not count.
-    const items: number[] = []
-    if (activity.filesChanged) {
-      const { files, additions, deletions } = activity.filesChanged
-      items.push(textWidth(`${files} file${files !== 1 ? "s" : ""}`, 12))
-      if (additions > 0) items.push(textWidth(`+${additions}`, 12, "mono"))
-      if (deletions > 0) items.push(textWidth(`-${deletions}`, 12, "mono"))
-    }
-    items.push(Math.min(textWidth(activity.repository, 12, "mono"), inner))
-    const footerRows = wrappedRows(items, inner, 8)
-    // `py-2`, then the three rows, the first two with `mb-1`
-    return 16 + header + 4 + titleLines * LINE + 4 + footerRows * 16
-  }
-  // Activities grouped by day: the day's `text-xs` label, then its events with a 1px
-  // hairline above all but the first. Every day but the first opens with a hairline and `pt-2`.
-  const days = Array.from(groupActivitiesByDay(activities).values()).map(
-    (day, i) =>
-      (i > 0 ? 1 + 8 : 0) + 16 + (day ?? []).reduce((sum, a, j) => sum + (j > 0 ? 1 : 0) + activityHeight(a), 0)
-  )
-  return title(cfg.recent_activity_hide_title) + stack(days, 0)
+  if (isTerminal) return TERMINAL_COMMAND_HEIGHT + n * LINE + TERMINAL_BODY_PADDING
+  return listRows(n, listColumns(size), cfg.recent_activity_hide_title, false)
 }
 
 export function introductionHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
@@ -371,12 +324,15 @@ export function introductionHeight(cfg: GithubConfig, gh: GithubData, size: Size
   return title(cfg.introduction_hide_title) + stack(blocks, 12)
 }
 
-export function featuredRepositoriesHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
+export function featuredRepositoriesHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
   // The component draws every repository the fetch kept (at most 20).
   const n = Math.min(gh.featuredRepositories?.length ?? 0, 20)
   if (n === 0) return 0
   if (isTerminal) return terminalGrid(n)
-  return title(cfg.featured_repositories_hide_title) + stack(Array(n).fill(120), 16)
+  const rows = Math.ceil(n / featuredColumns(n, size))
+  return (
+    title(cfg.featured_repositories_hide_title) + 4 + stack(Array(rows).fill(FEATURED_CARD_HEIGHT), FEATURED_CARD_GAP)
+  )
 }
 
 /** Sponsors and sponsorships draw the same list, and an empty state instead of nothing. */
@@ -384,6 +340,7 @@ function sponsorListHeight(
   list: { totalCount: number; nodes: unknown[] } | undefined,
   max: number,
   hideTitle: boolean | undefined,
+  size: Size,
   isTerminal: boolean
 ): number {
   const n = Math.min(list?.nodes.length ?? 0, max)
@@ -393,18 +350,15 @@ function sponsorListHeight(
   }
   // Empty: a `text-sm` line with `py-4`
   if (n === 0) return title(hideTitle) + 16 + LINE + 16
-  // Rows of a 40px avatar in `p-3`, `gap-2`; "+N more" has `mt-2`
-  const rows: number[] = Array(n).fill(64)
-  if ((list?.totalCount ?? 0) > max) rows.push(8 + LINE)
-  return title(hideTitle) + stack(rows, 8)
+  return listRows(n, peopleColumns(size), hideTitle, (list?.totalCount ?? 0) > max)
 }
 
-export function sponsorsHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
-  return sponsorListHeight(gh.sponsors, cfg.sponsors_max ?? 10, cfg.sponsors_hide_title, isTerminal)
+export function sponsorsHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
+  return sponsorListHeight(gh.sponsors, cfg.sponsors_max ?? 10, cfg.sponsors_hide_title, size, isTerminal)
 }
 
-export function sponsorshipsHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {
-  return sponsorListHeight(gh.sponsorships, cfg.sponsorships_max ?? 10, cfg.sponsorships_hide_title, isTerminal)
+export function sponsorshipsHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
+  return sponsorListHeight(gh.sponsorships, cfg.sponsorships_max ?? 10, cfg.sponsorships_hide_title, size, isTerminal)
 }
 
 export function peopleHeight(cfg: GithubConfig, gh: GithubData, size: Size, isTerminal: boolean): number {
@@ -437,9 +391,7 @@ export function repositoryContributorsHeight(cfg: GithubConfig, gh: GithubData, 
   const n = Math.min(gh.repositoryContributors?.length ?? 0, cfg.repository_contributors_max ?? 10)
   if (n === 0) return 0
   if (isTerminal) return terminalGrid(n)
-  // Cards of a 32px avatar beside two lines (20 + 16) in `p-2`, 2 or 3 columns, `gap-3`
-  const rows = Math.ceil(n / (size === "full" ? 3 : 2))
-  return title(cfg.repository_contributors_hide_title) + stack(Array(rows).fill(52), 12)
+  return listRows(n, peopleColumns(size), cfg.repository_contributors_hide_title, false)
 }
 
 export function linesHeight(cfg: GithubConfig, gh: GithubData, isTerminal: boolean): number {

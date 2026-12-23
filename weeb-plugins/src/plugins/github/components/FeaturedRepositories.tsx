@@ -1,6 +1,5 @@
 import React from "react"
 import { FaCodeBranch, FaExclamationCircle, FaStar } from "react-icons/fa"
-import { RiGitPullRequestLine } from "react-icons/ri"
 import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
@@ -11,7 +10,7 @@ import type { GridItemProps } from "../../../templates/types"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubConfig, GithubData } from "../types"
-import { LanguageChip } from "./LanguageChip"
+import { LanguageDot, RepoName } from "./rows"
 import { ExternalLink } from "../../../utils/external-link"
 
 interface FeaturedRepositoriesProps {
@@ -21,6 +20,14 @@ interface FeaturedRepositoriesProps {
   size: "half" | "full"
 }
 
+/** Padding, name, two lines of description, numbers, padding, and the border. */
+export const FEATURED_CARD_HEIGHT = 12 + 22 + 6 + 36 + 8 + 18 + 12 + 2
+export const FEATURED_CARD_GAP = 12
+/** Two or four fill rows of two; any other number rows of three. */
+export const featuredColumns = (count: number, size: "half" | "full"): number =>
+  size === "half" || count === 1 ? 1 : count === 2 || count === 4 ? 2 : 3
+
+/** Drawn as the pinned repositories of a profile, which is what these are. */
 const DefaultFeaturedRepositories = ({
   data,
   size,
@@ -34,63 +41,59 @@ const DefaultFeaturedRepositories = ({
   }
 
   return (
-    <div className={withCascade("flex flex-col gap-4", cascade)} style={cascade?.style}>
+    <div
+      className={withCascade("grid w-full", cascade)}
+      style={{
+        gridTemplateColumns: `repeat(${featuredColumns(data.length, size)}, minmax(0, 1fr))`,
+        gap: FEATURED_CARD_GAP,
+        marginTop: 4,
+        ...cascade?.style,
+      }}
+    >
       {data.map((repo, index) => (
         <ExternalLink
           key={index}
           href={repo.url}
-          className="flex items-start gap-3 p-4 rounded-lg border border-default-border h-[120px]"
+          className="flex flex-col min-w-0 rounded-lg border border-solid border-default-border"
+          style={{ height: FEATURED_CARD_HEIGHT, padding: "12px 14px", boxSizing: "border-box" }}
         >
-          <div className="flex-1 min-w-0">
-            {/* One line: a chip pushed to a second one drew 30px past the card's fixed 120 */}
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="font-semibold text-base text-default-text truncate">{repo.nameWithOwner}</span>
-              {repo.primaryLanguage && <LanguageChip language={repo.primaryLanguage} />}
-              {repo.license && size !== "half" && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-default-muted/10 text-default-text border border-default-border/50 flex-shrink-0">
-                  {repo.license.spdxId || repo.license.name}
-                </span>
-              )}
-            </div>
-            {repo.description && (
-              <p className="text-sm text-default-muted mb-2 line-clamp-2 leading-relaxed">{repo.description}</p>
+          <span className="truncate font-semibold text-default-text" style={{ fontSize: 15, lineHeight: "22px" }}>
+            <RepoName name={repo.nameWithOwner} />
+          </span>
+          <span
+            className="text-default-muted line-clamp-2"
+            style={{ fontSize: 13, lineHeight: "18px", height: 36, marginTop: 6 }}
+          >
+            {repo.description}
+          </span>
+          <span
+            className="flex items-center gap-3.5 whitespace-nowrap overflow-hidden text-default-text"
+            style={{ fontSize: 13, lineHeight: "18px", marginTop: 8 }}
+          >
+            {repo.primaryLanguage && (
+              <span className="inline-flex items-center gap-1.5">
+                <LanguageDot language={repo.primaryLanguage} />
+                {repo.primaryLanguage.name}
+              </span>
             )}
-            <div className="flex items-center gap-4 flex-wrap text-sm text-default-muted">
-              <div className="flex items-center gap-1.5">
-                <FaStar className="text-yellow-500 fill-yellow-500" size={14} />
-                <span className="font-medium">
-                  <AnimatedNumber value={abbreviateNumber(repo.stargazerCount)} />
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <FaCodeBranch size={14} />
-                <span className="font-medium">
-                  <AnimatedNumber value={abbreviateNumber(repo.forkCount)} />
-                </span>
-              </div>
-              {repo.issuesCount !== undefined && (
-                <div className="flex items-center gap-1.5">
-                  <FaExclamationCircle size={14} />
-                  <span className="font-medium">
-                    <AnimatedNumber value={abbreviateNumber(repo.issuesCount)} />
-                  </span>
-                </div>
-              )}
-              {repo.pullRequestsCount !== undefined && (
-                <div className="flex items-center gap-1.5">
-                  <RiGitPullRequestLine size={14} />
-                  <span className="font-medium">
-                    <AnimatedNumber value={abbreviateNumber(repo.pullRequestsCount)} />
-                  </span>
-                </div>
-              )}
-              {repo.createdAt && (
-                <div className="text-xs text-default-muted">
-                  Created {new Date(repo.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
-                </div>
-              )}
-            </div>
-          </div>
+            <span className="inline-flex items-center gap-1">
+              <FaStar className="text-yellow-500 fill-yellow-500" size={13} />
+              <AnimatedNumber value={abbreviateNumber(repo.stargazerCount)} />
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <FaCodeBranch size={13} />
+              <AnimatedNumber value={abbreviateNumber(repo.forkCount)} />
+            </span>
+            {repo.issuesCount !== undefined && repo.issuesCount > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <FaExclamationCircle size={13} />
+                <AnimatedNumber value={abbreviateNumber(repo.issuesCount)} />
+              </span>
+            )}
+            {repo.license && (
+              <span className="truncate text-default-muted">{repo.license.spdxId || repo.license.name}</span>
+            )}
+          </span>
         </ExternalLink>
       ))}
     </div>
