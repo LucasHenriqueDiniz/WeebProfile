@@ -16,6 +16,7 @@ import {
   getTerminalThemeVariables,
   sanitizeCustomThemeColors,
 } from "@weeb/weeb-plugins/themes"
+import { useThemeStore } from "@/stores/theme-store"
 
 interface PreviewSvgContainerProps {
   width: number
@@ -81,6 +82,9 @@ export function PreviewSvgContainer({
   // The generator keeps only plain colors on --default-color-* variables; the preview
   // applies the same filter, or it would show a color the generated SVG drops.
   const safeCustomColors = useMemo(() => sanitizeCustomThemeColors(customThemeColors), [customThemeColors])
+  // The card is transparent, so by default it is drawn for the page under it: this site's
+  // theme. Its media query would answer for the system's, which can be the other one.
+  const pageTheme = useThemeStore((state) => state.resolvedTheme)
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
   const [mountNode, setMountNode] = useState<HTMLElement | null>(null)
   const [styleNode, setStyleNode] = useState<HTMLStyleElement | null>(null)
@@ -296,7 +300,7 @@ ${cssVariables}
             terminalHeaderText={terminalHeaderText}
             customThemeColors={safeCustomColors}
             colorMode={colorMode}
-            colorVariant={colorVariant}
+            colorVariant={colorVariant ?? pageTheme}
             animations={animations}
           >
             {children}

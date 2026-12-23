@@ -4,6 +4,10 @@
 
 @layer base {
   :root {
+    /* What a card inside an <img> takes as the page's theme (prefers-color-scheme in its
+       CSS): without it, that is the system's theme, also when the site is on the other. */
+    color-scheme: light;
+
     /* GitHub Light Theme Colors - Baseado no Primer Design System */
     --background: 0 0% 100%; /* #ffffff - GitHub white */
     --foreground: 210 7% 15%; /* #24292f - GitHub fg-default */
@@ -36,6 +40,8 @@
   }
 
   .dark {
+    color-scheme: dark;
+
     /* Navy Terminal - anime cyber-cute escuro. Navy profundo (não cinza-GitHub),
        violeta + cyan como par de acento operante. Ver AGENTS.md/BRAND.md. */
     --background: 222 47% 7%; /* #0a0f1e - navy profundo */

@@ -8,6 +8,8 @@ import React from "react"
 import { TerminalHeader } from "./Terminal/TerminalHeader"
 import {
   buildAutoThemeCss,
+  buildDarkPageCss,
+  getDarkPageText,
   getDefaultThemeVariables,
   getTerminalThemeVariables,
   getThemeVariantVariables,
@@ -31,10 +33,11 @@ interface PluginStylesProps {
   // Texto custom do título do header do terminal (janela com os três botões).
   terminalHeaderText?: string
   // "auto" ships the light and the dark palette and lets prefers-color-scheme pick;
-  // anything else is the theme as it always was. See buildAutoThemeCss.
+  // anything else is one palette. See buildAutoThemeCss, and buildDarkPageCss for what
+  // that palette changes on a dark page in the default style.
   colorMode?: string
-  // Draws one variant of an auto card without the media query, so a preview can show
-  // the light and the dark card whatever the viewer's own scheme is.
+  // Draws the card for a light or a dark page without the media query, so a preview can
+  // show either whatever the viewer's own scheme is.
   colorVariant?: ColorVariant
   // Opt-in card animations (templates/animations.tsx). The gap between sections comes
   // from animationTimeline(); the stylesheet itself is ANIMATIONS_CSS, added by the caller.
@@ -90,12 +93,20 @@ export function PluginStyles({
     ? getThemeVariantVariables(style, theme, forcedVariant, customThemeColors)
     : style === "terminal"
       ? getTerminalThemeVariables(theme as TerminalTheme)
-      : getDefaultThemeVariables(defaultTheme as DefaultTheme, customThemeColors)
+      : {
+          ...getDefaultThemeVariables(defaultTheme as DefaultTheme, customThemeColors),
+          ...(colorVariant === "dark" ? getDarkPageText(theme) : {}),
+        }
 
   // Auto mode with no forced variant: the variables go in a stylesheet, where the
   // media query can switch them. Inline, they would win over it.
   const autoCss = auto && !forcedVariant
   const scopeSelector = `[data-theme-scope="${scopeId}"]`
+  const scopedCss = autoCss
+    ? buildAutoThemeCss(scopeSelector, style, theme, customThemeColors)
+    : style === "terminal" || colorVariant
+      ? ""
+      : buildDarkPageCss(scopeSelector, theme)
 
   // Get background color for terminal style
   const terminalBackground =
@@ -127,7 +138,7 @@ export function PluginStyles({
       data-style={styleDef.name}
       data-theme={theme}
       data-color-mode={auto ? "auto" : undefined}
-      data-theme-scope={autoCss ? scopeId : undefined}
+      data-theme-scope={scopedCss ? scopeId : undefined}
       style={themeStyles}
     >
       {showTerminalHeader && <TerminalHeader title={terminalHeaderText?.trim() || undefined} />}
@@ -135,13 +146,13 @@ export function PluginStyles({
     </div>
   )
 
-  if (!autoCss) return container
+  if (!scopedCss) return container
 
   // The <style> sits next to the container, not inside it, so it never counts as the
   // container's first child for a plugin's selectors.
   return (
     <>
-      <style>{buildAutoThemeCss(scopeSelector, style, theme, customThemeColors)}</style>
+      <style>{scopedCss}</style>
       {container}
     </>
   )
