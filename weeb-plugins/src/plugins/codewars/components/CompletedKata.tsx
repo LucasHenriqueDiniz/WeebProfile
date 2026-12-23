@@ -5,13 +5,15 @@
 import React from "react"
 import { FaCheckCircle } from "react-icons/fa"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
-import { DefaultList } from "../../../templates/Default/DefaultList"
+import { LineRows, type LineRow } from "../../../templates/Default/LineRows"
 import { TerminalList } from "../../../templates/Terminal/TerminalList"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { CascadeGroup } from "../../../templates/animations"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
-import type { ListItemProps, TerminalLineProps } from "../../../templates/types"
+import type { TerminalLineProps } from "../../../templates/types"
+import { formatDay } from "../../shared/utils/formatting"
+import { KYU_BADGE_WIDTH, KyuBadge } from "./KyuBadge"
 import type { CodewarsConfig, CodewarsKata } from "../types"
 
 interface CompletedKataProps {
@@ -19,18 +21,6 @@ interface CompletedKataProps {
   config: CodewarsConfig
   style?: "default" | "terminal"
   size?: "half" | "full"
-}
-
-/**
- * The color Codewars gives the kyu, for a dot next to it. The text stays in the theme's color:
- * no color reads well on both a white card and a dark one, and "6 kyu" was white on white.
- */
-function kyuColor(difficulty: string): string {
-  const kyu = parseInt(difficulty)
-  if (kyu >= 7) return "#E6E6E6" // White
-  if (kyu >= 5) return "#ECB613" // Yellow
-  if (kyu >= 3) return "#3C7EBB" // Blue
-  return "#866CC7" // Purple
 }
 
 export function CompletedKata({
@@ -49,32 +39,18 @@ export function CompletedKata({
 
   const limitedData = data.slice(0, maxItems)
 
-  const listItems: ListItemProps[] = limitedData.map((kata) => {
-    const { difficulty } = kata
-
-    return {
-      right: kata.name,
-      center: difficulty
-        ? ((
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="inline-block w-2 h-2 rounded-full"
-                style={{ backgroundColor: kyuColor(difficulty), border: "1px solid currentColor" }}
-              />
-              {difficulty}
-            </span>
-          ) as any)
-        : undefined,
-      left: kata.completedAt ? new Date(kata.completedAt).toLocaleDateString() : "",
-    }
-  })
+  const rows: LineRow[] = limitedData.map((kata) => ({
+    lead: kata.difficulty ? <KyuBadge rank={kata.difficulty} /> : undefined,
+    title: kata.name,
+    meta: kata.completedAt ? formatDay(kata.completedAt) : undefined,
+  }))
 
   const terminalLines: TerminalLineProps[] = limitedData.map((kata) => ({
     right: kata.name,
     left: kata.difficulty
-      ? `${kata.difficulty}${kata.completedAt ? ` (${new Date(kata.completedAt).toLocaleDateString()})` : ""}`
+      ? `${kata.difficulty}${kata.completedAt ? ` (${formatDay(kata.completedAt)})` : ""}`
       : kata.completedAt
-        ? new Date(kata.completedAt).toLocaleDateString()
+        ? formatDay(kata.completedAt)
         : "",
   }))
 
@@ -85,7 +61,7 @@ export function CompletedKata({
         defaultComponent={
           <div className="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5">
             {!hideTitle && <DefaultTitle title={title} icon={<FaCheckCircle />} />}
-            <DefaultList data={listItems} />
+            <LineRows rows={rows} leadWidth={KYU_BADGE_WIDTH} />
           </div>
         }
         terminalComponent={
