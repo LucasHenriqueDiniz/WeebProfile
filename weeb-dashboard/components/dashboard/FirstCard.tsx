@@ -100,10 +100,10 @@ function Example() {
       onPointerLeave={() => setHeld(false)}
     >
       <img
-        src="/sora/sora_main.webp"
+        src="/sora/sora_main-384.webp"
         alt=""
-        width={751}
-        height={748}
+        width={384}
+        height={382}
         className="hero-bob absolute right-5 top-0 w-[136px]"
       />
       <div className={cn(STICKER, "relative overflow-hidden")}>

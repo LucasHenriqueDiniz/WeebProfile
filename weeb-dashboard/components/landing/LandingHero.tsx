@@ -96,10 +96,10 @@ export function LandingHero() {
               </button>
             )}
             <img
-              src="/sora/sora_main.webp"
+              src="/sora/sora_main-384.webp"
               alt={t("soraAlt")}
-              width={751}
-              height={748}
+              width={384}
+              height={382}
               fetchPriority="high"
               className="hero-bob -mb-7 mr-2 w-[104px] flex-none lg:w-[116px]"
             />

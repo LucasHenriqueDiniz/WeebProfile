@@ -289,7 +289,7 @@ export function GithubScene({ film }: { film: Film }) {
               line
             )}
           >
-            <img src="/sora/sora_main.webp" alt="" width={751} height={748} className="w-[92%]" />
+            <img src="/sora/sora_main-384.webp" alt="" width={384} height={382} className="w-[92%]" />
           </span>
           <p className="min-w-0 flex-1 leading-tight sm:mt-4">
             <span className="block text-[18px] font-bold sm:text-[24px]">Sora</span>
