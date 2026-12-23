@@ -1,5 +1,5 @@
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { StartCard } from "@/components/dashboard/StartCard"
+import { FirstCard } from "@/components/dashboard/FirstCard"
 import { SvgLibraryCard } from "@/components/dashboard/SvgLibraryCard"
 import LoadingScreen from "@/components/loading/LoadingScreen"
 import { Button } from "@/components/ui/button"
@@ -233,7 +233,7 @@ export default function DashboardPage() {
   return (
     <DashboardLayout title={isTrulyEmpty ? undefined : t("title")} description={summary} actions={actions}>
       {isTrulyEmpty ? (
-        <StartCard heading="h1" />
+        <FirstCard />
       ) : (
         <div className="space-y-6">
           {total >= FILTERS_FROM && (

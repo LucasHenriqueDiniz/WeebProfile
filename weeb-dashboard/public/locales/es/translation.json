@@ -61,16 +61,11 @@
     "failedCount_other": "{{count}} con error",
     "changeKey": "Cambiar la clave",
     "start": {
-      "title": "¿Qué va en tu tarjeta?",
-      "subtitle": "Elige una o más. Todo se puede cambiar después.",
-      "build_one": "Montar la tarjeta con {{count}} plataforma",
-      "build_other": "Montar la tarjeta con {{count}} plataformas",
-      "blank": "Empezar con una tarjeta vacía",
-      "previewEmpty": "Elige algo y aparece aquí",
-      "otherWays": "Otras formas de empezar",
-      "template": "Plantilla",
-      "repository": "Tarjeta de repositorio",
-      "repositoryHint": "Un repositorio de GitHub"
+      "title": "Tu primera tarjeta empieza aquí",
+      "subtitle": "Elige lo que usas, mira la tarjeta lista y pégala en tu README.",
+      "create": "Crear mi primera tarjeta",
+      "template": "Empezar desde una plantilla",
+      "repository": "Tarjeta de repositorio"
     }
   },
   "header": {

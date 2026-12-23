@@ -61,16 +61,11 @@
     "failedCount_other": "{{count}} com erro",
     "changeKey": "Trocar a chave",
     "start": {
-      "title": "O que vai no seu card?",
-      "subtitle": "Escolha uma ou mais. Dá para mudar tudo depois.",
-      "build_one": "Montar o card com {{count}} plataforma",
-      "build_other": "Montar o card com {{count}} plataformas",
-      "blank": "Começar com um card vazio",
-      "previewEmpty": "Escolha algo e aparece aqui",
-      "otherWays": "Outros jeitos de começar",
-      "template": "Modelo",
-      "repository": "Card de repositório",
-      "repositoryHint": "Um repositório do GitHub"
+      "title": "Seu primeiro card começa aqui",
+      "subtitle": "Escolha o que você usa, veja o card pronto e cole no seu README.",
+      "create": "Criar meu primeiro card",
+      "template": "Começar de um modelo",
+      "repository": "Card de repositório"
     }
   },
   "header": {

@@ -61,16 +61,11 @@
     "failedCount_other": "{{count}} failed",
     "changeKey": "Change the key",
     "start": {
-      "title": "What goes on your card?",
-      "subtitle": "Pick one or more. You can change everything later.",
-      "build_one": "Build the card with {{count}} platform",
-      "build_other": "Build the card with {{count}} platforms",
-      "blank": "Start with an empty card",
-      "previewEmpty": "Pick something and it shows up here",
-      "otherWays": "Other ways to start",
-      "template": "Template",
-      "repository": "Repository card",
-      "repositoryHint": "One GitHub repository"
+      "title": "Your first card starts here",
+      "subtitle": "Pick what you use, see the card take shape and paste it in your README.",
+      "create": "Create my first card",
+      "template": "Start from a template",
+      "repository": "Repository card"
     }
   },
   "header": {
