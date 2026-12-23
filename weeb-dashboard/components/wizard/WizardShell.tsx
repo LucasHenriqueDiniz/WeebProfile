@@ -92,7 +92,8 @@ export function WizardShell({
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="min-w-0 flex-1 truncate font-display text-lg leading-tight md:text-xl">{title}</h1>
-        <PreferencesMenu />
+        {/* On a phone the name needs the room; both are in the panel's account menu. */}
+        <PreferencesMenu className="hidden md:inline-flex" />
         <span className="hidden items-center gap-2 md:flex">
           <MissingMenu missing={missing} onGo={onGoToMissing} />
           {saveButton()}

@@ -1,7 +1,7 @@
 {
   "dashboard": {
     "clearFilter": "Limpiar Filtro",
-    "copyMarkdown": "Copiar Markdown",
+    "copyMarkdown": "Copiar el código",
     "createNew": "Crear Nuevo",
     "delete": "Eliminar",
     "deleteDialog": {

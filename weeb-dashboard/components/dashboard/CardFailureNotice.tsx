@@ -27,7 +27,7 @@ export function CardFailureNotice({
       role="status"
       className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] border-2 border-destructive bg-card p-4 text-[15px]"
     >
-      <AlertTriangle className="h-7 w-7 flex-none text-destructive" aria-hidden />
+      <AlertTriangle className="h-7 w-7 flex-none self-start text-destructive" aria-hidden />
       <div className="min-w-0 flex-1 basis-[260px] space-y-0.5">
         <p className="text-[17px] font-extrabold text-destructive">
           {svg.lastGeneratedAt

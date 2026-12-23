@@ -136,7 +136,7 @@ export function SvgLibraryCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 8) * 0.03, duration: 0.2 }}
-      className={cn(STICKER, "flex flex-col overflow-hidden", svg.size === "full" && "sm:col-span-2")}
+      className={cn(STICKER, "flex flex-col overflow-hidden")}
     >
       {/* The pointer's shortcut to what the title does. */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}

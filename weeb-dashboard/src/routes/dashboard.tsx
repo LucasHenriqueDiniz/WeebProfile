@@ -277,7 +277,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {/* One card per SVG. A full-width one takes two columns, as it does in the README. */}
+          {/* One card per SVG, all of the same size: this is the list, the real width is on the card's page. */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {svgsLoading && total === 0
               ? Array.from({ length: 3 }).map((_, index) => <CardSkeleton key={index} />)

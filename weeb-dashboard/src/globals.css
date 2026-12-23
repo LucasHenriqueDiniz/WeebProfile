@@ -238,6 +238,10 @@ body {
   outline: 3px solid hsl(var(--ring));
   outline-offset: 2px;
 }
+/* A heading takes the focus when its page opens, to be read out: it is not a control. */
+:is(h1, h2, h3):focus-visible {
+  outline: none;
+}
 
 /* Color Picker Dark Theme */
 input[type="color"] {

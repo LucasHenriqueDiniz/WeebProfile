@@ -47,7 +47,7 @@ export function AppBar() {
                   title={`${count}/${MAX_SVGS_FREE_TIER} ${t("svgsUsed")}`}
                   className={cn("font-mono text-[13px]", !active && count >= MAX_SVGS_FREE_TIER && "text-foreground")}
                 >
-                  {count}/{MAX_SVGS_FREE_TIER}
+                  {count}
                 </span>
               )}
             </Link>

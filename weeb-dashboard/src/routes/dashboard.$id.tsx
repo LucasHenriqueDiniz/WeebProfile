@@ -528,7 +528,13 @@ export default function SvgViewPage() {
                   </>
                 ) : svg?.status === "failed" ? (
                   <>
-                    <img src="/sora/sora-head.webp" alt="" width={56} height={56} className="h-14 w-14 object-contain" />
+                    <img
+                      src="/sora/sora-head.webp"
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="h-14 w-14 object-contain"
+                    />
                     <p className="text-[17px] font-extrabold">{t("preview.errorGenerating")}</p>
                     {svg.lastError && (
                       <p className="max-w-md whitespace-pre-line break-words text-[15px]">{errorText(svg.lastError)}</p>
