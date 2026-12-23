@@ -35,7 +35,7 @@ import { safariScalingCss } from "../src/renderer/safari-scaling.js"
 const SIZES = ["half", "full"] as const
 const STYLES = ["default", "terminal"] as const
 const DENSITY = 2
-/** Where a page of cards ends: past this, the browser does not decode the picture of it. */
+/** Where a page of cards ends: the browser does not decode a picture of any size. */
 const TALLEST = 2500
 const BLOCK = 10
 /** How far a block may be from where the other engine draws it, in px. */
@@ -186,40 +186,44 @@ const COMPARE = `async ({ first, second, boxes, block, shift, tolerance, limit, 
     const image = new Image()
     image.src = "data:image/png;base64," + png
     await image.decode()
-    const { width, height } = image
-    const canvas = Object.assign(document.createElement("canvas"), { width, height })
-    const context = canvas.getContext("2d", { willReadFrequently: true })
-    context.drawImage(image, 0, 0)
-    const { data } = context.getImageData(0, 0, width, height)
-    // Sums from the corner, to get the mean of any block in four reads
-    const sums = new Float64Array((width + 1) * (height + 1))
-    for (let y = 0, i = 0; y < height; y++)
-      for (let x = 0, row = 0; x < width; x++, i += 4) {
-        row += 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]
-        sums[(y + 1) * (width + 1) + x + 1] = sums[y * (width + 1) + x + 1] + row
-      }
-    const at = (x, y) => sums[Math.max(0, Math.min(height, y)) * (width + 1) + Math.max(0, Math.min(width, x))]
-    const mean = (x, y) =>
-      (at(x + block, y + block) - at(x, y + block) - at(x + block, y) + at(x, y)) / (block * block)
-    return { canvas, mean }
+    return image
   }
   const [a, b] = [await read(first), await read(second)]
-  const near = (x, y) => {
-    const gray = a.mean(x, y)
-    for (let dy = -shift; dy <= shift; dy++)
-      for (let dx = -shift; dx <= shift; dx++) if (Math.abs(gray - b.mean(x + dx, y + dy)) <= tolerance) return true
-    return false
+  // The mean gray of any block of a box, from sums that start at its corner
+  const means = (image, { x, y, w, h }) => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h })
+    const context = canvas.getContext("2d", { willReadFrequently: true })
+    context.drawImage(image, x, y, w, h, 0, 0, w, h)
+    const { data } = context.getImageData(0, 0, w, h)
+    const sums = new Float64Array((w + 1) * (h + 1))
+    for (let top = 0, i = 0; top < h; top++)
+      for (let left = 0, row = 0; left < w; left++, i += 4) {
+        row += 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]
+        sums[(top + 1) * (w + 1) + left + 1] = sums[top * (w + 1) + left + 1] + row
+      }
+    const at = (left, top) => sums[top * (w + 1) + left]
+    return (left, top) =>
+      (at(left + block, top + block) - at(left, top + block) - at(left + block, top) + at(left, top)) / block ** 2
   }
-  return boxes.map(({ x, y, w, h }) => {
+  return boxes.map((box) => {
+    const { x, y, w, h } = box
+    const [one, other] = [means(a, box), means(b, box)]
+    const isNear = (left, top) => {
+      const gray = one(left, top)
+      for (let dy = Math.max(-shift, -top); dy <= Math.min(shift, h - block - top); dy++)
+        for (let dx = Math.max(-shift, -left); dx <= Math.min(shift, w - block - left); dx++)
+          if (Math.abs(gray - other(left + dx, top + dy)) <= tolerance) return true
+      return false
+    }
     let differ = 0, total = 0
     for (let top = 0; top + block <= h; top += block)
-      for (let left = 0; left + block <= w; left += block, total++) if (!near(x + left, y + top)) differ++
+      for (let left = 0; left + block <= w; left += block, total++) if (!isNear(left, top)) differ++
     const share = total ? differ / total : 0
     if (share <= limit || !keep) return { share }
     const canvas = Object.assign(document.createElement("canvas"), { width: w * 2 + 10, height: h })
     const context = canvas.getContext("2d")
-    context.drawImage(a.canvas, x, y, w, h, 0, 0, w, h)
-    context.drawImage(b.canvas, x, y, w, h, w + 10, 0, w, h)
+    context.drawImage(a, x, y, w, h, 0, 0, w, h)
+    context.drawImage(b, x, y, w, h, w + 10, 0, w, h)
     return { share, picture: canvas.toDataURL("image/png").split(",")[1] }
   })
 }`
@@ -227,7 +231,6 @@ const COMPARE = `async ({ first, second, boxes, block, shift, tolerance, limit, 
 const list = await cards()
 const chrome = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }))
 const safari = await webkit.launch()
-const judge = await chrome.newPage()
 const failures: string[] = []
 if (shots) mkdirSync(shots, { recursive: true })
 
@@ -240,7 +243,10 @@ async function compare(
   const scaled = boxes.map(({ x, y, w, h }) => ({ x: x * DENSITY, y: y * DENSITY, w: w * DENSITY, h: h * DENSITY }))
   const area = { boxes: scaled, block: BLOCK * DENSITY, shift: shift * DENSITY }
   const input = JSON.stringify({ first, second, ...area, tolerance, limit, keep: !!shots })
+  const judge = await chrome.newPage()
   const results = (await judge.evaluate(`(${COMPARE})(${input})`)) as Array<{ share: number; picture?: string }>
+  // One page for each: the pictures of the last one stay in memory until it closes.
+  await judge.close()
   results.forEach(({ share, picture }, i) => {
     if (process.env.CAL && shift > 0) console.log("CAL", share, where(shown[i]!), shown[i]!.card.name)
     if (share <= limit) return
