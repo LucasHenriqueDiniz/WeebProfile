@@ -13,6 +13,8 @@ import type { DuolingoData } from "./types"
  * `MEASURED` is what Chrome 158, Firefox 150 and WebKit 26.4 (Playwright 1.60) drew on
  * 18/11/2026, measured by `pnpm --filter @weeb/svg-generator audit:heights -- --variants
  * --engine=all` (renderPlugins, theme CSS, no terminal header).
+ *
+ * Measured again on 23/12/2026, after the default style was redrawn, in Chrome 159 and the same Firefox and WebKit.
  */
 
 const VARIANTS = { mock: (m: DuolingoData): DuolingoData => m }
@@ -34,25 +36,25 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [["total_xp"], "terminal", "half", "mock", { total_xp_hide_title: true }, [44, 44, 44]],
   [["total_xp"], "default", "full", "mock", { total_xp_hide_title: true }, [88, 88, 88]],
   [["total_xp"], "terminal", "full", "mock", { total_xp_hide_title: true }, [44, 44, 44]],
-  [["languages_learning"], "default", "half", "mock", {}, [208, 208, 208]],
+  [["languages_learning"], "default", "half", "mock", {}, [122, 122, 122]],
   [["languages_learning"], "terminal", "half", "mock", {}, [72, 72, 72]],
-  [["languages_learning"], "default", "full", "mock", {}, [210, 210, 210]],
+  [["languages_learning"], "default", "full", "mock", {}, [124, 124, 124]],
   [["languages_learning"], "terminal", "full", "mock", {}, [72, 72, 72]],
-  [["languages_learning"], "default", "half", "mock", { languages_learning_hide_title: true }, [158, 158, 158]],
+  [["languages_learning"], "default", "half", "mock", { languages_learning_hide_title: true }, [72, 72, 72]],
   [["languages_learning"], "terminal", "half", "mock", { languages_learning_hide_title: true }, [72, 72, 72]],
-  [["languages_learning"], "default", "full", "mock", { languages_learning_hide_title: true }, [158, 158, 158]],
+  [["languages_learning"], "default", "full", "mock", { languages_learning_hide_title: true }, [72, 72, 72]],
   [["languages_learning"], "terminal", "full", "mock", { languages_learning_hide_title: true }, [72, 72, 72]],
-  [["languages_learning"], "default", "half", "mock", { languages_learning_max: 1 }, [100, 100, 100]],
+  [["languages_learning"], "default", "half", "mock", { languages_learning_max: 1 }, [70, 70, 70]],
   [["languages_learning"], "terminal", "half", "mock", { languages_learning_max: 1 }, [40, 40, 40]],
-  [["languages_learning"], "default", "full", "mock", { languages_learning_max: 1 }, [102, 102, 102]],
+  [["languages_learning"], "default", "full", "mock", { languages_learning_max: 1 }, [72, 72, 72]],
   [["languages_learning"], "terminal", "full", "mock", { languages_learning_max: 1 }, [40, 40, 40]],
-  [["languages_learning"], "default", "half", "mock", { languages_learning_max: 20 }, [208, 208, 208]],
+  [["languages_learning"], "default", "half", "mock", { languages_learning_max: 20 }, [122, 122, 122]],
   [["languages_learning"], "terminal", "half", "mock", { languages_learning_max: 20 }, [72, 72, 72]],
-  [["languages_learning"], "default", "full", "mock", { languages_learning_max: 20 }, [210, 210, 210]],
+  [["languages_learning"], "default", "full", "mock", { languages_learning_max: 20 }, [124, 124, 124]],
   [["languages_learning"], "terminal", "full", "mock", { languages_learning_max: 20 }, [72, 72, 72]],
-  [["current_streak", "total_xp", "languages_learning"], "default", "half", "mock", {}, [458, 458, 458]],
+  [["current_streak", "total_xp", "languages_learning"], "default", "half", "mock", {}, [372, 372, 372]],
   [["current_streak", "total_xp", "languages_learning"], "terminal", "half", "mock", {}, [160, 160, 160]],
-  [["current_streak", "total_xp", "languages_learning"], "default", "full", "mock", {}, [462, 462, 462]],
+  [["current_streak", "total_xp", "languages_learning"], "default", "full", "mock", {}, [376, 376, 376]],
   [["current_streak", "total_xp", "languages_learning"], "terminal", "full", "mock", {}, [160, 160, 160]],
 ]
 
@@ -76,8 +78,8 @@ describe("duolingo section heights", () => {
       const config = { ...plugin.config, sections: ["languages_learning"], style, ...options }
       return plugin.calculateHeight(config as never, { ...mock, languages } as never, "half")
     }
-    // Chrome 159, 22/12/2026
-    expect([height("default"), height("terminal")]).toEqual([316, 104])
-    expect(height("default", { languages_learning_max: 7 })).toBe(424)
+    // Chrome 159, 23/12/2026
+    expect([height("default"), height("terminal")]).toEqual([174, 104])
+    expect(height("default", { languages_learning_max: 7 })).toBe(226)
   })
 })

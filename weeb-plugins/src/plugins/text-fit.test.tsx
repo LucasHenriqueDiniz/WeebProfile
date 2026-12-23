@@ -75,10 +75,10 @@ describe("long text gives way before the card's edge", () => {
     expect(html).toContain("flex flex-col min-w-0")
   })
 
-  it("keeps a sponsor's tier and a license's name on their one line", async () => {
+  it("keeps what a sponsor gives and a license's name on their one line", async () => {
     const sponsors = await draw("github", "sponsors", "default")
-    expect(sponsors).toMatch(/text-xs text-default-muted truncate[^>]*>Tier 1/)
-    expect(await draw("github", "favorite_license", "default")).toMatch(/text-lg truncate[^>]*>MIT License/)
+    expect(sponsors).toMatch(/class="truncate[^>]*>\$\d+ a month</)
+    expect(await draw("github", "favorite_license", "default")).toMatch(/class="[^"]*truncate[^>]*>MIT/)
   })
 })
 
