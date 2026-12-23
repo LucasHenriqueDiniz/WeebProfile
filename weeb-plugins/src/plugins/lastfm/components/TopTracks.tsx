@@ -5,6 +5,7 @@
 
 import React from "react"
 import { AiOutlineTrophy } from "react-icons/ai"
+import type { MusicSource } from "../source"
 import type { TopTrack } from "../types"
 import { TopItems } from "./TopItems"
 import { abbreviateNumber } from "../../../utils/number"
@@ -21,6 +22,7 @@ interface TopTracksProps {
   }
   style?: "default" | "terminal"
   size?: "half" | "full"
+  source?: MusicSource
 }
 
 export function TopTracks({
@@ -29,6 +31,7 @@ export function TopTracks({
   config,
   style = "default",
   size = "half",
+  source,
 }: TopTracksProps): React.ReactElement {
   const displayStyle = config.top_tracks_style || "default"
 
@@ -45,7 +48,8 @@ export function TopTracks({
       style={style}
       size={size}
       displayStyle={displayStyle}
-      sectionId="lastfm-top-tracks"
+      source={source}
+      section="top-tracks"
       sectionName="Top Music Tracks"
       icon={AiOutlineTrophy}
       terminalLabels={{

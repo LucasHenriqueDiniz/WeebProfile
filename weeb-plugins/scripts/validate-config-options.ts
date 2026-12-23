@@ -32,9 +32,28 @@ const APENAS_AVISO = process.argv.includes("--warn-only")
  * cada chave encontrar a si mesma. types.ts entra, porque às vezes consome config
  * (github_repo lê os banner_* lá); a declaração dele (`chave?: tipo`) não conta, porque
  * só vale acesso -- ver `lida`.
+ *
+ * A plugin may draw with another one's components, as ListenBrainz does with Last.fm's, so
+ * the files it imports from other plugins count too. Only those files: an option that just
+ * the other plugin's own services read is still not read here.
  */
 function codigoConsumidor(plugin: string): string {
   const partes: string[] = []
+  const lidos = new Set<string>()
+
+  const ler = (arquivo: string) => {
+    if (lidos.has(arquivo)) return
+    lidos.add(arquivo)
+    const codigo = fs.readFileSync(arquivo, "utf8")
+    partes.push(codigo)
+    for (const [, alvo] of codigo.matchAll(/\bfrom\s+"(\.[^"]+)"/g)) {
+      const base = path.resolve(path.dirname(arquivo), alvo)
+      if (!base.startsWith(RAIZ + path.sep)) continue
+      const importado = [`${base}.ts`, `${base}.tsx`, path.join(base, "index.ts"), path.join(base, "index.tsx")]
+      const achado = importado.find((candidato) => fs.existsSync(candidato))
+      if (achado) ler(achado)
+    }
+  }
 
   const andar = (dir: string) => {
     if (!fs.existsSync(dir)) return
@@ -47,7 +66,7 @@ function codigoConsumidor(plugin: string): string {
       if (!/\.tsx?$/.test(nome)) continue
       if (/\.test\.tsx?$/.test(nome)) continue
       if (nome === "plugin.metadata.ts") continue
-      partes.push(fs.readFileSync(p, "utf8"))
+      ler(p)
     }
   }
 

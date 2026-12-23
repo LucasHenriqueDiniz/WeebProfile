@@ -12,6 +12,8 @@ import TerminalTree from "../../../templates/Terminal/TerminalTree"
 import type { GridItemProps, ListItemProps, TerminalLineProps } from "../../../templates/types"
 import { CascadeGroup } from "../../../templates/animations"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
+import { LASTFM_SOURCE, type MusicSource } from "../source"
+import { EmptyLine } from "./EmptyLine"
 
 interface TopItem {
   image?: string | null
@@ -34,7 +36,8 @@ interface TopItemsProps {
   style?: "default" | "terminal"
   size?: "half" | "full"
   displayStyle: "grid" | "list" | "default"
-  sectionId: string
+  /** The section's name in the terminal command, and in its id after the plugin's. */
+  section: string
   sectionName: string
   icon: IconType
   terminalLabels: {
@@ -46,6 +49,7 @@ interface TopItemsProps {
   mapToGridItem: (item: TopItem) => GridItemProps
   // Função para mapear item para ListItemProps
   mapToListItem: (item: TopItem) => ListItemProps
+  source?: MusicSource
 }
 
 export function TopItems({
@@ -55,16 +59,20 @@ export function TopItems({
   style = "default",
   size = "half",
   displayStyle,
-  sectionId,
+  section,
   sectionName,
   icon: Icon,
   terminalLabels,
   mapToGridItem,
   mapToListItem,
+  source = LASTFM_SOURCE,
 }: TopItemsProps): React.ReactElement {
-  if (!data || data.length === 0) {
+  const emptyText = data?.length ? undefined : source.emptyText?.top
+  if (!data || (data.length === 0 && !emptyText)) {
     return <></>
   }
+
+  const sectionId = `${source.plugin}-${section}`
 
   const title = config.title || sectionName
   const hideTitle = config.hide_title || false
@@ -83,8 +91,8 @@ export function TopItems({
     left: typeof item.left === "string" ? item.left : String(item.left || ""),
   }))
 
-  // Renderizar baseado no displayStyle
-  if (displayStyle === "list") {
+  // Renderizar baseado no displayStyle. With nothing to list, the three are one line of text.
+  if (displayStyle === "list" || emptyText) {
     return (
       <section id={sectionId}>
         <RenderBasedOnStyle
@@ -94,23 +102,27 @@ export function TopItems({
               {!hideTitle && (
                 <DefaultTitle title={title} subtitle={hideIntervals ? undefined : finalInterval} icon={<Icon />} />
               )}
-              <DefaultList data={listItems} />
+              {emptyText ? <EmptyLine text={emptyText} style={style} /> : <DefaultList data={listItems} />}
             </div>
           }
           terminalComponent={
             <>
               <TerminalCommand
                 command={getPseudoCommands({
-                  plugin: "lastfm",
-                  section: sectionId.replace("lastfm-", ""),
+                  plugin: source.plugin,
+                  section,
                   period: finalInterval,
                   limit: maxItems,
                   size,
                 })}
               />
-              <CascadeGroup count={terminalListItems.length}>
-                <TerminalList data={terminalListItems} />
-              </CascadeGroup>
+              {emptyText ? (
+                <EmptyLine text={emptyText} style={style} />
+              ) : (
+                <CascadeGroup count={terminalListItems.length}>
+                  <TerminalList data={terminalListItems} />
+                </CascadeGroup>
+              )}
             </>
           }
         />
@@ -135,8 +147,8 @@ export function TopItems({
             <>
               <TerminalCommand
                 command={getPseudoCommands({
-                  plugin: "lastfm",
-                  section: sectionId.replace("lastfm-", ""),
+                  plugin: source.plugin,
+                  section,
                   period: finalInterval,
                   limit: maxItems,
                   size,
@@ -172,8 +184,8 @@ export function TopItems({
           <>
             <TerminalCommand
               command={getPseudoCommands({
-                plugin: "lastfm",
-                section: sectionId.replace("lastfm-", ""),
+                plugin: source.plugin,
+                section,
                 period: finalInterval,
                 limit: maxItems,
                 size,
