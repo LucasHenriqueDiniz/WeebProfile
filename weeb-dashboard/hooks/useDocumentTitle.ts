@@ -4,8 +4,8 @@ const SITE_NAME = "WeebProfile"
 
 /**
  * Sets the tab title to "<title> · WeebProfile" while the page is mounted, and puts the
- * previous one back when it leaves. index.html only has "WeebProfile", so every page
- * shared that one title in tabs, history and search results.
+ * previous one back when it leaves. index.html has one title for the whole app, so every page
+ * shared it in tabs, history and search results.
  *
  * Nothing happens while `title` is empty, e.g. a template that is still loading.
  */

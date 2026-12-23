@@ -50,7 +50,7 @@ function pluginFromHash(): string {
 export default function PluginsGalleryPage() {
   const t = useTranslations("landing.pluginsPage")
   const tCat = useTranslations("landing.plugins.categories")
-  useDocumentTitle(t("title"))
+  useDocumentTitle(t("seoTitle"))
   const { tWithFallback } = usePluginI18n()
   const [style, setStyle] = useState<StyleId>("default")
   const [activeId, setActiveId] = useState(pluginFromHash)

@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import path from "path"
+import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
+import { writePublicPages } from "./lib/seo/public-pages"
+import { LANDING_PLUGINS } from "./lib/landing/landing-plugins"
 
 /**
  * The Clerk publishable key the Functions read, from [vars] in wrangler.toml. It is
@@ -20,8 +23,23 @@ function publishableKeyFromWranglerToml(): string | undefined {
 
 process.env.VITE_CLERK_PUBLISHABLE_KEY ||= publishableKeyFromWranglerToml()
 
+/** `/plugins` and `/templates` as HTML files of their own, once index.html is written. */
+function publicPages(): Plugin {
+  return {
+    name: "weeb-public-pages",
+    apply: "build",
+    closeBundle() {
+      const names = LANDING_PLUGINS.flatMap((id) => {
+        const plugin = PLUGINS_METADATA[id as keyof typeof PLUGINS_METADATA]
+        return plugin ? [[id, plugin.displayName] as const] : []
+      })
+      writePublicPages(__dirname, path.resolve(__dirname, "dist"), Object.fromEntries(names))
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), publicPages()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),

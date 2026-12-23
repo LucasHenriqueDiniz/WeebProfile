@@ -1,0 +1,36 @@
+import { readFileSync } from "node:fs"
+import path from "node:path"
+import { describe, expect, it } from "vitest"
+import { publicPagesOf, renderPublicPage } from "./public-pages"
+
+const root = path.resolve(__dirname, "../..")
+const template = readFileSync(path.join(root, "index.html"), "utf-8")
+const copy = JSON.parse(readFileSync(path.join(root, "public/locales/en/translation.json"), "utf-8"))
+const pages = publicPagesOf(copy, { myanimelist: "MyAnimeList", steam: 'Steam <"&">' })
+
+describe("public pages", () => {
+  it("covers every address of the sitemap but the home", () => {
+    const sitemap = readFileSync(path.join(root, "public/sitemap.xml"), "utf-8")
+    const routes = [...sitemap.matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((match) => match[1])
+    expect(pages.map((page) => page.route)).toEqual(routes.filter((route) => route !== "/"))
+  })
+
+  it("gives each page its own title, description, address and heading", () => {
+    const html = pages.map((page) => renderPublicPage(template, page))
+    expect(html[0]).toContain(`<link rel="canonical" href="https://weebprofile-dashboard.pages.dev/plugins" />`)
+    expect(html[0]).toContain(`<title>${copy.landing.pluginsPage.seoTitle} · WeebProfile</title>`)
+    expect(html[1]).toContain(`${copy.templatesPage.title}</h1>`)
+    expect(html[0]!.match(/<title>[^<]*/)![0]).not.toBe(html[1]!.match(/<title>[^<]*/)![0])
+    for (const page of html) expect(page).not.toContain('<div id="root"></div>')
+  })
+
+  it("lists the plugins as text, escaped", () => {
+    const html = renderPublicPage(template, pages[0]!)
+    expect(html).toContain("<strong>MyAnimeList</strong>: Anime and manga stats")
+    expect(html).toContain("Steam &lt;&quot;&amp;&quot;&gt;")
+  })
+
+  it("stops the build when index.html loses a tag it fills", () => {
+    expect(() => renderPublicPage(template.replace("<title>", "<title >"), pages[0]!)).toThrow(/expected one/)
+  })
+})
