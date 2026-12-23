@@ -177,7 +177,7 @@ export function PersonRow({
         style={{ width: ROW_HEIGHT, height: ROW_HEIGHT }}
       >
         <ImageComponent
-          url64={avatarUrl ?? undefined}
+          url64={avatarUrl}
           alt={login}
           width={40}
           height={40}
