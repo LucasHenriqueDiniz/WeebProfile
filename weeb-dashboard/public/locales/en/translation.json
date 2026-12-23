@@ -1003,8 +1003,15 @@
     "templates": {
       "kicker": "TEMPLATES",
       "title": "No time to start from scratch",
-      "subtitle": "Ready-made combos of plugins, sections and theme. Pick one and tweak it later.",
-      "explore": "Explore all templates"
+      "subtitle": "Each pack comes with plugins, sections and a theme that go together. Open one and adjust it later.",
+      "explore": "Explore all templates",
+      "stickers_one": "{{count}} sticker",
+      "stickers_other": "{{count}} stickers",
+      "style": {
+        "default": "default style",
+        "terminal": "terminal style"
+      },
+      "open": "Use this pack"
     },
     "repos": {
       "title": "Cards for your repositories too",

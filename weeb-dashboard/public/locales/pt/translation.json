@@ -1003,8 +1003,15 @@
     "templates": {
       "kicker": "TEMPLATES",
       "title": "Sem tempo para começar do zero",
-      "subtitle": "Combinações prontas de plugins, seções e tema. Escolha uma e ajuste depois.",
-      "explore": "Explorar todos os templates"
+      "subtitle": "Cada pacote já vem com plugins, seções e tema combinados. Abra um e ajuste depois.",
+      "explore": "Explorar todos os templates",
+      "stickers_one": "{{count}} figurinha",
+      "stickers_other": "{{count}} figurinhas",
+      "style": {
+        "default": "estilo padrão",
+        "terminal": "estilo terminal"
+      },
+      "open": "Usar este pacote"
     },
     "repos": {
       "title": "Cards para os seus repositórios também",

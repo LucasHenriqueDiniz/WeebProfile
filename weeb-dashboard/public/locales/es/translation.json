@@ -1003,8 +1003,15 @@
     "templates": {
       "kicker": "PLANTILLAS",
       "title": "Sin tiempo para empezar de cero",
-      "subtitle": "Combinaciones listas de plugins, secciones y tema. Elige una y ajústala después.",
-      "explore": "Explorar todas las plantillas"
+      "subtitle": "Cada paquete trae plugins, secciones y tema que combinan. Abre uno y ajústalo después.",
+      "explore": "Explorar todas las plantillas",
+      "stickers_one": "{{count}} cromo",
+      "stickers_other": "{{count}} cromos",
+      "style": {
+        "default": "estilo predeterminado",
+        "terminal": "estilo terminal"
+      },
+      "open": "Usar este paquete"
     },
     "repos": {
       "title": "Tarjetas para tus repositorios también",
