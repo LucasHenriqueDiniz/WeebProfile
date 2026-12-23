@@ -354,9 +354,9 @@
   },
   "settings": {
     "account": {
-      "dangerZone": "Danger Zone",
-      "dangerZoneDescription": "Irreversible and destructive actions",
-      "deleteAccount": "Delete Account",
+      "dangerZone": "Delete the account",
+      "dangerZoneDescription": "Removes your SVGs, keys and templates. The images in your README stop loading, and it cannot be undone.",
+      "deleteAccount": "Delete account",
       "deleteDialog": {
         "title": "Delete your account?",
         "description": "This deletes, for good:",
@@ -374,17 +374,11 @@
         "deleting": "Deleting…",
         "error": "Could not delete your account. Try again: anything already deleted stays deleted, and the retry finishes the rest."
       },
-      "description": "Manage your account settings",
-      "title": "Account",
       "apiKeys": {
-        "title": "API keys and tokens",
-        "description": "What you saved for plugins to fetch your data. The value never leaves the server: this only shows whether each key exists and when it was saved.",
         "loading": "Loading your keys…",
         "loadFailed": "Could not load your keys. Reload the page.",
         "savedAgo": "Saved {{when}}",
         "notConfigured": "Not set",
-        "usedBy_one": "used by {{count}} SVG",
-        "usedBy_other": "used by {{count}} SVGs",
         "unused": "no SVG uses it",
         "sharedWith": "also used by {{plugins}}",
         "remove": "Remove",
@@ -398,7 +392,6 @@
         "removed": "{{plugin}} {{key}} removed",
         "removeFailed": "Could not remove the key. Try again."
       },
-      "planTitle": "Plan",
       "planManage": "See my SVGs",
       "planFull": "You have used every SVG on the free plan. Delete one to create another."
     },
@@ -408,16 +401,21 @@
         "dark": "Dark",
         "light": "Light",
         "system": "System"
-      }
+      },
+      "title": "Language and theme"
     },
-    "description": "Manage your account settings and preferences",
     "profile": {
-      "description": "Your name, photo and email come from the account you signed in with.",
-      "email": "Email",
-      "emailCannotChange": "Email cannot be changed",
-      "title": "Profile"
+      "description": "Your name, photo and email come from the account you signed in with."
     },
-    "title": "Settings"
+    "title": "Settings",
+    "platforms": {
+      "title": "Platforms and keys",
+      "description": "Where the data on your cards comes from. The value of a key never leaves the server.",
+      "onCards_one": "on {{count}} SVG",
+      "onCards_other": "on {{count}} SVGs",
+      "empty": "The platforms on your cards show up here.",
+      "others": "These also need a key, if you use them: {{plugins}}."
+    }
   },
   "sidebar": {
     "createNew": "Create New",

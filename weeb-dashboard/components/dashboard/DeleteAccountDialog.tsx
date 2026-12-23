@@ -94,9 +94,7 @@ export function DeleteAccountDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="destructive" size="sm">
-          {t("deleteAccount")}
-        </Button>
+        <Button variant="destructive">{t("deleteAccount")}</Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>

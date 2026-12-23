@@ -354,9 +354,9 @@
   },
   "settings": {
     "account": {
-      "dangerZone": "Zona Perigosa",
-      "dangerZoneDescription": "Ações irreversíveis e destrutivas",
-      "deleteAccount": "Deletar Conta",
+      "dangerZone": "Excluir a conta",
+      "dangerZoneDescription": "Apaga seus SVGs, chaves e templates. As imagens no seu README param de carregar, e não dá para desfazer.",
+      "deleteAccount": "Excluir conta",
       "deleteDialog": {
         "title": "Excluir sua conta?",
         "description": "Isto apaga, para sempre:",
@@ -374,17 +374,11 @@
         "deleting": "Excluindo…",
         "error": "Não deu para excluir sua conta. Tente de novo: o que já foi apagado não volta, e a nova tentativa apaga o resto."
       },
-      "description": "Gerencie suas configurações de conta",
-      "title": "Conta",
       "apiKeys": {
-        "title": "Chaves de API e tokens",
-        "description": "O que você salvou para os plugins buscarem seus dados. O valor nunca sai do servidor: aqui aparece só se cada chave existe e quando foi salva.",
         "loading": "Carregando suas chaves…",
         "loadFailed": "Não deu para carregar suas chaves. Recarregue a página.",
         "savedAgo": "Salva {{when}}",
         "notConfigured": "Não configurada",
-        "usedBy_one": "usada por {{count}} SVG",
-        "usedBy_other": "usada por {{count}} SVGs",
         "unused": "nenhum SVG usa",
         "sharedWith": "também vale para {{plugins}}",
         "remove": "Remover",
@@ -398,7 +392,6 @@
         "removed": "{{key}} do {{plugin}} removida",
         "removeFailed": "Não deu para remover a chave. Tente de novo."
       },
-      "planTitle": "Plano",
       "planManage": "Ver meus SVGs",
       "planFull": "Você usou todos os SVGs do plano grátis. Exclua um para criar outro."
     },
@@ -408,16 +401,21 @@
         "dark": "Escuro",
         "light": "Claro",
         "system": "Sistema"
-      }
+      },
+      "title": "Idioma e tema"
     },
-    "description": "Gerencie suas configurações de conta e preferências",
     "profile": {
-      "description": "Nome, foto e email vêm da conta com que você entrou.",
-      "email": "Email",
-      "emailCannotChange": "Email não pode ser alterado",
-      "title": "Perfil"
+      "description": "Nome, foto e email vêm da conta com que você entrou."
     },
-    "title": "Configurações"
+    "title": "Configurações",
+    "platforms": {
+      "title": "Plataformas e chaves",
+      "description": "De onde vêm os dados dos seus cards. O valor de uma chave nunca sai do servidor.",
+      "onCards_one": "em {{count}} SVG",
+      "onCards_other": "em {{count}} SVGs",
+      "empty": "As plataformas dos seus cards aparecem aqui.",
+      "others": "Também pedem chave, quando você usar: {{plugins}}."
+    }
   },
   "sidebar": {
     "createNew": "Criar Novo",

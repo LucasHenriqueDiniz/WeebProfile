@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-import { ApiKeysPanel } from "./ApiKeysPanel"
+import { PlatformsPanel } from "./PlatformsPanel"
 
 /** The keys the fake server has. */
 const { server } = vi.hoisted(() => ({ server: { saved: true } }))
@@ -41,7 +41,7 @@ it("makes the editor ask again for a key removed here", async () => {
   expect(useWizardBootstrapStore.getState().missingSecrets).toEqual([])
 
   const root = createRoot(document.body.appendChild(document.createElement("div")))
-  await act(async () => root.render(<ApiKeysPanel />))
+  await act(async () => root.render(<PlatformsPanel />))
   // The dialog is drawn in a portal, outside the panel.
   const click = (text: string) =>
     act(async () => [...document.querySelectorAll("button")].find((button) => button.textContent === text)!.click())

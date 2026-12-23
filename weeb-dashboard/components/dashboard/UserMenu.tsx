@@ -23,6 +23,19 @@ export function useDisplayName(): string {
   return user?.user_metadata?.user_name || user?.email?.split("@")[0] || t("user")
 }
 
+/** Signs out and goes to the login page, even when the session could not be ended there. */
+export function useSignOut() {
+  const { signOut } = useAuth()
+  const router = useRouter()
+  return async () => {
+    try {
+      await signOut()
+    } finally {
+      router.push("/login")
+    }
+  }
+}
+
 /** The user's picture in an ink ring, or their initial on pink when they have none. */
 export function UserAvatar({ className, textClassName }: { className?: string; textClassName?: string }) {
   const { user } = useAuth()
@@ -61,19 +74,11 @@ export function UserMenu({
 }) {
   const t = useTranslations("header")
   const tTheme = useTranslations("settings.appearance")
-  const { user, signOut } = useAuth()
-  const router = useRouter()
+  const { user } = useAuth()
+  const handleSignOut = useSignOut()
   const name = useDisplayName()
 
   if (!user) return null
-
-  const handleSignOut = async () => {
-    try {
-      await signOut()
-    } finally {
-      router.push("/login")
-    }
-  }
 
   return (
     <DropdownMenu>

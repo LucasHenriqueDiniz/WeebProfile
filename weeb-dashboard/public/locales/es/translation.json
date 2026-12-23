@@ -354,9 +354,9 @@
   },
   "settings": {
     "account": {
-      "dangerZone": "Zona de Peligro",
-      "dangerZoneDescription": "Acciones irreversibles y destructivas",
-      "deleteAccount": "Eliminar Cuenta",
+      "dangerZone": "Eliminar la cuenta",
+      "dangerZoneDescription": "Borra tus SVGs, claves y plantillas. Las imágenes de tu README dejan de cargar, y no se puede deshacer.",
+      "deleteAccount": "Eliminar cuenta",
       "deleteDialog": {
         "title": "¿Eliminar tu cuenta?",
         "description": "Esto elimina para siempre:",
@@ -374,17 +374,11 @@
         "deleting": "Eliminando…",
         "error": "No se pudo eliminar tu cuenta. Inténtalo de nuevo: lo ya eliminado no vuelve, y el nuevo intento elimina el resto."
       },
-      "description": "Administra la configuración de tu cuenta",
-      "title": "Cuenta",
       "apiKeys": {
-        "title": "Claves de API y tokens",
-        "description": "Lo que guardaste para que los plugins busquen tus datos. El valor nunca sale del servidor: aquí solo aparece si cada clave existe y cuándo se guardó.",
         "loading": "Cargando tus claves…",
         "loadFailed": "No se pudieron cargar tus claves. Recarga la página.",
         "savedAgo": "Guardada {{when}}",
         "notConfigured": "Sin configurar",
-        "usedBy_one": "usada por {{count}} SVG",
-        "usedBy_other": "usada por {{count}} SVGs",
         "unused": "ningún SVG la usa",
         "sharedWith": "también sirve para {{plugins}}",
         "remove": "Quitar",
@@ -398,7 +392,6 @@
         "removed": "{{key}} de {{plugin}} quitada",
         "removeFailed": "No se pudo quitar la clave. Inténtalo de nuevo."
       },
-      "planTitle": "Plan",
       "planManage": "Ver mis SVGs",
       "planFull": "Usaste todos los SVGs del plan gratis. Elimina uno para crear otro."
     },
@@ -408,16 +401,21 @@
         "dark": "Oscuro",
         "light": "Claro",
         "system": "Sistema"
-      }
+      },
+      "title": "Idioma y tema"
     },
-    "description": "Administra la configuración y preferencias de tu cuenta",
     "profile": {
-      "description": "Tu nombre, foto y correo vienen de la cuenta con la que entraste.",
-      "email": "Correo electrónico",
-      "emailCannotChange": "El correo electrónico no se puede cambiar",
-      "title": "Perfil"
+      "description": "Tu nombre, foto y correo vienen de la cuenta con la que entraste."
     },
-    "title": "Configuración"
+    "title": "Configuración",
+    "platforms": {
+      "title": "Plataformas y claves",
+      "description": "De dónde salen los datos de tus tarjetas. El valor de una clave nunca sale del servidor.",
+      "onCards_one": "en {{count}} SVG",
+      "onCards_other": "en {{count}} SVGs",
+      "empty": "Las plataformas de tus tarjetas aparecen aquí.",
+      "others": "También piden clave, cuando las uses: {{plugins}}."
+    }
   },
   "sidebar": {
     "createNew": "Crear Nuevo",

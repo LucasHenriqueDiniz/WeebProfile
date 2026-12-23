@@ -3,13 +3,13 @@
  * the two cannot drift apart. Centred, like the bar over them.
  */
 
-/** `app` lists and grids · `narrow` forms and reading. */
-export type ContentWidth = "app" | "narrow"
+/** `app` lists and grids · `pair` two columns of panels to read. */
+export type ContentWidth = "app" | "pair"
 
 const MAX_WIDTH: Record<ContentWidth, string> = {
   app: "max-w-[1400px]",
-  // A wide form is a bad form: lines too long to read and labels far from their fields.
-  narrow: "max-w-3xl",
+  // Wider than this, a row's name and its button are too far apart to read as one.
+  pair: "max-w-[1140px]",
 }
 
 export const contentContainer = (width: ContentWidth = "app"): string =>
