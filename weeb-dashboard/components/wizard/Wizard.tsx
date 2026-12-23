@@ -1,106 +1,163 @@
 "use client"
 
-import { CardOrderPanel } from "./CardOrderPanel"
+import { useEffect } from "react"
+import { useCardTitle } from "@/lib/plugins/card-title"
+import { useTranslations } from "@/i18n/use-translations"
+import { selectPluginsWithSections } from "@/stores/wizard-selectors"
+import { useWizardStore } from "@/stores/wizard-store"
+import { CardOutline } from "./CardOutline"
+import { Catalog } from "./Catalog"
 import { LivePreview } from "./LivePreview"
-import { PluginDetailPanel } from "./PluginDetailPanel"
-import { PluginStrip } from "./PluginStrip"
+import { PluginCard } from "./PluginCard"
 import { PluginWorkspaceDialogs } from "./PluginWorkspaceDialogs"
+import { SectionPanel } from "./SectionPanel"
+import { hasOptions } from "./SectionOptionsForm"
+import { Stage } from "./Stage"
 import { StyleConfiguration } from "./StyleConfiguration"
-import { WizardShell } from "./WizardShell"
 import { usePluginWorkspace } from "./usePluginWorkspace"
 import { useWizardController } from "./useWizardController"
-import { useWizardStore } from "@/stores/wizard-store"
-import { selectPluginsWithSections } from "@/stores/wizard-selectors"
+import { Scroll, WizardShell } from "./WizardShell"
+
+/** The plugin the editor opens on, and the field in it that needs the person. */
+export interface OpenAt {
+  plugin: string
+  field?: string
+  /** Why the platform refused what is saved in that field. */
+  problem?: string
+}
 
 interface WizardProps {
   isEditMode?: boolean
   editSvgId?: string
+  openAt?: OpenAt
 }
 
-export function Wizard({ isEditMode = false, editSvgId }: WizardProps = {}) {
+/** The editor of a profile card. */
+export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = {}) {
+  const t = useTranslations("wizard.editor")
+  const tShell = useTranslations("wizard.shell")
   const ctrl = useWizardController({ isEditMode, editSvgId })
-  const workspace = usePluginWorkspace()
-  const {
-    style,
-    size,
-    theme,
-    hideTerminalEmojis,
-    hideTerminalHeader,
-    fontFamily,
-    terminalHeaderText,
-    animations,
-    customCss,
-    customThemeColors,
-    colorMode,
-    setStyle,
-    setSize,
-    setTheme,
-    setHideTerminalEmojis,
-    setHideTerminalHeader,
-    setFontFamily,
-    setColorMode,
-    setTerminalHeaderText,
-    setAnimations,
-    replayAnimations,
-    setCustomCss,
-    setCustomThemeColor,
-    resetCustomThemeColors,
-    plugins,
-    pluginsOrder,
-    name,
-  } = useWizardStore()
-  const pluginsWithSections = selectPluginsWithSections({ plugins, pluginsOrder })
+  const workspace = usePluginWorkspace({ card: editSvgId })
+  const { listPlugins } = useCardTitle()
+  const store = useWizardStore()
+  const { view, goToField } = workspace
+  const { plugins, pluginsOrder, style, size, animations } = store
+
+  const onCard = selectPluginsWithSections({ plugins, pluginsOrder })
+  const sections = onCard.flatMap((plugin) => plugins[plugin]!.sections.map((section) => ({ plugin, section })))
+  const { selectedPlugin, selectedSection } = view
+
+  useEffect(() => {
+    if (!openAt) return
+    if (openAt.field) goToField(openAt.plugin, openAt.field)
+    else view.open(openAt.plugin)
+    // Once: from then on the person decides what is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const backToCatalog = () => {
+    view.open(null)
+    // Where they left the list, for whoever is on the keyboard.
+    if (selectedPlugin) requestAnimationFrame(() => document.getElementById(`catalog-${selectedPlugin}`)?.focus())
+  }
 
   return (
     <>
       <WizardShell
-        activeTab={ctrl.activeTab}
-        onTabChange={ctrl.setActiveTab}
-        onShowPending={() => {
-          const first = workspace.missingConfigs[0]
-          if (!first) return
-          ctrl.setActiveTab("plugins")
-          workspace.setSelectedPlugin(first.plugin)
-        }}
-        pluginStrip={<PluginStrip workspace={workspace} />}
-        pluginDetail={<PluginDetailPanel workspace={workspace} />}
-        orderConfig={<CardOrderPanel />}
-        styleConfig={
+        title={onCard.length > 0 ? listPlugins(onCard) : tShell("newSvg")}
+        isEditMode={isEditMode}
+        onCard={sections.length}
+        outline={(compact) => <CardOutline workspace={workspace} compact={compact} />}
+        activeTab={view.activeTab}
+        // A second press on the catalogue's tab goes back to its start, from a plugin's page.
+        onTabChange={(tab) =>
+          tab === "plugins" && view.activeTab === "plugins" ? view.open(null) : view.setActiveTab(tab)
+        }
+        contentLabel={t("tabs.add")}
+        content={
+          <>
+            <Scroll hidden={!!selectedPlugin}>
+              <Catalog workspace={workspace} />
+            </Scroll>
+            {selectedPlugin && plugins[selectedPlugin] && (
+              <Scroll
+                key={selectedPlugin}
+                hidden={!!selectedSection}
+                focusOnOpen={workspace.fieldFocus?.plugin !== selectedPlugin}
+              >
+                <PluginCard
+                  plugin={selectedPlugin}
+                  state={plugins[selectedPlugin]!}
+                  style={style}
+                  unlockedConfigs={workspace.unlockedConfigs}
+                  savingConfigs={workspace.savingConfigs}
+                  savedConfigs={workspace.savedConfigs}
+                  typedKeys={workspace.typedKeys}
+                  secretsPresence={workspace.secretsPresence}
+                  missingConfigs={workspace.missingConfigs}
+                  fieldFocus={workspace.fieldFocus}
+                  problem={openAt?.plugin === selectedPlugin ? openAt.problem : undefined}
+                  onEssentialConfigChange={workspace.handleEssentialConfigChange}
+                  onEssentialConfigSave={workspace.handleEssentialConfigSave}
+                  onUnlockConfig={workspace.handleUnlockConfig}
+                  onSetPluginRequiredField={workspace.setPluginRequiredField}
+                  onToggleSection={workspace.toggleSection}
+                  onSetSections={workspace.setSections}
+                  onOpenSection={(section) => view.open(selectedPlugin, section)}
+                  onBack={backToCatalog}
+                />
+              </Scroll>
+            )}
+            {selectedPlugin && selectedSection && (
+              <Scroll key={`${selectedPlugin}/${selectedSection}`} focusOnOpen>
+                <SectionPanel workspace={workspace} plugin={selectedPlugin} section={selectedSection} />
+              </Scroll>
+            )}
+          </>
+        }
+        style={
           <StyleConfiguration
             style={style}
-            theme={theme ?? "default"}
-            hideTerminalEmojis={hideTerminalEmojis}
-            hideTerminalHeader={hideTerminalHeader}
-            fontFamily={fontFamily}
-            terminalHeaderText={terminalHeaderText}
+            size={size}
+            theme={store.theme ?? "default"}
+            hideTerminalEmojis={store.hideTerminalEmojis}
+            hideTerminalHeader={store.hideTerminalHeader}
+            fontFamily={store.fontFamily}
+            terminalHeaderText={store.terminalHeaderText}
             animations={animations}
-            setAnimations={setAnimations}
-            onReplayAnimations={replayAnimations}
-            customCss={customCss}
-            customThemeColors={customThemeColors}
-            colorMode={colorMode}
-            setStyle={setStyle}
-            setTheme={setTheme}
-            setHideTerminalEmojis={setHideTerminalEmojis}
-            setHideTerminalHeader={setHideTerminalHeader}
-            setFontFamily={setFontFamily}
-            setColorMode={setColorMode}
-            setTerminalHeaderText={setTerminalHeaderText}
-            setCustomCss={setCustomCss}
-            setCustomThemeColor={setCustomThemeColor}
-            resetCustomThemeColors={resetCustomThemeColors}
+            setAnimations={store.setAnimations}
+            onReplayAnimations={store.replayAnimations}
+            customCss={store.customCss}
+            customThemeColors={store.customThemeColors}
+            colorMode={store.colorMode}
+            setStyle={store.setStyle}
+            setSize={store.setSize}
+            setTheme={store.setTheme}
+            setHideTerminalEmojis={store.setHideTerminalEmojis}
+            setHideTerminalHeader={store.setHideTerminalHeader}
+            setFontFamily={store.setFontFamily}
+            setColorMode={store.setColorMode}
+            setTerminalHeaderText={store.setTerminalHeaderText}
+            setCustomCss={store.setCustomCss}
+            setCustomThemeColor={store.setCustomThemeColor}
+            resetCustomThemeColors={store.resetCustomThemeColors}
           />
         }
-        preview={<LivePreview />}
-        footerProps={{ ...ctrl.footerProps, isEditMode }}
-        selectedPlugin={workspace.selectedPlugin}
-        name={name}
-        kind="profile"
-        style={style}
-        setStyle={setStyle}
-        size={size}
-        setSize={setSize}
-        contentCount={pluginsWithSections.length}
+        stage={(className) => (
+          <Stage
+            className={className}
+            size={size}
+            sections={sections}
+            current={selectedPlugin && selectedSection ? { plugin: selectedPlugin, section: selectedSection } : null}
+            onPick={({ plugin, section }) => view.open(plugin, hasOptions(plugin, section) ? section : null)}
+          >
+            {(page) => <LivePreview page={page} />}
+          </Stage>
+        )}
+        missing={workspace.missingConfigs}
+        onGoToMissing={({ plugin, field }) => goToField(plugin, field)}
+        isSaving={ctrl.footerProps.isSaving}
+        onSave={ctrl.footerProps.onFinish}
       />
       <PluginWorkspaceDialogs workspace={workspace} />
     </>

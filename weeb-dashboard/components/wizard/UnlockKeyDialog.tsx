@@ -30,9 +30,7 @@ export function UnlockKeyDialog({
           <Button variant="outline" onClick={() => setUnlockDialog(null)}>
             {t("cancel")}
           </Button>
-          <Button variant="destructive" onClick={confirmUnlock}>
-            {t("unlockConfirm")}
-          </Button>
+          <Button onClick={confirmUnlock}>{t("unlockConfirm")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

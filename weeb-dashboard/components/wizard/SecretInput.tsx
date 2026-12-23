@@ -3,13 +3,13 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import { Lock, Unlock, Loader2, CheckCircle2, HelpCircle, Save } from "lucide-react"
+import { Check, ExternalLink, Loader2, Lock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useLocale, useTranslations } from "@/i18n/use-translations"
 import React from "react"
 
 interface SecretInputProps {
-  plugin: string
+  id?: string
   label: string
   realValue: string // Valor real (o que será salvo)
   exists: boolean
@@ -34,6 +34,7 @@ interface SecretInputProps {
  * - realValue: o que será salvo (nunca pode ser placeholder)
  */
 export function SecretInput({
+  id,
   label,
   realValue,
   exists,
@@ -108,36 +109,40 @@ export function SecretInput({
     // Após salvar, o realValue será atualizado pelo parent, então localValue será sincronizado
   }
 
+  const autoId = React.useId()
+  const fieldId = id ?? autoId
+
   return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-2">
-        <Label className={cn("text-xs font-medium", isMissing && "text-destructive")}>{label}</Label>
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={fieldId} className="text-[14px] font-bold">
+          {label}
+        </Label>
         {helpUrl && (
           <a
             href={helpUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-primary/80 transition-colors"
-            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1 rounded text-[13px] font-bold text-link underline-offset-2 hover:underline"
             aria-label={t("help", { field: label })}
           >
-            <HelpCircle className="w-3 h-3" />
+            {t("getOne")}
+            <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
       </div>
       <div className="flex items-center gap-2">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <Input
+            id={fieldId}
             type={isLocked ? "password" : type}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             className={cn(
-              "h-8 text-xs pr-8",
-              // Placeholder bem mais apagado que o padrão. Vários deles são exemplos
-              // com cara de valor real ("76561198000000000" no Steam), e no contraste
-              // normal, dentro de um campo com borda vermelha de obrigatório, o campo
-              // parecia preenchido com valor inválido em vez de vazio.
-              "placeholder:text-muted-foreground/50",
-              isLocked && "bg-muted/50 text-muted-foreground italic cursor-not-allowed",
-              isMissing && "border-destructive focus-visible:ring-destructive"
+              "pr-10",
+              isLocked && "cursor-not-allowed bg-muted text-muted-foreground",
+              isMissing && "border-foreground bg-amber-50 dark:bg-amber-400/10"
             )}
             placeholder={isLocked ? t("configured") : placeholder || tPlugins("fieldPlaceholder", { field: label })}
             value={displayValue} // Sempre usar displayValue
@@ -152,27 +157,30 @@ export function SecretInput({
             }}
             aria-label={label}
             aria-required={isMissing}
+            aria-invalid={isMissing || undefined}
           />
           {isLocked && !saving && !saved && (
-            <Lock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+            <Lock aria-hidden className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           )}
           {saving && (
-            <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-primary animate-spin" />
+            <Loader2 aria-hidden className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-link" />
           )}
           {saved && !saving && !hasChanges && (
-            <CheckCircle2 className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-green-600" />
+            <Check
+              aria-hidden
+              strokeWidth={3}
+              className="stick absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-link"
+            />
           )}
         </div>
         {isLocked ? (
           <Button
+            id={`${fieldId}-unlock`}
             type="button"
             variant="outline"
-            size="sm"
             onClick={onUnlock}
-            className="h-8 text-xs"
             aria-label={t("unlock", { field: label })}
           >
-            <Unlock className="h-3 w-3 mr-1" />
             {t("edit")}
           </Button>
         ) : (
@@ -181,19 +189,16 @@ export function SecretInput({
           <Button
             type="button"
             variant={hasChanges ? "default" : "outline"}
-            size="sm"
             onClick={handleSave}
             disabled={saving || (!hasChanges && exists)}
-            className="h-8 text-xs"
             aria-label={t("saveField", { field: label })}
           >
-            {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
             {t("save")}
           </Button>
         )}
       </div>
       {exists && updatedAt && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {t("updatedOn", { date: new Date(updatedAt).toLocaleDateString(locale) })}
         </p>
       )}

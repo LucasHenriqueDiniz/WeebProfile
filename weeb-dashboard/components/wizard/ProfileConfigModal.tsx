@@ -263,7 +263,7 @@ export function ProfileConfigModal({ open, onOpenChange, enabledPlugins, onSave 
                                     href={keyDef.helpUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-xs text-primary hover:underline"
+                                    className="text-xs text-link hover:underline"
                                   >
                                     {t("howToGet")}
                                   </a>

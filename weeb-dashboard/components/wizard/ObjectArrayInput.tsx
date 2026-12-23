@@ -75,7 +75,7 @@ export function ObjectArrayInput({
 
   return (
     <div className="space-y-3">
-      {items.length === 0 && <p className="text-xs text-muted-foreground">{emptyHint ?? t("empty")}</p>}
+      {items.length === 0 && <p className="text-[13px] text-muted-foreground">{emptyHint ?? t("empty")}</p>}
 
       {items.map((item, index) => {
         const missingRequired = itemFields.filter(
@@ -83,46 +83,41 @@ export function ObjectArrayInput({
         )
 
         return (
-          <div
-            key={index}
-            className={`space-y-3 rounded-lg border p-3 ${
-              missingRequired.length > 0 ? "border-destructive/50" : "border-border"
-            }`}
-          >
+          <div key={index} className="space-y-3 rounded-2xl border-2 border-border bg-card p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">#{index + 1}</span>
+              <span className="text-[14px] font-bold text-muted-foreground">#{index + 1}</span>
               <div className="flex items-center gap-1">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-10 w-10"
                   onClick={() => moveItem(index, -1)}
                   disabled={index === 0}
                   aria-label={t("moveUp")}
                 >
-                  <ArrowUp className="h-3.5 w-3.5" />
+                  <ArrowUp className="h-4 w-4" />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-10 w-10"
                   onClick={() => moveItem(index, 1)}
                   disabled={index === items.length - 1}
                   aria-label={t("moveDown")}
                 >
-                  <ArrowDown className="h-3.5 w-3.5" />
+                  <ArrowDown className="h-4 w-4" />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-destructive hover:text-destructive"
+                  className="h-10 w-10"
                   onClick={() => removeItem(index)}
                   aria-label={t("remove")}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -133,7 +128,7 @@ export function ObjectArrayInput({
 
               return (
                 <div key={field.key} className="space-y-1.5">
-                  <Label htmlFor={fieldId} className="text-xs">
+                  <Label htmlFor={fieldId} className="text-[14px] font-bold">
                     {field.label}
                     {field.required && <span className="ml-0.5 text-destructive">*</span>}
                   </Label>
@@ -192,13 +187,13 @@ export function ObjectArrayInput({
                     </Select>
                   )}
 
-                  {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
+                  {field.description && <p className="text-[13px] text-muted-foreground">{field.description}</p>}
                 </div>
               )
             })}
 
             {missingRequired.length > 0 && (
-              <p className="text-xs text-destructive">
+              <p className="text-[13px] font-bold">
                 {t("missing", { fields: missingRequired.map((field) => field.label).join(", ") })}
               </p>
             )}
@@ -209,17 +204,16 @@ export function ObjectArrayInput({
       <Button
         type="button"
         variant="outline"
-        size="sm"
         className="w-full"
         onClick={() => onChange([...items, emptyItem(itemFields)])}
         disabled={atLimit}
       >
-        <Plus className="mr-1.5 h-4 w-4" />
+        <Plus aria-hidden />
         {addLabel ?? t("add")}
       </Button>
 
       {maxItems !== undefined && (
-        <p className="text-xs text-muted-foreground">{t("count", { count: items.length, max: maxItems })}</p>
+        <p className="text-[13px] text-muted-foreground">{t("count", { count: items.length, max: maxItems })}</p>
       )}
     </div>
   )

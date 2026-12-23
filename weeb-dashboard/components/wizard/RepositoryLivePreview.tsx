@@ -3,10 +3,10 @@
 import React from "react"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { PreviewRenderer } from "@/components/preview/PreviewRenderer"
-import { ColorVariantsPreview } from "@/components/preview/ColorVariantsPreview"
 import { useShallow } from "zustand/react/shallow"
 
-export function RepositoryLivePreview() {
+/** `page`: the GitHub page behind the card. A card in "auto" changes with it. */
+export function RepositoryLivePreview({ page }: { page: "light" | "dark" }) {
   const {
     owner,
     repo,
@@ -63,26 +63,21 @@ export function RepositoryLivePreview() {
   return (
     <div className="flex flex-col items-center justify-start" style={{ width: `${previewWidth}px` }}>
       <div className="flex-shrink-0 w-full" style={{ width: `${previewWidth}px` }}>
-        <ColorVariantsPreview colorMode={colorMode}>
-          {(variant) => (
-            <PreviewRenderer
-              key={variant ?? "fixed"}
-              plugins={plugins}
-              pluginsOrder={["github_repo"]}
-              style={style}
-              size={size}
-              theme={theme}
-              hideTerminalEmojis={hideTerminalEmojis}
-              hideTerminalHeader={hideTerminalHeader}
-              fontFamily={fontFamily}
-              terminalHeaderText={terminalHeaderText}
-              customCss={customCss}
-              customThemeColors={theme === "custom" ? customThemeColors : undefined}
-              colorMode={colorMode}
-              colorVariant={variant}
-            />
-          )}
-        </ColorVariantsPreview>
+        <PreviewRenderer
+          plugins={plugins}
+          pluginsOrder={["github_repo"]}
+          style={style}
+          size={size}
+          theme={theme}
+          hideTerminalEmojis={hideTerminalEmojis}
+          hideTerminalHeader={hideTerminalHeader}
+          fontFamily={fontFamily}
+          terminalHeaderText={terminalHeaderText}
+          customCss={customCss}
+          customThemeColors={theme === "custom" ? customThemeColors : undefined}
+          colorMode={colorMode}
+          colorVariant={page}
+        />
       </div>
     </div>
   )

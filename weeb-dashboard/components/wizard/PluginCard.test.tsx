@@ -9,23 +9,22 @@ import { PluginCard } from "./PluginCard"
 const nothing = () => {}
 
 const props = (plugin: string): ComponentProps<typeof PluginCard> => ({
-  plugin: { name: plugin },
+  plugin,
   state: { enabled: false, sections: [], sectionConfigs: {}, fields: {} },
   unlockedConfigs: new Set(),
   savingConfigs: new Set(),
   savedConfigs: new Set(),
   typedKeys: {},
-  essentialConfigs: {},
   style: "default",
   missingConfigs: [],
-  onTogglePlugin: nothing,
   onToggleSection: nothing,
   onEssentialConfigChange: nothing,
   onEssentialConfigSave: async () => true,
   onUnlockConfig: nothing,
   onSetPluginRequiredField: nothing,
-  onSetSectionConfig: nothing,
-  onSetPluginSections: nothing,
+  onSetSections: nothing,
+  onOpenSection: nothing,
+  onBack: nothing,
 })
 
 function draw(plugin: string) {

@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { useSearchParams } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
 import LoadingScreen from "@/components/loading/LoadingScreen"
-import { Wizard } from "@/components/wizard/Wizard"
+import { Wizard, type OpenAt } from "@/components/wizard/Wizard"
+import { forgetWizardUIState } from "@/hooks/useWizardUIState"
+import { parseStarter } from "@/lib/plugins/starter"
 import { useWizardStore } from "@/stores/wizard-store"
-import { selectHasResumableDraft } from "@/stores/wizard-selectors"
+import { selectHasResumableDraft, selectPluginsWithSections } from "@/stores/wizard-selectors"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -27,11 +29,19 @@ export default function NewProfileSvgPage() {
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { reset, loadFromTemplate, loadFromPreview } = useWizardStore()
+  const { reset, startWith, loadFromTemplate, loadFromPreview } = useWizardStore()
   useWizardBootstrap()
   const hasResetRef = useRef(false)
   const [showResumeDialog, setShowResumeDialog] = useState(false)
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false)
+
+  // A card that starts now opens the editor afresh, on its first plugin when it has one:
+  // that is where whose data to show is asked. A draft opens where it was left.
+  const [editor, setEditor] = useState<{ id: number; openAt?: OpenAt }>({ id: 0 })
+  const openEditor = useCallback((plugin?: string) => {
+    forgetWizardUIState()
+    setEditor(({ id }) => ({ id: id + 1, openAt: plugin ? { plugin } : undefined }))
+  }, [])
 
   // Get template ID from URL
   const templateId = searchParams.get("template")
@@ -45,13 +55,17 @@ export default function NewProfileSvgPage() {
     return parsed.ok ? parsed.value : null
   })
 
+  // The plugins picked before the editor (?start=github,steam), in the dashboard or on /plugins.
+  const [starter] = useState(() => parseStarter(new URLSearchParams(window.location.search)))
+
   useEffect(() => {
     if (previewHandoff && user && !authLoading && !hasResetRef.current) {
       loadFromPreview(previewHandoff)
       hasResetRef.current = true
       forgetReturnTo()
+      openEditor(previewHandoff.plugin)
     }
-  }, [previewHandoff, user, authLoading, loadFromPreview])
+  }, [previewHandoff, user, authLoading, loadFromPreview, openEditor])
 
   // A new card left half-made, not a saved card the edit page loaded into the same store.
   const hasSavedData = useWizardStore(selectHasResumableDraft)
@@ -77,6 +91,7 @@ export default function NewProfileSvgPage() {
           if (!data?.template) throw new Error("Template not found")
           loadFromTemplate(data.template)
           hasResetRef.current = true
+          openEditor(selectPluginsWithSections(useWizardStore.getState())[0])
         })
         .catch((error) => {
           console.error("Error loading template:", error)
@@ -97,7 +112,14 @@ export default function NewProfileSvgPage() {
           setIsLoadingTemplate(false)
         })
     }
-  }, [templateId, user, authLoading, loadFromTemplate, toast, t, searchParams, router])
+  }, [templateId, user, authLoading, loadFromTemplate, toast, t, searchParams, router, openEditor])
+
+  const startFresh = useCallback(() => {
+    if (starter.length > 0) startWith(starter)
+    else reset()
+    hasResetRef.current = true
+    openEditor(starter[0])
+  }, [starter, startWith, reset, openEditor])
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -114,15 +136,13 @@ export default function NewProfileSvgPage() {
       } else if (hasSavedData && !templateId) {
         setShowResumeDialog(true)
       } else if (!templateId) {
-        reset() // Normal reset for new creation
-        hasResetRef.current = true
+        startFresh()
       }
     }
-  }, [user, authLoading, router, reset, hasSavedData, templateId, isLoadingTemplate, previewHandoff])
+  }, [user, authLoading, router, startFresh, hasSavedData, templateId, isLoadingTemplate, previewHandoff])
 
   const handleStartFresh = () => {
-    reset() // Normal reset for new creation
-    hasResetRef.current = true
+    startFresh()
     setShowResumeDialog(false)
   }
 
@@ -156,7 +176,7 @@ export default function NewProfileSvgPage() {
         </DialogContent>
       </Dialog>
 
-      <Wizard />
+      <Wizard key={editor.id} openAt={editor.openAt} />
     </>
   )
 }

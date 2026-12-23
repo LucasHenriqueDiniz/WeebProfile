@@ -1,336 +1,217 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookMarked,
-  Eye,
-  ListOrdered,
-  Paintbrush,
-  SlidersHorizontal,
-  UserCircle2,
-} from "lucide-react"
-import { Link, useRouter } from "@/i18n/navigation"
-import { cn } from "@/lib/utils"
-import { useTranslations } from "@/i18n/use-translations"
-import { BUTTON_ICON, HALFTONE, SEGMENTED, TILE, TONE, segment } from "@/components/landing/sticker"
+import { useEffect, useRef, type ReactNode } from "react"
+import { ArrowLeft, Check } from "lucide-react"
+import { BUTTON_ICON, BUTTON_PRIMARY_SM } from "@/components/landing/sticker"
 import { PreferencesMenu } from "@/components/layout/preferences"
-import { FitWidth } from "@/components/preview/FitWidth"
-import { WizardFooter, type WizardFooterProps } from "./WizardFooter"
-
+import { useMediaQuery } from "@/hooks/useMediaQuery"
 import type { WizardTab } from "@/hooks/useWizardUIState"
-
-export type { WizardTab }
+import { useRouter } from "@/i18n/navigation"
+import { useTranslations } from "@/i18n/use-translations"
+import { cn } from "@/lib/utils"
+import { MissingMenu, type MissingField } from "./MissingMenu"
 
 interface WizardShellProps {
+  title: string
+  isEditMode: boolean
+  /** What is on the card and in which order. None for a card of one item, the repository's. */
+  outline?: (compact: boolean) => ReactNode
+  /** How many sections are on the card. */
+  onCard: number
   activeTab: WizardTab
   onTabChange: (tab: WizardTab) => void
-  /** The row of plugins above the card; null when the wizard has a single fixed one (Repository). */
-  pluginStrip: ReactNode | null
-  pluginDetail: ReactNode
-  /** Null when there is nothing to reorder (Repository is always one item): no "Order" tab. */
-  orderConfig?: ReactNode | null
-  styleConfig: ReactNode
-  preview: ReactNode
-  footerProps: WizardFooterProps
-  selectedPlugin: string | null
-  /** Store-agnostic: each wizard (profile or repository) supplies its own slice. */
-  name: string
-  kind: "profile" | "repository"
-  style: "default" | "terminal"
-  setStyle: (style: "default" | "terminal") => void
-  size: "half" | "full"
-  setSize: (size: "half" | "full") => void
-  contentCount: number
-  /** Opens the first plugin with a pending setting. Without it the notice is plain text. */
-  onShowPending?: () => void
+  /** The first tab's name and what is in it: finding and setting up what goes on the card. */
+  contentLabel: string
+  content: ReactNode
+  style: ReactNode
+  /** The live card; gets the classes of the place it takes. */
+  stage: (className: string) => ReactNode
+  missing: MissingField[]
+  onGoToMissing: (missing: MissingField) => void
+  isSaving: boolean
+  onSave: () => void
 }
 
-/** Phones and tablets show one of the two areas at a time. */
-type MobileView = "edit" | "preview"
-
 /**
- * The wizard's workspace: the card in the middle, as it will look, with the plugins in a
- * row above it, the settings of the one picked in a drawer on the right, and the style
- * and width in a toolbar floating under the card.
- *
- * It replaced three columns (plugin list | settings | preview) with two rows of tabs on
- * phones, where "Plugins" showed up twice.
+ * The editor's frame, for both kinds of card. The live card never leaves the screen: at the
+ * right from a tablet up, over the editor on a phone. Beside it, what goes on the card and how
+ * it looks; from 1280px up the list of what is already there has a column of its own, below
+ * that it is a tab.
  */
 export function WizardShell({
+  title,
+  isEditMode,
+  outline,
+  onCard,
   activeTab,
   onTabChange,
-  pluginStrip,
-  pluginDetail,
-  orderConfig,
-  styleConfig,
-  preview,
-  footerProps,
-  selectedPlugin,
-  name,
-  kind,
+  contentLabel,
+  content,
   style,
-  setStyle,
-  size,
-  setSize,
-  contentCount,
-  onShowPending,
+  stage,
+  missing,
+  onGoToMissing,
+  isSaving,
+  onSave,
 }: WizardShellProps) {
-  const t = useTranslations("wizard.plugins")
-  const tOrder = useTranslations("wizard.order")
+  const t = useTranslations("wizard.editor")
   const tShell = useTranslations("wizard.shell")
-  const tWizard = useTranslations("wizard")
-  const tNew = useTranslations("dashboard.newPage")
+  const tFooter = useTranslations("wizard.footer")
   const router = useRouter()
-  const contentWidth = size === "half" ? 415 : 830
-  const [mobileView, setMobileView] = useState<MobileView>("edit")
-  const drawerRef = useRef<HTMLDivElement>(null)
-
-  // A new plugin is a new context: the drawer goes back to its top, and on a phone the
-  // settings come forward.
-  useEffect(() => {
-    if (drawerRef.current) drawerRef.current.scrollTop = 0
-    if (selectedPlugin) setMobileView("edit")
-  }, [selectedPlugin])
-
-  const openTab = (tab: WizardTab) => {
-    onTabChange(tab)
-    setMobileView("edit")
-  }
-
-  const missingCount = footerProps.missingConfigs.length
-  const kindLabel = kind === "repository" ? tNew("repoTitle") : tNew("profileTitle")
-  const tabs: { id: WizardTab; label: string; Icon: typeof SlidersHorizontal }[] = [
-    {
-      id: "plugins",
-      label: kind === "repository" ? tNew("repoTitle") : tWizard("tabs.plugins"),
-      Icon: SlidersHorizontal,
-    },
-    ...(orderConfig ? [{ id: "order" as const, label: tOrder("tab"), Icon: ListOrdered }] : []),
-    { id: "style", label: tWizard("tabs.style"), Icon: Paintbrush },
+  const wide = useMediaQuery("(min-width: 1280px)")
+  const tabs: { id: WizardTab; label: string; count?: number }[] = [
+    { id: "plugins", label: contentLabel },
+    ...(outline && !wide ? [{ id: "order" as const, label: t("tabs.onCard"), count: onCard }] : []),
+    { id: "style", label: t("tabs.style") },
   ]
+  // On a wide screen the list is always there, so its tab gives way to the catalogue.
+  const tab = tabs.some(({ id }) => id === activeTab) ? activeTab : "plugins"
 
-  const stage = (
-    <div className="relative flex min-h-full flex-col">
-      <div
-        aria-hidden
-        className={cn(
-          HALFTONE,
-          "left-0 top-0 h-48 w-72 [mask-image:linear-gradient(to_bottom_right,black,transparent)]"
-        )}
-      />
-      <div
-        className={cn(
-          "relative flex w-full flex-1 justify-center px-4 py-6 lg:px-8 lg:py-10",
-          contentCount > 0 ? "items-start" : "items-center"
-        )}
-      >
-        {contentCount > 0 ? (
-          // Scaled down to the column instead of cut off by it. +4 is the frame's 2px
-          // border on each side; FitWidth clips whatever is inside it, so the hard
-          // shadow would be cut: the frame gets an ink border only.
-          <FitWidth width={contentWidth + 4}>
-            <div className="w-fit overflow-hidden rounded-xl border-2 border-foreground bg-background">{preview}</div>
-          </FitWidth>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="flex max-w-sm flex-col items-center gap-4 text-center"
-          >
-            <img src="/sora/sora_main.png" alt="" className="h-24 w-24 object-contain" draggable={false} />
-            <div>
-              <p className="font-heading text-lg font-extrabold text-foreground">{tShell("emptyTitle")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t("enablePluginToPreview")}</p>
-            </div>
-            {kind === "profile" && (
-              <Link
-                href="/templates"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground underline decoration-2 underline-offset-4"
-              >
-                {tShell("startFromTemplate")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-          </motion.div>
-        )}
-      </div>
-
-      {/* The style and the width, under the card they change. */}
-      <div className="sticky bottom-4 z-10 mx-auto mb-4 flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-foreground bg-card px-2 py-1.5 shadow-[4px_4px_0_0_hsl(var(--foreground))]">
-        <div role="group" aria-label={tWizard("tabs.style")} className="flex items-center">
-          {(["default", "terminal"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={style === option}
-              onClick={() => setStyle(option)}
-              className={cn(segment(style === option), "px-2.5 py-1 font-mono text-[12px]")}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-        <span className="hidden h-5 w-px bg-foreground/20 sm:block" aria-hidden />
-        <div role="group" aria-label={`${tShell("halfWidth")} / ${tShell("fullWidth")}`} className="flex items-center">
-          {(["half", "full"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={size === option}
-              onClick={() => setSize(option)}
-              className={cn(segment(size === option), "px-2.5 py-1 text-[12px]")}
-            >
-              {option === "half" ? tShell("halfWidth") : tShell("fullWidth")}
-            </button>
-          ))}
-        </div>
-        <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{contentWidth}px</span>
-      </div>
-    </div>
+  // Saving with something missing leads to it: a disabled button would only say no.
+  const save = () => (missing[0] ? onGoToMissing(missing[0]) : onSave())
+  const saveButton = (className?: string) => (
+    <button type="button" onClick={save} disabled={isSaving} className={cn(BUTTON_PRIMARY_SM, className)}>
+      {isSaving ? (
+        <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      ) : (
+        <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+      )}
+      {isSaving ? tFooter("generating") : isEditMode ? tFooter("saveSvg") : tFooter("createSvg")}
+    </button>
   )
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
-      <header className="flex flex-shrink-0 items-center gap-3 border-b-2 border-foreground bg-card px-4 py-2.5 lg:px-5">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+      <header className="flex h-[60px] flex-none items-center gap-2 border-b-2 border-foreground bg-card px-2 md:gap-3 md:px-4">
         <button
           type="button"
           onClick={() => router.push("/dashboard")}
-          className={cn(BUTTON_ICON, "-ml-1.5")}
+          className={BUTTON_ICON}
           aria-label={tShell("back")}
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-5 w-5" />
         </button>
-        {/* The same tile and colour as the "Create new" cards, so the choice made there is
-            recognisable here. */}
-        <span
-          aria-hidden
-          className={cn(TILE, "hidden h-9 w-9 sm:flex", kind === "repository" ? TONE.violet : TONE.cyan)}
-        >
-          {kind === "repository" ? (
-            <BookMarked className="h-[18px] w-[18px]" />
-          ) : (
-            <UserCircle2 className="h-[18px] w-[18px]" />
-          )}
+        <h1 className="min-w-0 flex-1 truncate font-display text-lg leading-tight md:text-xl">{title}</h1>
+        <PreferencesMenu />
+        <span className="hidden items-center gap-2 md:flex">
+          <MissingMenu missing={missing} onGo={onGoToMissing} />
+          {saveButton()}
         </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-heading text-lg font-extrabold leading-tight text-foreground">
-            {name || tShell("newSvg")}
-          </h1>
-          <p className="truncate text-xs text-muted-foreground">
-            {kindLabel}
-            {contentCount > 0 && <> · {tShell("activePlugins", { count: contentCount })}</>}
-          </p>
-        </div>
-        {/* The one notice of pending settings on desktop; below lg the footer carries it. */}
-        {missingCount > 0 &&
-          (onShowPending ? (
-            <button
-              type="button"
-              onClick={() => {
-                onShowPending()
-                setMobileView("edit")
-              }}
-              className="hidden whitespace-nowrap rounded-lg border-2 border-foreground bg-amber-300 px-2.5 py-1 text-[12px] font-bold text-slate-950 transition-colors hover:bg-amber-200 lg:inline-flex"
-            >
-              {tShell("pendingConfigs", { count: missingCount })}
-            </button>
-          ) : (
-            <span className="hidden whitespace-nowrap rounded-lg border-2 border-foreground bg-amber-300 px-2.5 py-1 text-[12px] font-bold text-slate-950 lg:inline-flex">
-              {tShell("pendingConfigs", { count: missingCount })}
-            </span>
-          ))}
-        <PreferencesMenu tone="theme" className="hidden md:inline-flex" />
-        <div className="hidden lg:block">
-          <WizardFooter {...footerProps} compact />
-        </div>
       </header>
 
-      {pluginStrip}
+      <div
+        className={cn(
+          "grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_475px]",
+          outline ? "xl:grid-cols-[264px_minmax(0,1fr)_475px]" : "xl:grid-cols-[minmax(0,1fr)_600px]"
+        )}
+      >
+        {outline && wide && (
+          <aside aria-label={t("tabs.onCard")} className="flex min-h-0 flex-col border-r-2 border-foreground bg-card">
+            <h2 className="flex h-[52px] flex-none items-center gap-2 border-b-2 border-foreground px-4 text-[15px] font-extrabold">
+              {t("tabs.onCard")}
+              <Count value={onCard} />
+            </h2>
+            <div className="min-h-0 flex-1 overflow-y-auto">{outline(true)}</div>
+          </aside>
+        )}
 
-      {/* Phones and tablets: one row of tabs, the drawer's plus the preview, so the
-          settings and the card are never squeezed side by side. */}
-      <div className="flex-shrink-0 border-b-2 border-foreground bg-background px-4 py-2 lg:hidden">
-        <div role="tablist" aria-label={tShell("configure")} className={cn(SEGMENTED, "flex w-full overflow-x-auto")}>
-          {tabs.map(({ id, label, Icon }) => {
-            const on = mobileView === "edit" && activeTab === id
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                onClick={() => openTab(id)}
-                className={cn(segment(on), "flex-1 justify-center px-2")}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-              </button>
-            )
-          })}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileView === "preview"}
-            onClick={() => setMobileView("preview")}
-            className={cn(segment(mobileView === "preview"), "flex-1 justify-center px-2")}
-          >
-            <Eye className="h-3.5 w-3.5" />
-            {tWizard("sidebar.preview")}
-          </button>
-        </div>
-      </div>
+        {stage(
+          cn(
+            "row-start-1 border-foreground max-md:border-b-2 md:col-start-2 md:border-l-2",
+            outline && "xl:col-start-3"
+          )
+        )}
 
-      <div className="flex min-h-0 flex-1">
-        {/* All areas stay mounted and only switch visibility, so changing tabs never
-            remounts the live preview (the card would restart its animations). */}
         <main
           className={cn(
-            "min-w-0 flex-1 overflow-y-auto bg-muted/40",
-            mobileView === "preview" ? "block" : "hidden lg:block"
+            "row-start-2 flex min-h-0 min-w-0 flex-col md:col-start-1 md:row-start-1",
+            outline && "xl:col-start-2"
           )}
         >
-          {stage}
-        </main>
-
-        <aside
-          className={cn(
-            "min-h-0 w-full flex-col border-foreground bg-background lg:flex lg:w-[440px] lg:flex-none lg:border-l-2 xl:w-[520px] 2xl:w-[600px]",
-            mobileView === "edit" ? "flex" : "hidden"
-          )}
-        >
-          <div className="hidden flex-shrink-0 border-b-2 border-foreground/15 px-4 py-2.5 lg:block lg:px-5">
-            <div role="tablist" aria-label={tShell("configure")} className={SEGMENTED}>
-              {tabs.map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === id}
-                  onClick={() => openTab(id)}
-                  className={segment(activeTab === id)}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
-                </button>
-              ))}
+          <div
+            role="tablist"
+            aria-label={tShell("configure")}
+            className="flex h-[52px] flex-none items-stretch border-b-2 border-foreground bg-card px-1 md:px-3"
+          >
+            {tabs.map(({ id, label, count }) => (
+              <button
+                key={id}
+                id={`editor-tab-${id}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                aria-controls={`editor-panel-${id}`}
+                onClick={() => onTabChange(id)}
+                className={cn(
+                  "relative flex items-center justify-center gap-2 whitespace-nowrap px-3 text-[15px] font-extrabold max-md:flex-1 md:px-4",
+                  tab === id
+                    ? "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-1.5 after:rounded-t-full after:bg-pink-400"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {label}
+                {count !== undefined && <Count value={count} />}
+              </button>
+            ))}
+          </div>
+          {/* All stay mounted: coming back to the catalogue finds the search as it was left. */}
+          {[
+            { id: "plugins", panel: content },
+            ...(outline && !wide ? [{ id: "order", panel: <Scroll>{outline(false)}</Scroll> }] : []),
+            { id: "style", panel: <Scroll>{style}</Scroll> },
+          ].map(({ id, panel }) => (
+            <div
+              key={id}
+              id={`editor-panel-${id}`}
+              role="tabpanel"
+              aria-labelledby={`editor-tab-${id}`}
+              className={cn("min-h-0 flex-1 flex-col", tab === id ? "flex" : "hidden")}
+            >
+              {panel}
             </div>
-          </div>
-          <div ref={drawerRef} className="min-h-0 flex-1 overflow-y-auto">
-            <div className={activeTab === "plugins" ? "block" : "hidden"}>{pluginDetail}</div>
-            {orderConfig && <div className={activeTab === "order" ? "block p-4 lg:p-5" : "hidden"}>{orderConfig}</div>}
-            <div className={activeTab === "style" ? "block p-4 lg:p-5" : "hidden"}>{styleConfig}</div>
-          </div>
-        </aside>
+          ))}
+        </main>
       </div>
 
-      {/* The main action stays at hand on phones whatever is shown; on desktop it is in the bar. */}
-      <div className="flex-shrink-0 border-t-2 border-foreground bg-card px-4 py-3 lg:hidden">
-        <WizardFooter {...footerProps} />
-      </div>
+      <footer className="flex flex-none items-center gap-2 border-t-2 border-foreground bg-card p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:hidden">
+        <MissingMenu missing={missing} onGo={onGoToMissing} />
+        {saveButton("flex-1")}
+      </footer>
     </div>
   )
 }
+
+/** One page of the editor: scrolls on its own, so each keeps its place while hidden. */
+export function Scroll({
+  children,
+  hidden,
+  focusOnOpen,
+}: {
+  children: ReactNode
+  hidden?: boolean
+  /** Moves the focus to its title when it opens, or the keyboard stays on a page that is gone. */
+  focusOnOpen?: boolean
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (focusOnOpen) ref.current?.querySelector<HTMLElement>("h2[tabindex]")?.focus({ preventScroll: true })
+    // Once, when it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
+    <div ref={ref} className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain", hidden && "hidden")}>
+      {children}
+    </div>
+  )
+}
+
+const Count = ({ value }: { value: number }) => (
+  <span
+    className={cn(
+      "flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-[13px] font-extrabold",
+      value > 0 ? "bg-cyan-300 text-[#14142b]" : "bg-muted text-muted-foreground"
+    )}
+  >
+    {value}
+  </span>
+)

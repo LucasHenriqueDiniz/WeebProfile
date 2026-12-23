@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { useParams } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
-import { Wizard } from "@/components/wizard/Wizard"
+import { Wizard, type OpenAt } from "@/components/wizard/Wizard"
 import { RepositoryWizard } from "@/components/wizard/RepositoryWizard"
 import { useWizardStore } from "@/stores/wizard-store"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { useSvgStore } from "@/stores/svg-store"
 import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
 import { getPluginMetadata } from "@weeb/weeb-plugins/plugins/metadata"
+import { refusedKey } from "@/lib/plugins/generation-error"
 import { accountKeys } from "@/lib/plugins/required-fields"
 import type { Svg } from "@/lib/db/schema"
 import { ApiException } from "@/lib/api"
@@ -18,6 +19,7 @@ import { useTranslations } from "@/i18n/use-translations"
 
 export default function EditSvgPage() {
   const t = useTranslations("wizard")
+  const tRoot = useTranslations()
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const params = useParams<{ id: string }>()
@@ -33,6 +35,8 @@ export default function EditSvgPage() {
   // the load landed first and the reset wiped it: the editor came up as an empty
   // "Novo SVG", and enabling a plugin and saving would have overwritten the SVG.
   const [entityType, setEntityType] = useState<string | null>(null)
+  // The key the card stopped over: the editor opens on it.
+  const [openAt, setOpenAt] = useState<OpenAt | undefined>()
   const requestedIdRef = useRef<string | null>(null)
   const {
     resetForEdit,
@@ -92,6 +96,8 @@ export default function EditSvgPage() {
 
   const loadSvgData = (svg: Svg) => {
     const svgEntityType = (svg as any).entityType || "profile"
+    const refused = svg.status === "failed" ? refusedKey(svg.lastError) : null
+    setOpenAt(refused ? { ...refused, problem: tRoot(refused.textKey) } : undefined)
 
     if (svgEntityType === "repository") {
       loadRepositoryFromSvg(svg as any)
@@ -198,8 +204,8 @@ export default function EditSvgPage() {
   }
 
   if (entityType === "repository") {
-    return <RepositoryWizard isEditMode={true} editSvgId={params.id as string} />
+    return <RepositoryWizard isEditMode={true} editSvgId={svgId} tokenProblem={openAt?.problem} />
   }
 
-  return <Wizard isEditMode={true} editSvgId={params.id as string} />
+  return <Wizard isEditMode={true} editSvgId={svgId} openAt={openAt} />
 }
