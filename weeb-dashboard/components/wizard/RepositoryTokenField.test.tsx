@@ -21,10 +21,6 @@ vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), Link: () => null }))
 vi.mock("@/components/layout/preferences", () => ({ PreferencesMenu: () => null }))
-// The theme store asks for the system's theme as it loads, and jsdom has no matchMedia.
-vi.hoisted(() => {
-  window.matchMedia = (() => ({ matches: false, addEventListener: () => {} })) as unknown as typeof window.matchMedia
-})
 // The live card needs a real browser to draw in.
 vi.mock("./Stage", () => ({ Stage: () => null }))
 vi.mock("@/lib/api/client", () => ({ profileApi: { updateEssentialConfig: saveKey } }))
@@ -137,8 +133,9 @@ describe("a repository card without a repository", () => {
     await open()
     await openMissing()
     expect(missing()).toEqual(["Repository"])
-    await click("Create SVG")
-    await act(async () => new Promise(requestAnimationFrame))
+    await act(async () => document.querySelector<HTMLElement>("[role=menuitem]")!.click())
+    // The menu gives the focus back to its button as it closes: the field has to keep it.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 100)))
     expect(document.activeElement?.id).toBe("repo-input")
   })
 })

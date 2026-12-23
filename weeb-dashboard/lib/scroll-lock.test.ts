@@ -44,12 +44,10 @@ describe("right-scroll-lock", () => {
     })
   }
 
-  it("is the right edge of the fixed site header, its phone sheet and the toasts", () => {
+  // The phone's sheet is inside the header, which gives it its edge.
+  it("is the right edge of the fixed site header and the toasts", () => {
     const header = read("components/layout/Header.tsx")
-    expect(header.match(/"[^"\n]*\bfixed\b[^"\n]*"/g)).toEqual([
-      expect.stringContaining(" right-scroll-lock "),
-      expect.stringContaining(" right-scroll-lock "),
-    ])
+    expect(header.match(/"[^"\n]*\bfixed\b[^"\n]*"/g)).toEqual([expect.stringContaining(" right-scroll-lock ")])
     expect(header).not.toMatch(/\bfixed\b[^"\n]*\b(inset-x-0|right-0)\b/)
     expect(read("components/ui/toast.tsx")).toMatch(/\bfixed\b[^"\n]*\bsm:right-scroll-lock\b/)
   })

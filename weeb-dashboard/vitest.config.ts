@@ -14,6 +14,7 @@ export default defineConfig({
   test: {
     // The modules under test use Web Crypto and fetch, both global in Node 22.
     environment: "node",
+    setupFiles: ["./vitest.setup.ts"],
     // Miniflare and jsdom start inside the first test that needs them, slow on a busy machine.
     testTimeout: 20_000,
     // The .tsx ones render a page or component: each asks for jsdom in its first line.
