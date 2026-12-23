@@ -2,7 +2,7 @@ import React from "react"
 import type { IconType } from "react-icons"
 import { DefaultGrid } from "../../../templates/Default/DefaultGrid"
 import { DefaultImageGrid } from "../../../templates/Default/DefaultImageGrid"
-import { DefaultList } from "../../../templates/Default/DefaultList"
+import { MediaRows } from "../../../templates/Default/MediaRows"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -90,11 +90,16 @@ export function TopItems({
         <RenderBasedOnStyle
           style={style}
           defaultComponent={
-            <div className="pb-2">
+            <div className="flex flex-col gap-2">
               {!hideTitle && (
                 <DefaultTitle title={title} subtitle={hideIntervals ? undefined : finalInterval} icon={<Icon />} />
               )}
-              <DefaultList data={listItems} />
+              <MediaRows
+                rows={limitedData.map((item) => {
+                  const { title: name, image, subtitle, value } = mapToGridItem(item)
+                  return { title: name, image, subtitle, meta: value }
+                })}
+              />
             </div>
           }
           terminalComponent={
@@ -124,7 +129,7 @@ export function TopItems({
         <RenderBasedOnStyle
           style={style}
           defaultComponent={
-            <div className="pb-2">
+            <div className="flex flex-col gap-2">
               {!hideTitle && (
                 <DefaultTitle title={title} subtitle={hideIntervals ? undefined : finalInterval} icon={<Icon />} />
               )}
@@ -161,7 +166,7 @@ export function TopItems({
       <RenderBasedOnStyle
         style={style}
         defaultComponent={
-          <div className="pb-2">
+          <div className="flex flex-col gap-2">
             {!hideTitle && (
               <DefaultTitle title={title} subtitle={hideIntervals ? undefined : finalInterval} icon={<Icon />} />
             )}

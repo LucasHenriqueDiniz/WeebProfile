@@ -1,6 +1,6 @@
 import React from "react"
 import { MdOutlineAudiotrack } from "react-icons/md"
-import { DefaultList } from "../../../templates/Default/DefaultList"
+import { MediaRows } from "../../../templates/Default/MediaRows"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -9,6 +9,22 @@ import type { ListItemProps, TerminalLineProps } from "../../../templates/types"
 import { CascadeGroup } from "../../../templates/animations"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { LastFmTrack } from "../types"
+
+/** Last.fm writes "28 Dec 2025, 20:37": the year is said only when it is another one. */
+function shortDate(date: string): string {
+  const [, day, year, time] = date.match(/^(\d+ \w+) (\d{4}), (.+)$/) ?? []
+  if (!day) return date
+  return Number(year) === new Date().getFullYear() ? `${day}, ${time}` : `${day} ${year}`
+}
+
+const NowPlaying = () => (
+  <span className="inline-flex items-center gap-1.5 font-semibold text-default-highlight">
+    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M1 12V6h2v6Zm4 0V1h2v11Zm4 0V4h2v8Z" fill="currentColor" />
+    </svg>
+    now
+  </span>
+)
 
 interface RecentTracksProps {
   data: LastFmTrack[]
@@ -67,7 +83,7 @@ export function RecentTracks({
       <RenderBasedOnStyle
         style={style}
         defaultComponent={
-          <div className="pb-2">
+          <div className="flex flex-col gap-2">
             {!hideTitle && (
               <DefaultTitle
                 title={title}
@@ -75,7 +91,14 @@ export function RecentTracks({
                 icon={<MdOutlineAudiotrack />}
               />
             )}
-            <DefaultList data={listItems} />
+            <MediaRows
+              rows={limitedData.map((track) => ({
+                image: track.image,
+                title: track.track,
+                subtitle: track.artist,
+                meta: track.date === "now" ? <NowPlaying /> : shortDate(track.date),
+              }))}
+            />
           </div>
         }
         terminalComponent={
