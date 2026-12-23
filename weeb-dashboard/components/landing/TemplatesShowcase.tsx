@@ -29,13 +29,13 @@ const FALLBACK_TEMPLATES: Template[] = [
   {
     id: "fallback-anime",
     name: "Anime & Music",
-    description: "MyAnimeList statistics with your most played Last.fm artists (needs a paid Last.fm Pro account).",
+    description: "MyAnimeList statistics with your most played ListenBrainz artists.",
     preview: "/previews/myanimelist/default/statistics.svg",
-    platforms: ["MyAnimeList", "LastFM"],
+    platforms: ["MyAnimeList", "ListenBrainz"],
     style: "default",
     theme: "pink",
     size: "half",
-    pluginsOrder: "myanimelist,lastfm",
+    pluginsOrder: "myanimelist,listenbrainz",
   },
   {
     id: "fallback-terminal",

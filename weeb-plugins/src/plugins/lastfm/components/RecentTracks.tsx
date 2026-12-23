@@ -8,7 +8,9 @@ import { TerminalList } from "../../../templates/Terminal/TerminalList"
 import type { ListItemProps, TerminalLineProps } from "../../../templates/types"
 import { CascadeGroup } from "../../../templates/animations"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
+import { LASTFM_SOURCE, type MusicSource } from "../source"
 import type { LastFmTrack } from "../types"
+import { EmptyLine } from "./EmptyLine"
 
 interface RecentTracksProps {
   data: LastFmTrack[]
@@ -21,6 +23,7 @@ interface RecentTracksProps {
   }
   style?: "default" | "terminal"
   size?: "half" | "full"
+  source?: MusicSource
 }
 
 export function RecentTracks({
@@ -29,8 +32,10 @@ export function RecentTracks({
   config,
   style = "default",
   size = "half",
+  source = LASTFM_SOURCE,
 }: RecentTracksProps): React.ReactElement {
-  if (!data || data.length === 0) {
+  const emptyText = data?.length ? undefined : source.emptyText?.recent
+  if (!data || (data.length === 0 && !emptyText)) {
     return <></>
   }
 
@@ -63,7 +68,7 @@ export function RecentTracks({
   }))
 
   return (
-    <section id="lastfm-recent-tracks">
+    <section id={`${source.plugin}-recent-tracks`}>
       <RenderBasedOnStyle
         style={style}
         defaultComponent={
@@ -75,23 +80,27 @@ export function RecentTracks({
                 icon={<MdOutlineAudiotrack />}
               />
             )}
-            <DefaultList data={listItems} />
+            {emptyText ? <EmptyLine text={emptyText} style={style} /> : <DefaultList data={listItems} />}
           </div>
         }
         terminalComponent={
           <>
             <TerminalCommand
               command={getPseudoCommands({
-                plugin: "lastfm",
+                plugin: source.plugin,
                 section: "recent_tracks",
                 period: interval,
                 limit: maxItems,
                 size,
               })}
             />
-            <CascadeGroup count={terminalListItems.length}>
-              <TerminalList data={terminalListItems} />
-            </CascadeGroup>
+            {emptyText ? (
+              <EmptyLine text={emptyText} style={style} />
+            ) : (
+              <CascadeGroup count={terminalListItems.length}>
+                <TerminalList data={terminalListItems} />
+              </CascadeGroup>
+            )}
           </>
         }
       />

@@ -3,6 +3,7 @@ import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 /** Display order on the landing grid — profile plugins first, repository mode last. */
 const PLUGIN_ORDER = [
   "github",
+  "listenbrainz",
   "lastfm",
   "myanimelist",
   "anilist",

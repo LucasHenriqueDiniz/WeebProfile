@@ -459,7 +459,7 @@
     "githubStargazers": "GitHub only lists who starred a repository to an account that administers it, and the account of your token does not administer this one. Open Edit and choose another repository, or set People to show your followers.",
     "githubToken": "GitHub rejected the token: it is invalid, expired or revoked. Create a new classic token and save it in the GitHub plugin, in the editor of a profile card.",
     "githubRepoToken": "GitHub rejected the token: it is invalid, expired or revoked. Create a new classic token, open Edit and save it in the field below the repository.",
-    "lastfmPro": "Last.fm only answers API keys whose owner has an active Last.fm Pro subscription, since December 1, 2026. Subscribe with the account that created this key, or use a key from an account that has Pro.",
+    "lastfmPro": "Last.fm only answers API keys whose owner has an active Last.fm Pro subscription, since December 1, 2026. Subscribe with the account that created this key, or use a key from an account that has Pro. The ListenBrainz plugin has the same sections and is free.",
     "missingFields": "A required field or key of one of the plugins is missing. Open Edit and fill it in.",
     "myanimelistFavorites": "MyAnimeList blocks the favorites page for our server, and we have no saved copy of yours. Edit the card and turn its favorites sections off: without them it updates again.",
     "myanimelistRefused": "MyAnimeList refused the request, so there is no fresh data. Nothing to fix on your side: the card tries again on its own.",
@@ -1007,6 +1007,7 @@
       "descriptions": {
         "github": "Repositories, activity and your contribution calendar.",
         "lastfm": "Recent tracks, top artists, albums and songs. Needs a paid Last.fm Pro account.",
+        "listenbrainz": "Recent tracks, statistics, top artists, albums and songs. Free, with no key to create.",
         "myanimelist": "Anime and manga stats, favorites and activity.",
         "steam": "Recent games, most played and library hours.",
         "codeforces": "Competitive programming rating and stats.",

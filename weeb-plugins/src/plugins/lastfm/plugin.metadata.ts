@@ -21,7 +21,7 @@ export const lastfmPluginMetadata = {
       type: "password" as const,
       placeholder: "your-api-key",
       description:
-        "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026.",
+        "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026. The ListenBrainz plugin has the same sections and is free.",
       helpUrl: "https://www.last.fm/api/account/create",
       docKey: "lastfm.apiKey",
     },

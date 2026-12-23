@@ -5,6 +5,7 @@
 
 import React from "react"
 import { MdAlbum } from "react-icons/md"
+import type { MusicSource } from "../source"
 import type { LastFmAlbum } from "../types"
 import { TopItems } from "./TopItems"
 import { abbreviateNumber } from "../../../utils/number"
@@ -21,6 +22,7 @@ interface TopAlbumsProps {
   }
   style?: "default" | "terminal"
   size?: "half" | "full"
+  source?: MusicSource
 }
 
 export function TopAlbums({
@@ -29,6 +31,7 @@ export function TopAlbums({
   config,
   style = "default",
   size = "half",
+  source,
 }: TopAlbumsProps): React.ReactElement {
   const displayStyle = config.top_albums_style || "default"
 
@@ -45,7 +48,8 @@ export function TopAlbums({
       style={style}
       size={size}
       displayStyle={displayStyle}
-      sectionId="lastfm-top-albums"
+      source={source}
+      section="top-albums"
       sectionName="Top Albums"
       icon={MdAlbum}
       terminalLabels={{
