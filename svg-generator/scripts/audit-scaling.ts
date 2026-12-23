@@ -172,6 +172,8 @@ const COMPARE = `async ({ first, second, boxes, block, shift, tolerance, limit, 
     for (let top = 0; top + block <= h; top += block)
       for (let left = 0; left + block <= w; left += block, total++) if (!near(x + left, y + top)) differ++
     const share = total ? differ / total : 0
+    const cal = [8, 12, 16, 20, 30].map((t) => { let n = 0; for (let top = 0; top + block <= h; top += block) for (let left = 0; left + block <= w; left += block) { const g = a.mean(x + left, y + top); let ok = false; for (let dy = -shift; dy <= shift && !ok; dy++) for (let dx = -shift; dx <= shift; dx++) if (Math.abs(g - b.mean(x + left + dx, y + top + dy)) <= t) { ok = true; break } if (!ok) n++ } return +(100 * n / total).toFixed(2) })
+    if (shift > 0) console.log("CAL " + JSON.stringify(cal))
     if (share <= limit || !keep) return { share }
     const canvas = Object.assign(document.createElement("canvas"), { width: w * 2 + 10, height: h })
     const context = canvas.getContext("2d")
@@ -185,6 +187,8 @@ const list = await cards()
 const chrome = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }))
 const safari = await webkit.launch()
 const judge = await chrome.newPage()
+let cal: string[] = []
+judge.on("console", (m) => cal.push(m.text()))
 const failures: string[] = []
 if (shots) mkdirSync(shots, { recursive: true })
 
@@ -198,6 +202,8 @@ async function compare(
   const [first, second] = pictures
   const input = JSON.stringify({ first, second, boxes, block: BLOCK, shift, tolerance, limit, keep: !!shots })
   const results = (await judge.evaluate(`(${COMPARE})(${input})`)) as Array<{ share: number; picture?: string }>
+  cal.forEach((c, i) => console.log(`${c} ${where} ${batch[i]!.name}`))
+  cal = []
   results.forEach(({ share, picture }, i) => {
     if (share <= limit) return
     const { name } = batch[i]!
@@ -221,7 +227,9 @@ for (let start = 0; start < list.length; start += 40) {
     await compare(reduced, `Chrome and WebKit at ${width}px`, page.boxes, pictures, limits)
   }
   for (const scheme of ["light", "dark"] as const) {
-    const pages = [sheet(batch, "own", (card) => card.bare), sheet(batch, "own")]
+    // WebKit answers a dark page at random inside an image (docs/agents/themes.md)
+    const fixed = (svg: string) => (scheme === "dark" ? svg.replaceAll("(prefers-color-scheme: dark)", "all") : svg)
+    const pages = [sheet(batch, "own", (card) => fixed(card.bare)), sheet(batch, "own", (card) => fixed(card.svg))]
     const pictures = await Promise.all(pages.map((page) => photograph(safari, page, scheme)))
     if (pictures[0] === pictures[1]) continue
     const limits = { shift: 0, tolerance: 0.5, limit: 0 }

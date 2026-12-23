@@ -9,9 +9,9 @@
  *
  * Here the whole card becomes one layer that reduces itself, by the width the image is shown
  * at over its own: `100cqw` of the root is that width in an <img>, and the card's own when the
- * file is opened by itself. The <foreignObject> undoes the root's transform with the inverse.
- * WebKit ignores that one too, so nothing changes today; it is what keeps the card right in a
- * version that applies both.
+ * file is opened by itself. At its own width a card needs none of it and gets none. The
+ * <foreignObject> undoes the root's transform with the inverse. WebKit ignores that one too, so
+ * nothing changes today; it is what keeps the card right in a version that applies both.
  *
  * - `margin-trim` exists only in WebKit, from the version (16.4) that has `@property`. Every
  *   other browser skips the block.
@@ -24,11 +24,13 @@ export function safariScalingCss(width: number, height: number): string {
   return `@supports (margin-trim: block) {
   @property --shown-width { syntax: "\\3c length\\3e"; inherits: true; initial-value: ${width}px; }
   #svg-main { container-type: inline-size; }
-  #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(${width}px, var(--shown-width)))); }
-  #svg-main > foreignObject > div {
-    height: ${height}px;
-    transform: scale(tan(atan2(var(--shown-width), ${width}px)));
-    transform-origin: 0 0;
+  @container not (width: ${width}px) {
+    #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(${width}px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: ${height}px;
+      transform: scale(tan(atan2(var(--shown-width), ${width}px)));
+      transform-origin: 0 0;
+    }
   }
 }`
 }
