@@ -12,20 +12,24 @@ export async function composeCard(
   size: "half" | "full"
 ): Promise<string> {
   const width = size === "full" ? 830 : 415
+  const files = await Promise.all(
+    plugins.flatMap(({ plugin, sections }) =>
+      sections.map(async (section) => {
+        const box = SECTION_PREVIEWS[plugin]?.[section]?.[style] ?? SECTION_PREVIEWS[plugin]?.[section]?.default
+        const file = box && (await fetch(`/previews/${plugin}/${style}/${section}.svg`))
+        return { box, text: file?.ok ? await file.text() : "" }
+      })
+    )
+  )
   const parts: string[] = []
   let y = 0
-  for (const { plugin, sections } of plugins) {
-    for (const section of sections) {
-      const box = SECTION_PREVIEWS[plugin]?.[section]?.[style] ?? SECTION_PREVIEWS[plugin]?.[section]?.default
-      if (!box) continue
-      const text = await fetch(`/previews/${plugin}/${style}/${section}.svg`).then((r) => (r.ok ? r.text() : ""))
-      if (!text.startsWith("<svg")) continue
-      const height = Math.round((box[1] * width) / box[0])
-      parts.push(
-        text.replace(/^<svg([^>]*)>/, (_, attributes: string) => `<svg${placed(attributes, box, width, height, y)}>`)
-      )
-      y += height
-    }
+  for (const { box, text } of files) {
+    if (!box || !text.startsWith("<svg")) continue
+    const height = Math.round((box[1] * width) / box[0])
+    parts.push(
+      text.replace(/^<svg([^>]*)>/, (_, attributes: string) => `<svg${placed(attributes, box, width, height, y)}>`)
+    )
+    y += height
   }
   const body = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${y || 60}">${parts.join("")}</svg>`
   // The "#" keeps the address valid when the pages add "?v=…" to it.

@@ -40,9 +40,28 @@ function publicPages(): Plugin {
   }
 }
 
+/** Stops a build that is not a preview deploy if anything of the demonstration is left in it. */
+export function noDemo(isDemo: boolean): Plugin {
+  return {
+    name: "weeb-no-demo",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      if (isDemo) return
+      const left = Object.values(bundle).flatMap((file) =>
+        file.type === "chunk"
+          ? Object.entries(file.modules)
+              .filter(([id, module]) => /\/(lib|components)\/demo\//.test(id) && module.renderedLength > 0)
+              .map(([id]) => path.relative(__dirname, id))
+          : []
+      )
+      if (left.length > 0) this.error(`The demonstration is in a build that is not a preview: ${left.join(", ")}`)
+    },
+  }
+}
+
 export default defineConfig(({ command }) => ({
   define: { __DEMO__: JSON.stringify(isDemoBuild(command, process.env)) },
-  plugins: [react(), publicPages()],
+  plugins: [react(), publicPages(), noDemo(isDemoBuild(command, process.env))],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),

@@ -4,7 +4,8 @@
  *
  * Only on Cloudflare's preview deploys (any branch but the production one) and under
  * `vite dev`. Everything else, production and a manual `pnpm run deploy` included, compiles
- * `__DEMO__` to `false`, and the bundler drops the code behind it.
+ * `__DEMO__` to `false`, and the bundler drops the code behind it. `noDemo` (vite.config.ts)
+ * fails the build if any of it is left, in the CI as in production.
  */
 export function isDemoBuild(command: "build" | "serve", env: Record<string, string | undefined>): boolean {
   if (command === "serve") return true

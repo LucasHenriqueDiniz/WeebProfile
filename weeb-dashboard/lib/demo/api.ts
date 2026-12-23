@@ -126,7 +126,8 @@ export function demoApi(
       svg.size as "half" | "full"
     )
   }
-  const drawn = Promise.all(svgs.map(draw))
+  // Each card's image on its own, so that a page waits for the one it shows and no other.
+  const drawn = new Map(svgs.map((svg) => [svg.id, draw(svg)]))
 
   const finish = async (svg: Svg) => {
     await draw(svg)
@@ -139,7 +140,7 @@ export function demoApi(
     const url = new URL(path, window.location.origin)
     const parts = url.pathname.replace(/^\/api\//, "").split("/")
     const data = body ? JSON.parse(body) : {}
-    await drawn
+    if (parts[0] === "svgs") await (parts[1] ? drawn.get(parts[1]) : Promise.all(drawn.values()))
     await wait(250)
 
     switch (parts[0]) {
