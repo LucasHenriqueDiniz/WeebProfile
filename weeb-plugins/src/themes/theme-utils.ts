@@ -115,12 +115,18 @@ export const getDefaultThemeVariables = (
 }
 
 /**
- * What a fixed card of the default style changes on a dark page: its text, and nothing else.
+ * What a fixed card of the default style changes on a dark page: its text, and the surfaces a
+ * card draws under it. Left white, a GitHub repository card was a white block on a dark README.
  * Empty for a custom theme: its author picked colors by looking at one palette, and the ones
  * left alone go with those.
  */
-export const getDarkPageText = (theme: string): Record<string, string> =>
-  resolveDefaultThemeName(theme) === "custom" ? {} : fixedDarkPageText
+export const getDarkPageText = (theme: string): Record<string, string> => {
+  const name = resolveDefaultThemeName(theme)
+  if (name === "custom") return {}
+  const dark = withSurfaceText(defaultDarkThemes[name] ?? (defaultDarkThemes["default"] as ThemeVariables))
+  const surfaces = Object.entries(dark).filter(([key]) => /surface|background/.test(key))
+  return { ...fixedDarkPageText, ...Object.fromEntries(surfaces) }
+}
 
 /**
  * Color mode of a card. "fixed" is one palette for every page: the default style is made to
