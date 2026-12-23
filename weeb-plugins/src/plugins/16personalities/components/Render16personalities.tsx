@@ -1,5 +1,5 @@
 import React from "react"
-import { FaBrain, FaExternalLinkAlt } from "react-icons/fa"
+import { FaBrain } from "react-icons/fa"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -16,40 +16,61 @@ interface RenderPersonality16Props {
   size?: "half" | "full"
 }
 
+export const PERSONALITY_TOP = 6
+export const PERSONALITY_HEADER_HEIGHT = 62
+export const PERSONALITY_GAP = 12
+
+/** 16Personalities' own color for each group: analysts, diplomats, sentinels and explorers. */
+function groupColor(type: string): string {
+  if (type[1] === "N") return type[2] === "T" ? "#9a6fae" : "#33a474"
+  return type[3] === "J" ? "#4298b4" : "#cf9a1f"
+}
+
 const DefaultPersonality = ({ data, config }: { data: Personality16Data; config: Personality16Config }) => {
   const showDescription = config.personality_show_description !== false
   const showLink = config.personality_show_link !== false
+  const color = groupColor(data.type)
   // Type and name, description, link.
   const cascade = useItemCascade(1 + (showDescription ? 1 : 0) + (showLink ? 1 : 0))
 
   return (
-    <div className={withCascade("flex flex-col gap-4", cascade)} style={cascade?.style}>
-      {/* Tipo e Nome */}
-      <div className="flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-default-muted/20">
-          <FaBrain className="w-8 h-8 text-default-text" />
+    <div
+      className={withCascade("flex flex-col", cascade)}
+      style={{ gap: PERSONALITY_GAP, marginTop: PERSONALITY_TOP, ...cascade?.style }}
+    >
+      <div className="flex items-center gap-4" style={{ height: PERSONALITY_HEADER_HEIGHT }}>
+        <div className="flex-1 min-w-0">
+          <p className="font-bold" style={{ fontSize: 34, lineHeight: "38px", letterSpacing: "0.02em", color }}>
+            {data.type}
+          </p>
+          <p className="truncate font-semibold text-default-text" style={{ fontSize: 15, lineHeight: "24px" }}>
+            {data.name}
+          </p>
         </div>
-        <div>
-          <div className="text-2xl font-bold text-default-text">
-            {data.type} - {data.name}
-          </div>
-          <div className="text-sm text-default-muted">
-            {data.traits.E} • {data.traits.N} • {data.traits.F} • {data.traits.J}
-          </div>
+        {/* What each letter stands for. */}
+        <div className="flex flex-shrink-0" style={{ gap: 6 }}>
+          {[data.traits.E, data.traits.N, data.traits.F, data.traits.J].map((trait, index) => (
+            <div
+              key={trait}
+              className="flex flex-col items-center justify-center rounded-lg"
+              style={{ width: 62, height: PERSONALITY_HEADER_HEIGHT, background: `${color}1f` }}
+            >
+              <span className="font-bold" style={{ fontSize: 20, lineHeight: "28px", color }}>
+                {data.type[index]}
+              </span>
+              <span className="text-default-text" style={{ fontSize: 11, lineHeight: "16px" }}>
+                {trait}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Description */}
       {showDescription && <p className="text-default-text text-sm leading-relaxed">{data.description}</p>}
 
-      {/* Link */}
       {showLink && (
-        <ExternalLink
-          href={data.url}
-          className="inline-flex items-center gap-2 text-sm text-default-link hover:text-default-link-hover transition-colors"
-        >
-          <FaExternalLinkAlt className="w-4 h-4" />
-          <span>Learn more on 16Personalities</span>
+        <ExternalLink href={data.url} className="text-default-muted" style={{ fontSize: 13, lineHeight: "18px" }}>
+          {shortUrl(data.url)}
         </ExternalLink>
       )}
     </div>

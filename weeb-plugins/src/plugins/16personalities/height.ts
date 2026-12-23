@@ -11,6 +11,7 @@
  */
 
 import { textWidth, wrappedLineCount } from "../../utils/text-lines"
+import { PERSONALITY_GAP, PERSONALITY_HEADER_HEIGHT, PERSONALITY_TOP } from "./components/Render16personalities"
 import type { Personality16Config, Personality16Data } from "./types"
 
 type Size = "half" | "full"
@@ -20,14 +21,10 @@ const CONTENT_WIDTH: Record<Size, number> = { half: 415 - 16, full: 830 - 16 }
 
 /** DefaultTitle: 28px row plus `my-1.5`. */
 const DEFAULT_TITLE = 40
-/** Icon box beside the type and its traits (text-2xl and text-sm lines): the box is taller. */
-const DEFAULT_HEADER = 55
-/** `gap-4` between the header, the description and the link. */
-const DEFAULT_GAP = 16
 /** `text-sm leading-relaxed`. */
 const DEFAULT_DESCRIPTION_LINE = 22.75
-/** The "Learn more" link, a text-sm line. */
-const DEFAULT_LINK = 20
+/** The address of the type's page. */
+const DEFAULT_LINK = 18
 
 /** A `text-sm` monospace line. */
 const LINE = 20
@@ -80,13 +77,13 @@ export function personalityHeight(
   }
 
   const descriptionLines = lines(data.description, CONTENT_WIDTH[size], 14, "poppins")
-  // The traits line beside the icon fits on one line for all 16 types, in both sizes
-  // (measured); the text-width tables have no "•" to count it by.
   const blocks = [
-    DEFAULT_HEADER,
+    PERSONALITY_HEADER_HEIGHT,
     ...(showDescription ? [descriptionLines * DEFAULT_DESCRIPTION_LINE] : []),
     ...(showLink ? [DEFAULT_LINK] : []),
   ]
   const title = config.personality_hide_title ? 0 : DEFAULT_TITLE
-  return Math.ceil(title + blocks.reduce((sum, h) => sum + h, 0) + DEFAULT_GAP * (blocks.length - 1))
+  return Math.ceil(
+    title + PERSONALITY_TOP + blocks.reduce((sum, h) => sum + h, 0) + PERSONALITY_GAP * (blocks.length - 1)
+  )
 }
