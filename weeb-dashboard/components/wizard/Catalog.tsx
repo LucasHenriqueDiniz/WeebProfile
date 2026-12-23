@@ -78,7 +78,7 @@ export function Catalog({ workspace }: { workspace: PluginWorkspace }) {
           onKeyDown={(event) => event.key === "Escape" && setQuery("")}
           aria-label={t("search")}
           placeholder={t("searchPlaceholder", { plugins: PROFILE_PLUGINS.length, sections: SECTION_COUNT })}
-          className="h-12 w-full rounded-2xl border-2 border-foreground bg-card pl-11 pr-12 text-base placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full text-ellipsis rounded-2xl border-2 border-foreground bg-card pl-11 pr-12 text-base placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
