@@ -1006,6 +1006,7 @@
       "descriptions": {
         "github": "Repositórios, atividade e calendário de contribuições.",
         "lastfm": "Faixas recentes, top artistas, álbuns e músicas. Precisa de uma conta Last.fm Pro, que é paga.",
+        "listenbrainz": "Faixas recentes, estatísticas, top artistas, álbuns e músicas. Grátis e sem criar chave.",
         "myanimelist": "Estatísticas de anime e manga, favoritos e atividade.",
         "steam": "Jogos recentes, mais jogados e horas na biblioteca.",
         "codeforces": "Rating e estatísticas de programação competitiva.",

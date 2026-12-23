@@ -1006,6 +1006,7 @@
       "descriptions": {
         "github": "Repositories, activity and your contribution calendar.",
         "lastfm": "Recent tracks, top artists, albums and songs. Needs a paid Last.fm Pro account.",
+        "listenbrainz": "Recent tracks, statistics, top artists, albums and songs. Free, with no key to create.",
         "myanimelist": "Anime and manga stats, favorites and activity.",
         "steam": "Recent games, most played and library hours.",
         "codeforces": "Competitive programming rating and stats.",
