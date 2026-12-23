@@ -74,6 +74,11 @@ export function RepoName({ name }: { name: string }): React.ReactElement {
   )
 }
 
+/**
+ * A repository's main language: the color GitHub gives it is only in the dot, and the name keeps
+ * the theme's. Written in its own color, JavaScript was 1.35:1 on white and PowerShell 1.25:1 on
+ * GitHub's dark page. The line around the dot keeps it visible where its color is the page's.
+ */
 export function LanguageDot({ language }: { language: { name: string; color: string | null } }): React.ReactElement {
   return (
     <span

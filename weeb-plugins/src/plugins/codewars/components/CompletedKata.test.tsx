@@ -21,25 +21,22 @@ const draw = (style: "default" | "terminal") => {
 describe("Codewars completed kata", () => {
   it.each(["default", "terminal"] as const)("writes the kyu in the color of the theme, in the %s style", (style) => {
     const html = draw(style)
-    for (const kyu of KYU) {
-      // The element with the text, past the dot
-      const attributes = new RegExp(`<\\w+([^>]*)>(?:<span[^>]*></span>)?${kyu}<`).exec(html)?.[1]
-      expect(attributes).toBeDefined()
-      expect(attributes).not.toContain("style=")
-    }
+    for (const kyu of KYU) expect(html).toContain(kyu)
+    expect(html).not.toMatch(/[";]color:#/)
   })
 
-  it("keeps the color of the kyu in a dot, with a border for the white one", () => {
-    const dots = [...draw("default").matchAll(/background-color:(#\w+);border:1px solid currentColor"><\/span>(\d)/g)]
-    expect(dots.map(([, color, kyu]) => `${kyu} ${color}`)).toEqual([
-      "8 #E6E6E6",
-      "7 #E6E6E6",
-      "6 #ECB613",
-      "5 #ECB613",
-      "4 #3C7EBB",
-      "3 #3C7EBB",
-      "2 #866CC7",
-      "1 #866CC7",
+  // Codewars' own white, for 8 and 7 kyu, would be a badge nobody sees on a light page
+  it("keeps the color of the kyu in the outline of its badge, gray for the white ones", () => {
+    const badges = [...draw("default").matchAll(/stroke="(#\w+)"[^>]*><\/path><\/svg><span[^>]*>(\d) kyu</g)]
+    expect(badges.map(([, color, kyu]) => `${kyu} ${color}`)).toEqual([
+      "8 #8b949e",
+      "7 #8b949e",
+      "6 #c99700",
+      "5 #c99700",
+      "4 #3c7ebb",
+      "3 #3c7ebb",
+      "2 #866cc7",
+      "1 #866cc7",
     ])
   })
 })

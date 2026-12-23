@@ -186,11 +186,11 @@ export function codeHabitsHeight(
   // and the footer, under the 4px that separate them from the title.
   const blocks: number[] = []
   if (variant === "punchcard") {
-    // Its label, the gap, seven rows and the hour axis.
-    blocks.push(LINE, 7 * PUNCHCARD_GEOMETRY[size].row + HOUR_AXIS_HEIGHT)
+    // Its label, `gap-2`, seven rows and the hour axis.
+    blocks.push(stack([LINE, 7 * PUNCHCARD_GEOMETRY[size].row + HOUR_AXIS_HEIGHT], 8))
   } else if (variant === "summary") {
-    // The tiles, the strip's label, the strip and its axis.
-    blocks.push(SUMMARY_TILE_HEIGHT, LINE, SUMMARY_STRIP_HEIGHT + HOUR_AXIS_HEIGHT)
+    // The tiles, the strip's label, the strip and its axis, each `gap-2` apart.
+    blocks.push(stack([SUMMARY_TILE_HEIGHT, LINE, SUMMARY_STRIP_HEIGHT + HOUR_AXIS_HEIGHT], 8))
   } else {
     if (hours) blocks.push(CHART_LABEL_HEIGHT + HOURS_HEIGHT)
     if (weekdays || languages > 0) {

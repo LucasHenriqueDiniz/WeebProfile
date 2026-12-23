@@ -1,5 +1,5 @@
 /**
- * KyuBadge - o selo de rank do Codewars: "6 kyu" na cor do rank, com as pontas chanfradas
+ * KyuBadge - o selo de rank do Codewars: a cor do rank no contorno, com as pontas chanfradas
  */
 
 import React from "react"
@@ -19,24 +19,27 @@ export function rankColor(rank: string): string {
 
 export const KYU_BADGE_WIDTH = 48
 
+const ON_TOP: React.CSSProperties = { gridArea: "1 / 1" }
+
+/** The text keeps the theme's color: at 11px the gold of 5 and 6 kyu is 2.6:1 on a light page. */
 export function KyuBadge({ rank }: { rank: string }): React.ReactElement {
   const color = rankColor(rank)
   return (
     <span
-      className="relative inline-flex items-center justify-center font-semibold whitespace-nowrap"
-      style={{ width: KYU_BADGE_WIDTH, height: 18, fontSize: 11, lineHeight: "18px", color }}
+      className="inline-grid font-semibold text-center whitespace-nowrap text-default-text"
+      style={{ width: KYU_BADGE_WIDTH, height: 18, fontSize: 11, lineHeight: "18px" }}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width={KYU_BADGE_WIDTH}
         height={18}
         viewBox={`0 0 ${KYU_BADGE_WIDTH} 18`}
-        style={{ position: "absolute", inset: 0 }}
+        style={ON_TOP}
         aria-hidden="true"
       >
         <path d="M6 .75h36l5 8.25-5 8.25H6L1 9Z" fill={color} fillOpacity={0.12} stroke={color} strokeWidth={1.25} />
       </svg>
-      <span className="relative">{rank}</span>
+      <span style={ON_TOP}>{rank}</span>
     </span>
   )
 }

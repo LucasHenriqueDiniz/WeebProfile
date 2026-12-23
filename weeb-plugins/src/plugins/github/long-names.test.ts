@@ -5,8 +5,8 @@ import type { GithubData } from "./types"
 
 /**
  * Names longer than their place. The profile's name wrapped to as many lines as it needed
- * over a fixed height, and a repository's language chip fell to a second line, which drew
- * the stars 25 to 30px past the card's fixed 120 and the last ones out of the SVG.
+ * over a fixed height, and what is beside a repository's name fell to a second line, which drew
+ * the stars 25 to 30px past the row's fixed height and the last ones out of the SVG.
  */
 
 const plugin = PluginManager.getInstance().get("github")!
@@ -84,13 +84,12 @@ describe("a long repository name", () => {
         gists: { ...mock.gists!, nodes: mock.gists!.nodes.map(rename) },
       }
       const html = renderToStaticMarkup(plugin.render(config(section, "default", "half"), data as never) as never)
-      const rows = [...html.matchAll(/<div class="([^"]*)"><span class="([^"]*)">someone\/a+<\/span>/g)]
+      // The owner may have a span of its own before the name
+      const titles = [...html.matchAll(/<span class="([^"]*)"[^>]*>(?:<span[^>]*>someone\/<\/span>|someone\/)a+</g)]
 
-      expect(rows.length).toBeGreaterThan(2)
-      for (const [, row, title] of rows) {
-        expect(row).not.toContain("flex-wrap")
-        expect(title).toContain("truncate")
-      }
+      expect(titles.length).toBeGreaterThan(2)
+      for (const [, title] of titles) expect(title).toContain("truncate")
+      expect(html).not.toContain("flex-wrap")
     }
   )
 })
