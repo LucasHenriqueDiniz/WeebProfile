@@ -263,6 +263,15 @@ describe("default style text", () => {
     }
   })
 
+  // Safari can show the light variant on a dark page (docs/agents/themes.md)
+  it.each(NAMES)("still reads in the light variant of auto on a dark page, %s", (name) => {
+    const theme = getThemeVariantVariables("default", name, "light")
+    expect(weakest(theme, [...MAIN, ...SECONDARY], DARK)).toBeGreaterThanOrEqual(3)
+    // `bg-default-muted/10`, under tags and stat boxes
+    const tint = DARK.map((under, i) => under * 0.9 + [96, 104, 113][i]! * 0.1)
+    expect(weakest(theme, MAIN, tint)).toBeGreaterThanOrEqual(3)
+  })
+
   it.each(NAMES)("keeps the secondary text weaker than the main one on every page, %s", (name) => {
     const fixed = getDefaultThemeVariables(name)
     const light = getThemeVariantVariables("default", name, "light")
@@ -271,6 +280,7 @@ describe("default style text", () => {
       [fixed, WHITE],
       [fixed, DARK],
       [light, WHITE],
+      [light, DARK],
       [dark, DARK],
     ] as const) {
       expect(strongest(theme, SECONDARY, page)).toBeLessThan(weakest(theme, MAIN, page))
