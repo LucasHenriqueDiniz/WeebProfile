@@ -36,10 +36,13 @@ const REDUCED = [330, 500]
 const BLOCK = 10
 /** How far a block may be from where the other engine draws it, in px. */
 const SHIFT = 3
-/** How far the mean gray of a block may be from the other engine's, of 255. */
-const BLOCK_TOLERANCE = 40
-/** The share of a card's blocks that may be further than that. */
-const CARD_TOLERANCE = 0.02
+/**
+ * How far the mean gray of a block may be from the other engine's, of 255, and the share of a
+ * card's blocks that may be further. On 23/12/2026 the most was 1.6%, and without the rule 254
+ * of the 630 reduced cards were over 2%: the others have little that WebKit paints as a layer.
+ */
+const BLOCK_TOLERANCE = 16
+const CARD_TOLERANCE = 0.025
 
 interface Card {
   name: string
@@ -172,8 +175,6 @@ const COMPARE = `async ({ first, second, boxes, block, shift, tolerance, limit, 
     for (let top = 0; top + block <= h; top += block)
       for (let left = 0; left + block <= w; left += block, total++) if (!near(x + left, y + top)) differ++
     const share = total ? differ / total : 0
-    const cal = [8, 12, 16, 20, 30].map((t) => { let n = 0; for (let top = 0; top + block <= h; top += block) for (let left = 0; left + block <= w; left += block) { const g = a.mean(x + left, y + top); let ok = false; for (let dy = -shift; dy <= shift && !ok; dy++) for (let dx = -shift; dx <= shift; dx++) if (Math.abs(g - b.mean(x + left + dx, y + top + dy)) <= t) { ok = true; break } if (!ok) n++ } return +(100 * n / total).toFixed(2) })
-    if (shift > 0) console.log("CAL " + JSON.stringify(cal))
     if (share <= limit || !keep) return { share }
     const canvas = Object.assign(document.createElement("canvas"), { width: w * 2 + 10, height: h })
     const context = canvas.getContext("2d")
@@ -187,8 +188,6 @@ const list = await cards()
 const chrome = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }))
 const safari = await webkit.launch()
 const judge = await chrome.newPage()
-let cal: string[] = []
-judge.on("console", (m) => cal.push(m.text()))
 const failures: string[] = []
 if (shots) mkdirSync(shots, { recursive: true })
 
@@ -202,8 +201,6 @@ async function compare(
   const [first, second] = pictures
   const input = JSON.stringify({ first, second, boxes, block: BLOCK, shift, tolerance, limit, keep: !!shots })
   const results = (await judge.evaluate(`(${COMPARE})(${input})`)) as Array<{ share: number; picture?: string }>
-  cal.forEach((c, i) => console.log(`${c} ${where} ${batch[i]!.name}`))
-  cal = []
   results.forEach(({ share, picture }, i) => {
     if (share <= limit) return
     const { name } = batch[i]!
