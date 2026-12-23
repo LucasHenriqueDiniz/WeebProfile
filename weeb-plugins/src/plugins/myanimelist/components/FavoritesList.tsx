@@ -120,7 +120,7 @@ function EnhancedGenreTag({ genre }: { genre: string }): React.ReactElement {
   const style = getGenreStyle(genre)
   return (
     <span
-      className="genre-tag text-[10px] px-1.5 py-0.5 rounded border flex items-center gap-1 border-solid"
+      className="genre-tag text-[10px] px-1.5 py-0.5 rounded border flex items-center gap-1 border-solid whitespace-nowrap max-w-full"
       style={{ backgroundColor: `${style.color}15`, color: style.color, borderColor: `${style.color}50` }}
     >
       <span className="flex" style={{ color: style.color }}>
@@ -140,7 +140,7 @@ const TERMINAL_LINE: React.CSSProperties = { height: 20, lineHeight: "20px" }
 
 function TerminalTag({ genre }: { genre: string }): React.ReactElement {
   return (
-    <span className="genre-tag text-xs px-1 py-0.5 rounded bg-terminal-muted-light text-terminal-muted border border-terminal-muted truncate">
+    <span className="genre-tag text-xs leading-4 px-1 rounded text-terminal-muted border border-solid border-terminal-muted truncate max-w-full">
       {genre}
     </span>
   )
@@ -344,11 +344,14 @@ function DefaultDetailedFavorite({
             </span>
           )}
         </div>
-        <div className="flex mt-0.5 gap-1 overflow-x-auto overflow-y-hidden">
-          {genres.map((genre) => (
-            <EnhancedGenreTag key={genre} genre={genre} />
-          ))}
-        </div>
+        {/* One line of whole tags: the ones that wrap are hidden. They used to shrink to "Rom…". */}
+        {genres.length > 0 && (
+          <div className="flex flex-wrap mt-0.5 gap-x-1 gap-y-2 overflow-hidden flex-shrink-0" style={{ height: 23 }}>
+            {genres.map((genre) => (
+              <EnhancedGenreTag key={genre} genre={genre} />
+            ))}
+          </div>
+        )}
         {synopsis !== null && (
           <div className="w-full overflow-hidden mt-1">
             <span className="synopsis-text line-clamp-2 text-default-muted leading-tight">{synopsis}</span>
@@ -380,7 +383,7 @@ function TerminalMetaRow({ fields, isHalf }: { fields: FavoriteFields; isHalf: b
 function TerminalGenres({ genres }: { genres: string[] }): React.ReactElement | null {
   if (genres.length === 0) return null
   return (
-    <div className="flex mt-1 gap-1" style={TERMINAL_LINE}>
+    <div className="flex flex-wrap mt-1 gap-x-1 gap-y-2 overflow-hidden" style={TERMINAL_LINE}>
       {genres.map((genre) => (
         <TerminalTag genre={genre} key={genre} />
       ))}

@@ -27,6 +27,9 @@ const detailCount = (data: GithubData["introduction"], activity?: GithubData["ac
     Boolean
   ).length
 
+/** One detail, one line: a company longer than the card wrapped onto lines the height does not count. */
+const DETAIL = "flex items-center gap-1.5 min-w-0 max-w-full"
+
 const DefaultIntroduction = ({
   data,
   activity,
@@ -49,18 +52,19 @@ const DefaultIntroduction = ({
         style={details?.style}
       >
         {data.location && (
-          <div className="flex items-center gap-1.5">
-            <FaMapMarkerAlt className="text-base" />
-            <span>{data.location}</span>
+          <div className={DETAIL}>
+            <FaMapMarkerAlt className="text-base flex-shrink-0" />
+            <span className="truncate">{data.location}</span>
           </div>
         )}
         {data.company && (
-          <div className="flex items-center gap-1.5">
-            <FaBuilding className="text-base" />
-            <span>{data.company}</span>
+          <div className={DETAIL}>
+            <FaBuilding className="text-base flex-shrink-0" />
+            <span className="truncate">{data.company}</span>
           </div>
         )}
-        {activity?.organizations && activity.organizations > 0 && (
+        {/* Not `organizations && ...`: 0 is what React then draws. */}
+        {activity && activity.organizations > 0 && (
           <div className="flex items-center gap-1.5">
             <FaUsers className="text-base" />
             <span>
@@ -71,10 +75,10 @@ const DefaultIntroduction = ({
         {data.websiteUrl && (
           <ExternalLink
             href={withDefaultScheme(data.websiteUrl)}
-            className="flex items-center gap-1.5 text-default-link hover:underline"
+            className={`${DETAIL} text-default-link hover:underline`}
           >
-            <FaLink className="text-base" />
-            <span>{data.websiteUrl.replace(/^https?:\/\//, "")}</span>
+            <FaLink className="text-base flex-shrink-0" />
+            <span className="truncate">{data.websiteUrl.replace(/^https?:\/\//, "")}</span>
           </ExternalLink>
         )}
         {data.twitterUsername && (
@@ -111,7 +115,7 @@ const TerminalIntroduction = ({
       <div className={withCascade("flex flex-col gap-1 text-terminal-muted", details)} style={details?.style}>
         {data.location && <span>📍 {data.location}</span>}
         {data.company && <span>🏢 {data.company}</span>}
-        {activity?.organizations && activity.organizations > 0 && (
+        {activity && activity.organizations > 0 && (
           <span>
             👥 <AnimatedNumber value={activity.organizations} /> organization
             {activity.organizations !== 1 ? "s" : ""}

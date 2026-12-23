@@ -902,6 +902,10 @@
   min-width: 0px
 }
 
+#svg-main .min-w-2 {
+  min-width: 0.5rem
+}
+
 #svg-main .max-w-\[300px\] {
   max-width: 300px
 }
@@ -936,6 +940,10 @@
 
 #svg-main .flex-shrink-0 {
   flex-shrink: 0
+}
+
+#svg-main .shrink {
+  flex-shrink: 1
 }
 
 #svg-main .shrink-0 {
@@ -1475,6 +1483,16 @@
   padding: 1.5rem
 }
 
+#svg-main .px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+#svg-main .px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
+}
+
 #svg-main .px-1 {
   padding-left: 0.25rem;
   padding-right: 0.25rem
@@ -1605,6 +1623,10 @@
 
 #svg-main .pl-1 {
   padding-left: 0.25rem
+}
+
+#svg-main .pl-2 {
+  padding-left: 0.5rem
 }
 
 #svg-main .pl-3 {
@@ -1888,6 +1910,10 @@
   letter-spacing: -0.05em
 }
 
+#svg-main .tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 #svg-main .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -2114,6 +2140,10 @@
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
 }
 
+#svg-main .outline {
+  outline-style: solid
+}
+
 #svg-main .ring {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
@@ -2302,6 +2332,14 @@
   grid-template-columns: repeat(5, minmax(0, 1fr))
 }
 
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
+}
+
 #svg-main.half .half\:flex-col {
   flex-direction: column
 }
@@ -2394,64 +2432,64 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><div class="font-mono terminal-container terminal-body px-2 "><section id="github-favorite-languages"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run github favorite_languages</span></div><div class="flex flex-col gap-1"><div class="font-mono tracking-tighter text-center mx-1 overflow-hidden w-full" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem;padding:0;margin:0"><span style="color:#3178c6">█████████████████████████████████████████</span><span style="color:#f1e05a">█████</span><span style="color:#178600">█████</span><span style="color:#663399">███</span><span style="color:#3572A5">██</span><span style="color:#222c37">█</span><span style="color:#e34c26">█</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#3178c6">██ TypeScript</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><div class="font-mono terminal-container terminal-body px-2 "><section id="github-favorite-languages"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run github favorite_languages</span></div><div class="flex flex-col gap-1"><div class="flex w-full h-5 px-1 overflow-hidden text-sm leading-5 font-mono" style="box-sizing:border-box"><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:70.43108153367653%;color:#3178c6">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:8.441460382355155%;color:#f1e05a">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:7.878225617111732%;color:#178600">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:5.161516960994023%;color:#663399">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:3.7771087923968683%;color:#3572A5">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:1.2917312797097633%;color:#222c37">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:1.2470217017980278%;color:#e34c26">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.7982248403911398%;color:#336790">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.3123893193215506%;color:#dea584">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.2245749581108486%;color:#aace60">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.17310919487935716%;color:#C1F12E">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.07343540148029465%;color:#A97BFF">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.056665297776861974%;color:#89e051">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.04369855730569107%;color:#6866fb">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.041933283231645524%;color:#701516">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.02378305616123179%;color:#7e858d">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.009805295084016615%;color:#000080">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.005247678383753573%;color:#438eff">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.0045255208080076685%;color:#384d54">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.0018134179124286048%;color:#F05138">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.0016529384511517371%;color:#555555">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:0.0009949726599165795%;color:#c6538c">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#3178c6">██</span> <!-- -->TypeScript</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">70.4% • 4.4M lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#f1e05a">██ JavaScript</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">70.4% • 4.4M lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#f1e05a">██</span> <!-- -->JavaScript</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">8.4% • 526.0K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#178600">██ C#</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">8.4% • 526.0K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#178600">██</span> <!-- -->C#</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">7.9% • 490.9K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#663399">██ CSS</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">7.9% • 490.9K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#663399">██</span> <!-- -->CSS</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">5.2% • 321.6K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#3572A5">██ Python</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">5.2% • 321.6K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#3572A5">██</span> <!-- -->Python</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">3.8% • 235.4K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#222c37">██ ShaderLab</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">3.8% • 235.4K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#222c37">██</span> <!-- -->ShaderLab</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">1.3% • 80.5K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#e34c26">██ HTML</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">1.3% • 80.5K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#e34c26">██</span> <!-- -->HTML</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">1.2% • 77.7K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#336790">██ PLpgSQL</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">1.2% • 77.7K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#336790">██</span> <!-- -->PLpgSQL</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">0.8% • 49.7K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#dea584">██ Rust</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">0.8% • 49.7K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#dea584">██</span> <!-- -->Rust</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">0.3% • 19.5K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:#aace60">██ HLSL</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">0.3% • 19.5K lines</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#aace60">██</span> <!-- -->HLSL</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">0.2% • 14.0K lines</span></div></div></section></div></div></div></div></div></foreignObject></svg>
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">0.2% • 14.0K lines</span></div></div></section></div></div></div></div></div></foreignObject></svg>

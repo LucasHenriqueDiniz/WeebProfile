@@ -37,7 +37,8 @@ function GridItem({ image, title, value, subtitle, index }: GridItemProps & { in
         />
       </div>
       <div className={`favorite-overlay ${index === 0 ? "p-2" : "p-1"}`}>
-        <div className={`flex flex-col ${index === 0 ? "gap-1" : "gap-0.5"}`}>
+        {/* min-w-0: without it a long title sets the width, and the image's edge cuts it with no "…". */}
+        <div className={`flex flex-col min-w-0 ${index === 0 ? "gap-1" : "gap-0.5"}`}>
           <p className={`font-semibold text-default truncate line-clamp-1 ${index === 0 ? "text-xs" : "text-[10px]"}`}>
             {title}
           </p>

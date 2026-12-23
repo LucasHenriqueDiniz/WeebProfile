@@ -5,7 +5,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { HorizontalMultipleItemsBar } from "../../../templates/Default/HorizontalMultipleItemsBar"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
-import { TerminalHorizontalMultipleItemsBar } from "../../../templates/Terminal/TerminalHorizontalMultipleItems"
+import { TerminalHorizontalMultipleItemsBar } from "../../../templates/Terminal/TerminalHorizontalMultipleItemsBar"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
@@ -39,7 +39,7 @@ const DefaultFavoriteLanguages = ({
       />
 
       {data.slice(0, maxItems).map((lang) => (
-        <div key={lang.name} className="grid grid-cols-3 items-center">
+        <div key={lang.name} className="grid grid-cols-3 half:grid-cols-[minmax(0,1fr)_72px_124px] items-center">
           {/* One line: in half the column is 133px, and "Objective-C++" wrapped to a second
               line the height does not count (24px cut with 20 languages, 18/11/2026). */}
           <span className="text-base text-default flex items-center min-w-0">
@@ -62,12 +62,10 @@ const TerminalFavoriteLanguages = ({
   data,
   totalSize,
   maxItems,
-  size,
 }: {
   data: GithubData["languages"]
   totalSize: number
   maxItems: number
-  size: "half" | "full"
 }) => {
   return (
     <div className="flex flex-col gap-1">
@@ -77,7 +75,6 @@ const TerminalFavoriteLanguages = ({
           style: { color: lang.color ?? randomColorWithString(lang.name) },
         }))}
         total={totalSize}
-        size={size}
       />
       {data.slice(0, maxItems).map((lang) => {
         const percentage = ((lang.size / totalSize) * 100).toFixed(1)
@@ -85,10 +82,16 @@ const TerminalFavoriteLanguages = ({
         return (
           <TerminalLineWithDots
             key={lang.name}
-            title={`██ ${lang.name}`}
+            // The block carries the language's color and the name the theme's, as in
+            // LanguageChip: ShaderLab (#222c37) was unreadable on the terminal's #161b22.
+            title={
+              <>
+                <span style={{ color: langColor }}>██</span> {lang.name}
+              </>
+            }
             value={`${percentage}% • ${abbreviateNumber(lang.size)} lines`}
             titleClassName="font-semibold"
-            titleStyle={{ color: langColor }}
+            titleStyle={{ color: "var(--terminal-color-default)" }}
           />
         )
       })}
@@ -143,7 +146,7 @@ export function FavoriteLanguages({ languageData, config, style, size }: Favorit
                 size,
               })}
             />
-            <TerminalFavoriteLanguages data={sortedLanguages} totalSize={totalSize} maxItems={maxItems} size={size} />
+            <TerminalFavoriteLanguages data={sortedLanguages} totalSize={totalSize} maxItems={maxItems} />
           </>
         }
       />

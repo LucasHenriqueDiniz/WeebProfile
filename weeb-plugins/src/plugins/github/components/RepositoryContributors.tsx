@@ -72,8 +72,7 @@ export function GithubRepositoryContributors({
 
   const gridData: GridItemProps[] = contributors.map((contributor) => ({
     title: contributor.name || contributor.login,
-    subtitle: `${contributor.contributions} contributions`,
-    value: "",
+    value: String(contributor.contributions),
   }))
 
   return (
@@ -95,7 +94,7 @@ export function GithubRepositoryContributors({
                 size,
               })}
             />
-            <TerminalGrid data={gridData} rightText="Contributor" centerText="Contributions" leftText="" />
+            <TerminalGrid data={gridData} rightText="Contributor" leftText="Contributions" />
           </>
         }
       />

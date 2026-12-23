@@ -57,7 +57,13 @@ function DefaultUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga
       </div>
       <div className="flex flex-col justify-between w-full min-w-0">
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <h3 className="text-sm font-semibold truncate text-default-text leading-none flex-1">{title}</h3>
+          {/* 18px, not `leading-none`: truncate clips at the line's box, which cut the tails of g and y. */}
+          <h3
+            className="text-sm font-semibold truncate text-default-text flex-1"
+            style={{ lineHeight: "18px", margin: "-2px 0" }}
+          >
+            {title}
+          </h3>
           <span className="flex items-center gap-1 text-sm text-default-highlight flex-shrink-0">
             {score === 0 || !score ? "-" : score} <FaStar size={14} className="text-default-highlight" />
           </span>
@@ -106,9 +112,6 @@ function TerminalUpdate({
   // to read "0%" over an empty bar. The bar is drawn half full, like the default style's,
   // and a completed entry is full whether or not MyAnimeList has its total.
   const percentage = status === "Completed" ? 100 : total === 0 ? null : Math.round((current / total) * 100) || 0
-  const progressBarLength = 36
-  const filledBlocks = Math.round(((percentage ?? 50) / 100) * progressBarLength)
-  const progressBar = "█".repeat(filledBlocks) + "░".repeat(progressBarLength - filledBlocks)
 
   return (
     <div className="flex flex-col gap-1">
@@ -119,9 +122,14 @@ function TerminalUpdate({
         {/* nowrap: "?%" broke after the "?" and took two lines, 19px more per entry. */}
         <span className="text-terminal-muted font-bold whitespace-nowrap flex-shrink-0">{percentage ?? "?"}%</span>
         <span
-          className={`text-mal-${status.toLowerCase().split(" ").join("-")} tracking-tighter text-center w-full overflow-hidden${animations ? " weeb-bar" : ""}`}
+          className={`text-mal-${status.toLowerCase().split(" ").join("-")} flex flex-1 min-w-0 mx-1 overflow-hidden${animations ? " weeb-bar" : ""}`}
         >
-          {progressBar}
+          {/* Each half clips its own blocks at its share of the line. 36 characters were wider
+              than the line beside a long count, and centered: the progress lost both ends. */}
+          <span className="overflow-hidden whitespace-nowrap" style={{ width: `${Math.min(100, percentage ?? 50)}%` }}>
+            {"█".repeat(100)}
+          </span>
+          <span className="flex-1 overflow-hidden whitespace-nowrap">{"░".repeat(100)}</span>
         </span>
         <span className="text-terminal-muted whitespace-nowrap flex-shrink-0">
           {current}/{total === 0 || !total ? "?" : total}

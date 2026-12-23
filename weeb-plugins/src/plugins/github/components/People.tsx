@@ -81,10 +81,11 @@ export function GithubPeople({ data, config, style, size }: PeopleProps): React.
 
   const people = data.nodes.slice(0, max)
 
+  // Followers and stargazers come with no contributions: a "Contributions" column was empty.
+  const hasContributions = people.some((person) => person.contributions !== undefined)
   const gridData: GridItemProps[] = people.map((person) => ({
     title: person.name || person.login,
-    subtitle: person.contributions !== undefined ? `${person.contributions} contributions` : undefined,
-    value: "",
+    value: hasContributions ? String(person.contributions ?? 0) : `@${person.login}`,
   }))
 
   return (
@@ -106,7 +107,7 @@ export function GithubPeople({ data, config, style, size }: PeopleProps): React.
                 size,
               })}
             />
-            <TerminalGrid data={gridData} rightText="Person" centerText="Contributions" leftText="" />
+            <TerminalGrid data={gridData} rightText="Person" leftText={hasContributions ? "Contributions" : "Login"} />
           </>
         }
       />

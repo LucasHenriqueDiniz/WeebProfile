@@ -376,3 +376,33 @@ under it. Each row is the worst case of that section, style and size over every 
 | websites        | websites                | default  | half | defaults                              | 472  | 457            | +15 ✗  | defaults                            | 457  | 457/457/457    | 0     |
 | websites        | websites                | terminal | full | defaults                              | 138  | 128            | +10 ✗  | defaults                            | 128  | 128/128/128    | 0     |
 | websites        | websites                | terminal | half | defaults                              | 138  | 128            | +10 ✗  | defaults                            | 128  | 128/128/128    | 0     |
+
+# Text fit (23/12/2026)
+
+The audit above measures heights with the mock data. This one renders the whole SVG with the
+data real accounts bring (one item, many, none, zeros, long names, big numbers, no images) and
+looks for text that leaves the card, gets cut without a "…", or is drawn over other text.
+`pnpm --filter @weeb/svg-generator audit:text` repeats the variants that found something (Chrome only).
+
+Measured in Chrome 159: 5644 cases, the 100 sections in both styles and both sizes, each with up
+to 31 versions of its data and options. Outside the
+GitHub repository terminal, which hands in 24px less by design, what was wrong and is fixed:
+
+| section                                                  | with                         | before                                                    | after                                       |
+| -------------------------------------------------------- | ---------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| github_repo overview                                     | many languages, long license | the row of facts wrapped, up to 20px cut                  | one row, what does not fit is left out      |
+| github_repo star_graph, stats, banner                    | long names, big numbers      | labels over each other, the last dot stretched            | one line each, a round dot                  |
+| myanimelist anime_bar, manga_bar, terminal               | any                          | the bar wrapped to a second line under its box, 1px short | one bar, segments by share of the line      |
+| myanimelist last_activity, anime and manga favorites     | long titles, many genres     | genre tags cut in half, titles clipped at the descenders  | whole tags only, full line height           |
+| myanimelist manga_bar, terminal                          | any                          | manga named "Watching" and "Plan to Watch"                | "Reading" and "Plan to Read"                |
+| github gists, sponsors, sponsorships, star_lists, people | long names                   | text past the card's edge, the value squeezed out         | the name gives way with a "…"               |
+| github code_habits, favorite_languages, half terminal    | any                          | the value column cut at the edge                          | fixed columns for the values                |
+| github introduction                                      | no organizations             | a stray "0" printed                                       | nothing                                     |
+| wakatime languages, projects, editors, systems, half     | long names                   | hours cut at the edge                                     | fixed columns for the values                |
+| every terminal list with dots (steam, devto, stars)      | long titles                  | the value pushed out of the card                          | the title gives way with a "…"              |
+| codewars rank_honor                                      | any                          | the medal drawn as a filled blob                          | outlined                                    |
+| 16personalities, terminal                                | any                          | the profile address past the edge                         | the address without protocol and parameters |
+
+Left as they are: the `lg` and `xl` star graph has 3 and 4px of blank space; type names longer
+than any real one in 16Personalities and Codewars still wrap; a repository with language names of
+60 characters still loses the last one.

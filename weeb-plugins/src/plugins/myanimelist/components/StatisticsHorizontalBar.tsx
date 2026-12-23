@@ -22,13 +22,37 @@ interface StatisticsHorizontalBarProps {
   isAnime: boolean
 }
 
+/**
+ * One status of the terminal legend. `mt-1` goes on the line: on the name alone it pushed the
+ * name 4px below its number.
+ */
+function TerminalLegendLine({
+  color,
+  label,
+  value,
+}: {
+  color: string
+  label: string
+  value: number
+}): React.ReactElement {
+  return (
+    <TerminalLine
+      className={{ container: "mt-1", right: color }}
+      right={`██ ${label}`}
+      left={abbreviateNumber(value)}
+    />
+  )
+}
+
 function TerminalHorizontalBar({
+  isAnime,
   watching,
   completed,
   onHold,
   dropped,
   planToWatch,
 }: {
+  isAnime: boolean
   watching: number
   completed: number
   onHold: number
@@ -49,30 +73,14 @@ function TerminalHorizontalBar({
         ]}
       />
       <span className={withCascade("flex flex-col", cascade)} style={cascade?.style}>
-        <TerminalLine
-          className={{ right: "text-mal-watching mt-[0.25rem]" }}
-          right="██ Watching"
-          left={abbreviateNumber(watching)}
-        />
-        <TerminalLine
-          className={{ right: "text-mal-completed mt-[0.25rem]" }}
-          right="██ Completed"
-          left={abbreviateNumber(completed)}
-        />
-        <TerminalLine
-          className={{ right: "text-mal-on-hold mt-[0.25rem]" }}
-          right="██ On Hold"
-          left={abbreviateNumber(onHold)}
-        />
-        <TerminalLine
-          className={{ right: "text-mal-dropped mt-[0.25rem]" }}
-          right="██ Dropped"
-          left={abbreviateNumber(dropped)}
-        />
-        <TerminalLine
-          className={{ right: "text-mal-plan-to-watch mt-[0.25rem]" }}
-          right="██ Plan to Watch"
-          left={abbreviateNumber(planToWatch)}
+        <TerminalLegendLine color="text-mal-watching" label={isAnime ? "Watching" : "Reading"} value={watching} />
+        <TerminalLegendLine color="text-mal-completed" label="Completed" value={completed} />
+        <TerminalLegendLine color="text-mal-on-hold" label="On Hold" value={onHold} />
+        <TerminalLegendLine color="text-mal-dropped" label="Dropped" value={dropped} />
+        <TerminalLegendLine
+          color="text-mal-plan-to-watch"
+          label={isAnime ? "Plan to Watch" : "Plan to Read"}
+          value={planToWatch}
         />
       </span>
     </>
@@ -149,6 +157,7 @@ export function StatisticsHorizontalBar({
               })}
             />
             <TerminalHorizontalBar
+              isAnime={isAnime}
               watching={watching}
               completed={completed}
               onHold={onHold}
