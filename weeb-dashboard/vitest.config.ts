@@ -8,6 +8,7 @@ import { defineConfig } from "vitest/config"
  * surface for the test run to break on.
  */
 export default defineConfig({
+  define: { __DEMO__: "false" },
   // Only the "@" alias, the same as vite.config.ts: the stores import through it.
   resolve: { alias: { "@": path.resolve(__dirname, ".") } },
   test: {

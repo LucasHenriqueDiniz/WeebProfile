@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useUser, useClerk } from "@clerk/react"
+import { DEMO_USER, demoState } from "@/lib/demo/session"
 
 /**
  * Quanto esperar o Clerk carregar antes de desistir.
@@ -29,17 +30,6 @@ function useLoadTimeout(isLoaded: boolean): boolean {
   return timedOut && !isLoaded
 }
 
-// DEV-ONLY preview bypass: ?mock=empty or ?mock=full lets us inspect authenticated
-// screens without a real session. import.meta.env.DEV is statically replaced by Vite,
-// so this whole branch (and the mock data below) is dead-code-eliminated from the
-// production bundle - it cannot run outside `pnpm dev`.
-// TEMP: remove once the redesign is approved.
-function getMockFlag(): string | null {
-  if (!import.meta.env.DEV) return null
-  if (typeof window === "undefined") return null
-  return new URLSearchParams(window.location.search).get("mock")
-}
-
 interface AuthUser {
   id: string
   email: string
@@ -56,34 +46,18 @@ interface AuthUser {
   }
 }
 
-const MOCK_USER: AuthUser = {
-  id: "dev-mock-user",
-  email: "sora@weebprofile.dev",
-  user_metadata: {
-    user_name: "sora-dev",
-    github_login: "sora-dev",
-    preferred_username: "sora-dev",
-    login: "sora-dev",
-    full_name: "Sora Dev",
-    avatar_url: null,
-    picture: null,
-    name: "Sora Dev",
-  },
-}
-
 export function useAuth() {
   const { user, isLoaded } = useUser()
   const { signOut } = useClerk()
   // Antes de qualquer early return: hook não pode ficar atrás de condicional.
   const authUnavailable = useLoadTimeout(isLoaded)
 
-  const mockFlag = getMockFlag()
-  if (mockFlag) {
+  if (__DEMO__ && demoState()) {
     return {
-      user: MOCK_USER,
+      user: DEMO_USER as AuthUser,
       loading: false,
       authUnavailable: false,
-      signOut: () => signOut(),
+      signOut: async () => void window.location.assign("/?demo=off"),
     }
   }
 
