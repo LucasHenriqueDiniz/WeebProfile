@@ -274,18 +274,18 @@ export function GithubScene({ film }: { film: Film }) {
       <div className={cn("absolute inset-0 -z-10")} style={{ background: GITHUB_PAGE[dark ? "dark" : "light"] }} />
       <p
         className={cn(
-          "flex h-11 flex-none items-center gap-2.5 border-b bg-[#f6f8fa] px-4 text-[14px] font-bold dark:bg-[#010409]",
+          "flex h-10 flex-none items-center gap-2.5 border-b bg-[#f6f8fa] px-4 text-[14px] font-bold dark:bg-[#010409]",
           line
         )}
       >
         <FaGithub className="h-6 w-6" aria-hidden />
         github.com/sora
       </p>
-      <div className="grid min-h-0 flex-1 content-start gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_312px] sm:gap-5 sm:p-4 sm:pl-6">
+      <div className="grid min-h-0 flex-1 content-start gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_292px] sm:gap-5 sm:pl-7">
         <div className="flex items-center gap-3 sm:block sm:pt-1">
           <span
             className={cn(
-              "flex h-14 w-14 flex-none items-end justify-center overflow-hidden rounded-full border bg-cyan-200 sm:h-[190px] sm:w-[190px]",
+              "flex h-12 w-12 flex-none items-end justify-center overflow-hidden rounded-full border bg-cyan-200 sm:h-[190px] sm:w-[190px]",
               line
             )}
           >
@@ -306,7 +306,7 @@ export function GithubScene({ film }: { film: Film }) {
         </div>
 
         <div className={cn("relative rounded-md border", line)}>
-          <div className={cn("flex h-11 items-center gap-2 border-b pl-3 pr-1.5", line)}>
+          <div className={cn("flex h-10 items-center gap-2 border-b pl-3 pr-1.5", line)}>
             <span className="font-mono text-[13px] font-medium">sora / README.md</span>
             {beat.live ? (
               <span className="show-pop ml-auto flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-300 px-2.5 py-0.5 text-[13px] font-extrabold text-[#14142b]">
@@ -323,7 +323,7 @@ export function GithubScene({ film }: { film: Film }) {
             )}
           </div>
           {beat.live ? (
-            <div data-readme className="grid gap-2 p-3">
+            <div data-readme className="grid gap-2 p-2.5">
               {cards && cast.map((id) => <LiveCard key={id} card={cards[id]} draw={!film.still} />)}
             </div>
           ) : (
