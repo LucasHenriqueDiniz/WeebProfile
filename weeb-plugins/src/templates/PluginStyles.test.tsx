@@ -29,7 +29,7 @@ describe("the text of a fixed card on a dark page", () => {
     const scope = /data-theme-scope="([^"]+)"/.exec(card)?.[1]
 
     expect(scope).toBeTruthy()
-    expect(css(card)).toContain(`:where([data-theme-scope=&quot;${scope}&quot;])`)
+    expect(css(card)).toContain(`:where([data-theme-scope="${scope}"])`)
   })
 
   it("is drawn right away in a preview that knows the page, with no media query", () => {
