@@ -6,6 +6,7 @@ import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 const getPluginMetadata = (name: string) => (PLUGINS_METADATA as Record<string, any>)[name] || {}
 const getEnabledPlugins = (config?: any) => Object.keys(config || {}).filter((name) => config?.[name]?.enabled)
 import { applyPluginDefaults } from "@/lib/config/plugin-defaults"
+import { accountKeys } from "@/lib/plugins/required-fields"
 import { templateLayout, templateUiLayout } from "@/lib/templates/template-layout"
 import { PREVIEW_PLUGINS, previewToTemplate, type PreviewRequest } from "@/lib/preview/public-preview"
 
@@ -221,6 +222,17 @@ function migratePluginConfig(pluginConfig: any): PluginConfig {
     sectionConfigs,
     fields,
   }
+}
+
+/** A draft from before the account's keys left the card can still have one typed in it. */
+function withoutAccountKeys(draft: WizardState): WizardState {
+  const plugins = Object.entries(draft.plugins ?? {}).map(([name, plugin]) => {
+    const keys = accountKeys(getPluginMetadata(name))
+    const kept = (values: object | undefined) =>
+      Object.fromEntries(Object.entries(values ?? {}).filter(([key]) => !keys.includes(key)))
+    return [name, { ...kept(plugin), fields: kept(plugin?.fields) }]
+  })
+  return { ...draft, plugins: Object.fromEntries(plugins) }
 }
 
 /**
@@ -586,6 +598,9 @@ export const useWizardStore = create<WizardState>()(
     }),
     {
       name: "wizard-storage",
+      // 1: a draft carries no account key (see accountKeys). Zustand writes the result back.
+      version: 1,
+      migrate: (draft) => withoutAccountKeys(draft as WizardState),
       partialize: (state) => ({
         editingSvgId: state.editingSvgId,
         name: state.name,

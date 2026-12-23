@@ -14,6 +14,7 @@ const props = (plugin: string): ComponentProps<typeof PluginCard> => ({
   unlockedConfigs: new Set(),
   savingConfigs: new Set(),
   savedConfigs: new Set(),
+  typedKeys: {},
   essentialConfigs: {},
   style: "default",
   missingConfigs: [],
@@ -58,10 +59,16 @@ describe("the key field of a plugin that is off", () => {
     const save = vi.fn(async () => true)
     const page = document.createElement("div")
     const root = createRoot(page)
-    const card = { ...props("github"), secretsPresence: { github: { pat: { exists: true } } } }
-    await act(async () =>
-      root.render(<PluginCard {...card} unlockedConfigs={new Set(["github.pat"])} onEssentialConfigSave={save} />)
-    )
+    const card = {
+      ...props("github"),
+      secretsPresence: { github: { pat: { exists: true } } },
+      unlockedConfigs: new Set(["github.pat"]),
+      onEssentialConfigSave: save,
+      // The workspace keeps what is typed and hands it back.
+      onEssentialConfigChange: (plugin: string, key: string, value: string) =>
+        root.render(<PluginCard {...card} typedKeys={{ [`${plugin}.${key}`]: value }} />),
+    }
+    await act(async () => root.render(<PluginCard {...card} />))
 
     const field = page.querySelector<HTMLInputElement>('input[aria-label="GitHub Classic Token"]')!
     await act(async () => {

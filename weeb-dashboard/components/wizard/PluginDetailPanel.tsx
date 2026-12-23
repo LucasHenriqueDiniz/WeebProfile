@@ -22,6 +22,7 @@ export function PluginDetailPanel({ workspace }: PluginDetailPanelProps) {
     unlockedConfigs,
     savingConfigs,
     savedConfigs,
+    typedKeys,
     essentialConfigs,
     secretsPresence,
     style,
@@ -59,6 +60,7 @@ export function PluginDetailPanel({ workspace }: PluginDetailPanelProps) {
         unlockedConfigs={unlockedConfigs}
         savingConfigs={savingConfigs}
         savedConfigs={savedConfigs}
+        typedKeys={typedKeys}
         essentialConfigs={essentialConfigs}
         secretsPresence={secretsPresence}
         style={style}

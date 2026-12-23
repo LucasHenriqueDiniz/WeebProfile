@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
+import { useWizardStore } from "@/stores/wizard-store"
 import { usePluginWorkspace } from "./usePluginWorkspace"
 import { useRepositoryWizardController } from "./useRepositoryWizardController"
 
@@ -126,5 +127,36 @@ describe("saving a plugin key", () => {
     })
     expect(saveKey).not.toHaveBeenCalled()
     expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ title: "Field locked" }))
+  })
+})
+
+describe("typing a plugin key", () => {
+  it("leaves the card, and its draft, without it", async () => {
+    const workspace = await mount(usePluginWorkspace)
+    await act(async () => workspace().handleEssentialConfigChange("github", "pat", "a-token"))
+    expect(workspace().typedKeys).toEqual({ "github.pat": "a-token" })
+    expect(JSON.stringify(useWizardStore.getState().plugins)).not.toContain("a-token")
+    expect(JSON.stringify({ ...localStorage })).not.toContain("a-token")
+  })
+
+  it("empties the field once saved, for the next key typed in it", async () => {
+    const workspace = await mount(usePluginWorkspace)
+    await act(async () => workspace().handleEssentialConfigChange("github", "pat", "a-token"))
+    await act(async () => void (await workspace().handleEssentialConfigSave("github", "pat", "a-token")))
+    expect(workspace().typedKeys).toEqual({})
+  })
+
+  it("keeps what was typed when it could not be saved", async () => {
+    saveKey.mockRejectedValue(new Error("offline"))
+    const workspace = await mount(usePluginWorkspace)
+    await act(async () => workspace().handleEssentialConfigChange("github", "pat", "a-token"))
+    await act(async () => void (await workspace().handleEssentialConfigSave("github", "pat", "a-token")))
+    expect(workspace().typedKeys).toEqual({ "github.pat": "a-token" })
+  })
+
+  it("reaches the card for a key that is one of its fields too: Last.fm's username", async () => {
+    const workspace = await mount(usePluginWorkspace)
+    await act(async () => workspace().handleEssentialConfigChange("lastfm", "username", "someone"))
+    expect(useWizardStore.getState().plugins.lastfm?.username).toBe("someone")
   })
 })

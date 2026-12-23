@@ -11,10 +11,15 @@ import { useMemo, useState, useEffect, useCallback } from "react"
 import { useShallow } from "zustand/react/shallow"
 import { useProfileConfig } from "@/hooks/useProfileConfig"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-import { getPluginsGroupedByCategory, type PluginCategory } from "@weeb/weeb-plugins/plugins/metadata"
+import {
+  getPluginMetadata,
+  getPluginsGroupedByCategory,
+  type PluginCategory,
+} from "@weeb/weeb-plugins/plugins/metadata"
 import { useWizardStore } from "@/stores/wizard-store"
 import { selectEnabledPluginNames, selectMissingConfigs } from "@/stores/wizard-selectors"
 import { useWizardUIState } from "@/hooks/useWizardUIState"
+import { accountKeys } from "@/lib/plugins/required-fields"
 import { usePluginKeys } from "./usePluginKeys"
 
 export function usePluginWorkspace() {
@@ -37,6 +42,7 @@ export function usePluginWorkspace() {
   const { selectedPlugin, setSelectedPlugin } = uiState
 
   const keys = usePluginKeys()
+  const { handleKeyChange } = keys
 
   const enabledPlugins = useMemo(() => {
     return selectEnabledPluginNames({ plugins, pluginsOrder })
@@ -100,9 +106,10 @@ export function usePluginWorkspace() {
 
   const handleEssentialConfigChange = useCallback(
     (plugin: string, key: string, value: string) => {
-      setPluginRequiredField(plugin, key, value)
+      handleKeyChange(plugin, key, value)
+      if (!accountKeys(getPluginMetadata(plugin)).includes(key)) setPluginRequiredField(plugin, key, value)
     },
-    [setPluginRequiredField]
+    [setPluginRequiredField, handleKeyChange]
   )
 
   const hasMissingEssential = missingConfigs.length > 0

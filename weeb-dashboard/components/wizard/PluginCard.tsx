@@ -32,6 +32,8 @@ interface PluginCardProps {
   unlockedConfigs: Set<string>
   savingConfigs: Set<string>
   savedConfigs: Set<string>
+  /** Keys typed and not saved yet, by `plugin.key`. */
+  typedKeys: Record<string, string>
   essentialConfigs: Record<string, Record<string, any>>
   secretsPresence?: Record<string, Record<string, { exists: boolean; updatedAt?: string }>>
   style: string
@@ -56,6 +58,7 @@ export const PluginCard = React.memo(
     unlockedConfigs,
     savingConfigs,
     savedConfigs,
+    typedKeys,
     essentialConfigs: _essentialConfigs,
     secretsPresence,
     style,
@@ -103,12 +106,6 @@ export const PluginCard = React.memo(
     React.useEffect(() => {
       if (!metadata) return
       const newValues: Record<string, string> = {}
-      if (metadata.essentialConfigKeysMetadata) {
-        metadata.essentialConfigKeysMetadata.forEach((configKey: any) => {
-          const value = (state as any)[configKey.key] || ""
-          newValues[`essential.${configKey.key}`] = value
-        })
-      }
       if (metadata.requiredFields) {
         metadata.requiredFields.forEach((field: string) => {
           const value = (state as any)[field] || ""
@@ -157,21 +154,17 @@ export const PluginCard = React.memo(
 
     const handleEssentialChange = useCallback(
       (key: string, value: string) => {
-        const inputKey = `essential.${key}`
-        setLocalInputValues((prev) => ({ ...prev, [inputKey]: value }))
         onEssentialConfigChange(plugin.name, key, value)
       },
       [plugin.name, onEssentialConfigChange]
     )
 
     const handleEssentialSave = useCallback(
-      async (key: string) => {
-        const inputKey = `essential.${key}`
-        const value = localInputValues[inputKey] ?? ((state as any)[key] || "")
+      async (key: string, value: string) => {
         if (!value.trim()) return
         await onEssentialConfigSave(plugin.name, key, value)
       },
-      [plugin.name, onEssentialConfigSave, localInputValues, state]
+      [plugin.name, onEssentialConfigSave]
     )
 
     const handleUnlock = useCallback(
@@ -321,8 +314,8 @@ export const PluginCard = React.memo(
               const isUnlocked = unlockedConfigs.has(configKeyStr)
               const secretPresence = secretsPresence?.[plugin.name]?.[configKey.key]
               const exists = secretPresence?.exists || false
-              const localValue = localInputValues[`essential.${configKey.key}`]
-              const value = localValue !== undefined ? localValue : (state as any)[configKey.key] || ""
+              // The card's own value for a key it carries too: Last.fm's username.
+              const value: string = typedKeys[configKeyStr] ?? (state as any)[configKey.key] ?? ""
               const isSaving = savingConfigs.has(configKeyStr)
               const isSaved = savedConfigs.has(configKeyStr)
               const isMissing = pluginMissingConfigs.some((m) => m.field === configKey.key)
@@ -350,7 +343,7 @@ export const PluginCard = React.memo(
                     exists={exists}
                     updatedAt={updatedAt}
                     onChange={(newValue) => handleEssentialChange(configKey.key, newValue)}
-                    onSave={() => handleEssentialSave(configKey.key)}
+                    onSave={() => handleEssentialSave(configKey.key, value)}
                     onUnlock={() => handleUnlock(configKey.key)}
                     unlocked={isUnlocked}
                     saving={isSaving}
@@ -648,6 +641,7 @@ export const PluginCard = React.memo(
       prevProps.unlockedConfigs.size === nextProps.unlockedConfigs.size &&
       prevProps.savingConfigs.size === nextProps.savingConfigs.size &&
       prevProps.savedConfigs.size === nextProps.savedConfigs.size &&
+      prevProps.typedKeys === nextProps.typedKeys &&
       prevProps.missingConfigs.length === nextProps.missingConfigs.length &&
       // The list of saved keys arrives after the card is drawn, also for a plugin that is off.
       prevProps.secretsPresence?.[prevProps.plugin.name] === nextProps.secretsPresence?.[nextProps.plugin.name] &&

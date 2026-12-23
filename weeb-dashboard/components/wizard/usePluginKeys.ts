@@ -35,6 +35,12 @@ export function usePluginKeys() {
   const [unlockDialog, setUnlockDialog] = useState<{ plugin: string; key: string } | null>(null)
   const [savingConfigs, setSavingConfigs] = useState<Set<string>>(new Set())
   const [savedConfigs, setSavedConfigs] = useState<Set<string>>(new Set())
+  /** What is typed in each field and not saved yet, by `plugin.key`. */
+  const [typedKeys, setTypedKeys] = useState<Record<string, string>>({})
+
+  const handleKeyChange = useCallback((plugin: string, key: string, value: string) => {
+    setTypedKeys((prev) => ({ ...prev, [`${plugin}.${key}`]: value }))
+  }, [])
 
   const handleUnlockConfig = useCallback((plugin: string, key: string) => {
     setUnlockDialog({ plugin, key })
@@ -76,12 +82,14 @@ export function usePluginKeys() {
         await profileApi.updateEssentialConfig(owner, key, value)
         updateSecretsPresenceOptimistic(owner, key)
         setSavedConfigs((prev) => new Set(prev).add(configKey))
-        // Locked again: the dialog let one value through, not the ones after it.
+        // Locked again: the dialog let one value through, not the ones after it. And empty,
+        // for the next key typed there not to be added to this one.
         setUnlockedConfigs((prev) => {
           const next = new Set(prev)
           next.delete(configKey)
           return next
         })
+        setTypedKeys(({ [configKey]: _saved, ...rest }) => rest)
         toast({ title: t("savedTitle"), description: t("savedDescription", { field: keyLabel(plugin, key, i18n) }) })
         setTimeout(() => {
           setSavedConfigs((prev) => {
@@ -119,8 +127,10 @@ export function usePluginKeys() {
     setUnlockDialog,
     savingConfigs,
     savedConfigs,
+    typedKeys,
     confirmUnlock,
     handleUnlockConfig,
+    handleKeyChange,
     handleEssentialConfigSave,
   }
 }
