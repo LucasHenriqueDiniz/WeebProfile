@@ -35,8 +35,8 @@ import { safariScalingCss } from "../src/renderer/safari-scaling.js"
 const SIZES = ["half", "full"] as const
 const STYLES = ["default", "terminal"] as const
 const DENSITY = 2
-/** Where a page of cards ends: a picture of it has to fit in a canvas. */
-const TALLEST = 6000
+/** Where a page of cards ends: past this, the browser does not decode the picture of it. */
+const TALLEST = 2500
 const BLOCK = 10
 /** How far a block may be from where the other engine draws it, in px. */
 const SHIFT = 3
