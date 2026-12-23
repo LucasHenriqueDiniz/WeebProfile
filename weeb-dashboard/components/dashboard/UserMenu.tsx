@@ -78,34 +78,26 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        side={side}
-        sideOffset={10}
-        className="w-64 rounded-xl border-2 border-foreground p-1.5 shadow-ledge-sm"
-      >
+      <DropdownMenuContent align="end" side={side} sideOffset={10} className="w-72">
         <DropdownMenuLabel className="flex flex-col gap-0.5 px-2.5 py-2">
-          <span className="truncate text-sm font-semibold">{name}</span>
-          {user.email && <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>}
+          <span className="truncate text-[15px] font-extrabold">{name}</span>
+          {user.email && <span className="truncate text-[14px] font-medium text-muted-foreground">{user.email}</span>}
         </DropdownMenuLabel>
         {withPreferences && (
           <>
             <DropdownMenuSeparator />
             <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
-              <span className="text-xs font-semibold text-muted-foreground">{t("language")}</span>
+              <span className="text-[14px] font-bold text-muted-foreground">{t("language")}</span>
               <LanguageSwitch />
             </div>
             <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
-              <span className="text-xs font-semibold text-muted-foreground">{tTheme("theme")}</span>
+              <span className="text-[14px] font-bold text-muted-foreground">{tTheme("theme")}</span>
               <ThemeSwitch />
             </div>
           </>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={handleSignOut}
-          className="cursor-pointer rounded-lg px-2.5 py-2 text-destructive focus:text-destructive"
-        >
+        <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive focus:text-destructive">
           <LogOut className="mr-2.5 h-4 w-4" />
           {t("signOut")}
         </DropdownMenuItem>

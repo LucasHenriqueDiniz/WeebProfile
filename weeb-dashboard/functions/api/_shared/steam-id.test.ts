@@ -44,7 +44,7 @@ describe("parseSteamInput", () => {
   })
 
   // Regressao: o corpo vem de JSON, entao o tipo declarado nao garante nada. O
-  // ProfileConfigModal reenvia os booleans do endpoint de presenca
+  // Um cliente pode reenviar os booleans do endpoint de presenca
   // ({ steam: { steamid: true } }), e um `.trim()` neles derrubava a rota com 500.
   // O numero aqui e pequeno de proposito: um SteamID64 de verdade nao cabe num
   // number do JS (passa de Number.MAX_SAFE_INTEGER), e por isso ele viaja como

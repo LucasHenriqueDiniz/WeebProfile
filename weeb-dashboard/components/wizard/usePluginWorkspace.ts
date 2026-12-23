@@ -42,8 +42,6 @@ export function usePluginWorkspace({ card }: { card?: string } = {}) {
   const setSectionConfig = useWizardStore((state) => state.setSectionConfig)
   const setPluginsHaveMissingEssentialConfigs = useWizardStore((state) => state.setPluginsHaveMissingEssentialConfigs)
 
-  const [showProfileModal, setShowProfileModal] = useState(false)
-
   const view = useWizardUIState(card ?? "new", card ? "order" : "plugins")
   const { selectedPlugin, open } = view
   const [fieldFocus, setFieldFocus] = useState<FieldFocus | null>(null)
@@ -67,12 +65,6 @@ export function usePluginWorkspace({ card }: { card?: string } = {}) {
     setPluginsHaveMissingEssentialConfigs(missingConfigs.length > 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missingConfigs.length])
-
-  useEffect(() => {
-    const handleOpenProfileConfig = () => setShowProfileModal(true)
-    window.addEventListener("openProfileConfig", handleOpenProfileConfig)
-    return () => window.removeEventListener("openProfileConfig", handleOpenProfileConfig)
-  }, [])
 
   /** Opens the plugin with the cursor in one of its fields. */
   const goToField = useCallback(
@@ -143,9 +135,6 @@ export function usePluginWorkspace({ card }: { card?: string } = {}) {
     setPluginRequiredField,
     setSectionConfig,
 
-    // Profile modal
-    showProfileModal,
-    setShowProfileModal,
     refreshSecretsPresence,
   }
 }

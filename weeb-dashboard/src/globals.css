@@ -316,7 +316,24 @@ input[type="color"]::-moz-color-swatch {
     transform: scale(0.97) rotate(0.5deg);
   }
 }
+@keyframes loading-in {
+  0%,
+  40% {
+    opacity: 0;
+  }
+}
+@keyframes loading-dot {
+  50% {
+    transform: translateY(-5px);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .loading-in {
+    animation: loading-in 0.4s ease-out;
+  }
+  .loading-dot {
+    animation: loading-dot 0.9s ease-in-out infinite;
+  }
   .stick {
     animation: stick 0.28s ease-out;
   }

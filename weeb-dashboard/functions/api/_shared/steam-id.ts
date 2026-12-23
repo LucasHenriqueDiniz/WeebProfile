@@ -22,7 +22,7 @@ export type SteamInput = { kind: "id"; steamId: string } | { kind: "vanity"; van
 
 export function parseSteamInput(raw: unknown): SteamInput | null {
   // `unknown`, não `string`: o corpo vem de JSON e o tipo é promessa, não garantia.
-  // O ProfileConfigModal, por exemplo, devolve os booleans do endpoint de presença
+  // Um cliente pode devolver os booleans do endpoint de presença
   // ({ steam: { steamid: true } }), e um `.trim()` neles derrubava a rota inteira.
   if (typeof raw !== "string") return null
 

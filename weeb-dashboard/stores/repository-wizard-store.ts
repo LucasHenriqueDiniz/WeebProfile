@@ -28,7 +28,7 @@ export interface RepositoryWizardState {
 
   // Seções ativas (banner/insights) e as opções de cada uma - mesmo formato
   // "sections + sectionConfigs" usado pelo wizard-store genérico, pra reaproveitar
-  // PreviewRenderer/flattenSectionConfigs e o SectionConfigDialog sem adaptação.
+  // PreviewRenderer/flattenSectionConfigs e o SectionOptionsForm sem adaptação.
   sections: string[]
   sectionConfigs: Record<string, Record<string, any>>
 

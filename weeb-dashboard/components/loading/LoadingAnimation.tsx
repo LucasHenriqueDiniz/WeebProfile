@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { motion, useReducedMotion } from "framer-motion"
+import { useReducedMotion } from "framer-motion"
 
 export function LoadingAnimation() {
   const reduceMotion = useReducedMotion()
@@ -40,46 +40,15 @@ export function LoadingAnimation() {
     return () => window.clearInterval(t)
   }, [frames.length, reduceMotion])
 
-  // Sprite only - no background layer, no fixed sizing. Every real usage (LoadingScreen,
-  // TemplatesPageClient) already provides its own page background; wrapping this in a second
-  // background+blur box (previously sized via w-full/h-full with no width-constrained parent)
-  // rendered as a visible floating rectangle instead of blending in.
+  // The sprite alone: the page it is on has its own background.
   return (
-    <motion.div
-      className="relative inline-flex flex-col items-center"
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      {/* Glowing background for the animation */}
-      <div
-        className={`absolute inset-0 bg-primary/10 rounded-full blur-3xl scale-150 ${reduceMotion ? "" : "animate-pulse"}`}
-      />
-
-      <motion.img
-        src={frames[idx]}
-        alt="Loading"
-        width={256}
-        height={256}
-        draggable={false}
-        className="pixelated relative z-10"
-        style={{
-          imageRendering: "pixelated",
-          display: "block",
-        }}
-        animate={
-          reduceMotion
-            ? { filter: "drop-shadow(0 0 14px rgba(var(--primary), 0.4))" }
-            : {
-                filter: [
-                  "drop-shadow(0 0 10px rgba(var(--primary), 0.3))",
-                  "drop-shadow(0 0 20px rgba(var(--primary), 0.5))",
-                  "drop-shadow(0 0 10px rgba(var(--primary), 0.3))",
-                ],
-              }
-        }
-        transition={reduceMotion ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-      />
-    </motion.div>
+    <img
+      src={frames[idx]}
+      alt=""
+      width={200}
+      height={200}
+      draggable={false}
+      className="h-[200px] w-[200px] [image-rendering:pixelated]"
+    />
   )
 }

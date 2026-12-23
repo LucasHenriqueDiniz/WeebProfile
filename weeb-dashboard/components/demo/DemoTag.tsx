@@ -19,7 +19,7 @@ export function DemoTag() {
     <div id="demo-tag" className="fixed bottom-20 left-2 z-[60] font-body text-[13px] md:bottom-2">
       {open && (
         <div className="mb-2 w-60 rounded-xl border-2 border-foreground bg-card p-2 text-foreground shadow-lg">
-          <p className="px-2 pb-1.5 pt-1 text-[12px] text-muted-foreground">
+          <p className="px-2 pb-1.5 pt-1 text-[13px] text-muted-foreground">
             Dados inventados. Nada aqui é salvo no site de verdade.
           </p>
           {STATES.map((state) => (

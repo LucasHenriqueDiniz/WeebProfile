@@ -9,11 +9,11 @@ import { CardOutline } from "./CardOutline"
 import { Catalog } from "./Catalog"
 import { LivePreview } from "./LivePreview"
 import { PluginCard } from "./PluginCard"
-import { PluginWorkspaceDialogs } from "./PluginWorkspaceDialogs"
 import { SectionPanel } from "./SectionPanel"
 import { hasOptions } from "./SectionOptionsForm"
 import { Stage } from "./Stage"
 import { StyleConfiguration } from "./StyleConfiguration"
+import { UnlockKeyDialog } from "./UnlockKeyDialog"
 import { usePluginWorkspace } from "./usePluginWorkspace"
 import { useWizardController } from "./useWizardController"
 import { Scroll, WizardShell } from "./WizardShell"
@@ -159,7 +159,11 @@ export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = 
         isSaving={ctrl.footerProps.isSaving}
         onSave={ctrl.footerProps.onFinish}
       />
-      <PluginWorkspaceDialogs workspace={workspace} />
+      <UnlockKeyDialog
+        unlockDialog={workspace.unlockDialog}
+        setUnlockDialog={workspace.setUnlockDialog}
+        confirmUnlock={workspace.confirmUnlock}
+      />
     </>
   )
 }

@@ -2,7 +2,6 @@
   "dashboard": {
     "clearFilter": "Limpar Filtro",
     "copyMarkdown": "Copiar Markdown",
-    "createFirst": "Criar Seu Primeiro SVG",
     "createNew": "Criar Novo",
     "delete": "Deletar",
     "deleteDialog": {
@@ -20,8 +19,6 @@
     "newestFirst": "Mais Recente",
     "noResultsDescription": "Tente ajustar seus critérios de filtro",
     "noResultsFound": "Nenhum resultado encontrado",
-    "noSvgsDescription": "Crie seu primeiro WeebProfile SVG para exibir suas estatísticas no GitHub",
-    "noSvgsYet": "Nenhum SVG ainda",
     "oldestFirst": "Mais Antigo",
     "plugins": "Plugins",
     "ready": "Pronto",
@@ -428,14 +425,12 @@
     "title": "Configurações"
   },
   "sidebar": {
-    "collapse": "Recolher",
     "createNew": "Criar Novo",
     "mySvgs": "Meus SVGs",
     "navigation": "Navegação",
     "settings": "Configurações",
     "svgsUsed": "SVGs usados",
-    "user": "Usuário",
-    "expand": "Expandir"
+    "user": "Usuário"
   },
   "generationErrors": {
     "emptyCard": "O card saiu vazio: nenhuma das seções tinha algo para mostrar.",
@@ -528,18 +523,8 @@
     },
     "footer": {
       "createSvg": "Criar SVG",
-      "enablePlugin": "Habilite pelo menos um plugin",
-      "finish": "Finalize",
       "generating": "Gerando...",
-      "incompleteConfig": "Configuração incompleta",
-      "saveSvg": "Salvar SVG",
-      "missingConfigs": {
-        "fillRequired": "Preencha os campos obrigatórios para continuar",
-        "more": "mais...",
-        "plural": "configurações faltando",
-        "singular": "configuração faltando",
-        "title": "Configurações faltando:"
-      }
+      "saveSvg": "Salvar SVG"
     },
     "resumeDialog": {
       "continue": "Continuar",
@@ -547,37 +532,13 @@
       "startFresh": "Começar do zero",
       "title": "Continuar configuração anterior?"
     },
-    "sidebar": {
-      "basic": "Básico",
-      "createNewImage": "Criar Nova Imagem",
-      "createdImages": "Imagens Criadas",
-      "dashboard": "Dashboard",
-      "loading": "Carregando...",
-      "navigation": "Navegação",
-      "noImagesCreated": "Nenhuma imagem criada",
-      "plugins": "Plugins",
-      "preview": "Preview",
-      "step": "Passo",
-      "style": "Estilo",
-      "wizardSteps": "Passos do Wizard"
-    },
-    "tabs": {
-      "plugins": "Plugins",
-      "style": "Estilo",
-      "order": "Ordem"
-    },
     "shell": {
       "newSvg": "Novo SVG",
       "back": "Voltar",
       "halfWidth": "Meia largura",
       "fullWidth": "Largura completa",
       "emptyTitle": "Seu SVG aparecerá aqui",
-      "configure": "Configurar",
-      "activePlugins_one": "{{count}} plugin ativo",
-      "activePlugins_other": "{{count}} plugins ativos",
-      "pendingConfigs_one": "{{count}} configuração pendente",
-      "pendingConfigs_other": "{{count}} configurações pendentes",
-      "startFromTemplate": "Ou comece por um template"
+      "configure": "Configurar"
     },
     "style": {
       "title": "Estilo",
@@ -588,8 +549,6 @@
       "colorModeFixed": "Fixo",
       "colorModeAuto": "Auto",
       "colorModeCustomNote": "No modo escuro o card mantém sua cor de destaque; superfícies e textos usam a paleta escura.",
-      "previewLight": "Claro",
-      "previewDark": "Escuro",
       "customColors": "Cores Personalizadas",
       "customCss": "CSS Personalizado",
       "customCssDescription": "CSS adicional aplicado sobre o tema selecionado.",
@@ -600,7 +559,6 @@
       "hideHeader": "Ocultar Cabeçalho",
       "hideHeaderDescription": "Remover a barra de cabeçalho do terminal",
       "font": "Fonte",
-      "fontDescription": "Fonte usada no card",
       "terminalHeaderText": "Texto do Cabeçalho do Terminal",
       "terminalHeaderTextDescription": "Título personalizado para a barra de cabeçalho do terminal",
       "animations": "Animações",
@@ -618,11 +576,7 @@
       "sizeDescription": "Dois cards de meia largura cabem lado a lado no README."
     },
     "plugins": {
-      "activePlugins": "Plugins ativos:",
       "searchPlaceholder": "Buscar plugins...",
-      "onlyEnabled": "Apenas habilitados",
-      "active": "Ativo",
-      "inactive": "Inativo",
       "categories": {
         "all": "Todos",
         "coding": "Programação",
@@ -642,32 +596,13 @@
         "required": "é obrigatório",
         "fillAllDescription": "Por favor, preencha todos os campos obrigatórios"
       },
-      "availableSections": "Seções disponíveis",
-      "selectAll": "Selecionar todas",
-      "deselectAll": "Desmarcar todas",
-      "selectAllSections": "Selecionar todas as seções",
-      "deselectAllSections": "Desmarcar todas as seções",
-      "noSections": "Sem seções",
       "missing": "faltando",
       "selectOption": "Selecione uma opção",
-      "configMissing_one": "Falta {{count}} configuração",
-      "configMissing_other": "Faltam {{count}} configurações",
       "configured": "Configurado",
       "usernameLabel": "Usuário no {{plugin}}",
       "usernamePlaceholder": "seu-usuario",
       "fieldPlaceholder": "Preencha {{field}}",
-      "hasConfigurations": "⚙️ Tem configurações disponíveis",
-      "preview": "preview",
-      "selectSection": "Selecionar seção",
-      "deselectSection": "Desmarcar seção",
-      "enablePluginToPreview": "Habilite pelo menos um plugin e selecione seções para ver o preview",
-      "clearSearch": "Limpar busca",
-      "selectTitle": "Selecione um plugin",
-      "selectHint": "Escolha um plugin na faixa acima para configurar os campos e as seções dele.",
-      "essentialConfigs": "Configurações obrigatórias",
-      "enablePlugin": "Ativar {{plugin}}",
-      "disablePlugin": "Desativar {{plugin}}",
-      "previewUnavailable": "Preview não disponível"
+      "preview": "preview"
     },
     "repository": {
       "label": "Repositório",
@@ -675,26 +610,12 @@
       "invalid": "Use o formato dono/repositorio ou a URL completa do github.com",
       "template": "Visual",
       "templateHint": "Escolha um. Dá para trocar depois.",
-      "defaults": "Usando as configurações padrão.",
       "on": "Sim",
       "off": "Não",
       "select": "Selecionar {{name}}",
-      "previewAlt": "Prévia de {{name}}",
       "missing": "Informe um repositório (owner/repo) antes de continuar.",
       "missingToken": "Antes de continuar, salve um token do GitHub no campo abaixo do repositório.",
       "options": "Ajustar {{name}}"
-    },
-    "order": {
-      "tab": "Ordem",
-      "title": "Ordem dos cards",
-      "description": "Arraste pela alça (ou use as setas) para mudar a ordem em que os cards aparecem no seu SVG.",
-      "dragHandle": "Arraste para reordenar",
-      "moveUp": "Mover para cima",
-      "moveDown": "Mover para baixo",
-      "cardSingular": "card",
-      "cardPlural": "cards",
-      "emptyTitle": "Nenhum card para ordenar ainda",
-      "emptyDescription": "Ative um plugin e selecione ao menos uma seção para organizar a ordem dos cards."
     },
     "saveToast": {
       "incompleteTitle": "Configuração incompleta",
@@ -732,9 +653,6 @@
     "sectionConfig": {
       "open": "Configurar seção",
       "title": "Configurações: {{section}}",
-      "live": "As mudanças aparecem no preview em tempo real.",
-      "helpLink": "Clique no link ao lado para abrir a ajuda e obter mais informações.",
-      "helpLinkMore": "Clique no link ao lado para obter mais informações.",
       "openHelp": "Abrir link de ajuda",
       "on": "Ativado",
       "off": "Desativado",
@@ -777,31 +695,6 @@
       "errorTitle": "Erro ao salvar",
       "errorDescription": "A configuração não foi salva. Tente de novo.",
       "getOne": "Pegar a chave"
-    },
-    "profile": {
-      "title": "Configurar perfil",
-      "description": "Preencha as chaves e os tokens dos plugins que você ligou. Todas as suas imagens usam esses valores.",
-      "username": "Nome de usuário",
-      "usernamePlaceholder": "seu-username",
-      "keysTitle": "Chaves e tokens dos plugins",
-      "connected": "Conectado",
-      "notConnected": "Não conectado",
-      "howToGet": "Como obter?",
-      "changePlaceholder": "Digite para alterar (o valor atual fica oculto)",
-      "fieldPlaceholder": "seu-{{field}}",
-      "alreadySet": "Já existe um valor salvo. Digite um novo para substituir.",
-      "requiredHint": "Os campos marcados com {mark} são obrigatórios para os plugins que você ligou",
-      "mark": "*",
-      "cancel": "Cancelar",
-      "save": "Salvar",
-      "saving": "Salvando...",
-      "loadErrorTitle": "Erro",
-      "loadError": "Não foi possível carregar o perfil",
-      "updatedTitle": "Perfil atualizado",
-      "updatedDescription": "Suas configurações foram salvas.",
-      "saveErrorTitle": "Erro ao salvar",
-      "saveError": "Não foi possível salvar o perfil",
-      "checkConnection": "{{error}}. Verifique sua conexão e tente de novo."
     },
     "preview": {
       "loading": "Carregando prévia...",
@@ -977,11 +870,7 @@
       "check1": "{{max}} SVGs no plano grátis",
       "check2": "Sem GitHub Action, sem YAML",
       "check3": "Login com GitHub",
-      "stepShow": "1 · Mostrar",
-      "stepStyle": "2 · Estilo",
-      "stepYours": "3 · O seu",
       "showLegend": "O que mostrar",
-      "styleGroup": "Estilo do card",
       "submit": "Ver meu card",
       "example": "exemplo",
       "soraAlt": "Sora, a mascote do WeebProfile",
@@ -992,10 +881,8 @@
       }
     },
     "preview": {
-      "kicker": "EXPERIMENTE",
       "title": "Veja o seu card, com os seus dados reais",
       "subtitle": "Sem criar conta. Digite um username e veja o card que iria para o seu perfil do GitHub.",
-      "platform": "Plataforma",
       "usernameLabel": "Seu username no {{platform}}",
       "steamLabel": "URL do seu perfil Steam ou SteamID64",
       "submit": "Ver meu card",
@@ -1008,8 +895,6 @@
       "loading": "Montando seu card",
       "alt": "Card do {{platform}} de {{username}}",
       "save": "Salvar no meu perfil",
-      "saveHint": "Conta grátis. O assistente abre com este mesmo card.",
-      "saveHintSignedIn": "O assistente abre com este mesmo card.",
       "errors": {
         "invalid": "Isso não parece um username válido.",
         "notFound": "Nenhuma conta no {{platform}} com esse nome.",
@@ -1020,11 +905,7 @@
         "generic": "Não deu para montar o card. Tente de novo em instantes."
       }
     },
-    "platforms": {
-      "label": "PUXA DADOS DE"
-    },
     "how": {
-      "kicker": "COMO FUNCIONA",
       "title": "De zero ao README pronto em",
       "titleHighlight": "4 passos",
       "subtitle": "Você configura uma vez. Depois disso o card se atualiza sozinho.",
@@ -1052,7 +933,6 @@
       ]
     },
     "plugins": {
-      "kicker": "PLUGINS",
       "title": "Conecte as plataformas que te definem",
       "subtitle": "Cada plugin traz um conjunto de seções prontas. Ligue quantos quiser no mesmo card.",
       "gallery": "Ver a galeria completa",
@@ -1098,30 +978,22 @@
       "kicker": "TEMPLATES",
       "title": "Sem tempo para começar do zero",
       "subtitle": "Combinações prontas de plugins, seções e tema. Escolha uma e ajuste depois.",
-      "explore": "Explorar todos os templates",
-      "popular": "POPULAR"
+      "explore": "Explorar todos os templates"
     },
     "repos": {
-      "kicker": "NÃO SÓ O PERFIL",
       "title": "Cards para os seus repositórios também",
       "subtitle": "No modo {mode} você escolhe um visual só — banner, contadores, curva de estrelas ou stack — e cola no README do projeto. Cada visual tem opções próprias de tamanho e detalhe.",
-      "mode": "Repositório",
       "banner": "Banner",
       "stats": "Contadores",
       "starGrowth": "Curva de estrelas",
       "languages": "Linguagens",
-      "topics": "Tópicos",
-      "updated": "atualizado há 2h"
+      "topics": "Tópicos"
     },
     "styles": {
-      "kicker": "ESTILOS",
       "title": "O mesmo conteúdo, a pele que você quiser",
       "subtitle": "O estilo troca com um clique e não perde nenhuma configuração — as seções e os dados continuam iguais.",
-      "defaultTag": "PADRÃO",
       "graphic": "gráfico",
       "mono": "monoespaçado",
-      "soon": "em breve",
-      "pluggable": "plugável",
       "soonTitle": "Novos estilos a caminho",
       "soonBody": "Estilos são plugáveis: o mesmo conteúdo, outra pele. Sugira o próximo numa issue.",
       "check1": "9 temas de cor + CSS próprio",
@@ -1129,7 +1001,6 @@
       "check3": "Opções por seção: ordem, quantidade, detalhe"
     },
     "features": {
-      "kicker": "POR QUE ASSIM",
       "title": "No seu README, apenas",
       "titleHighlight": "uma linha",
       "items": [

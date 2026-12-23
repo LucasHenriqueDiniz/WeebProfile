@@ -47,7 +47,7 @@ export default function SettingsPage() {
     <DashboardLayout title={t("title")} description={t("description")} width="narrow">
       <div className="pb-6">
         {/* Profile and account as two tabs instead of one long scroll. Appearance left:
-            it repeated the language and theme menu the rail already has. */}
+            it repeated the language and theme menu of the bar. */}
         <div role="tablist" aria-label={t("title")} className={cn(SEGMENTED, "mb-6")}>
           {SECTIONS.map((section) => {
             const Icon = section.icon
@@ -77,29 +77,23 @@ export default function SettingsPage() {
               transition={{ duration: 0.2 }}
               className={cn(STICKER, "p-6")}
             >
-              <p className="text-sm text-muted-foreground mb-6">{t("profile.description")}</p>
+              <p className="mb-6 text-[15px] text-muted-foreground">{t("profile.description")}</p>
 
-              <div className="mb-6 flex max-w-lg items-center gap-4 border-b-2 border-foreground/10 pb-6">
+              <div className="mb-6 flex max-w-lg items-center gap-4 border-b-2 border-border pb-6">
                 <UserAvatar className="h-16 w-16" textClassName="text-xl" />
                 <div className="min-w-0">
-                  <div className="truncate font-heading text-lg font-bold text-foreground">{displayName}</div>
-                  <div className="truncate text-sm text-muted-foreground">{user.email}</div>
+                  <div className="truncate text-[19px] font-extrabold">{displayName}</div>
+                  <div className="truncate text-[15px] text-muted-foreground">{user.email}</div>
                 </div>
               </div>
 
               <div className="space-y-4 max-w-lg">
                 <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-sm">
+                  <Label htmlFor="email" className="text-[15px] font-bold">
                     {t("profile.email")}
                   </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={user.email || ""}
-                    disabled
-                    className="border-2 border-foreground/30 bg-muted"
-                  />
-                  <p className="text-xs text-muted-foreground">{t("profile.emailCannotChange")}</p>
+                  <Input id="email" type="email" value={user.email || ""} disabled />
+                  <p className="text-[14px] text-muted-foreground">{t("profile.emailCannotChange")}</p>
                 </div>
                 {/* No username field. There was one, with a Save button that had no
                       handler: it changed nothing, and the value it would have stored
@@ -117,12 +111,12 @@ export default function SettingsPage() {
               transition={{ duration: 0.2 }}
               className={cn(STICKER, "p-6")}
             >
-              <p className="text-sm text-muted-foreground mb-6">{t("account.description")}</p>
+              <p className="mb-6 text-[15px] text-muted-foreground">{t("account.description")}</p>
               <PlanUsagePanel />
               <ApiKeysPanel />
-              <div className="max-w-md rounded-xl border-2 border-red-600 bg-red-50 p-4 dark:border-red-400 dark:bg-red-950/30">
-                <p className="text-sm font-bold text-red-700 dark:text-red-400">{t("account.dangerZone")}</p>
-                <p className="text-xs text-muted-foreground mt-1 mb-3">{t("account.dangerZoneDescription")}</p>
+              <div className="rounded-2xl border-2 border-destructive p-4">
+                <p className="text-[17px] font-extrabold text-destructive">{t("account.dangerZone")}</p>
+                <p className="mb-4 mt-1 text-[15px] text-muted-foreground">{t("account.dangerZoneDescription")}</p>
                 <DeleteAccountDialog />
               </div>
             </motion.section>

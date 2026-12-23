@@ -81,31 +81,32 @@ export function ApiKeysPanel() {
 
   return (
     <div className="mb-8">
-      <p className="text-sm font-medium text-foreground">{t("title")}</p>
-      <p className="mb-3 mt-1 text-xs text-muted-foreground">{t("description")}</p>
+      <h2 className="font-body text-[17px] font-extrabold">{t("title")}</h2>
+      <p className="mb-3 mt-1 text-[15px] text-muted-foreground">{t("description")}</p>
 
       {loadFailed ? (
-        <p className="text-sm text-destructive">{t("loadFailed")}</p>
+        <p className="text-[15px] text-destructive">{t("loadFailed")}</p>
       ) : rows === null ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 text-[15px] text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
           {t("loading")}
         </div>
       ) : (
-        <ul className="divide-y-2 divide-foreground/10 rounded-xl border-2 border-foreground/30">
+        <ul className="divide-y-2 divide-border rounded-2xl border-2 border-border">
           {rows.map((row) => {
             const Icon = getPluginIcon(row.plugin) ?? KeyRound
             const configured = !!row.updatedAt
             return (
               <li key={`${row.plugin}/${row.key}`} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                  <Icon className="h-4 w-4" />
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-muted">
+                  <Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-foreground">
-                    {pluginName(row.plugin)} <span className="text-muted-foreground">· {keyLabel(row)}</span>
+                  <div className="text-[15px] font-bold">
+                    {pluginName(row.plugin)}{" "}
+                    <span className="font-medium text-muted-foreground">· {keyLabel(row)}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-[14px] text-muted-foreground">
                     {configured ? t("savedAgo", { when: formatRelative(row.updatedAt, locale) }) : t("notConfigured")}
                     {" · "}
                     {row.usedBy > 0 ? t("usedBy", { count: row.usedBy }) : t("unused")}

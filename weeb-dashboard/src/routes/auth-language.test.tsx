@@ -5,8 +5,7 @@ import i18n from "i18next"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { LocalizedClerkProvider } from "@/components/auth/LocalizedClerkProvider"
-import { PluginWorkspaceDialogs } from "@/components/wizard/PluginWorkspaceDialogs"
-import type { PluginWorkspace } from "@/components/wizard/usePluginWorkspace"
+import { UnlockKeyDialog } from "@/components/wizard/UnlockKeyDialog"
 import { SecretInput } from "@/components/wizard/SecretInput"
 import LoginPage from "./login"
 import SignupPage from "./signup"
@@ -89,15 +88,10 @@ const secret = (props: Partial<React.ComponentProps<typeof SecretInput>>) => (
   />
 )
 const unlockDialog = (
-  <PluginWorkspaceDialogs
-    workspace={
-      {
-        enabledPlugins: [],
-        unlockDialog: { plugin: "github", key: "pat" },
-        setUnlockDialog: () => {},
-        setShowProfileModal: () => {},
-      } as unknown as PluginWorkspace
-    }
+  <UnlockKeyDialog
+    unlockDialog={{ plugin: "github", key: "pat" }}
+    setUnlockDialog={() => {}}
+    confirmUnlock={() => {}}
   />
 )
 

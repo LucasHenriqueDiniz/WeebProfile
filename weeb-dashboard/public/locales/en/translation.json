@@ -2,7 +2,6 @@
   "dashboard": {
     "clearFilter": "Clear Filter",
     "copyMarkdown": "Copy Markdown",
-    "createFirst": "Create Your First SVG",
     "createNew": "Create New",
     "delete": "Delete",
     "deleteDialog": {
@@ -20,8 +19,6 @@
     "newestFirst": "Newest First",
     "noResultsDescription": "Try adjusting your filter criteria",
     "noResultsFound": "No results found",
-    "noSvgsDescription": "Create your first WeebProfile SVG to showcase your GitHub stats",
-    "noSvgsYet": "No SVGs yet",
     "oldestFirst": "Oldest First",
     "plugins": "Plugins",
     "ready": "Ready",
@@ -428,14 +425,12 @@
     "title": "Settings"
   },
   "sidebar": {
-    "collapse": "Collapse",
     "createNew": "Create New",
     "mySvgs": "My SVGs",
     "navigation": "Navigation",
     "settings": "Settings",
     "svgsUsed": "SVGs used",
-    "user": "User",
-    "expand": "Expand"
+    "user": "User"
   },
   "generationErrors": {
     "emptyCard": "The card came out empty: none of its sections had anything to show.",
@@ -528,18 +523,8 @@
     },
     "footer": {
       "createSvg": "Create SVG",
-      "enablePlugin": "Enable at least one plugin",
-      "finish": "Finish",
       "generating": "Generating...",
-      "incompleteConfig": "Incomplete configuration",
-      "saveSvg": "Save SVG",
-      "missingConfigs": {
-        "fillRequired": "Fill in the required fields to continue",
-        "more": "more...",
-        "plural": "missing configurations",
-        "singular": "missing configuration",
-        "title": "Missing configurations:"
-      }
+      "saveSvg": "Save SVG"
     },
     "resumeDialog": {
       "continue": "Continue",
@@ -547,37 +532,13 @@
       "startFresh": "Start fresh",
       "title": "Continue previous configuration?"
     },
-    "sidebar": {
-      "basic": "Basic",
-      "createNewImage": "Create New Image",
-      "createdImages": "Created Images",
-      "dashboard": "Dashboard",
-      "loading": "Loading...",
-      "navigation": "Navigation",
-      "noImagesCreated": "No images created",
-      "plugins": "Plugins",
-      "preview": "Preview",
-      "step": "Step",
-      "style": "Style",
-      "wizardSteps": "Wizard Steps"
-    },
-    "tabs": {
-      "plugins": "Plugins",
-      "style": "Style",
-      "order": "Order"
-    },
     "shell": {
       "newSvg": "New SVG",
       "back": "Back",
       "halfWidth": "Half width",
       "fullWidth": "Full width",
       "emptyTitle": "Your SVG will show up here",
-      "configure": "Configure",
-      "activePlugins_one": "{{count}} active plugin",
-      "activePlugins_other": "{{count}} active plugins",
-      "pendingConfigs_one": "{{count}} pending setting",
-      "pendingConfigs_other": "{{count}} pending settings",
-      "startFromTemplate": "Or start from a template"
+      "configure": "Configure"
     },
     "style": {
       "title": "Style",
@@ -588,8 +549,6 @@
       "colorModeFixed": "Fixed",
       "colorModeAuto": "Auto",
       "colorModeCustomNote": "In dark mode the card keeps your highlight color; surfaces and text use the dark palette.",
-      "previewLight": "Light",
-      "previewDark": "Dark",
       "customColors": "Custom Colors",
       "customCss": "Custom CSS",
       "customCssDescription": "Additional CSS applied on top of the selected theme.",
@@ -600,7 +559,6 @@
       "hideHeader": "Hide Header",
       "hideHeaderDescription": "Remove the terminal header bar",
       "font": "Font",
-      "fontDescription": "Font used across the card",
       "terminalHeaderText": "Terminal Header Text",
       "terminalHeaderTextDescription": "Custom title for the terminal header bar",
       "animations": "Animations",
@@ -618,11 +576,7 @@
       "sizeDescription": "Two half-width cards fit side by side in the README."
     },
     "plugins": {
-      "activePlugins": "Active plugins:",
       "searchPlaceholder": "Search plugins...",
-      "onlyEnabled": "Only enabled",
-      "active": "Active",
-      "inactive": "Inactive",
       "categories": {
         "all": "All",
         "coding": "Coding",
@@ -642,32 +596,13 @@
         "required": "is required",
         "fillAllDescription": "Please fill in all required fields"
       },
-      "availableSections": "Available sections",
-      "selectAll": "Select all",
-      "deselectAll": "Deselect all",
-      "selectAllSections": "Select all sections",
-      "deselectAllSections": "Deselect all sections",
-      "noSections": "No sections",
       "missing": "missing",
       "selectOption": "Select an option",
-      "configMissing_one": "{{count}} setting missing",
-      "configMissing_other": "{{count}} settings missing",
       "configured": "Configured",
       "usernameLabel": "{{plugin}} username",
       "usernamePlaceholder": "your-username",
       "fieldPlaceholder": "Enter {{field}}",
-      "hasConfigurations": "⚙️ Has configurations available",
-      "preview": "preview",
-      "selectSection": "Select section",
-      "deselectSection": "Deselect section",
-      "enablePluginToPreview": "Enable at least one plugin and select sections to see the preview",
-      "clearSearch": "Clear search",
-      "selectTitle": "Select a plugin",
-      "selectHint": "Pick a plugin in the row above to set up its fields and sections.",
-      "essentialConfigs": "Required settings",
-      "enablePlugin": "Turn on {{plugin}}",
-      "disablePlugin": "Turn off {{plugin}}",
-      "previewUnavailable": "Preview not available"
+      "preview": "preview"
     },
     "repository": {
       "label": "Repository",
@@ -675,26 +610,12 @@
       "invalid": "Use the format owner/repo or a full github.com URL",
       "template": "Template",
       "templateHint": "Pick one. It can be changed later.",
-      "defaults": "Using default settings.",
       "on": "On",
       "off": "Off",
       "select": "Select {{name}}",
-      "previewAlt": "{{name}} preview",
       "missing": "Enter a repository (owner/repo) before continuing.",
       "missingToken": "Before continuing, save a GitHub token in the field below the repository.",
       "options": "Adjust {{name}}"
-    },
-    "order": {
-      "tab": "Order",
-      "title": "Card order",
-      "description": "Drag by the handle (or use the arrows) to change the order the cards appear in your SVG.",
-      "dragHandle": "Drag to reorder",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "cardSingular": "card",
-      "cardPlural": "cards",
-      "emptyTitle": "No cards to order yet",
-      "emptyDescription": "Enable a plugin and select at least one section to arrange the order of the cards."
     },
     "saveToast": {
       "incompleteTitle": "Configuration incomplete",
@@ -732,9 +653,6 @@
     "sectionConfig": {
       "open": "Configure section",
       "title": "Settings: {{section}}",
-      "live": "Changes show up in the preview as you make them.",
-      "helpLink": "Click the link next to it to open the help page.",
-      "helpLinkMore": "Click the link next to it for more.",
       "openHelp": "Open help link",
       "on": "On",
       "off": "Off",
@@ -777,31 +695,6 @@
       "errorTitle": "Could not save",
       "errorDescription": "The setting was not saved. Try again.",
       "getOne": "Get one"
-    },
-    "profile": {
-      "title": "Set up your profile",
-      "description": "Enter the keys and tokens of the plugins you turned on. All your images use them.",
-      "username": "Username",
-      "usernamePlaceholder": "your-username",
-      "keysTitle": "Plugin keys and tokens",
-      "connected": "Connected",
-      "notConnected": "Not connected",
-      "howToGet": "How do I get it?",
-      "changePlaceholder": "Type to change it (the current value stays hidden)",
-      "fieldPlaceholder": "your-{{field}}",
-      "alreadySet": "A value is already saved. Type a new one to replace it.",
-      "requiredHint": "Fields marked with {mark} are required by the plugins you turned on",
-      "mark": "*",
-      "cancel": "Cancel",
-      "save": "Save",
-      "saving": "Saving...",
-      "loadErrorTitle": "Error",
-      "loadError": "Could not load your profile",
-      "updatedTitle": "Profile updated",
-      "updatedDescription": "Your settings were saved.",
-      "saveErrorTitle": "Could not save",
-      "saveError": "Could not save your profile",
-      "checkConnection": "{{error}}. Check your connection and try again."
     },
     "preview": {
       "loading": "Loading preview...",
@@ -977,11 +870,7 @@
       "check1": "{{max}} SVGs on the free plan",
       "check2": "No GitHub Action, no YAML",
       "check3": "Sign in with GitHub",
-      "stepShow": "1 · Show",
-      "stepStyle": "2 · Style",
-      "stepYours": "3 · Yours",
       "showLegend": "What to show",
-      "styleGroup": "Card style",
       "submit": "See my card",
       "example": "example",
       "soraAlt": "Sora, WeebProfile's mascot",
@@ -992,10 +881,8 @@
       }
     },
     "preview": {
-      "kicker": "TRY IT",
       "title": "See your own card, with your real data",
       "subtitle": "No account needed. Type a username and get the card you would put on your GitHub profile.",
-      "platform": "Platform",
       "usernameLabel": "Your {{platform}} username",
       "steamLabel": "Your Steam profile URL or SteamID64",
       "submit": "Show my card",
@@ -1008,8 +895,6 @@
       "loading": "Building your card",
       "alt": "{{platform}} card for {{username}}",
       "save": "Save to my profile",
-      "saveHint": "Free account. The wizard opens with this same card.",
-      "saveHintSignedIn": "The wizard opens with this same card.",
       "errors": {
         "invalid": "That does not look like a valid username.",
         "notFound": "No {{platform}} account with that name.",
@@ -1020,11 +905,7 @@
         "generic": "Could not build the card. Try again in a moment."
       }
     },
-    "platforms": {
-      "label": "PULLS DATA FROM"
-    },
     "how": {
-      "kicker": "HOW IT WORKS",
       "title": "From zero to a ready README in",
       "titleHighlight": "4 steps",
       "subtitle": "You configure it once. After that the card updates itself.",
@@ -1052,7 +933,6 @@
       ]
     },
     "plugins": {
-      "kicker": "PLUGINS",
       "title": "Connect the platforms that define you",
       "subtitle": "Each plugin ships a set of ready-made sections. Enable as many as you want on the same card.",
       "gallery": "See the full gallery",
@@ -1098,30 +978,22 @@
       "kicker": "TEMPLATES",
       "title": "No time to start from scratch",
       "subtitle": "Ready-made combos of plugins, sections and theme. Pick one and tweak it later.",
-      "explore": "Explore all templates",
-      "popular": "POPULAR"
+      "explore": "Explore all templates"
     },
     "repos": {
-      "kicker": "NOT JUST YOUR PROFILE",
       "title": "Cards for your repositories too",
       "subtitle": "In {mode} mode you pick a single visual — banner, counters, star curve or stack — and paste it into the project README. Each visual has its own size and detail options.",
-      "mode": "Repository",
       "banner": "Banner",
       "stats": "Stats",
       "starGrowth": "Star growth",
       "languages": "Languages",
-      "topics": "Topics",
-      "updated": "updated 2h ago"
+      "topics": "Topics"
     },
     "styles": {
-      "kicker": "STYLES",
       "title": "The same content, any skin you like",
       "subtitle": "Switching styles takes one click and loses nothing — sections and data stay exactly the same.",
-      "defaultTag": "DEFAULT",
       "graphic": "graphic",
       "mono": "monospace",
-      "soon": "coming soon",
-      "pluggable": "pluggable",
       "soonTitle": "New styles on the way",
       "soonBody": "Styles are pluggable: the same content, another skin. Suggest the next one in an issue.",
       "check1": "9 color themes + your own CSS",
@@ -1129,7 +1001,6 @@
       "check3": "Per-section options: order, count, detail"
     },
     "features": {
-      "kicker": "WHY THIS WAY",
       "title": "In your README, just",
       "titleHighlight": "one line",
       "items": [

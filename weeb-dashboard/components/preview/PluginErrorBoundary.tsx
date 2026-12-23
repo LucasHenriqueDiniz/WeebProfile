@@ -90,13 +90,13 @@ function PluginFailure({
             {t("pluginFailed", { plugin: pluginName })}
           </h3>
           {message !== undefined && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{message || t("unknownError")}</p>
+            <p className="mt-1 text-[13px] text-red-700 dark:text-red-300">{message || t("unknownError")}</p>
           )}
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2 text-xs font-medium text-red-700 dark:text-red-300 hover:text-red-800 dark:hover:text-red-200 underline"
+              className="mt-2 min-h-9 text-[14px] font-bold text-red-700 dark:text-red-300 hover:text-red-800 dark:hover:text-red-200 underline"
             >
               {t("retry")}
             </button>
