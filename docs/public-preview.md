@@ -133,7 +133,7 @@ as a SHA-256 hash, and the daily cron deletes rows older than a day.
   contents stay in the data center that wrote them, so another region misses once. No write
   quota (KV would have one).
 - Key: `plugin / lowercased username / sections / style / theme / size` under
-  `/__preview-cache/v1/` on the request's own origin. Bump `PREVIEW_CACHE_VERSION` to drop
+  `/__preview-cache/v3/` on the request's own origin. Bump `PREVIEW_CACHE_VERSION` to drop
   every entry.
 - **TTL 1 hour.** Only clean renders (no `pluginErrors`) are stored; a failed upstream or a
   missing account is never cached.

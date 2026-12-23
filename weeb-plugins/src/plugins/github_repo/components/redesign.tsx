@@ -50,8 +50,8 @@ export function Card({
 }): React.ReactElement {
   return (
     <div
-      className={`overflow-hidden rounded-xl border border-default-border ${className}`}
-      style={{ background: "var(--default-color-surface)", ...style }}
+      className={`default-on-surface overflow-hidden rounded-xl border border-default-border ${className}`}
+      style={style}
     >
       {children}
     </div>

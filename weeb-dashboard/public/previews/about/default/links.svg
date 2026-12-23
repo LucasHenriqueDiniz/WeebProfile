@@ -2,12 +2,15 @@
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
-  --default-color-default: #9fa9b5;
+  --default-color-default: #717e8a;
   --default-color-success: #2da44e;
-  --default-color-muted: #6e7781;
-  --default-color-muted-light: #8c959f;
-  --default-color-raw: #9fa9b5;
+  --default-color-muted: rgba(112, 125, 137, 0.97);
+  --default-color-muted-light: rgba(112, 125, 137, 0.97);
+  --default-color-raw: #717e8a;
   --default-color-highlight: #ff7a00;
+  --default-surface-text: #1f2328;
+  --default-surface-muted: #59636e;
+  --default-surface-muted-light: #656d76;
     }
   </style><style>@font-face {
   font-family: 'Poppins';
@@ -100,10 +103,6 @@
   color: var(--default-color-muted-light) !important;
 }
 
-#svg-main .text-default-muted\/70 {
-  color: color-mix(in srgb, var(--default-color-muted) 70%, transparent) !important;
-}
-
 #svg-main .text-default-highlight {
   color: var(--default-color-highlight) !important;
 }
@@ -134,6 +133,21 @@
 
 #svg-main .bg-default-surface {
   background-color: var(--default-color-surface) !important;
+}
+
+/* A block with the theme's surface behind it. Its text answers to that surface, not to
+   the page: see withSurfaceText in themes/theme-utils.ts. */
+#svg-main .default-on-surface {
+  --default-color-default: var(--default-surface-text);
+  --default-color-raw: var(--default-surface-text);
+  --default-color-muted: var(--default-surface-muted);
+  --default-color-muted-light: var(--default-surface-muted-light);
+  background-color: var(--default-color-surface);
+}
+
+/* :where() so a class that colors the block wins, like text-white on the gradient banner. */
+:where(#svg-main .default-on-surface) {
+  color: var(--default-surface-text);
 }
 
 #svg-main .bg-default-muted {
@@ -612,6 +626,11 @@
   inset: 0px
 }
 
+#svg-main .inset-x-0 {
+  left: 0px;
+  right: 0px
+}
+
 #svg-main .inset-y-0 {
   top: 0px;
   bottom: 0px
@@ -683,6 +702,10 @@
 
 #svg-main .right-0 {
   right: 0px
+}
+
+#svg-main .top-0 {
+  top: 0px
 }
 
 #svg-main .top-\[-4px\] {
@@ -776,6 +799,10 @@
 
 #svg-main .ml-1 {
   margin-left: 0.25rem
+}
+
+#svg-main .ml-1\.5 {
+  margin-left: 0.375rem
 }
 
 #svg-main .ml-2 {
@@ -984,10 +1011,6 @@
   height: 2.25rem
 }
 
-#svg-main .h-\[100px\] {
-  height: 100px
-}
-
 #svg-main .h-\[120px\] {
   height: 120px
 }
@@ -996,16 +1019,40 @@
   height: 15px
 }
 
+#svg-main .h-\[18px\] {
+  height: 18px
+}
+
+#svg-main .h-\[36px\] {
+  height: 36px
+}
+
 #svg-main .h-\[3px\] {
   height: 3px
+}
+
+#svg-main .h-\[40px\] {
+  height: 40px
+}
+
+#svg-main .h-\[44px\] {
+  height: 44px
 }
 
 #svg-main .h-\[50px\] {
   height: 50px
 }
 
+#svg-main .h-\[60px\] {
+  height: 60px
+}
+
 #svg-main .h-\[75px\] {
   height: 75px
+}
+
+#svg-main .h-\[84px\] {
+  height: 84px
 }
 
 #svg-main .h-full {
@@ -1112,6 +1159,10 @@
   width: 2rem
 }
 
+#svg-main .w-9 {
+  width: 2.25rem
+}
+
 #svg-main .w-\[0\.60rem\] {
   width: 0.60rem
 }
@@ -1165,8 +1216,8 @@
   max-width: 320px
 }
 
-#svg-main .max-w-\[60\%\] {
-  max-width: 60%
+#svg-main .max-w-\[55\%\] {
+  max-width: 55%
 }
 
 #svg-main .max-w-full {
@@ -1215,6 +1266,10 @@
 
 #svg-main .resize {
   resize: both
+}
+
+#svg-main .list-none {
+  list-style-type: none
 }
 
 #svg-main .grid-flow-col {
@@ -1405,6 +1460,11 @@
        column-gap: 1rem
 }
 
+#svg-main .gap-x-6 {
+  -moz-column-gap: 1.5rem;
+       column-gap: 1.5rem
+}
+
 #svg-main .gap-y-1 {
   row-gap: 0.25rem
 }
@@ -1421,12 +1481,6 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.5rem * var(--tw-space-y-reverse))
-}
-
-#svg-main .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(0.625rem * var(--tw-space-y-reverse))
 }
 
 #svg-main .space-y-3 > :not([hidden]) ~ :not([hidden]) {
@@ -1633,6 +1687,10 @@
   background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1))
 }
 
+#svg-main .bg-current {
+  background-color: currentColor
+}
+
 #svg-main .bg-gray-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1))
@@ -1693,6 +1751,10 @@
 
 #svg-main .p-1 {
   padding: 0.25rem
+}
+
+#svg-main .p-1\.5 {
+  padding: 0.375rem
 }
 
 #svg-main .p-2 {
@@ -2035,6 +2097,10 @@
   text-transform: uppercase
 }
 
+#svg-main .lowercase {
+  text-transform: lowercase
+}
+
 #svg-main .capitalize {
   text-transform: capitalize
 }
@@ -2046,6 +2112,14 @@
 #svg-main .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)
+}
+
+#svg-main .leading-4 {
+  line-height: 1rem
+}
+
+#svg-main .leading-5 {
+  line-height: 1.25rem
 }
 
 #svg-main .leading-\[1\.05\] {
@@ -2062,6 +2136,18 @@
 
 #svg-main .leading-\[1\.9\] {
   line-height: 1.9
+}
+
+#svg-main .leading-\[14px\] {
+  line-height: 14px
+}
+
+#svg-main .leading-\[18px\] {
+  line-height: 18px
+}
+
+#svg-main .leading-\[22px\] {
+  line-height: 22px
 }
 
 #svg-main .leading-none {
@@ -2462,6 +2548,10 @@
   height: 1.5rem
 }
 
+#svg-main.half .half\:h-\[56px\] {
+  height: 56px
+}
+
 #svg-main.half .half\:min-h-\[100px\] {
   min-height: 100px
 }
@@ -2534,10 +2624,6 @@
   gap: 0.75rem
 }
 
-#svg-main.half .half\:p-3 {
-  padding: 0.75rem
-}
-
 #svg-main.half .half\:px-3 {
   padding-left: 0.75rem;
   padding-right: 0.75rem
@@ -2566,12 +2652,8 @@
   font-size: 11px
 }
 
-#svg-main.half .half\:text-\[8px\] {
-  font-size: 8px
-}
-
-#svg-main.half .half\:text-\[9px\] {
-  font-size: 9px
+#svg-main.half .half\:text-\[13px\] {
+  font-size: 13px
 }
 
 #svg-main.half .half\:text-base {
@@ -2587,11 +2669,6 @@
 #svg-main.half .half\:text-sm {
   font-size: 0.875rem;
   line-height: 1.25rem
-}
-
-#svg-main.half .half\:text-xl {
-  font-size: 1.25rem;
-  line-height: 1.75rem
 }
 
 #svg-main.half .half\:text-xs {
@@ -2619,4 +2696,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="about-links" style="padding:8px 8px"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:0;padding-left:0px"><a href="https://my-site.dev/" target="_top" rel="noopener noreferrer" title="my-site.dev" style="display:flex;align-items:center;justify-content:center;gap:9px;width:142px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" style="color:var(--default-color-highlight);flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">my-site.dev</span></a><a href="https://github.com/" target="_top" rel="noopener noreferrer" title="GitHub" style="display:flex;align-items:center;justify-content:center;gap:9px;width:106px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 496 512" style="color:var(--default-color-default);flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">GitHub</span></a><a href="https://www.linkedin.com/" target="_top" rel="noopener noreferrer" title="LinkedIn" style="display:flex;align-items:center;justify-content:center;gap:9px;width:115px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" style="color:#0a66c2;flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">LinkedIn</span></a><a href="mailto:you@example.com" target="_top" rel="noopener noreferrer" title="Email" style="display:flex;align-items:center;justify-content:center;gap:9px;width:97px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" style="color:var(--default-color-highlight);flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">Email</span></a></div></section></div></div></div></div></foreignObject></svg>
+</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="about-links" style="padding:8px 8px"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:0;padding-left:0px"><a href="https://my-site.dev/" target="_top" rel="noopener noreferrer" title="my-site.dev" style="display:flex;align-items:center;justify-content:center;gap:9px;width:142px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" style="color:var(--default-color-highlight);flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">my-site.dev</span></a><a href="https://github.com/" target="_top" rel="noopener noreferrer" title="GitHub" style="display:flex;align-items:center;justify-content:center;gap:9px;width:106px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 496 512" style="color:var(--default-color-default);flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">GitHub</span></a><a href="https://www.linkedin.com/" target="_top" rel="noopener noreferrer" title="LinkedIn" style="display:flex;align-items:center;justify-content:center;gap:9px;width:115px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" style="color:#0a66c2;flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">LinkedIn</span></a><a href="mailto:you@example.com" target="_top" rel="noopener noreferrer" title="Email" style="display:flex;align-items:center;justify-content:center;gap:9px;width:97px;height:36px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb, var(--default-color-highlight) 35%, transparent);background-color:color-mix(in srgb, var(--default-color-highlight) 8%, transparent);color:var(--default-color-default);font-family:var(--font-family);font-size:13px;font-weight:500;line-height:34px;white-space:nowrap;overflow:hidden;text-decoration:none"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" style="color:var(--default-color-highlight);flex-shrink:0" aria-hidden="true" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">Email</span></a></div></section></div></div></div></div></foreignObject></svg>

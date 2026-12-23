@@ -2,12 +2,15 @@
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
-  --default-color-default: #9fa9b5;
+  --default-color-default: #717e8a;
   --default-color-success: #2da44e;
-  --default-color-muted: #6e7781;
-  --default-color-muted-light: #8c959f;
-  --default-color-raw: #9fa9b5;
+  --default-color-muted: rgba(112, 125, 137, 0.97);
+  --default-color-muted-light: rgba(112, 125, 137, 0.97);
+  --default-color-raw: #717e8a;
   --default-color-highlight: #ff7a00;
+  --default-surface-text: #1f2328;
+  --default-surface-muted: #59636e;
+  --default-surface-muted-light: #656d76;
     }
   </style><style>@font-face {
   font-family: 'Poppins';
@@ -100,10 +103,6 @@
   color: var(--default-color-muted-light) !important;
 }
 
-#svg-main .text-default-muted\/70 {
-  color: color-mix(in srgb, var(--default-color-muted) 70%, transparent) !important;
-}
-
 #svg-main .text-default-highlight {
   color: var(--default-color-highlight) !important;
 }
@@ -134,6 +133,21 @@
 
 #svg-main .bg-default-surface {
   background-color: var(--default-color-surface) !important;
+}
+
+/* A block with the theme's surface behind it. Its text answers to that surface, not to
+   the page: see withSurfaceText in themes/theme-utils.ts. */
+#svg-main .default-on-surface {
+  --default-color-default: var(--default-surface-text);
+  --default-color-raw: var(--default-surface-text);
+  --default-color-muted: var(--default-surface-muted);
+  --default-color-muted-light: var(--default-surface-muted-light);
+  background-color: var(--default-color-surface);
+}
+
+/* :where() so a class that colors the block wins, like text-white on the gradient banner. */
+:where(#svg-main .default-on-surface) {
+  color: var(--default-surface-text);
 }
 
 #svg-main .bg-default-muted {
@@ -599,6 +613,11 @@
   inset: 0px
 }
 
+#svg-main .inset-x-0 {
+  left: 0px;
+  right: 0px
+}
+
 #svg-main .inset-y-0 {
   top: 0px;
   bottom: 0px
@@ -670,6 +689,10 @@
 
 #svg-main .right-0 {
   right: 0px
+}
+
+#svg-main .top-0 {
+  top: 0px
 }
 
 #svg-main .top-\[-4px\] {
@@ -763,6 +786,10 @@
 
 #svg-main .ml-1 {
   margin-left: 0.25rem
+}
+
+#svg-main .ml-1\.5 {
+  margin-left: 0.375rem
 }
 
 #svg-main .ml-2 {
@@ -1011,6 +1038,10 @@
   height: 75px
 }
 
+#svg-main .h-\[84px\] {
+  height: 84px
+}
+
 #svg-main .h-full {
   height: 100%
 }
@@ -1224,6 +1255,10 @@
   resize: both
 }
 
+#svg-main .list-none {
+  list-style-type: none
+}
+
 #svg-main .grid-flow-col {
   grid-auto-flow: column
 }
@@ -1410,6 +1445,11 @@
 #svg-main .gap-x-4 {
   -moz-column-gap: 1rem;
        column-gap: 1rem
+}
+
+#svg-main .gap-x-6 {
+  -moz-column-gap: 1.5rem;
+       column-gap: 1.5rem
 }
 
 #svg-main .gap-y-1 {
@@ -1632,6 +1672,10 @@
 #svg-main .bg-blue-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1))
+}
+
+#svg-main .bg-current {
+  background-color: currentColor
 }
 
 #svg-main .bg-gray-50 {
@@ -2081,8 +2125,16 @@
   line-height: 1.9
 }
 
+#svg-main .leading-\[14px\] {
+  line-height: 14px
+}
+
 #svg-main .leading-\[18px\] {
   line-height: 18px
+}
+
+#svg-main .leading-\[22px\] {
+  line-height: 22px
 }
 
 #svg-main .leading-none {
@@ -2631,4 +2683,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="default-container" data-style="default" data-theme="default" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#9fa9b5;--default-color-success:#2da44e;--default-color-muted:#6e7781;--default-color-muted-light:#8c959f;--default-color-raw:#9fa9b5;--default-color-highlight:#FF7A3D"><div><div><section id="leetcode-plugin"><section id="leetcode-skills"><div class="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M497.941 225.941L286.059 14.059A48 48 0 0 0 252.118 0H48C21.49 0 0 21.49 0 48v204.118a48 48 0 0 0 14.059 33.941l211.882 211.882c18.744 18.745 49.136 18.746 67.882 0l204.118-204.118c18.745-18.745 18.745-49.137 0-67.882zM112 160c-26.51 0-48-21.49-48-48s21.49-48 48-48 48 21.49 48 48-21.49 48-48 48zm513.941 133.823L421.823 497.941c-18.745 18.745-49.137 18.745-67.882 0l-.36-.36L527.64 323.522c16.999-16.999 26.36-39.6 26.36-63.64s-9.362-46.641-26.36-63.64L331.397 0h48.721a48 48 0 0 1 33.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">LeetCode Skills</h2></div></div><div class="flex flex-col w-full" style="gap:6px"><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Array</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:100%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">341</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">String</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:46.33431085043988%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">158</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Hash Table</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:43.10850439882698%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">147</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Dynamic Programming</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:35.483870967741936%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">121</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Math</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:32.84457478005865%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">112</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Sorting</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:28.152492668621704%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">96</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Greedy</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:24.633431085043988%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">84</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Depth-First Search</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:20.821114369501466%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">71</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Binary Search</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:17.008797653958943%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">58</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Two Pointers</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:16.129032258064516%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">55</span></div></div></div></section></section></div></div></div></div></foreignObject></svg>
+</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="leetcode-plugin"><section id="leetcode-skills"><div class="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M497.941 225.941L286.059 14.059A48 48 0 0 0 252.118 0H48C21.49 0 0 21.49 0 48v204.118a48 48 0 0 0 14.059 33.941l211.882 211.882c18.744 18.745 49.136 18.746 67.882 0l204.118-204.118c18.745-18.745 18.745-49.137 0-67.882zM112 160c-26.51 0-48-21.49-48-48s21.49-48 48-48 48 21.49 48 48-21.49 48-48 48zm513.941 133.823L421.823 497.941c-18.745 18.745-49.137 18.745-67.882 0l-.36-.36L527.64 323.522c16.999-16.999 26.36-39.6 26.36-63.64s-9.362-46.641-26.36-63.64L331.397 0h48.721a48 48 0 0 1 33.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">LeetCode Skills</h2></div></div><div class="flex flex-col w-full" style="gap:6px"><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Array</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:100%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">341</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">String</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:46.33431085043988%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">158</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Hash Table</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:43.10850439882698%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">147</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Dynamic Programming</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:35.483870967741936%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">121</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Math</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:32.84457478005865%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">112</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Sorting</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:28.152492668621704%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">96</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Greedy</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:24.633431085043988%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">84</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Depth-First Search</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:20.821114369501466%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">71</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Binary Search</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:17.008797653958943%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">58</span></div><div class="flex items-center gap-2 w-full" style="height:20px;line-height:20px;font-size:0.875rem"><span class="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0" style="width:42%"><span class="truncate">Two Pointers</span></span><span class="flex-1 h-2 rounded-sm overflow-hidden bg-default-15"><span class="block h-full rounded-sm" style="width:16.129032258064516%;background:var(--default-color-highlight)"></span></span><span class="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0" style="width:4ch">55</span></div></div></div></section></section></div></div></div></div></foreignObject></svg>

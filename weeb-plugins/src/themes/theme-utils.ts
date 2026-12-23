@@ -6,9 +6,12 @@
  */
 
 import {
+  customThemeBase,
   defaultDarkThemes,
+  defaultLightText,
   defaultLightThemes,
   defaultThemes,
+  fixedDarkPageText,
   terminalLightThemes,
   terminalThemes,
   type ThemeVariables,
@@ -52,6 +55,21 @@ const DEFAULT_THEME_NAMES: Record<string, string> = {
 const resolveDefaultThemeName = (theme: string): string => DEFAULT_THEME_NAMES[theme] || "default"
 
 /**
+ * Adds the text colors for a block that paints the theme's surface behind it
+ * (`.default-on-surface`, in styles/default/styles.css).
+ *
+ * In fixed mode the card's text is a compromise between GitHub's two pages, but a surface is
+ * opaque and light whatever the page: there the text of the light variant reads better. In
+ * every other palette the surface goes with the text it already has.
+ */
+const withSurfaceText = (variables: ThemeVariables, text: Record<string, string> = variables): ThemeVariables => ({
+  ...variables,
+  "--default-surface-text": text["--default-color-default"]!,
+  "--default-surface-muted": text["--default-color-muted"]!,
+  "--default-surface-muted-light": text["--default-color-muted-light"]!,
+})
+
+/**
  * Get default theme variables
  *
  * @param theme - Theme name (default, purple, pink, cyan, orange, blue, green, red, or custom)
@@ -67,7 +85,10 @@ export const getDefaultThemeVariables = (
 
   // Get base theme variables - default theme is guaranteed to exist
   // Using non-null assertion because 'default' theme is always defined in defaultThemes
-  const baseTheme = defaultThemes[mappedTheme] ?? (defaultThemes["default"] as ThemeVariables)
+  const baseTheme =
+    mappedTheme === "custom"
+      ? customThemeBase
+      : (defaultThemes[mappedTheme] ?? (defaultThemes["default"] as ThemeVariables))
   let themeVariables: ThemeVariables = { ...baseTheme }
 
   // If custom theme, apply custom colors
@@ -90,12 +111,21 @@ export const getDefaultThemeVariables = (
     themeVariables["--default-color-highlight"] = primaryColor
   }
 
-  return themeVariables
+  return withSurfaceText(themeVariables, mappedTheme === "custom" ? themeVariables : defaultLightText)
 }
 
 /**
- * Color mode of a card. "fixed" is one palette for every page: the default style has
- * no background and lands on light and dark ones, and the terminal style is dark. "auto" ships both palettes in
+ * What a fixed card of the default style changes on a dark page: its text, and nothing else.
+ * Empty for a custom theme: its author picked colors by looking at one palette, and the ones
+ * left alone go with those.
+ */
+export const getDarkPageText = (theme: string): Record<string, string> =>
+  resolveDefaultThemeName(theme) === "custom" ? {} : fixedDarkPageText
+
+/**
+ * Color mode of a card. "fixed" is one palette for every page: the default style is made to
+ * read on light and dark ones, with other grays on the dark one (`getDarkPageText`), and the
+ * terminal style is dark. "auto" ships both palettes in
  * one SVG and lets `prefers-color-scheme` pick, which inside an <img> follows the
  * color-scheme of the page that embeds it (GitHub sets `color-scheme: dark` on its dark
  * themes).
@@ -109,7 +139,7 @@ export const isAutoColorMode = (value: unknown): boolean => value === "auto"
  * Theme variables for one variant of a theme.
  *
  * The dark variant of the terminal is exactly what fixed mode draws. The default style has
- * a palette for each variant: its fixed one has to serve both pages.
+ * a palette for each variant: its fixed one is a compromise between the two pages.
  *
  * customThemeColors rule: custom colors are the light variant of the custom theme.
  * The dark variant keeps only the custom accent (`--default-color-highlight`), on top
@@ -130,15 +160,15 @@ export const getThemeVariantVariables = (
   const name = resolveDefaultThemeName(theme)
   if (variant === "light") {
     if (name === "custom") return getDefaultThemeVariables(theme, customColors)
-    return { ...(defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables)) }
+    return withSurfaceText(defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables))
   }
 
-  const dark: Record<string, string> = {
+  const dark: ThemeVariables = {
     ...(defaultDarkThemes[name] ?? (defaultDarkThemes["default"] as ThemeVariables)),
   }
   const customAccent = customColors?.["--default-color-highlight"]
   if (name === "custom" && customAccent) dark["--default-color-highlight"] = customAccent
-  return dark
+  return withSurfaceText(dark)
 }
 
 // A theme value lands inside a <style> element of an SVG parsed as XML. Colors are
@@ -151,10 +181,10 @@ const SAFE_CSS_VARIABLE = /^--[a-z-]{1,40}$/
 const isSafeDeclaration = (name: string, value: unknown): value is string =>
   SAFE_CSS_VARIABLE.test(name) && typeof value === "string" && SAFE_CSS_VALUE.test(value)
 
-const declarations = (variables: Record<string, string>): string =>
+const declarations = (variables: Record<string, string>, priority = ""): string =>
   Object.entries(variables)
     .filter(([name, value]) => isSafeDeclaration(name, value))
-    .map(([name, value]) => `${name}: ${value};`)
+    .map(([name, value]) => `${name}: ${value}${priority};`)
     .join(" ")
 
 /**
@@ -190,4 +220,16 @@ export const buildAutoThemeCss = (
     `${selector} { ${declarations(light)} }\n` +
     `@media (prefers-color-scheme: dark) { ${selector} { ${declarations(dark)} } }`
   )
+}
+
+/**
+ * CSS for a fixed card of the default style: its text on a dark page. Empty when nothing
+ * changes there.
+ *
+ * The theme's variables stay inline on the container, and only `!important` beats those.
+ * `:where` weighs nothing, so an author's custom CSS that sets them still wins.
+ */
+export const buildDarkPageCss = (selector: string, theme: string): string => {
+  const text = declarations(getDarkPageText(theme), " !important")
+  return text && `@media (prefers-color-scheme: dark) { :where(${selector}) { ${text} } }`
 }

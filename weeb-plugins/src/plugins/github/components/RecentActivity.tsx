@@ -101,43 +101,43 @@ const DefaultRecentActivity = ({ data, max }: { data: GithubData["recentActivity
     switch (type) {
       case "commit":
         return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
             PUSH
           </span>
         )
       case "pr":
         return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
             PR
           </span>
         )
       case "issue":
         return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
             ISSUE
           </span>
         )
       case "comment":
         return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
             COMMENT
           </span>
         )
       case "branch":
         return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
             BRANCH
           </span>
         )
       case "merged":
         return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
             MERGE
           </span>
         )
       case "closed":
         return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-muted border border-default-border/50">
+          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
             CLOSED
           </span>
         )

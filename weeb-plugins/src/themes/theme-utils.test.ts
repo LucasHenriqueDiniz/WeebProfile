@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest"
 import {
   buildAutoThemeCss,
+  buildDarkPageCss,
+  getDarkPageText,
   getDefaultThemeVariables,
   getTerminalThemeVariables,
   getThemeVariantVariables,
   sanitizeCustomThemeColors,
 } from "./theme-utils"
-import { defaultDarkThemes, defaultLightThemes, defaultThemes, terminalLightThemes, terminalThemes } from "./themes"
+import {
+  customThemeBase,
+  defaultDarkThemes,
+  defaultLightThemes,
+  defaultThemes,
+  terminalLightThemes,
+  terminalThemes,
+} from "./themes"
 
 /** Splits the auto CSS into the declarations outside and inside the dark media query. */
 function split(css: string): { base: string; dark: string } {
@@ -37,7 +46,7 @@ describe("auto color mode CSS", () => {
     expect(getThemeVariantVariables("terminal", "monokai", "dark")).toEqual(getTerminalThemeVariables("monokai"))
   })
 
-  it("gives the default style a light variant of its own: fixed mode's text also lands on dark pages", () => {
+  it("gives the default style a light variant of its own: fixed mode's text has to read on dark pages too", () => {
     const light = getThemeVariantVariables("default", "blue", "light")
     const fixed = getDefaultThemeVariables("blue")
 
@@ -53,7 +62,7 @@ describe("auto color mode CSS", () => {
   })
 
   it("falls back to the default palettes for an unknown theme", () => {
-    expect(getThemeVariantVariables("default", "nope", "dark")).toEqual(defaultDarkThemes.default)
+    expect(getThemeVariantVariables("default", "nope", "dark")).toMatchObject(defaultDarkThemes.default!)
     expect(getThemeVariantVariables("terminal", "nope", "light")).toEqual(terminalLightThemes.default)
   })
 
@@ -69,6 +78,23 @@ describe("auto color mode CSS", () => {
   })
 })
 
+describe("dark page CSS of a fixed card", () => {
+  it("changes the text and nothing else, over the inline theme and under an author's CSS", () => {
+    const css = buildDarkPageCss(".card", "purple")
+    const names = [...css.matchAll(/(--[a-z-]+): /g)].map((match) => match[1])
+
+    expect(css).toMatch(/^@media \(prefers-color-scheme: dark\) \{ :where\(\.card\) \{ .* \} \}$/)
+    expect(names).toEqual(Object.keys(getDarkPageText("purple")))
+    expect(css.match(/ !important;/g)).toHaveLength(names.length)
+    for (const name of names) expect(name).toMatch(/^--default-color-(default|raw|muted|muted-light)$/)
+  })
+
+  it("leaves a custom theme alone", () => {
+    expect(buildDarkPageCss(".card", "custom")).toBe("")
+    expect(buildDarkPageCss(".card", "defaultCustom")).toBe("")
+  })
+})
+
 describe("customThemeColors in auto mode", () => {
   const custom = { "--default-color-highlight": "#e11d48", "--default-color-surface": "#fef9c3" }
 
@@ -77,6 +103,19 @@ describe("customThemeColors in auto mode", () => {
 
     expect(light["--default-color-highlight"]).toBe("#e11d48")
     expect(light["--default-color-surface"]).toBe("#fef9c3")
+  })
+
+  it("starts from the default theme for the colors its author did not pick, fixed and light", () => {
+    const { "--default-color-highlight": _h, "--default-color-surface": _s, ...untouched } = customThemeBase
+
+    expect(untouched["--default-color-default"]).toBe(defaultThemes.default!["--default-color-default"])
+    expect(getDefaultThemeVariables("custom", custom)).toMatchObject(untouched)
+    expect(getThemeVariantVariables("default", "custom", "light", custom)).toMatchObject(untouched)
+  })
+
+  // They fill <input type="color">, which turns anything else into black
+  it("starts from plain hex colors", () => {
+    for (const color of Object.values(customThemeBase)) expect(color).toMatch(/^#[0-9a-f]{6}$/i)
   })
 
   it("keeps only the custom accent in the dark variant", () => {
@@ -143,7 +182,7 @@ const contrast = (a: number[], b: number[]) => {
   return (hi! + 0.05) / (lo! + 0.05)
 }
 
-describe("default style text in auto mode", () => {
+describe("default style text", () => {
   // The card is transparent: its text sits on the page. GitHub's two.
   const WHITE = channels("#ffffff")
   const DARK = channels("#0d1117")
@@ -151,28 +190,88 @@ describe("default style text in auto mode", () => {
   const SECONDARY = ["--default-color-muted", "--default-color-muted-light"]
   const NAMES = Object.keys(defaultThemes)
 
-  const contrasts = (theme: Record<string, string>, names: string[], page: number[]) =>
-    names.map((name) => contrast(channels(theme[name]!), page))
+  /** The contrast of a theme color, `#rrggbb` or `rgba()`, once painted over `page`. */
+  const on = (page: number[], color: string) => {
+    const rgba = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(color)
+    if (!rgba) return contrast(channels(color), page)
+    const alpha = Number(rgba[4])
+    return contrast(
+      page.map((under, i) => Number(rgba[i + 1]) * alpha + under * (1 - alpha)),
+      page
+    )
+  }
+  const weakest = (theme: Record<string, string>, names: string[], page: number[]) =>
+    Math.min(...names.map((name) => on(page, theme[name]!)))
+  const strongest = (theme: Record<string, string>, names: string[], page: number[]) =>
+    Math.max(...names.map((name) => on(page, theme[name]!)))
 
   it("covers the eight themes", () => {
     expect(NAMES).toHaveLength(8)
   })
 
-  // It was fixed mode's #9fa9b5, 2.38:1 on white
-  it.each(NAMES)("reads at 4.5:1 or more on a light page, %s", (name) => {
-    const theme = getThemeVariantVariables("default", name, "light")
-    for (const page of [WHITE, channels(theme["--default-color-surface"]!)]) {
-      expect(Math.min(...contrasts(theme, [...MAIN, ...SECONDARY], page))).toBeGreaterThanOrEqual(4.5)
+  // #9fa9b5, the main text until 12/2026, was 2.38:1 on white
+  it.each(NAMES)("reads at 3.8:1 or more on white and on dark in fixed mode, %s", (name) => {
+    const theme = getDefaultThemeVariables(name)
+    for (const page of [WHITE, DARK]) {
+      expect(weakest(theme, [...MAIN, ...SECONDARY], page)).toBeGreaterThanOrEqual(3.8)
+    }
+    expect(weakest(theme, MAIN, DARK)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(NAMES)("takes stronger grays on a dark page in fixed mode, %s", (name) => {
+    const theme = { ...getDefaultThemeVariables(name), ...getDarkPageText(name) }
+
+    expect(weakest(theme, MAIN, DARK)).toBeGreaterThanOrEqual(7)
+    expect(weakest(theme, SECONDARY, DARK)).toBeGreaterThanOrEqual(4)
+    expect(strongest(theme, SECONDARY, DARK)).toBeLessThan(weakest(theme, MAIN, DARK))
+  })
+
+  // A github_repo card or a Code Habits tile paints the theme's surface, light on both pages
+  const ON_SURFACE = ["--default-surface-text", "--default-surface-muted", "--default-surface-muted-light"]
+  it.each(NAMES)("reads at 4.5:1 or more on the theme's own surface, %s", (name) => {
+    for (const theme of [getDefaultThemeVariables(name), getThemeVariantVariables("default", name, "light")]) {
+      const surface = channels(theme["--default-color-surface"]!)
+      expect(weakest(theme, ON_SURFACE, surface)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it.each(NAMES)("keeps the secondary text weaker than the main one on both pages, %s", (name) => {
-    for (const [variant, page] of [
-      ["light", WHITE],
-      ["dark", DARK],
+  it("keeps an author's own text colors on the surface they picked", () => {
+    const picked = { "--default-color-surface": "#101010", "--default-color-default": "#fafafa" }
+
+    for (const theme of [
+      getDefaultThemeVariables("custom", picked),
+      getThemeVariantVariables("default", "custom", "light", picked),
+    ]) {
+      expect(theme["--default-surface-text"]).toBe("#fafafa")
+      expect(theme["--default-surface-muted"]).toBe(customThemeBase["--default-color-muted"])
+    }
+  })
+
+  it("uses the dark palette's text on its dark surface", () => {
+    const dark = getThemeVariantVariables("default", "purple", "dark")
+
+    expect(dark["--default-surface-text"]).toBe(dark["--default-color-default"])
+    expect(dark["--default-surface-muted"]).toBe(dark["--default-color-muted"])
+  })
+
+  it.each(NAMES)("reads at 4.5:1 or more in the light variant of auto, %s", (name) => {
+    const theme = getThemeVariantVariables("default", name, "light")
+    for (const page of [WHITE, channels(theme["--default-color-surface"]!)]) {
+      expect(weakest(theme, [...MAIN, ...SECONDARY], page)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it.each(NAMES)("keeps the secondary text weaker than the main one on every page, %s", (name) => {
+    const fixed = getDefaultThemeVariables(name)
+    const light = getThemeVariantVariables("default", name, "light")
+    const dark = getThemeVariantVariables("default", name, "dark")
+    for (const [theme, page] of [
+      [fixed, WHITE],
+      [fixed, DARK],
+      [light, WHITE],
+      [dark, DARK],
     ] as const) {
-      const theme = getThemeVariantVariables("default", name, variant)
-      expect(Math.max(...contrasts(theme, SECONDARY, page))).toBeLessThan(Math.min(...contrasts(theme, MAIN, page)))
+      expect(strongest(theme, SECONDARY, page)).toBeLessThan(weakest(theme, MAIN, page))
     }
   })
 })

@@ -34,106 +34,112 @@ export interface TerminalThemeVariables extends Record<string, string> {
 }
 
 /**
- * Default themes - only highlight color changes
- * All other variables stay the same as default
+ * Text of the default style in fixed mode, where one color has to read on GitHub's white
+ * page and on its dark one (#0d1117): the card has no background of its own.
+ *
+ * The contrast of an opaque color on the two pages always multiplies to 18.9, so no color
+ * passes 4.35:1 on both, and none can be weaker than another on both. The secondary text is
+ * therefore translucent: it leans toward whatever page is under it. theme-utils.test.ts
+ * checks the numbers.
+ *
+ *                            on white   on #0d1117
+ *   main text                4.16       4.55
+ *   secondary text           3.99       4.29
+ */
+const fixedNeutrals = {
+  "--default-color-default": "#717e8a",
+  "--default-color-success": "#2da44e",
+  "--default-color-muted": "rgba(112, 125, 137, 0.97)",
+  "--default-color-muted-light": "rgba(112, 125, 137, 0.97)",
+  "--default-color-raw": "#717e8a",
+}
+
+/**
+ * The same text where `prefers-color-scheme` says the page is dark: the grays the cards had
+ * until 12/2026. The main one is far stronger there, and too weak for a white page. They only
+ * replace the ones above on a dark page, so a viewer that takes it for a light one still shows
+ * text that reads.
+ *
+ *                            on #0d1117   on white
+ *   main text                7.95         2.38
+ *   secondary text           4.16         4.55
+ *   the light secondary      6.23         3.04
+ */
+export const fixedDarkPageText = {
+  "--default-color-default": "#9fa9b5",
+  "--default-color-muted": "#6e7781",
+  "--default-color-muted-light": "#8c959f",
+  "--default-color-raw": "#9fa9b5",
+}
+
+/**
+ * Default themes, as fixed mode draws them. Between them only the surfaces and the
+ * highlight change.
  */
 export const defaultThemes: Record<string, ThemeVariables> = {
   default: {
     "--default-color-surface": "#ffffff",
     "--default-color-background": "#ffffff",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#FF7A3D",
   },
 
   purple: {
     "--default-color-surface": "#f7f2ff",
     "--default-color-background": "#f2e9ff",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#8957E5",
   },
 
   pink: {
     "--default-color-surface": "#fff0f7",
     "--default-color-background": "#ffe4f0",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#E5579A",
   },
 
   cyan: {
     "--default-color-surface": "#ecfeff",
     "--default-color-background": "#e0fbff",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#06b6d4",
   },
 
   orange: {
     "--default-color-surface": "#fff7ed",
     "--default-color-background": "#ffedd5",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#f97316",
   },
 
   blue: {
     "--default-color-surface": "#eff6ff",
     "--default-color-background": "#dbeafe",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#3b82f6",
   },
 
   green: {
     "--default-color-surface": "#ecfdf5",
     "--default-color-background": "#d1fae5",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#10b981",
   },
 
   red: {
     "--default-color-surface": "#fef2f2",
     "--default-color-background": "#fee2e2",
-    "--default-color-default": "#9fa9b5",
-    "--default-color-success": "#2da44e",
-    "--default-color-muted": "#6e7781",
-    "--default-color-muted-light": "#8c959f",
-    "--default-color-raw": "#9fa9b5",
+    ...fixedNeutrals,
     "--default-color-highlight": "#ef4444",
   },
 }
 
 /**
  * The default themes as the light variant of the "auto" color mode, which only a light page
- * shows: the same accents and surfaces with GitHub's own text grays, 4.5:1 or more on white
- * and on the theme's surface. Fixed mode cannot use them: its one palette has to be read on
- * dark pages too.
+ * shows: the same accents and surfaces with GitHub's own text grays. 4.5:1 or more on white
+ * and on the theme's surface.
  */
-const lightText = {
+export const defaultLightText = {
   "--default-color-default": "#1f2328",
   "--default-color-muted": "#59636e",
   "--default-color-muted-light": "#656d76",
@@ -141,8 +147,18 @@ const lightText = {
 }
 
 export const defaultLightThemes: Record<string, ThemeVariables> = Object.fromEntries(
-  Object.entries(defaultThemes).map(([name, theme]) => [name, { ...theme, ...lightText }])
+  Object.entries(defaultThemes).map(([name, theme]) => [name, { ...theme, ...defaultLightText }])
 )
+
+/**
+ * What a custom theme starts from, for the variables its author did not pick: the default
+ * theme, with a secondary text the editor's color field can show. It takes no alpha.
+ */
+export const customThemeBase: ThemeVariables = {
+  ...(defaultThemes.default as ThemeVariables),
+  "--default-color-muted": "#6e7781",
+  "--default-color-muted-light": "#6e7781",
+}
 
 /**
  * Terminal themes
