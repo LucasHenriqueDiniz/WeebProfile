@@ -112,9 +112,9 @@ export function PluginsShowcase() {
                     <span className={cn(TILE, "h-7 w-7 rounded-[9px] sm:h-8 sm:w-8", style.sticker)}>
                       {Icon ? <Icon className="h-4 w-4" /> : null}
                     </span>
-                    <span className="min-w-0 text-[14px] font-extrabold leading-tight sm:text-[15px]">
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] font-extrabold leading-tight sm:text-[15px]">
                       {plugin.displayName}
-                      <SuspendedBadge pluginId={plugin.name} className="mt-0.5" />
+                      <SuspendedBadge pluginId={plugin.name} />
                     </span>
                   </span>
                 </Link>

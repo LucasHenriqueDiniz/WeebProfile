@@ -72,7 +72,7 @@ export function Stage({ children, size, sections, current, onPick, className }: 
       aria-label={t("preview")}
       className={cn("desk-soft flex min-h-0 min-w-0 flex-col", expanded ? "fixed inset-0 z-50" : className)}
     >
-      <header className="flex h-12 flex-none items-center gap-2 border-b-2 border-foreground bg-card pl-4 pr-1.5">
+      <header className="flex h-12 flex-none items-center md:h-[52px] gap-2 border-b-2 border-foreground bg-card pl-4 pr-1.5">
         <p className="min-w-0 flex-1 truncate text-[14px] text-muted-foreground">
           <span className="font-mono font-medium text-foreground">README.md</span>
           <span className="max-md:sr-only"> · {t("sample")}</span>

@@ -16,8 +16,14 @@ export default function CardPageSkeleton() {
       <span role="status" className="sr-only">
         {loadingText()}
       </span>
-      <div aria-hidden className="hidden h-[70px] flex-none border-b-2 border-foreground bg-card md:block" />
-      <div aria-hidden className={cn(contentContainer(), "flex-1 pb-12 pt-5 md:pt-9")}>
+      <div
+        aria-hidden
+        className="hidden h-[70px] flex-none items-center gap-6 border-b-2 border-foreground bg-card px-6 md:flex lg:px-8"
+      >
+        <div className={cn(BAR, "h-9 w-40")} />
+        <div className={cn(BAR, "h-5 w-24")} />
+      </div>
+      <div aria-hidden className={cn(contentContainer(), "min-h-0 flex-1 overflow-hidden pt-5 md:pt-9")}>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pl-9">
           <div className="space-y-2.5">
             <div className={cn(BAR, "h-8 w-60 md:h-11 md:w-[420px]")} />
@@ -33,7 +39,8 @@ export default function CardPageSkeleton() {
             <div className={cn(BAR, "h-6 w-3/4")} />
             <div className={cn(BAR, "h-10 w-full")} />
             <div className={cn(BAR, "h-12 w-full rounded-2xl")} />
-            <div className={cn(BAR, "h-28 w-full rounded-xl")} />
+            <div className={cn(BAR, "h-36 w-full rounded-xl")} />
+            <div className={cn(BAR, "h-6 w-2/5")} />
           </div>
           <div className={cn(STICKER, "overflow-hidden lg:col-start-1 lg:row-start-1")}>
             <div className="h-12 border-b-2 border-foreground" />
