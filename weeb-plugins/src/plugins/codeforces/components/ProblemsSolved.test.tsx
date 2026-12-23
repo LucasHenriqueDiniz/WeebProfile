@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { codeforcesPlugin } from "../index"
 import type { CodeforcesConfig, CodeforcesData } from "../types"
-import { DIFFICULTY_COLUMNS, ProblemsSolved } from "./ProblemsSolved"
+import { ProblemsSolved } from "./ProblemsSolved"
 
 const config = (style: "default" | "terminal") =>
   ({ enabled: true, sections: ["problems_solved"], username: "tourist", style }) as unknown as CodeforcesConfig
@@ -36,17 +36,16 @@ describe("Codeforces problems_solved height", () => {
   // a fake Codeforces API with that many difficulties (2026-11-16). The terminal
   // formula used to add 25px per difficulty against 20px rendered: 42px of empty
   // terminal under tourist's nine, and 3px cut off a card with none. Terminal values
-  // leave out the 32px header, which generateSvg adds once per SVG. The default half values
-  // were 2px over until 18/11/2026: the title's gap is 10px in half, 12 in full
-  // (audit:heights, Chrome 158, Firefox 150 and WebKit 26.4).
+  // leave out the 32px header, which generateSvg adds once per SVG. The default style draws
+  // a chart, as tall with ten difficulties as with none; the title's gap is 10px in half, 12 in full.
   it.each([
-    ["default", "half", 0, 74],
-    ["default", "half", 5, 102],
-    ["default", "half", 9, 130],
-    ["default", "half", 10, 130],
-    ["default", "full", 0, 76],
-    ["default", "full", 9, 104],
-    ["default", "full", 10, 104],
+    ["default", "half", 0, 122],
+    ["default", "half", 5, 122],
+    ["default", "half", 9, 122],
+    ["default", "half", 10, 122],
+    ["default", "full", 0, 124],
+    ["default", "full", 9, 124],
+    ["default", "full", 10, 124],
     ["terminal", "half", 0, 44],
     ["terminal", "half", 5, 144],
     ["terminal", "half", 9, 224],
@@ -55,15 +54,14 @@ describe("Codeforces problems_solved height", () => {
     expect(codeforcesPlugin.calculateHeight(config(style), data(groups) as never, size)).toBe(height)
   })
 
-  // calculateHeight counts rows from DIFFICULTY_COLUMNS; the browser lays them out from
-  // the class names. Changing one side alone pads or cuts the card by 28px a row.
-  it("draws the grid with the columns calculateHeight counts", () => {
-    const html = renderToString(
-      <ProblemsSolved total={1234} byDifficulty={byDifficulty(10)} config={config("default")} size="half" />
+  // calculateHeight gives the chart one fixed height: a tenth difficulty adds a column, not a row.
+  it("draws one column per difficulty", () => {
+    const text = textOf(
+      <ProblemsSolved total={1234} byDifficulty={byDifficulty(9)} config={config("default")} size="half" />
     )
 
-    expect(html).toContain(`grid-cols-${DIFFICULTY_COLUMNS.full}`)
-    expect(html).toContain(`half:grid-cols-${DIFFICULTY_COLUMNS.half}`)
+    expect(text.match(/1,234/g)).toHaveLength(10)
+    for (const group of GROUPS.slice(0, 9)) expect(text).toContain(` ${group} `)
   })
 })
 

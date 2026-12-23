@@ -165,7 +165,7 @@ export function PersonRow({
   name,
   detail,
 }: {
-  avatarUrl: string
+  avatarUrl: string | null
   login: string
   name?: string | null
   detail?: React.ReactNode
@@ -176,7 +176,13 @@ export function PersonRow({
         className="block flex-shrink-0 overflow-hidden rounded-full"
         style={{ width: ROW_HEIGHT, height: ROW_HEIGHT }}
       >
-        <ImageComponent url64={avatarUrl} alt={login} width={40} height={40} className="w-full h-full object-cover" />
+        <ImageComponent
+          url64={avatarUrl ?? undefined}
+          alt={login}
+          width={40}
+          height={40}
+          className="w-full h-full object-cover"
+        />
       </span>
       <span className="flex flex-col min-w-0">
         <span className="truncate font-semibold text-default-text" style={line(14, 20)}>

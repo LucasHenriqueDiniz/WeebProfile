@@ -74,7 +74,11 @@ export function ProblemsSolved({
                 <div className={withCascade("flex items-end flex-1 gap-1 min-w-0", cascade)} style={cascade?.style}>
                   {sortedDifficulties.map(([difficulty, count]) => (
                     <div key={difficulty} className="flex flex-col items-center flex-1 min-w-0">
-                      <span className="text-default-muted tabular-nums" style={{ fontSize: 11, lineHeight: "14px" }}>
+                      <span
+                        className="text-default-muted tabular-nums"
+                        // Ten columns of four digits touch at 11px in a half card.
+                        style={{ fontSize: count >= 1000 ? 10 : 11, lineHeight: "14px" }}
+                      >
                         {formatNumber(count)}
                       </span>
                       <span
