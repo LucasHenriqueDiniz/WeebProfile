@@ -82,7 +82,7 @@ export function UserMenu({
         align="end"
         side={side}
         sideOffset={10}
-        className="w-64 rounded-xl border-2 border-foreground p-1.5 shadow-[4px_4px_0_0_hsl(var(--primary))]"
+        className="w-64 rounded-xl border-2 border-foreground p-1.5 shadow-ledge-sm"
       >
         <DropdownMenuLabel className="flex flex-col gap-0.5 px-2.5 py-2">
           <span className="truncate text-sm font-semibold">{name}</span>
@@ -93,11 +93,11 @@ export function UserMenu({
             <DropdownMenuSeparator />
             <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
               <span className="text-xs font-semibold text-muted-foreground">{t("language")}</span>
-              <LanguageSwitch tone="theme" />
+              <LanguageSwitch />
             </div>
             <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
               <span className="text-xs font-semibold text-muted-foreground">{tTheme("theme")}</span>
-              <ThemeSwitch tone="theme" />
+              <ThemeSwitch />
             </div>
           </>
         )}

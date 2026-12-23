@@ -1,5 +1,5 @@
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState"
+import { StartCard } from "@/components/dashboard/StartCard"
 import { SvgLibraryCard } from "@/components/dashboard/SvgLibraryCard"
 import LoadingScreen from "@/components/loading/LoadingScreen"
 import { Button } from "@/components/ui/button"
@@ -199,46 +199,41 @@ export default function DashboardPage() {
 
   const summary = isTrulyEmpty ? undefined : (
     <span className="flex flex-wrap items-center gap-2">
-      <span className={cn(CHIP, "font-mono")}>
+      <span className={CHIP}>
         {total} {t("total")}
       </span>
       {ready > 0 && (
         <span className={CHIP}>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
           {t("readyCount", { count: ready })}
         </span>
       )}
       {generating > 0 && (
         <span className={CHIP}>
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-500" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-500" />
           {t("generatingCount", { count: generating })}
         </span>
       )}
       {failed > 0 && (
-        <span className={cn(CHIP, "border-red-600 text-red-700 dark:border-red-400 dark:text-red-400")}>
-          <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+        <span className={cn(CHIP, "bg-destructive/10 text-destructive")}>
+          <span className="h-2 w-2 rounded-full bg-destructive" />
           {t("failedCount", { count: failed })}
         </span>
       )}
     </span>
   )
 
+  // Creating is in the bar on every page: here only how many of the plan are used.
   const actions = isTrulyEmpty ? undefined : (
     <>
       <QuotaMeter count={total} label={t("quota.label", { count: total, max: MAX_SVGS_FREE_TIER })} />
-      <Link href="/dashboard/new" className={cn(BUTTON_PRIMARY, "px-5 py-3")}>
-        <Plus className="h-4 w-4" />
-        {t("createNew")}
-      </Link>
     </>
   )
 
   return (
-    <DashboardLayout title={t("title")} description={summary} actions={actions} bleed={isTrulyEmpty}>
+    <DashboardLayout title={isTrulyEmpty ? undefined : t("title")} description={summary} actions={actions}>
       {isTrulyEmpty ? (
-        <div className="px-4 pb-6 md:px-6 lg:px-8">
-          <DashboardEmptyState />
-        </div>
+        <StartCard heading="h1" />
       ) : (
         <div className="space-y-6">
           {total >= FILTERS_FROM && (
@@ -257,18 +252,18 @@ export default function DashboardPage() {
                     className={segment(statusFilter === filter.id)}
                   >
                     {filter.label}
-                    <span className="font-mono text-[11px] font-normal opacity-80">{filter.count}</span>
+                    <span className="font-mono text-[13px] font-medium opacity-80">{filter.count}</span>
                   </button>
                 ))}
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger className={BUTTON_SECONDARY_SM} aria-label={t("sortBy")}>
-                  <ArrowUpDown className="h-3.5 w-3.5" />
+                  <ArrowUpDown className="h-4 w-4" aria-hidden />
                   {t(SORT_OPTIONS.find((option) => option.id === sortBy)!.key)}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="rounded-xl border-2 border-foreground p-1.5 shadow-[4px_4px_0_0_hsl(var(--primary))]"
+                  className="rounded-xl border-2 border-foreground p-1.5 shadow-ledge-sm"
                 >
                   <DropdownMenuRadioGroup value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
                     {SORT_OPTIONS.map((option) => (
@@ -282,11 +277,10 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {/* One card per SVG, the published image at its real width (the full-width ones
-              take both columns). */}
-          <div className="grid items-start gap-7 lg:grid-cols-2">
+          {/* One card per SVG. A full-width one takes two columns, as it does in the README. */}
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {svgsLoading && total === 0
-              ? Array.from({ length: 2 }).map((_, index) => <CardSkeleton key={index} />)
+              ? Array.from({ length: 3 }).map((_, index) => <CardSkeleton key={index} />)
               : shown.map((svg, index) => (
                   <SvgLibraryCard
                     key={svg.id}
@@ -310,7 +304,7 @@ export default function DashboardPage() {
           {/* A filter with no match (the library itself is not empty: that is the onboarding). */}
           {shown.length === 0 && !svgsLoading && (
             <div className={cn(STICKER, "mx-auto max-w-md px-6 py-10 text-center")}>
-              <h3 className="font-heading text-xl font-extrabold">{t("noResultsFound")}</h3>
+              <h3 className="font-display text-xl">{t("noResultsFound")}</h3>
               <p className="mx-auto mb-6 mt-2 text-sm text-muted-foreground">{t("noResultsDescription")}</p>
               <Button variant="outline" onClick={() => setStatusFilter("all")}>
                 {t("clearFilter")}
@@ -365,7 +359,7 @@ function QuotaMeter({ count, label }: { count: number; label: string }) {
           style={{ width: `${Math.min(100, (count / MAX_SVGS_FREE_TIER) * 100)}%` }}
         />
       </div>
-      <span className="font-mono text-[12px] text-muted-foreground">
+      <span className="font-mono text-[14px] text-muted-foreground">
         {count}/{MAX_SVGS_FREE_TIER}
       </span>
     </div>
@@ -375,7 +369,7 @@ function QuotaMeter({ count, label }: { count: number; label: string }) {
 function CardSkeleton() {
   return (
     <div className={cn(STICKER, "overflow-hidden")} aria-hidden>
-      <div className="h-56 animate-pulse bg-muted/60" />
+      <div className="h-[260px] animate-pulse bg-muted" />
       <div className="flex items-center gap-3 border-t-2 border-foreground px-5 py-4">
         <div className="h-8 w-8 animate-pulse rounded-lg bg-muted" />
         <div className="h-4 w-40 animate-pulse rounded bg-muted" />

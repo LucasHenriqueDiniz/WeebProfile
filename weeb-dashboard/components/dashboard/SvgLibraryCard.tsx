@@ -1,5 +1,19 @@
 "use client"
 
+import { useState } from "react"
+import { motion } from "framer-motion"
+import {
+  AlertTriangle,
+  Copy,
+  ExternalLink,
+  KeyRound,
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from "lucide-react"
+import { BUTTON_COPY_SM, BUTTON_ICON, BUTTON_SECONDARY_SM, STICKER, TILE } from "@/components/landing/sticker"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,35 +21,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { cn } from "@/lib/utils"
-import type { Svg } from "@/lib/db/schema"
-import { getPluginIcon } from "@/lib/plugin-icons"
-import { formatRelative } from "@/lib/utils/relative-time"
+import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
 import { useLocale } from "@/i18n/use-translations"
-import { usePluginI18n } from "@/lib/plugins/i18n-helper"
-import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
-import { Copy, Edit2, ExternalLink, Image as ImageIcon, Loader2, MoreHorizontal, RefreshCw, Trash2 } from "lucide-react"
-import type { PluginCategory } from "@weeb/weeb-plugins/plugins/metadata"
-import {
-  BUTTON_ICON,
-  BUTTON_SECONDARY_SM,
-  CHIP,
-  HALFTONE,
-  STICKER,
-  STICKER_LIFT,
-  TILE,
-} from "@/components/landing/sticker"
+import type { Svg } from "@/lib/db/schema"
 import { CATEGORY_STYLE } from "@/lib/landing/category-style"
-import { motion } from "framer-motion"
-import { useState } from "react"
-
-type SectionMeta = { id: string; name: string; i18nKey?: { name?: string } }
+import { getPluginIcon } from "@/lib/plugin-icons"
+import { useCardTitle } from "@/lib/plugins/card-title"
+import { refusedKey } from "@/lib/plugins/generation-error"
+import { pluginMeta, usePluginText } from "@/lib/plugins/use-plugin-text"
+import { cn } from "@/lib/utils"
+import { formatRelative } from "@/lib/utils/relative-time"
 
 export const STATUS_DOT: Record<string, string> = {
   completed: "bg-emerald-500",
   generating: "bg-cyan-500 animate-pulse",
   pending: "bg-amber-500",
-  failed: "bg-red-500",
+  failed: "bg-destructive",
 }
 
 interface SvgLibraryCardProps {
@@ -55,20 +56,12 @@ interface SvgLibraryCardProps {
 }
 
 /**
- * Tallest a card's preview gets in the library. Most cards fit; a tall one (MyAnimeList
- * statistics with last activity is 415x910) is cut there with a fade, and the detail
- * page shows it whole.
+ * How much of the card shows, the same for all so that a row of them lines up. A longer one is
+ * cut with a fade; its page shows it whole.
  */
-const PREVIEW_MAX_HEIGHT = 440
+const PREVIEW_HEIGHT = 260
 
-/**
- * One saved SVG in the library: the published image at its real width, then the name,
- * the sections, the status and the actions.
- *
- * It used to be a list row with a 110x62 thumbnail showing the top 7-15% of the card,
- * "default · 415px" wrapping in a 96px cell, and three quarters of the page empty under
- * a free plan of at most 3 SVGs.
- */
+/** One saved card in the library: its image, what is in it, how it is doing, and copying it. */
 export function SvgLibraryCard({
   svg,
   index,
@@ -85,7 +78,9 @@ export function SvgLibraryCard({
   t,
 }: SvgLibraryCardProps) {
   const locale = useLocale()
-  const { tWithFallback } = usePluginI18n()
+  const { cardTitle } = useCardTitle()
+  const { pluginName, sectionName } = usePluginText()
+  const errorText = useGenerationErrorText()
   // Whatever the status: a generation that failed, or has not finished, leaves the last good
   // image published, and it is what the README shows.
   const hasImage = svg.storageUrl && !imageErrored
@@ -112,207 +107,196 @@ export function SvgLibraryCard({
   const plugins = [...ordered, ...configured.filter((p) => !ordered.includes(p))]
   const visiblePlugins = plugins.slice(0, 4)
 
-  // What the card shows, in the wizard's words. The name is generated from the plugins,
-  // so two cards of one plugin shared it ("Myanimelist Stats" twice) and the slug under
-  // it was cut before the part that differs; the sections are what actually differs.
-  const sectionGroups = plugins
-    .map((plugin) => {
-      const metadata = (PLUGINS_METADATA as Record<string, { displayName?: string; sections?: SectionMeta[] }>)[plugin]
-      const names = (pluginsConfig[plugin]?.sections ?? []).map((id) => {
-        const section = metadata?.sections?.find((s) => s.id === id)
-        if (!section) return id
-        const key = section.i18nKey?.name
-        return key ? tWithFallback(key.replace(/^plugins\./, ""), section.name) : section.name
-      })
-      return { plugin: metadata?.displayName ?? plugin, names }
-    })
+  // The name comes from the plugins, so two cards of one plugin share it: the sections are
+  // what tells them apart. The plugin's name goes before them only when there are several.
+  const groups = plugins
+    .map((plugin) => ({
+      plugin,
+      names: (pluginsConfig[plugin]?.sections ?? []).map((section) => sectionName(plugin, section)),
+    }))
     .filter((group) => group.names.length > 0)
-  // Several plugins can each have a "Statistics": name the plugin only when it is needed.
-  const sectionsSummary = sectionGroups
-    .map(({ plugin, names }) => (sectionGroups.length > 1 ? `${plugin}: ${names.join(", ")}` : names.join(" · ")))
+  const summary = groups
+    .map(({ plugin, names }) => (groups.length > 1 ? `${pluginName(plugin)}: ${names.join(", ")}` : names.join(", ")))
     .join(" · ")
-  const slugPath = `/${svg.slug || svg.id.slice(0, 8)}`
-  const statusLabel =
-    svg.status === "completed"
-      ? t("status.ready")
-      : svg.status === "failed"
-        ? t("status.failed")
-        : svg.status === "generating"
-          ? t("status.generating")
-          : t("status.pending")
 
+  const status =
+    svg.status === "completed"
+      ? "ready"
+      : svg.status === "failed" || svg.status === "generating"
+        ? svg.status
+        : "pending"
+  const failed = svg.status === "failed"
+  const keyRefused = failed && !!refusedKey(svg.lastError)
   const [cutOff, setCutOff] = useState(false)
   const width = svg.size === "full" ? 830 : 415
+  const title = cardTitle(svg)
 
   return (
     <motion.article
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.03, duration: 0.2 }}
-      className={cn(
-        STICKER,
-        STICKER_LIFT,
-        "group flex cursor-pointer flex-col overflow-hidden",
-        svg.size === "full" && "lg:col-span-2"
-      )}
-      onClick={onView}
+      transition={{ delay: Math.min(index, 8) * 0.03, duration: 0.2 }}
+      className={cn(STICKER, "flex flex-col overflow-hidden", svg.size === "full" && "sm:col-span-2")}
     >
-      {/* Preview at the card's real width, up to PREVIEW_MAX_HEIGHT */}
-      <div className="relative flex flex-1 items-start justify-center bg-muted p-4 sm:p-5">
-        <div
-          aria-hidden
-          className={cn(
-            HALFTONE,
-            "right-0 top-0 h-24 w-40 [mask-image:linear-gradient(to_bottom_left,black,transparent)]"
-          )}
-        />
-        <div className="relative w-full overflow-hidden" style={{ maxWidth: width, maxHeight: PREVIEW_MAX_HEIGHT }}>
+      {/* The pointer's shortcut to what the title does. */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+      <div
+        onClick={onView}
+        className="relative cursor-pointer overflow-hidden border-b-2 border-foreground bg-paper p-3"
+        style={{ height: PREVIEW_HEIGHT }}
+      >
+        <div className="mx-auto w-full" style={{ maxWidth: width }}>
           {hasImage ? (
             <img
               src={`${svg.storageUrl}?v=${cacheBuster}`}
-              alt={svg.name}
+              alt={title}
               className="block h-auto w-full"
               loading="lazy"
               onError={onImageError}
               onLoad={(event) => {
-                const img = event.currentTarget
-                setCutOff(img.getBoundingClientRect().height > PREVIEW_MAX_HEIGHT + 1)
+                setCutOff(event.currentTarget.getBoundingClientRect().height > PREVIEW_HEIGHT - 12)
                 onImageLoad()
               }}
             />
           ) : (
-            <div className="flex h-40 w-full items-center justify-center rounded-xl border-2 border-dashed border-foreground/40">
+            <div className="flex h-[232px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-foreground/40">
               {svg.status === "generating" ? (
-                <Loader2 className="h-5 w-5 animate-spin text-foreground" />
-              ) : imageErrored ? (
-                <img src="/sora/sora-head.png" alt="" className="h-8 w-8 object-contain opacity-60" />
+                <Loader2 className="h-6 w-6 animate-spin text-foreground" />
               ) : (
-                <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                <ImagePlaceholder />
               )}
+              <p className="text-[14px] font-bold text-muted-foreground">
+                {svg.status === "generating" ? t("status.generating") : t("imageNotAvailable")}
+              </p>
             </div>
           )}
-          {cutOff && (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-muted to-transparent"
-            />
-          )}
         </div>
+        {cutOff && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-paper to-transparent"
+          />
+        )}
       </div>
 
-      <div className="border-t-2 border-foreground px-4 py-3.5 sm:px-5">
-        <div className="flex items-start gap-3">
-          {visiblePlugins.length > 0 && (
-            <span className="mt-0.5 flex flex-none items-center gap-1">
-              {visiblePlugins.map((plugin) => {
-                const Icon = getPluginIcon(plugin)
-                const category = (PLUGINS_METADATA as Record<string, { category?: PluginCategory }>)[plugin]?.category
-                return (
-                  <span
-                    key={plugin}
-                    title={plugin}
-                    className={cn(
-                      TILE,
-                      "h-8 w-8 rounded-lg",
-                      category ? CATEGORY_STYLE[category].sticker : "bg-muted text-foreground"
-                    )}
-                  >
-                    {Icon ? <Icon className="h-4 w-4" /> : null}
-                  </span>
-                )
-              })}
-              {plugins.length > visiblePlugins.length && (
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  +{plugins.length - visiblePlugins.length}
-                </span>
-              )}
-            </span>
-          )}
-
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate font-heading text-[16px] font-bold text-foreground" title={slugPath}>
-              {svg.name}
-            </h3>
-            {sectionsSummary ? (
-              <p className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{sectionsSummary}</p>
-            ) : (
-              <code className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{slugPath}</code>
-            )}
-          </div>
-
-          {/* Actions: stop propagation so the card click (view) doesn't swallow them. Not an
-              interactive element of its own, so nothing to expose to the keyboard. */}
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-          <div className="flex flex-shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className={BUTTON_SECONDARY_SM} onClick={onCopyUrl} aria-label={t("copyMarkdown")}>
-              <Copy className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t("copyMarkdown")}</span>
-            </button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button type="button" className={BUTTON_ICON} aria-label={t("moreActions")}>
-                  <MoreHorizontal className="h-4 w-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="rounded-xl border-2 border-foreground p-1.5 shadow-[4px_4px_0_0_hsl(var(--primary))]"
-              >
-                <DropdownMenuItem onClick={onView} className="rounded-lg">
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  {t("view")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onEdit} className="rounded-lg">
-                  <Edit2 className="mr-2 h-4 w-4" />
-                  {t("edit")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={onForceGenerate}
-                  disabled={isGenerating || svg.status === "generating"}
-                  className="rounded-lg"
-                >
-                  {isGenerating ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <RefreshCw className="mr-2 h-4 w-4" />
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-center gap-2">
+          <span className="flex flex-1 items-center gap-1">
+            {visiblePlugins.map((plugin) => {
+              const Icon = getPluginIcon(plugin)
+              const category = pluginMeta(plugin)?.category
+              return (
+                <span
+                  key={plugin}
+                  title={pluginName(plugin)}
+                  className={cn(
+                    TILE,
+                    "h-8 w-8 rounded-[10px]",
+                    category ? CATEGORY_STYLE[category].sticker : "bg-muted"
                   )}
-                  {t("forceGenerate")}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={onDelete}
-                  disabled={isDeleting}
-                  className="rounded-lg text-destructive focus:text-destructive"
                 >
-                  {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
-                  {t("delete")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                  {Icon ? <Icon className="h-4 w-4" /> : null}
+                </span>
+              )
+            })}
+            {plugins.length > visiblePlugins.length && (
+              <span className="text-[14px] font-bold text-muted-foreground">
+                +{plugins.length - visiblePlugins.length}
+              </span>
+            )}
+          </span>
+          <span className="flex items-center gap-1.5 text-[14px] text-muted-foreground">
+            <span
+              aria-hidden
+              className={cn("h-2.5 w-2.5 rounded-full", STATUS_DOT[svg.status] ?? "bg-muted-foreground")}
+            />
+            <span className={cn("font-bold", failed ? "text-destructive" : "text-foreground")}>
+              {t(`status.${status}`)}
+            </span>
+            {svg.lastGeneratedAt && !failed && (
+              <span title={new Date(svg.lastGeneratedAt).toLocaleString(locale)}>
+                · {formatRelative(svg.lastGeneratedAt, locale)}
+              </span>
+            )}
+          </span>
         </div>
 
-        {/* Status · style and size · last generation, each kept on one line */}
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span
-            className={cn(
-              CHIP,
-              svg.status === "failed" && "border-red-600 text-red-700 dark:border-red-400 dark:text-red-400"
-            )}
+        <h3 className="mt-2.5 text-[18px] font-extrabold leading-tight">
+          <button type="button" onClick={onView} className="rounded text-left hover:underline hover:underline-offset-4">
+            {title}
+          </button>
+        </h3>
+        <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-muted-foreground">{summary}</p>
+
+        {failed && svg.lastError && (
+          <p className="mt-3 flex gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-[14px] leading-snug text-destructive">
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
+            <span className="line-clamp-3 whitespace-pre-line font-bold">{errorText(svg.lastError)}</span>
+          </p>
+        )}
+
+        <div className="mt-auto flex items-center gap-2 pt-4">
+          {keyRefused ? (
+            <button type="button" className={cn(BUTTON_COPY_SM, "flex-1 bg-amber-300")} onClick={onEdit}>
+              <KeyRound className="h-4 w-4" aria-hidden />
+              {t("changeKey")}
+            </button>
+          ) : (
+            <button type="button" className={cn(BUTTON_COPY_SM, "flex-1")} onClick={onCopyUrl}>
+              <Copy className="h-4 w-4" aria-hidden />
+              {t("copyMarkdown")}
+            </button>
+          )}
+          <button
+            type="button"
+            className={cn(BUTTON_SECONDARY_SM, "w-11 px-0")}
+            onClick={onEdit}
+            aria-label={t("edit")}
+            title={t("edit")}
           >
-            <span
-              className={cn("h-1.5 w-1.5 flex-shrink-0 rounded-full", STATUS_DOT[svg.status] ?? "bg-muted-foreground")}
-            />
-            {statusLabel}
-          </span>
-          <span className="whitespace-nowrap font-mono text-[11.5px]">
-            {svg.style} · {width}px
-          </span>
-          <span className="whitespace-nowrap" title={svg.lastGeneratedAt ?? undefined}>
-            {formatRelative(svg.lastGeneratedAt ?? null, locale)}
-          </span>
+            <Pencil className="h-4 w-4" />
+          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className={BUTTON_ICON} aria-label={t("moreActions")}>
+                <MoreHorizontal className="h-5 w-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={onView}>
+                <ExternalLink />
+                {t("view")}
+              </DropdownMenuItem>
+              {keyRefused && (
+                <DropdownMenuItem onClick={onCopyUrl}>
+                  <Copy />
+                  {t("copyMarkdown")}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={onForceGenerate} disabled={isGenerating || svg.status === "generating"}>
+                {isGenerating ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+                {t("forceGenerate")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={onDelete}
+                disabled={isDeleting}
+                className="text-destructive focus:text-destructive"
+              >
+                {isDeleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                {t("delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </motion.article>
   )
 }
+
+const ImagePlaceholder = () => (
+  <svg viewBox="0 0 48 32" aria-hidden className="h-8 w-12 text-muted-foreground">
+    <rect x="1.5" y="1.5" width="45" height="29" rx="6" fill="none" stroke="currentColor" strokeWidth="3" />
+    <path d="M9 12h18M9 20h30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+)

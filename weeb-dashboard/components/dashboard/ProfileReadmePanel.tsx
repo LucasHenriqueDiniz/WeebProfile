@@ -51,11 +51,11 @@ export function ProfileReadmePanel({ userId, guessedLogin }: { userId: string; g
 
   return (
     <PanelCard icon={UserRound} title={t("title")}>
-      <p className="mb-3 text-xs text-muted-foreground">
+      <p className="mb-3 text-[14px] leading-snug text-muted-foreground">
         {t("explainer", { repo: valid ? `${login}/${login}` : t("repoPlaceholder") })}
       </p>
 
-      <Label htmlFor="github-login" className="mb-1.5 block text-xs text-muted-foreground">
+      <Label htmlFor="github-login" className="mb-1.5 block text-[14px] font-bold">
         {t("usernameLabel")}
       </Label>
       <Input
@@ -69,15 +69,15 @@ export function ProfileReadmePanel({ userId, guessedLogin }: { userId: string; g
         autoComplete="off"
         spellCheck={false}
         aria-invalid={login !== "" && !valid}
-        className="mb-3 h-8 font-mono text-xs"
+        className="mb-3 font-mono"
       />
 
       <div className="flex flex-col gap-2">
         {current?.kind !== "no-repo" && (
-          <Button asChild={!!openUrl} size="sm" className="h-8 gap-1.5 text-xs" disabled={!openUrl}>
+          <Button asChild={!!openUrl} variant="outline" disabled={!openUrl}>
             {openUrl ? (
               <a href={openUrl} target="_blank" rel="noopener noreferrer">
-                {checking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}
+                {checking ? <Loader2 className="animate-spin" /> : <ExternalLink />}
                 {current?.kind === "add-readme" ? t("addReadme") : t("open")}
               </a>
             ) : (
@@ -86,19 +86,14 @@ export function ProfileReadmePanel({ userId, guessedLogin }: { userId: string; g
           </Button>
         )}
         {showCreate && (
-          <Button
-            asChild
-            variant={current?.kind === "no-repo" ? "default" : "ghost"}
-            size="sm"
-            className="h-8 gap-1.5 text-xs"
-          >
+          <Button asChild variant={current?.kind === "no-repo" ? "default" : "ghost"}>
             <a href={createProfileRepoUrl(login)} target="_blank" rel="noopener noreferrer">
-              <Plus className="h-3.5 w-3.5" />
+              <Plus />
               {t("create")}
             </a>
           </Button>
         )}
-        {current?.kind === "no-repo" && <p className="text-xs text-muted-foreground">{t("createHint")}</p>}
+        {current?.kind === "no-repo" && <p className="text-[14px] text-muted-foreground">{t("createHint")}</p>}
       </div>
     </PanelCard>
   )

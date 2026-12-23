@@ -75,7 +75,6 @@ const shown = () =>
 
 const secret = (props: Partial<React.ComponentProps<typeof SecretInput>>) => (
   <SecretInput
-    plugin="github"
     label="Token"
     realValue=""
     exists={false}

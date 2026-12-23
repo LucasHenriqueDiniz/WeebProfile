@@ -1,57 +1,59 @@
-import { useEffect, useState } from "react"
-import { useSearchParams, useParams } from "@/src/compat/next-navigation"
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { useAuth } from "@/hooks/useAuth"
-import { useTranslations, useLocale } from "@/i18n/use-translations"
-import { Button } from "@/components/ui/button"
-import { STATUS_DOT } from "@/components/dashboard/SvgLibraryCard"
-import { getPluginIcon } from "@/lib/plugin-icons"
-import { formatRelative } from "@/lib/utils/relative-time"
-import { cn } from "@/lib/utils"
+import { useEffect, useState, type ReactNode } from "react"
 import {
-  Loader2,
-  Copy,
-  CheckCircle2,
-  ExternalLink,
-  RefreshCw,
   ArrowLeft,
-  Clock,
-  Edit2,
-  Code2,
-  Link2,
+  Check,
+  ChevronRight,
+  Copy,
+  ExternalLink,
   Info,
+  Link2,
+  Loader2,
+  Pencil,
+  RefreshCw,
 } from "lucide-react"
-import { motion } from "framer-motion"
-import { useToast } from "@/hooks/use-toast"
-import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
-import { useCutOffCheck } from "@/hooks/useCutOffCheck"
-import { generationErrorNeedsEdit } from "@/lib/plugins/generation-error"
-import { useRouter } from "@/i18n/navigation"
-import { svgApi, ApiException } from "@/lib/api"
-import { useSvgStore } from "@/stores/svg-store"
-import LoadingScreen from "@/components/loading/LoadingScreen"
-import { SvgViewSkeleton } from "@/components/sections/TemplateCardSkeleton"
-import { generateMarkdown } from "@/lib/utils/markdown"
-import { publicSvgUrl } from "@/lib/utils/svg-url"
-import { nextRefreshAt } from "@/lib/utils/nightly-run"
-import { asShown, generationStuckAt } from "@/lib/utils/stuck-generation"
-import { guessGithubLogin } from "@/lib/utils/github-profile"
-import { readEmbedAlt, writeEmbedAlt } from "@/lib/utils/embed-prefs"
 import { CardFailureNotice } from "@/components/dashboard/CardFailureNotice"
-import { PanelCard } from "@/components/dashboard/PanelCard"
-import { SideBySidePanel } from "@/components/dashboard/SideBySidePanel"
-import { TILE_PLUGINS, TilesPanel } from "@/components/dashboard/TilesPanel"
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
+import { PanelCard, Snippet } from "@/components/dashboard/PanelCard"
 import { ProfileReadmePanel } from "@/components/dashboard/ProfileReadmePanel"
+import { SideBySidePanel } from "@/components/dashboard/SideBySidePanel"
+import { STATUS_DOT } from "@/components/dashboard/SvgLibraryCard"
+import { TILE_PLUGINS, TilesPanel } from "@/components/dashboard/TilesPanel"
+import { BUTTON_COPY, BUTTON_ICON, BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
+import LoadingScreen from "@/components/loading/LoadingScreen"
+import { GITHUB_PAGE, GithubPageToggle, type GithubPage } from "@/components/preview/GithubPage"
+import { SvgViewSkeleton } from "@/components/sections/TemplateCardSkeleton"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/hooks/useAuth"
+import { useCutOffCheck } from "@/hooks/useCutOffCheck"
+import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
+import { useRouter } from "@/i18n/navigation"
+import { useLocale, useTranslations } from "@/i18n/use-translations"
+import { ApiException, svgApi } from "@/lib/api"
 import type { Svg } from "@/lib/db/schema"
-import { PLUGINS_METADATA, type PluginCategory } from "@weeb/weeb-plugins/plugins/metadata"
-import { BUTTON_ICON, BUTTON_SECONDARY_SM, CHIP, HALFTONE, STICKER, TILE } from "@/components/landing/sticker"
-import { CATEGORY_STYLE } from "@/lib/landing/category-style"
+import { useCardTitle } from "@/lib/plugins/card-title"
+import { generationErrorNeedsEdit, refusedKey } from "@/lib/plugins/generation-error"
+import { cn } from "@/lib/utils"
+import { readEmbedAlt, writeEmbedAlt } from "@/lib/utils/embed-prefs"
+import { guessGithubLogin } from "@/lib/utils/github-profile"
+import { generateMarkdown } from "@/lib/utils/markdown"
+import { nextRefreshAt } from "@/lib/utils/nightly-run"
+import { formatRelative } from "@/lib/utils/relative-time"
+import { asShown, generationStuckAt } from "@/lib/utils/stuck-generation"
+import { publicSvgUrl } from "@/lib/utils/svg-url"
+import { useParams, useSearchParams } from "@/src/compat/next-navigation"
+import { useSvgStore } from "@/stores/svg-store"
+import { useThemeStore } from "@/stores/theme-store"
 
 export default function SvgViewPage() {
   const t = useTranslations("view")
   const tEmbed = useTranslations("embed")
+  const tStyle = useTranslations("wizard.style.options")
+  const { cardTitle } = useCardTitle()
+  const siteTheme = useThemeStore((state) => state.resolvedTheme)
+  const [page, setPage] = useState<GithubPage>(siteTheme)
   const errorText = useGenerationErrorText()
   const locale = useLocale()
   const params = useParams<{ id: string }>()
@@ -317,19 +319,6 @@ export default function SvgViewPage() {
     }
   }
 
-  // Calcular cooldown restante
-  const getCooldownRemaining = () => {
-    if (!svg?.lastGeneratedAt) return null
-    const lastGenerated = new Date(svg.lastGeneratedAt)
-    const now = new Date()
-    const minutesSinceLastGeneration = (now.getTime() - lastGenerated.getTime()) / (1000 * 60)
-    const COOLDOWN_MINUTES = 20
-    const remaining = COOLDOWN_MINUTES - minutesSinceLastGeneration
-    return remaining > 0 ? Math.ceil(remaining) : 0
-  }
-
-  const cooldownRemaining = getCooldownRemaining()
-
   // Só mostrar loading completo se não tiver dados em cache e estiver carregando inicialmente
   if (authLoading || (loading && !svg && !urlFromQuery)) {
     return <LoadingScreen />
@@ -346,8 +335,8 @@ export default function SvgViewPage() {
         <div className="flex min-h-[60vh] items-center justify-center px-6">
           <div className={cn(STICKER, "w-full max-w-md p-8 text-center")}>
             <img src="/sora/sora-head.png" alt="" className="mx-auto mb-4 h-12 w-12 object-contain" />
-            <h2 className="font-heading text-xl font-extrabold text-foreground">{t("notFound.title")}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{t("notFound.description")}</p>
+            <h2 className="font-display text-xl">{t("notFound.title")}</h2>
+            <p className="mt-2 text-[15px] text-muted-foreground">{t("notFound.description")}</p>
             <Button onClick={() => router.push("/dashboard")} className="mt-6 w-full">
               {t("backToDashboard")}
             </Button>
@@ -394,338 +383,254 @@ export default function SvgViewPage() {
     .map((p: string) => p.trim())
     .filter(Boolean)
 
+  const status = svg?.status ?? "completed"
   const statusLabel =
-    svg?.status === "completed"
+    status === "completed"
       ? t("completed")
-      : svg?.status === "generating"
+      : status === "generating"
         ? t("generating")
-        : svg?.status === "pending"
+        : status === "pending"
           ? t("pending")
           : t("error")
-
-  const headerTitle = svg?.name || t("title")
-
-  // Outside the <h1>: a heading should not contain a control.
-  const headerLeading = (
-    <button
-      type="button"
-      onClick={() => router.push("/dashboard")}
-      className={cn(BUTTON_ICON, "-ml-2 mt-0.5 md:mt-1.5")}
-      aria-label={t("backToDashboard")}
-    >
-      <ArrowLeft className="h-4 w-4" />
-    </button>
-  )
-
-  const headerActions = svg ? (
-    <div className="flex items-center gap-2">
-      <span
-        className={cn(
-          CHIP,
-          svg.status === "failed" && "border-red-600 text-red-700 dark:border-red-400 dark:text-red-400"
-        )}
-      >
-        <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[svg.status] ?? "bg-muted-foreground")} />
-        {statusLabel}
-      </span>
-      <button
-        type="button"
-        className={BUTTON_SECONDARY_SM}
-        onClick={() => router.push(`/dashboard/${svgId}/edit`)}
-        aria-label={t("edit")}
-      >
-        <Edit2 className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">{t("edit")}</span>
-      </button>
-      <button
-        type="button"
-        className={BUTTON_SECONDARY_SM}
-        onClick={handleForceGenerate}
-        disabled={generating || svg.status === "generating"}
-        aria-label={t("regenerate")}
-      >
-        {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-        <span className="hidden sm:inline">{t("regenerate")}</span>
-      </button>
-    </div>
-  ) : undefined
+  const title = svg ? cardTitle(svg) : t("title")
+  const edit = () => router.push(`/dashboard/${svgId}/edit`)
+  const when = (value: string) => ({
+    title: new Date(value).toLocaleString(locale),
+    children: formatRelative(value, locale),
+  })
 
   return (
     <DashboardLayout
-      title={headerTitle}
-      leading={headerLeading}
-      description={svg ? `${t("created")} ${formatRelative(svg.createdAt, locale)}` : undefined}
-      actions={headerActions}
+      title={title}
+      // Outside the <h1>: a heading should not contain a control.
+      leading={
+        <button
+          type="button"
+          onClick={() => router.push("/dashboard")}
+          className={cn(BUTTON_ICON, "-ml-3 md:mt-0.5")}
+          aria-label={t("backToDashboard")}
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+      }
+      description={
+        svg && (
+          <span className="flex items-center gap-2">
+            <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", STATUS_DOT[status] ?? "bg-muted-foreground")} />
+            <span className={cn("font-bold", status === "failed" ? "text-destructive" : "text-foreground")}>
+              {statusLabel}
+            </span>
+            {svg.lastGeneratedAt && status === "completed" && <span {...when(svg.lastGeneratedAt)} />}
+          </span>
+        )
+      }
+      actions={
+        svg && (
+          <div className="flex items-center gap-2">
+            <button type="button" className={BUTTON_SECONDARY_SM} onClick={edit}>
+              <Pencil className="h-4 w-4" aria-hidden />
+              {t("edit")}
+            </button>
+            <button
+              type="button"
+              className={BUTTON_SECONDARY_SM}
+              onClick={handleForceGenerate}
+              disabled={generating || status === "generating"}
+              aria-label={t("regenerate")}
+            >
+              <RefreshCw className={cn("h-4 w-4", generating && "animate-spin")} aria-hidden />
+              <span className="hidden sm:inline">{t("regenerate")}</span>
+            </button>
+          </div>
+        )
+      }
     >
-      <div>
-        {/* Cooldown Warning */}
-        {svg && cooldownRemaining !== null && cooldownRemaining > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-6 flex items-center gap-2.5 rounded-xl border-2 border-foreground bg-amber-300 px-4 py-3 text-sm font-medium text-slate-950"
-          >
-            <Clock className="h-4 w-4 flex-shrink-0" />
-            <span>{t("cooldownWarning", { minutes: cooldownRemaining })}</span>
-          </motion.div>
-        )}
+      {/* Without an image, the area of the card below shows the error itself. */}
+      {svg && imageUrl && (
+        <CardFailureNotice svg={svg} onFix={svg.status === "failed" && refusedKey(svg.lastError) ? edit : undefined} />
+      )}
 
-        {/* Without an image, the preview area below shows the error itself. */}
-        {svg && imageUrl && <CardFailureNotice svg={svg} />}
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Preview — the SVG on a dot-grid canvas, no chrome fighting for attention */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05, duration: 0.25 }}
-            className="lg:col-span-2"
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-6">
+        {/* What the person came for: first on a phone, at the top of the side on a wide screen. */}
+        <section className={cn(STICKER, "p-4 lg:col-start-2 lg:row-start-1")}>
+          <h2 className="font-display text-[22px] leading-tight">{t("markdown.pasteTitle")}</h2>
+          <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{t("markdown.pasteHint")}</p>
+          <button
+            type="button"
+            onClick={handleCopyMarkdown}
+            disabled={!markdownCode}
+            className={cn(BUTTON_COPY, "mt-3 w-full")}
           >
-            <div className={cn(STICKER, "overflow-hidden")}>
-              {imageUrl && !imageFailed ? (
-                // The frame takes the card's height: a fixed minimum left ~420px of dots
-                // around a full-width card drawn 280px tall on a phone.
-                <div className="relative flex items-center justify-center bg-muted/50 p-4 sm:p-6 md:min-h-[420px] md:p-10">
-                  <div
-                    aria-hidden
-                    className={cn(
-                      HALFTONE,
-                      "right-0 top-0 h-28 w-48 [mask-image:linear-gradient(to_bottom_left,black,transparent)]"
-                    )}
-                  />
-                  <motion.img
-                    key={`${svg?.id}-${cacheBuster}`}
-                    src={imageUrl}
-                    alt={svg?.name || "Profile SVG"}
-                    className="relative z-10 h-auto max-w-full"
-                    style={{ maxHeight: "560px" }}
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3 }}
-                    onError={() => setImageFailed(true)}
-                  />
-                </div>
-              ) : imageUrl ? (
-                <div className="flex flex-col items-center justify-center p-10 text-center">
-                  <p className="mb-2 font-semibold text-foreground">{t("preview.errorLoading")}</p>
-                  <p className="text-sm text-muted-foreground">{t("preview.errorLoadingDescription")}</p>
-                </div>
-              ) : svg?.status === "failed" ? (
-                <div className="flex flex-col items-center justify-center p-12 text-center">
-                  <p className="mb-2 font-medium text-destructive">{t("preview.errorGenerating")}</p>
-                  {svg.lastError && (
-                    <div className="mb-4 max-w-md rounded-xl border-2 border-red-600 bg-red-50 p-3 text-sm text-red-800 dark:border-red-400 dark:bg-red-950/40 dark:text-red-300">
-                      <p className="mb-1 font-medium">{t("preview.errorDetails")}</p>
-                      <p className="whitespace-pre-line break-words text-xs">{errorText(svg.lastError)}</p>
-                    </div>
-                  )}
-                  {svg.lastError && generationErrorNeedsEdit(svg.lastError) ? (
-                    <Button variant="outline" onClick={() => router.push(`/dashboard/${svgId}/edit`)}>
-                      {t("edit")}
-                    </Button>
-                  ) : (
-                    <>
-                      <p className="mb-4 text-sm text-muted-foreground">{t("preview.errorTryAgain")}</p>
-                      <Button variant="outline" onClick={handleRetryGenerate} disabled={generating}>
-                        {generating ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {t("toast.generating")}
-                          </>
-                        ) : (
-                          t("preview.tryAgain")
-                        )}
-                      </Button>
-                    </>
-                  )}
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center p-12 text-center md:min-h-[420px]">
-                  <span className={cn(TILE, "mb-5 h-14 w-14 bg-cyan-300")}>
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  </span>
-                  <p className="mb-1 text-sm font-medium text-foreground">
-                    {svg?.status === "generating" ? t("preview.generating") : t("preview.waiting")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{t("preview.waitingDescription")}</p>
-                </div>
-              )}
+            {copied ? (
+              <Check className="stick h-5 w-5" strokeWidth={3} aria-hidden />
+            ) : (
+              <Copy className="h-5 w-5" aria-hidden />
+            )}
+            {copied ? t("markdown.copied") : t("markdown.copyCode")}
+          </button>
+          {markdownCode && (
+            <div className="mt-3">
+              <Snippet>{markdownCode}</Snippet>
             </div>
-          </motion.div>
+          )}
+          {svg && (
+            <details className="group mt-1">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-[14px] font-bold text-link [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden />
+                {tEmbed("altLabel")}
+              </summary>
+              <Label htmlFor="embed-alt" className="sr-only">
+                {tEmbed("altLabel")}
+              </Label>
+              <Input
+                id="embed-alt"
+                value={typedAlt ?? svg.name ?? ""}
+                onChange={(e) => {
+                  setTypedAlt(e.target.value)
+                  writeEmbedAlt(svgId, e.target.value)
+                }}
+                placeholder={svg.name}
+              />
+              <p className="mt-1.5 text-[13px] text-muted-foreground">{tEmbed("altHint")}</p>
+            </details>
+          )}
+        </section>
 
-          {/* Side panels */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.12, duration: 0.25 }}
-            className="space-y-4"
-          >
-            {/* Markdown */}
+        <section
+          aria-label={t("preview.title")}
+          className={cn(STICKER, "overflow-hidden lg:col-start-1 lg:row-span-2 lg:row-start-1")}
+        >
+          <div className="flex h-12 items-center gap-2 border-b-2 border-foreground pl-4 pr-1.5">
+            <p className="flex-1 font-mono text-[14px] font-medium">README.md</p>
+            <GithubPageToggle page={page} onChange={setPage} />
+          </div>
+          <div style={{ background: GITHUB_PAGE[page], colorScheme: page }} className="p-3 md:p-6">
+            {imageUrl && !imageFailed ? (
+              <img
+                key={`${svg?.id}-${cacheBuster}`}
+                src={imageUrl}
+                alt={title}
+                className="mx-auto block h-auto w-full"
+                style={{ maxWidth: svg?.size === "full" ? 830 : 415 }}
+                onError={() => setImageFailed(true)}
+              />
+            ) : (
+              <div
+                className={cn(
+                  "flex min-h-[300px] flex-col items-center justify-center gap-2 text-center",
+                  page === "dark" ? "text-[#e6edf3]" : "text-[#1f2328]"
+                )}
+              >
+                {imageUrl ? (
+                  <>
+                    <p className="text-[17px] font-extrabold">{t("preview.errorLoading")}</p>
+                    <p className="text-[15px]">{t("preview.errorLoadingDescription")}</p>
+                  </>
+                ) : svg?.status === "failed" ? (
+                  <>
+                    <img src="/sora/sora-head.png" alt="" width={56} height={56} className="h-14 w-14 object-contain" />
+                    <p className="text-[17px] font-extrabold">{t("preview.errorGenerating")}</p>
+                    {svg.lastError && (
+                      <p className="max-w-md whitespace-pre-line break-words text-[15px]">{errorText(svg.lastError)}</p>
+                    )}
+                    {svg.lastError && (generationErrorNeedsEdit(svg.lastError) || refusedKey(svg.lastError)) ? (
+                      <Button className="mt-2" onClick={edit}>
+                        {t("edit")}
+                      </Button>
+                    ) : (
+                      <Button className="mt-2" onClick={handleRetryGenerate} disabled={generating}>
+                        {generating && <Loader2 className="animate-spin" />}
+                        {generating ? t("toast.generating") : t("preview.tryAgain")}
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Loader2 className="h-7 w-7 animate-spin" aria-hidden />
+                    <p className="text-[17px] font-extrabold">
+                      {svg?.status === "generating" ? t("preview.generating") : t("preview.waiting")}
+                    </p>
+                    <p className="text-[15px]">{t("preview.waitingDescription")}</p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <div className="space-y-5 lg:col-start-2 lg:row-start-2">
+          {svg && user && <ProfileReadmePanel userId={user.id} guessedLogin={guessedLogin} />}
+
+          {svg && otherHalves.length > 0 && <SideBySidePanel current={svg} currentAlt={altText} others={otherHalves} />}
+
+          {svg && TILE_PLUGINS.some((plugin) => plugins.includes(plugin)) && (
+            <TilesPanel svgId={svgId} generatedAt={svg.lastGeneratedAt ?? null} />
+          )}
+
+          {publicUrl && (
             <PanelCard
-              icon={Code2}
-              title={t("markdown.title")}
+              icon={Link2}
+              title={t("url.title")}
               action={
-                <Button
-                  variant={copied ? "default" : "outline"}
-                  size="sm"
-                  onClick={handleCopyMarkdown}
-                  className="h-7 gap-1.5 px-2.5 text-xs"
-                >
-                  {copied ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? t("markdown.copied") : t("markdown.copy")}
-                </Button>
+                <span className="-my-1 -mr-2 flex items-center">
+                  <button type="button" className={BUTTON_ICON} onClick={handleCopyUrl} aria-label={t("url.copyUrl")}>
+                    <Copy className="h-[18px] w-[18px]" />
+                  </button>
+                  <a
+                    href={publicUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={BUTTON_ICON}
+                    aria-label={t("url.open")}
+                  >
+                    <ExternalLink className="h-[18px] w-[18px]" />
+                  </a>
+                </span>
               }
             >
-              <p className="mb-3 text-xs text-muted-foreground">{t("markdown.description")}</p>
-              {/* Wrapped, not scrolled: the column is ~250px wide and the markdown about
-                  1100px, so a horizontal scroll showed a fifth of what gets pasted. The
-                  URL has no spaces, hence overflow-wrap:anywhere rather than break-words. */}
-              <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg border-2 border-foreground/30 bg-muted/50 p-3 font-mono text-xs">
-                <code className="text-foreground">{markdownCode}</code>
-              </pre>
-              {svg && (
-                <div className="mt-3">
-                  <Label htmlFor="embed-alt" className="mb-1.5 block text-xs text-muted-foreground">
-                    {tEmbed("altLabel")}
-                  </Label>
-                  <Input
-                    id="embed-alt"
-                    value={typedAlt ?? svg.name ?? ""}
-                    onChange={(e) => {
-                      setTypedAlt(e.target.value)
-                      writeEmbedAlt(svgId, e.target.value)
-                    }}
-                    placeholder={svg.name}
-                    className="h-8 text-xs"
-                  />
-                  <p className="mt-1.5 text-xs text-muted-foreground">{tEmbed("altHint")}</p>
-                </div>
-              )}
+              <Snippet>{publicUrl}</Snippet>
             </PanelCard>
+          )}
 
-            {svg && otherHalves.length > 0 && (
-              <SideBySidePanel current={svg} currentAlt={altText} others={otherHalves} />
-            )}
-
-            {svg && TILE_PLUGINS.some((plugin) => plugins.includes(plugin)) && (
-              <TilesPanel svgId={svgId} generatedAt={svg.lastGeneratedAt ?? null} />
-            )}
-
-            {svg && user && <ProfileReadmePanel userId={user.id} guessedLogin={guessedLogin} />}
-
-            {/* URL */}
-            {publicUrl && (
-              <PanelCard
-                icon={Link2}
-                title={t("url.title")}
-                action={
-                  <span className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      className={cn(BUTTON_ICON, "h-8 w-8")}
-                      onClick={handleCopyUrl}
-                      aria-label={t("url.copyUrl")}
+          {svg && (
+            <PanelCard icon={Info} title={t("info.title")}>
+              <dl className="divide-y divide-border text-[14px]">
+                <Fact label={t("info.style")}>
+                  {tStyle(svg.style === "terminal" ? "terminal" : "default")} · {svg.size === "full" ? 830 : 415} px
+                </Fact>
+                {svg.lastGeneratedAt && (
+                  <Fact label={t("info.lastGenerated")}>
+                    <span {...when(svg.lastGeneratedAt)} />
+                  </Fact>
+                )}
+                <Fact label={tEmbed("nextRefresh.label")}>
+                  {nextRefresh ? (
+                    <span
+                      title={tEmbed("nextRefresh.nightly", {
+                        time: nextRefresh.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+                      })}
                     >
-                      <Copy className="h-3.5 w-3.5" />
-                    </button>
-                    <a
-                      href={publicUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(BUTTON_ICON, "h-8 w-8")}
-                      aria-label={t("url.open")}
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </span>
-                }
-              >
-                <code className="block break-all rounded-lg border-2 border-foreground/30 bg-muted/50 p-3 text-xs text-foreground">
-                  {publicUrl}
-                </code>
-              </PanelCard>
-            )}
-
-            {/* Info */}
-            {svg && (
-              <PanelCard icon={Info} title={t("info.title")}>
-                <dl className="space-y-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">{t("info.style")}</dt>
-                    <dd className="font-mono text-xs text-foreground">
-                      {svg.style || "default"} · {svg.size === "full" ? "830px" : "415px"}
-                    </dd>
-                  </div>
-                  {plugins.length > 0 && (
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{t("info.plugins")}</dt>
-                      <dd className="flex items-center gap-1">
-                        {plugins.map((plugin) => {
-                          const Icon = getPluginIcon(plugin)
-                          const category = (PLUGINS_METADATA as Record<string, { category?: PluginCategory }>)[plugin]
-                            ?.category
-                          return Icon ? (
-                            <span
-                              key={plugin}
-                              title={plugin}
-                              className={cn(
-                                TILE,
-                                "h-7 w-7 rounded-lg",
-                                category ? CATEGORY_STYLE[category].sticker : "bg-muted text-foreground"
-                              )}
-                            >
-                              <Icon className="h-3.5 w-3.5" />
-                            </span>
-                          ) : null
-                        })}
-                      </dd>
-                    </div>
+                      {nextRefresh.toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                  ) : (
+                    tEmbed("nextRefresh.paused")
                   )}
-                  {svg.lastGeneratedAt && (
-                    <div className="flex items-center justify-between gap-4 border-t-2 border-foreground/10 pt-3">
-                      <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                        {t("info.lastGenerated")}
-                      </dt>
-                      <dd className="text-xs text-foreground" title={new Date(svg.lastGeneratedAt).toLocaleString()}>
-                        {formatRelative(svg.lastGeneratedAt, locale)}
-                      </dd>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between gap-4 border-t-2 border-foreground/10 pt-3">
-                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                      {tEmbed("nextRefresh.label")}
-                    </dt>
-                    <dd
-                      className="text-right text-xs text-foreground"
-                      title={
-                        nextRefresh
-                          ? tEmbed("nextRefresh.nightly", {
-                              time: nextRefresh.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
-                            })
-                          : undefined
-                      }
-                    >
-                      {nextRefresh
-                        ? `${formatRelative(nextRefresh.toISOString(), locale)} · ${nextRefresh.toLocaleString(locale, {
-                            weekday: "short",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}`
-                        : tEmbed("nextRefresh.paused")}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 border-t-2 border-foreground/10 pt-3">
-                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">{t("info.createdAt")}</dt>
-                    <dd className="text-xs text-foreground" title={new Date(svg.createdAt).toLocaleString()}>
-                      {formatRelative(svg.createdAt, locale)}
-                    </dd>
-                  </div>
-                </dl>
-              </PanelCard>
-            )}
-          </motion.div>
+                </Fact>
+                <Fact label={t("info.createdAt")}>
+                  <span {...when(svg.createdAt)} />
+                </Fact>
+              </dl>
+            </PanelCard>
+          )}
         </div>
       </div>
     </DashboardLayout>
   )
 }
+
+const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+    <dt className="text-muted-foreground">{label}</dt>
+    <dd className="text-right font-bold">{children}</dd>
+  </div>
+)
