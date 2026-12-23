@@ -14,7 +14,12 @@ import { useItemCascade, withCascade } from "../animations"
 export const MEDIA_ROW_HEIGHT = 46
 export const MEDIA_ROW_GAP = 8
 
+/** The width of a cover: a record is square, an anime or manga is 2:3. */
+const COVER_WIDTH = { square: MEDIA_ROW_HEIGHT, portrait: 32 } as const
+
 export interface MediaRow {
+  /** Its place in a list the person put in order. */
+  rank?: number
   image?: string | null
   title: string
   subtitle?: React.ReactNode
@@ -26,8 +31,15 @@ export function mediaRowsHeight(count: number): number {
   return count === 0 ? 0 : count * MEDIA_ROW_HEIGHT + (count - 1) * MEDIA_ROW_GAP
 }
 
-export function MediaRows({ rows }: { rows: MediaRow[] }): React.ReactElement {
+export function MediaRows({
+  rows,
+  cover = "square",
+}: {
+  rows: MediaRow[]
+  cover?: keyof typeof COVER_WIDTH
+}): React.ReactElement {
   const cascade = useItemCascade(rows.length)
+  const coverWidth = COVER_WIDTH[cover]
   return (
     <div className={withCascade("flex flex-col w-full", cascade)} style={{ gap: MEDIA_ROW_GAP, ...cascade?.style }}>
       {rows.map((row, index) => (
@@ -37,16 +49,24 @@ export function MediaRows({ rows }: { rows: MediaRow[] }): React.ReactElement {
           className="flex items-center gap-3 w-full overflow-hidden"
           style={{ height: MEDIA_ROW_HEIGHT }}
         >
+          {row.rank !== undefined && (
+            <span
+              className="flex-shrink-0 text-right font-medium text-default-muted tabular-nums"
+              style={{ width: 16, fontSize: 13 }}
+            >
+              {row.rank}
+            </span>
+          )}
           {row.image && (
             <span
               className="block flex-shrink-0 overflow-hidden rounded-md"
-              style={{ width: MEDIA_ROW_HEIGHT, height: MEDIA_ROW_HEIGHT }}
+              style={{ width: coverWidth, height: MEDIA_ROW_HEIGHT }}
             >
               <ImageComponent
                 url64={row.image}
                 alt={row.title}
                 className="w-full h-full object-cover"
-                width={MEDIA_ROW_HEIGHT}
+                width={coverWidth}
                 height={MEDIA_ROW_HEIGHT}
               />
             </span>

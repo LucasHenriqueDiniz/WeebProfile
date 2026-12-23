@@ -1,3 +1,4 @@
+import { mediaRowsHeight } from "../../templates/Default/MediaRows"
 import { portraitGridHeight } from "./portrait-layout"
 import { favoriteFields, hasTerminalMetaRow, simpleMetaLine } from "./components/favorite-fields"
 import type { BasicCharacterFavorite, BasicPeopleFavorite, FullAnimeFavorite, FullMangaFavorite } from "./types"
@@ -37,6 +38,8 @@ const TERMINAL = {
   /** simple: paragraphs with 14px margins: 44px for one line, 30px for each extra one. */
   simpleFirstLine: 44,
   simpleExtraLine: 30,
+  /** simple, characters and people: a 16px name and 4px under it. */
+  simpleName: 20,
   /** compact: 16px rows, 4px apart. */
   compactRow: 16,
   compactGap: 4,
@@ -68,8 +71,9 @@ function terminalListHeight(items: Favorite[], listStyle: string, type: Favorite
     )
   }
   if (listStyle === "simple") {
+    if (media === null) return items.length * TERMINAL.simpleName
     return items.reduce((sum, item) => {
-      const metaLine = media !== null && simpleMetaLine(item as FullAnimeFavorite) !== ""
+      const metaLine = simpleMetaLine(item as FullAnimeFavorite) !== ""
       return sum + TERMINAL.simpleFirstLine + (metaLine ? TERMINAL.simpleExtraLine : 0)
     }, 0)
   }
@@ -85,10 +89,15 @@ function defaultListHeight(n: number, listStyle: string, type: FavoriteType, siz
     const rows = Math.ceil(n / cols)
     return rows * 120 + (rows - 1) * 8
   }
-  if (!media) return portraitGridHeight(n, size)
-  if (media && listStyle === "detailed") return 4 + n * 120 + (n - 1) * 12
-  if (media && listStyle === "minimal") return n * 75 + (n - 1) * 8
-  return n * 50 + (n - 1) * 4
+  if (media) {
+    if (listStyle === "detailed") return 4 + n * 120 + (n - 1) * 12
+    if (listStyle === "minimal") return n * 75 + (n - 1) * 8
+    return 4 + mediaRowsHeight(n)
+  }
+  if (listStyle === "portraits") return portraitGridHeight(n, size)
+  if (listStyle === "compact") return n * 50 + (n - 1) * 4
+  // characters/people asked for detailed or minimal: compact rows, 8px apart.
+  return n * 50 + (n - 1) * 8
 }
 
 /** The default style's section title (DefaultTitle). */
@@ -105,7 +114,7 @@ export function favoritesSectionHeight(options: {
   size: "half" | "full"
 }): number {
   const { favorites, max, type, isTerminal, size } = options
-  const listStyle = options.listStyle ?? (type === "anime" || type === "manga" ? "detailed" : "compact")
+  const listStyle = options.listStyle ?? (type === "anime" || type === "manga" ? "detailed" : "simple")
   const hideTitle = options.hideTitle ?? false
   const items = (favorites ?? []).slice(0, Math.max(0, max))
   if (items.length === 0) return 0

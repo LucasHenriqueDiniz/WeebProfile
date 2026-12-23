@@ -16,7 +16,7 @@ import type { MyAnimeListConfig, MyAnimeListData } from "./types"
 import { DEFAULT_FAVORITES_MAX } from "./constants"
 import { RenderMyAnimeList } from "./components/RenderMyAnimeList"
 import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
-import { UPDATE_GAP, UPDATE_HEIGHT } from "./components/LastUpdates"
+import { terminalUpdatesHeight, updatesHeight } from "./components/LastUpdates"
 import { STATISTICS_BLOCK_GAP, STATISTICS_BLOCK_HEIGHT } from "./components/Statistics"
 import { favoritesSectionHeight } from "./favorites-height"
 import { fetchMyAnimeListData } from "./services/fetchMyAnimeList"
@@ -141,8 +141,8 @@ export const myAnimeListPlugin: Plugin<PluginConfig & MyAnimeListConfig, PluginD
           // status line's emoji made it 26px in Chrome and less elsewhere), `gap-1`, 8px apart,
           // and the body's padding.
           h += isTerminal
-            ? 24 + n * 68 + Math.max(0, n - 1) * 8 + 8
-            : title(cfg.last_activity_hide_title) + 4 + n * UPDATE_HEIGHT + Math.max(0, n - 1) * UPDATE_GAP
+            ? 24 + terminalUpdatesHeight(n, cfg.last_activity_list_style) + 8
+            : title(cfg.last_activity_hide_title) + updatesHeight(n, cfg.last_activity_list_style)
           break
         }
         case "anime_favorites": {

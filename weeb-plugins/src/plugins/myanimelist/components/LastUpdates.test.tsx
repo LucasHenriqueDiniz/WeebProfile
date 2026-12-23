@@ -26,17 +26,23 @@ const readingNoTotal: LastUpdatesManga = {
 }
 const completedNoTotal: LastUpdatesManga = { ...readingNoTotal, title: "Finished one-shot", status: "Completed" }
 
-function render(style: "default" | "terminal", update: LastUpdatesAnime | LastUpdatesManga): string {
+type Style = "default" | "terminal"
+type ListStyle = MyAnimeListConfig["last_activity_list_style"]
+
+function draw(style: Style, update: LastUpdatesAnime | LastUpdatesManga, listStyle?: ListStyle): string {
   const data = "episodes_total" in update ? { anime: [update], manga: [] } : { anime: [], manga: [update] }
-  const html = renderToString(
+  return renderToString(
     <LastUpdates
       data={data}
-      config={{ last_activity_max: 5 } as unknown as MyAnimeListConfig}
+      config={{ last_activity_max: 5, last_activity_list_style: listStyle } as unknown as MyAnimeListConfig}
       style={style}
       size="half"
     />
   )
-  return html
+}
+
+function render(style: Style, update: LastUpdatesAnime | LastUpdatesManga, listStyle?: ListStyle): string {
+  return draw(style, update, listStyle)
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ")
@@ -60,11 +66,22 @@ describe("MyAnimeList activity progress", () => {
     expect(render("terminal", completedNoTotal)).toContain("100 %")
   })
 
-  // The default bar is drawn at 50% as a placeholder when there is no total; its label
-  // said "50%", as if it were the progress.
-  it("default: progress with no total is labelled ?, not the placeholder's 50%", () => {
-    const text = render("default", readingNoTotal)
-    expect(text).not.toContain("50%")
-    expect(text).toContain("41 / ?")
+  // The bar was drawn at 50% when there is no total, and its label said "50%", as if it were
+  // the progress, then "41 / ?". It is where the person is that is known.
+  it.each(["full", "compact"] as const)("default, %s: progress with no total is the chapter", (listStyle) => {
+    const text = render("default", readingNoTotal, listStyle)
+    expect(text).toMatch(/Reading · chapter 41 /)
+    expect(text).not.toMatch(/%|\?/)
+    expect(render("default", completed, listStyle)).toContain("Completed · 13 of 13")
+  })
+
+  it("draws the full list when the card has no list style saved", () => {
+    expect(draw("default", completed)).toBe(draw("default", completed, "full"))
+    expect(draw("default", completed)).not.toBe(draw("default", completed, "compact"))
+  })
+
+  it("compact: keeps the score and the day, on one line in the terminal", () => {
+    expect(render("default", completed, "compact")).toMatch(/Season 2 Completed · 13 of 13 6 Apr 14 /)
+    expect(render("terminal", readingNoTotal, "compact")).toContain("* The Shepherd Wizard Reading 41 / ?")
   })
 })
