@@ -4,6 +4,8 @@
 
 export {
   buildAutoThemeCss,
+  buildDarkPageCss,
+  getDarkPageText,
   getDefaultThemeVariables,
   getTerminalThemeVariables,
   getThemeVariantVariables,
@@ -17,6 +19,7 @@ export {
   defaultDarkThemes,
   defaultLightThemes,
   defaultThemes,
+  fixedDarkPageText,
   terminalLightThemes,
   terminalThemes,
 } from "./themes"
