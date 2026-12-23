@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { PluginManager } from "../../manager"
+import type { LastFmData } from "../types"
 
 /** What Last.fm answered to a key without Pro on 22/12/2026: the reason is only in the body. */
 const PRO_REQUIRED = {
@@ -53,5 +54,84 @@ describe("a request Last.fm refuses", () => {
       async () => new Response("<html></html>", { status: 403, statusText: "Forbidden" })
     )
     await expect(generate("statistics")).rejects.toThrow("API request failed: Forbidden")
+  })
+})
+
+describe("the top track of the statistics", () => {
+  const image = (file: string) => [{ size: "small", "#text": `https://lastfm.freetls.fastly.net/i/u/34s/${file}.png` }]
+  const STAR = image("2a96cbd8b46e442fc41c2b86b821562f")
+  const COVER = image("cover")
+  const PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64"
+  )
+  let calls: string[]
+
+  /** One track heard just now, another played most of all time and a third in the other periods. */
+  function serve(getInfo: () => Response = () => Response.json({ track: { album: { image: COVER } } })) {
+    calls = []
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = new URL(input instanceof Request ? input.url : String(input))
+      const method = url.searchParams.get("method")
+      if (!method) return new Response(PNG, { headers: { "content-type": "image/png" } })
+      const period = url.searchParams.get("period")
+      calls.push([method, period, url.searchParams.get("limit")].filter(Boolean).join(" "))
+      if (method === "track.getInfo") return getInfo()
+      if (method === "user.getinfo") return Response.json({ user: { playcount: "100", artist_count: "9" } })
+      if (method === "user.getrecenttracks") {
+        return Response.json({
+          recenttracks: { track: [{ name: "Just now", artist: { "#text": "B" }, image: COVER }] },
+        })
+      }
+      const name = period === "overall" ? "Most played" : "This week"
+      return Response.json({ toptracks: { track: [{ name, artist: { name: "A" }, playcount: "90", image: STAR }] } })
+    })
+  }
+
+  const card = async (sections: string[], nonEssential: object = {}): Promise<LastFmData> => {
+    const config = { enabled: true, sections, nonEssential } as never
+    const plugin = PluginManager.getInstance().get("lastfm")!
+    return (await plugin.fetchData(config, false, { apiKey: KEY, username: "rj" } as never)) as LastFmData
+  }
+
+  it.each([[["statistics"]], [["statistics", "recent_tracks"]]])(
+    "is the most played of all time, not the last one heard (%s)",
+    async (sections) => {
+      serve()
+      const { featuredTrack } = await card(sections)
+
+      expect(featuredTrack).toMatchObject({ track: "Most played", artist: "A" })
+      expect(featuredTrack?.image).toMatch(/^data:/)
+    }
+  )
+
+  it("asks once when the top tracks are the ones of all time", async () => {
+    serve()
+    await card(["statistics", "top_tracks"], { top_tracks_max: 8 })
+    expect(calls.filter((call) => call.startsWith("user.gettoptracks"))).toEqual(["user.gettoptracks overall 8"])
+  })
+
+  it("asks apart when they are of another period", async () => {
+    serve()
+    const data = await card(["statistics", "top_tracks"], { top_tracks_period: "7day", top_tracks_max: 8 })
+
+    expect(calls).toContain("user.gettoptracks 7day 8")
+    expect(calls).toContain("user.gettoptracks overall 1")
+    expect(data.topTracks[0]?.track).toBe("This week")
+    expect(data.featuredTrack?.track).toBe("Most played")
+  })
+
+  it("asks for nothing when it is hidden", async () => {
+    serve()
+    expect((await card(["statistics"], { statistics_hide_featured_track: true })).featuredTrack).toBeNull()
+    expect(calls).toEqual(["user.getinfo"])
+  })
+
+  it("goes without its cover when Last.fm does not give one", async () => {
+    serve(() => Response.json({ error: 6, message: "Track not found" }))
+    const { featuredTrack } = await card(["statistics"])
+
+    expect(featuredTrack?.track).toBe("Most played")
+    expect(featuredTrack?.image ?? null).toBeNull()
   })
 })

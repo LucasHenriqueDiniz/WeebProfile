@@ -613,6 +613,17 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
     {},
     [1043, 1043, 1038],
   ],
+  // The `grid` style draws every item, the last row with what is left (until 23/12/2026, whole rows of four).
+  [["top_albums"], "default", "half", "13 items", { top_albums_style: "grid", top_albums_max: 1 }, [148, 148, 148]],
+  [["top_albums"], "default", "full", "13 items", { top_albums_style: "grid", top_albums_max: 1 }, [148, 148, 148]],
+  [["top_albums"], "default", "half", "13 items", { top_albums_style: "grid", top_albums_max: 3 }, [148, 148, 148]],
+  [["top_albums"], "default", "full", "13 items", { top_albums_style: "grid", top_albums_max: 3 }, [148, 148, 148]],
+  [["top_albums"], "default", "half", "13 items", { top_albums_style: "grid", top_albums_max: 5 }, [252, 252, 252]],
+  [["top_albums"], "default", "full", "13 items", { top_albums_style: "grid", top_albums_max: 5 }, [148, 148, 148]],
+  [["top_albums"], "default", "half", "13 items", { top_albums_style: "grid", top_albums_max: 9 }, [356, 356, 356]],
+  [["top_albums"], "default", "full", "13 items", { top_albums_style: "grid", top_albums_max: 9 }, [252, 252, 252]],
+  [["top_albums"], "default", "half", "13 items", { top_albums_style: "grid", top_albums_max: 12 }, [356, 356, 356]],
+  [["top_albums"], "default", "full", "13 items", { top_albums_style: "grid", top_albums_max: 12 }, [252, 252, 252]],
 ]
 
 const plugin = PluginManager.getInstance().get("lastfm")!

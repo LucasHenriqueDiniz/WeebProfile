@@ -37,11 +37,9 @@ export function calculateMusicHeight(
   // EmptyLine in place of the list: one TerminalLine, or the title and the line
   const emptyH = (hideTitle: boolean | undefined): number =>
     isTerminal ? terminalListH(1) : title(hideTitle) + EMPTY_LINE_HEIGHT
-  // DefaultImageGrid: rows of 100px (limited to multiples of 4)
+  // DefaultImageGrid: rows of 100px, the last one with the items that are left
   const defaultImageGridH = (n: number): number => {
-    const cols = size === "half" ? 4 : 8
-    const limited = Math.floor(n / 4) * 4
-    const rows = limited > 0 ? Math.ceil(limited / cols) : 0
+    const rows = Math.ceil(n / (size === "half" ? 4 : 8))
     return rows * 100 + Math.max(0, rows - 1) * 4
   }
 

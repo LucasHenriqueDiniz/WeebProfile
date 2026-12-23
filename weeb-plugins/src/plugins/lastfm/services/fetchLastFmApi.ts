@@ -4,11 +4,11 @@
  * Documentação: https://www.last.fm/api
  */
 
-import type { LastFmData, LastFmTrack, LastFmArtist, LastFmAlbum, TopTrack } from "../types"
+import type { LastFmData, LastFmFeaturedTrack, LastFmTrack, LastFmArtist, LastFmAlbum, TopTrack } from "../types"
 import { fetchJson, buildQueryString } from "../../shared/utils/api"
 import { ApiError } from "../../shared/utils/errors"
 import { urlToDataUriDirect } from "../../../utils/image-to-base64"
-import { getArtistImageFallback } from "./artistImageFallback"
+import { getArtistImageFallback, isLastFmFallbackImage } from "./artistImageFallback"
 
 const LASTFM_API_BASE = "https://ws.audioscrobbler.com/2.0/"
 
@@ -95,6 +95,9 @@ interface LastFmApiResponse<_T> {
       user: string
       total: string
     }
+  }
+  track?: {
+    album?: { image?: Array<{ "#text": string; size: string }> }
   }
   user?: {
     name: string
@@ -298,6 +301,34 @@ async function fetchTopTracks(
 }
 
 /**
+ * The cover of a track's album. Last.fm answers `user.gettoptracks` with the same gray star
+ * for every track; the album comes only from `track.getInfo`. Without it the row keeps the
+ * empty place of a cover, so a failure here does not fail the card.
+ */
+async function fetchTrackCover(apiKey: string, { track, artist }: TopTrack): Promise<string | undefined> {
+  const params = buildQueryString({ method: "track.getInfo", track, artist, api_key: apiKey, format: "json" })
+  try {
+    const response = await lastFmGet<LastFmApiResponse<never>>(params)
+    const image = smallestLastFmImage(response.track?.album?.image)
+    return isLastFmFallbackImage(image) ? undefined : image
+  } catch {
+    return undefined
+  }
+}
+
+/** The track played most of all time, which the statistics show. */
+async function fetchFeaturedTrack(
+  apiKey: string,
+  username: string,
+  overall: Promise<TopTrack[]> | undefined
+): Promise<LastFmFeaturedTrack | null> {
+  const [top] = await (overall ?? fetchTopTracks(apiKey, username, "overall", 1))
+  if (!top) return null
+  const image = isLastFmFallbackImage(top.image) ? await fetchTrackCover(apiKey, top) : top.image
+  return { track: top.track, artist: top.artist, image }
+}
+
+/**
  * Busca informações do usuário (statistics)
  */
 async function fetchUserInfo(
@@ -370,6 +401,7 @@ export async function fetchLastFmDataFromApi(
     top_artists_max?: number
     top_albums_max?: number
     top_tracks_max?: number
+    statistics_hide_featured_track?: boolean
     top_artists_period?: "overall" | "7day" | "1month" | "3month" | "6month" | "12month"
     top_albums_period?: "overall" | "7day" | "1month" | "3month" | "6month" | "12month"
     top_tracks_period?: "overall" | "7day" | "1month" | "3month" | "6month" | "12month"
@@ -382,8 +414,13 @@ export async function fetchLastFmDataFromApi(
   const hasTopTracks = config.sections.some((s) => s.includes("top_tracks"))
   const hasStatistics = config.sections.includes("statistics")
 
+  const tracksPeriod = config.top_tracks_period || "overall"
+  const topTracksRequest = hasTopTracks
+    ? fetchTopTracks(apiKey, username, tracksPeriod, config.top_tracks_max || 50)
+    : undefined
+
   // Buscar dados em paralelo
-  const [recentTracks, topArtists, topAlbums, topTracks, statistics] = await Promise.all([
+  const [recentTracks, topArtists, topAlbums, topTracks, statistics, featuredTrack] = await Promise.all([
     hasRecentTracks ? fetchRecentTracks(apiKey, username, config.recent_tracks_max || 50) : Promise.resolve([]),
     hasTopArtists
       ? fetchTopArtists(apiKey, username, config.top_artists_period || "overall", config.top_artists_max || 50)
@@ -391,12 +428,13 @@ export async function fetchLastFmDataFromApi(
     hasTopAlbums
       ? fetchTopAlbums(apiKey, username, config.top_albums_period || "overall", config.top_albums_max || 50)
       : Promise.resolve([]),
-    hasTopTracks
-      ? fetchTopTracks(apiKey, username, config.top_tracks_period || "overall", config.top_tracks_max || 50)
-      : Promise.resolve([]),
+    topTracksRequest ?? [],
     hasStatistics
       ? fetchUserInfo(apiKey, username)
       : Promise.resolve({ totalScrobbles: "0", totalArtists: "0", lovedTracks: "0" }),
+    hasStatistics && !config.statistics_hide_featured_track
+      ? fetchFeaturedTrack(apiKey, username, tracksPeriod === "overall" ? topTracksRequest : undefined)
+      : null,
   ])
 
   const rawData: LastFmData = {
@@ -405,17 +443,10 @@ export async function fetchLastFmDataFromApi(
     topAlbums,
     topTracks,
     statistics,
-    featuredTrack:
-      recentTracks.length > 0 && recentTracks[0]
-        ? {
-            track: recentTracks[0].track || "",
-            artist: recentTracks[0].artist || "",
-            image: recentTracks[0].image,
-          }
-        : null,
+    featuredTrack,
     topArtistsInterval: getPeriodLabel(config.top_artists_period || "overall"),
     topAlbumsInterval: getPeriodLabel(config.top_albums_period || "overall"),
-    topTracksInterval: getPeriodLabel(config.top_tracks_period || "overall"),
+    topTracksInterval: getPeriodLabel(tracksPeriod),
   }
 
   // Converter todas as URLs de imagens para base64

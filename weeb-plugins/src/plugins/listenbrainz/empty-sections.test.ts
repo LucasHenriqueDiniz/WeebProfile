@@ -55,7 +55,7 @@ describe.each(STYLES)("an empty section (%s)", (style) => {
   })
 })
 
-it("draws one to three items in the grid style, which only has rows of four", () => {
+it("draws one to three items in the grid style, in a row that is not full", () => {
   const data = { ...EMPTY, topAlbums: [{ album: "The only album", artist: "A", plays: "3", image: null }] }
   const { html } = draw("listenbrainz", ["top_albums"], "default", { top_albums_style: "grid" }, data)
 
