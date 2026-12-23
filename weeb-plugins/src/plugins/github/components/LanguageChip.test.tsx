@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { PluginManager } from "../../manager"
 import type { GithubData } from "../types"
+import { LanguageChip } from "./LanguageChip"
 
 /**
  * The language next to a repository's name was written in the color GitHub gives it:
@@ -45,5 +46,11 @@ describe("the language of a repository", () => {
       expect(chip![3]).toBe(`background-color:${color};border:1px solid currentColor`)
     }
     expect(html).not.toMatch(/[^-]color:#(f1e05a|012456)/)
+  })
+
+  it("has a dot also when GitHub gives the language no color", () => {
+    expect(renderToStaticMarkup(<LanguageChip language={{ name: "Fennec", color: null }} />)).toMatch(
+      /style="background-color:(#|rgb|hsl)/
+    )
   })
 })

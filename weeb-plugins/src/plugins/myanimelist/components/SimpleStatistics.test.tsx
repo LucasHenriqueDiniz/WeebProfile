@@ -48,6 +48,8 @@ describe.each(["default", "terminal"] as const)("Simple Statistics in the %s sty
 
   it("leaves a list without a score out of the mean", () => {
     expect(draw(style, {}, { mean_score: null })).toContain(stat("Mean Score", "8.00"))
+    // What the API sends for entries that were never scored
+    expect(draw(style, {}, { mean_score: 0 })).toContain(stat("Mean Score", "8.00"))
   })
 
   it("shows a dash for episodes and chapters the API leaves out", () => {

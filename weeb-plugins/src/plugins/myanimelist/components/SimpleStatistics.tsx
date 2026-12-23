@@ -27,12 +27,13 @@ function sumKnown(values: Array<number | null>): number | null {
   return known.length > 0 ? known.reduce((sum, value) => sum + value, 0) : null
 }
 
-/** The mean score of anime and manga together, each weighed by its entries. Null without any. */
+/** The mean score of anime and manga together, each weighed by its entries. Null without any.
+ *  A mean of 0 is a list with nothing scored: scores go from 1 to 10. */
 function meanOfKnown(lists: Array<{ mean_score: number | null; total_entries: number | null }>): number | null {
   let score = 0
   let entries = 0
   for (const { mean_score, total_entries } of lists) {
-    if (mean_score === null || total_entries === null) continue
+    if (!mean_score || total_entries === null) continue
     score += mean_score * total_entries
     entries += total_entries
   }
