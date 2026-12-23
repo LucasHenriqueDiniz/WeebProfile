@@ -307,7 +307,7 @@ export function GithubScene({ film }: { film: Film }) {
 
         <div className={cn("relative rounded-md border", line)}>
           <div className={cn("flex h-10 items-center gap-2 border-b pl-3 pr-1.5", line)}>
-            <span className="font-mono text-[13px] font-medium">sora / README.md</span>
+            <span className="whitespace-nowrap font-mono text-[13px] font-medium">README.md</span>
             {beat.live ? (
               <span className="show-pop ml-auto flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-300 px-2.5 py-0.5 text-[13px] font-extrabold text-[#14142b]">
                 <RefreshCw className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
