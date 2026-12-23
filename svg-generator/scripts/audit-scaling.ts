@@ -77,6 +77,7 @@ async function cards(): Promise<Card[]> {
             plugins: { [plugin]: { enabled: true, sections: [id], username: "preview" } as never },
             pluginsOrder: [plugin],
             dev: true,
+            animations: process.env.TEMP_ANIM === "1",
           })
           const { svg, width, height } = await generateSvg(config)
           const whole = svg.replace(/(src|href)="https?:\/\/[^"]+"/g, `$1="data:image/png;base64,${PIXEL}"`)
@@ -130,7 +131,7 @@ async function photograph(browser: Browser, { images, height }: ReturnType<typeo
   // WebKit may paint an SVG before the pictures inside it are decoded, and not again by itself.
   for (const display of ["none", "block"]) {
     await page.evaluate(`document.body.style.display = "${display}"`)
-    await page.waitForTimeout(400)
+    await page.waitForTimeout(process.env.TEMP_ANIM === "1" && display === "block" ? 9000 : 400)
   }
   const picture = await page.screenshot({ fullPage: true })
   await page.close()
@@ -189,8 +190,32 @@ const chrome = await chromium.launch().catch(() => chromium.launch({ channel: "c
 const safari = await webkit.launch()
 const judge = await chrome.newPage()
 const failures: string[] = []
+for (const [n, b] of [
+  ["chrome", chrome],
+  ["webkit", safari],
+  ["firefox", await (await import("playwright-core")).firefox.launch()],
+] as const) {
+  const pg = await b.newPage()
+  console.log("SUPPORTS", n, await pg.evaluate('CSS.supports("margin-trim", "block")'))
+}
+if (process.env.TEMP_FUTURE === "1") {
+  for (let start = 0; start < list.length; start += 40) {
+    const batch = list.slice(start, start + 40)
+    const on = (c: Card) => c.svg.replace("@supports (margin-trim: block)", "@supports (display: block)")
+    const pages = [sheet(batch, 330, (c) => c.bare), sheet(batch, 330, on)]
+    const pictures = await Promise.all(pages.map((x) => photograph(chrome, x, "light")))
+    await compare(batch, "Chrome with the rule on, 330", pages[1]!.boxes, pictures, {
+      shift: 1,
+      tolerance: 8,
+      limit: 0.005,
+    })
+  }
+  console.log("FUTURE", list.length, failures.length, failures.slice(0, 20).join("\n"))
+  process.exit(0)
+}
 if (shots) mkdirSync(shots, { recursive: true })
 
+const _hoist = 0
 async function compare(
   batch: Card[],
   where: string,
