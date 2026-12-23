@@ -102,6 +102,8 @@ export async function fetchLastFmData(
       top_artists_max: config.nonEssential?.top_artists_max || 10,
       top_albums_max: config.nonEssential?.top_albums_max || 10,
       top_tracks_max: config.nonEssential?.top_tracks_max || 10,
+      style: config.style as string | undefined,
+      statistics_hide_featured_track: config.nonEssential?.statistics_hide_featured_track,
       top_artists_period: config.nonEssential?.top_artists_period || "overall",
       top_albums_period: config.nonEssential?.top_albums_period || "overall",
       top_tracks_period: config.nonEssential?.top_tracks_period || "overall",

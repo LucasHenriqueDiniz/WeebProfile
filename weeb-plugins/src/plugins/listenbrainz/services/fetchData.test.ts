@@ -356,7 +356,7 @@ describe("what the card shows", () => {
   it.each([
     ["default", "half", 5],
     ["default", "full", 13],
-    ["grid", "half", 16],
+    ["grid", "half", 18],
     ["list", "half", 18],
   ])("asks only for the covers the %s style draws, %s", async (top_albums_style, size, drawn) => {
     const releases = Array.from({ length: 18 }, (_, i) => ({

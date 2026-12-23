@@ -92,7 +92,7 @@ async function getSpotifyClientCredentialsToken(clientId: string, clientSecret: 
 /**
  * Verifica se uma URL é a imagem fallback padrão do Last.fm
  */
-export function isLastFmFallbackImage(url?: string): boolean {
+export function isLastFmFallbackImage(url?: string | null): boolean {
   if (!url) return true
   return url.includes(LASTFM_FALLBACK_IMAGE_HASH)
 }

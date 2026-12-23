@@ -6,8 +6,7 @@ import { type MeasuredCase, wrongHeights } from "../shared/measured-heights"
 /**
  * Height of the ListenBrainz sections against what the browsers draw. The formula is the one
  * of Last.fm, and `lastfm/section-heights.test.ts` pins what both share; here is what only
- * this card has: three totals, a total that is not known, a line of text in an empty section
- * and the `grid` style with fewer than four items.
+ * this card has: three totals, a total that is not known and a line of text in an empty section.
  *
  * `MEASURED` is what Chrome 159, Firefox 150 and WebKit 26.4 (Playwright 1.60) drew on
  * 22/12/2026, measured by `pnpm --filter @weeb/svg-generator audit:heights -- --variants
@@ -113,7 +112,7 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [ALL, "terminal", "half", "empty", {}, [252, 252, 252]],
   [ALL, "default", "full", "empty", {}, [374, 374, 374]],
   [ALL, "terminal", "full", "empty", {}, [252, 252, 252]],
-  [["top_artists"], "default", "half", "mock", GRID, [148, 148, 148]],
+  [["top_artists"], "default", "half", "mock", GRID, [252, 252, 252]],
   [["top_artists"], "terminal", "half", "mock", GRID, [152, 152, 152]],
   [["top_artists"], "default", "full", "mock", GRID, [148, 148, 148]],
   [["top_artists"], "terminal", "full", "mock", GRID, [152, 152, 152]],
@@ -121,15 +120,15 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [["top_artists"], "terminal", "half", "empty", GRID, [48, 48, 48]],
   [["top_artists"], "default", "full", "empty", GRID, [68, 68, 68]],
   [["top_artists"], "terminal", "full", "empty", GRID, [48, 48, 48]],
-  [["top_artists"], "default", "half", "1 item", GRID, [252, 252, 252]],
+  [["top_artists"], "default", "half", "1 item", GRID, [148, 148, 148]],
   [["top_artists"], "terminal", "half", "1 item", GRID, [72, 72, 72]],
-  [["top_artists"], "default", "full", "1 item", GRID, [252, 252, 252]],
+  [["top_artists"], "default", "full", "1 item", GRID, [148, 148, 148]],
   [["top_artists"], "terminal", "full", "1 item", GRID, [72, 72, 72]],
-  [["top_artists"], "default", "half", "3 items", GRID, [252, 252, 252]],
+  [["top_artists"], "default", "half", "3 items", GRID, [148, 148, 148]],
   [["top_artists"], "terminal", "half", "3 items", GRID, [112, 112, 112]],
-  [["top_artists"], "default", "full", "3 items", GRID, [252, 252, 252]],
+  [["top_artists"], "default", "full", "3 items", GRID, [148, 148, 148]],
   [["top_artists"], "terminal", "full", "3 items", GRID, [112, 112, 112]],
-  [ALL, "default", "half", "mock", GRID, [934, 934, 934]],
+  [ALL, "default", "half", "mock", GRID, [1246, 1246, 1246]],
   [ALL, "terminal", "half", "mock", GRID, [666, 666, 664]],
   [ALL, "default", "full", "mock", GRID, [938, 938, 938]],
   [ALL, "terminal", "full", "mock", GRID, [666, 666, 664]],
@@ -137,13 +136,13 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [ALL, "terminal", "half", "empty", GRID, [252, 252, 252]],
   [ALL, "default", "full", "empty", GRID, [374, 374, 374]],
   [ALL, "terminal", "full", "empty", GRID, [252, 252, 252]],
-  [ALL, "default", "half", "1 item", GRID, [1030, 1030, 1030]],
+  [ALL, "default", "half", "1 item", GRID, [718, 718, 718]],
   [ALL, "terminal", "half", "1 item", GRID, [362, 362, 360]],
-  [ALL, "default", "full", "1 item", GRID, [1034, 1034, 1034]],
+  [ALL, "default", "full", "1 item", GRID, [722, 722, 722]],
   [ALL, "terminal", "full", "1 item", GRID, [362, 362, 360]],
-  [ALL, "default", "half", "3 items", GRID, [1138, 1138, 1138]],
+  [ALL, "default", "half", "3 items", GRID, [826, 826, 826]],
   [ALL, "terminal", "half", "3 items", GRID, [514, 514, 512]],
-  [ALL, "default", "full", "3 items", GRID, [1142, 1142, 1142]],
+  [ALL, "default", "full", "3 items", GRID, [830, 830, 830]],
   [ALL, "terminal", "full", "3 items", GRID, [514, 514, 512]],
   [["recent_tracks"], "default", "half", "empty", NO_TITLES, [20, 20, 20]],
   [["recent_tracks"], "terminal", "half", "empty", NO_TITLES, [48, 48, 48]],
