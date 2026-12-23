@@ -133,8 +133,13 @@ jobs:
         working-directory: svg-generator
         run: pnpm audit:scaling --shots=scaling-shots
 
+      - name: TEMP what it catches
+        if: always()
+        working-directory: svg-generator
+        run: pnpm audit:scaling --without-rule --shots=scaling-shots/without || true
+
       - name: Keep the pictures
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: scaling-shots

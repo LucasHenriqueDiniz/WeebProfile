@@ -22,12 +22,12 @@
  */
 export function safariScalingCss(width: number, height: number): string {
   return `@supports (margin-trim: block) {
-  @property --weeb-shown { syntax: "\\3c length\\3e"; inherits: true; initial-value: ${width}px; }
+  @property --shown-width { syntax: "\\3c length\\3e"; inherits: true; initial-value: ${width}px; }
   #svg-main { container-type: inline-size; }
-  #svg-main > foreignObject { --weeb-shown: 100cqw; transform: scale(tan(atan2(${width}px, var(--weeb-shown)))); }
+  #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(${width}px, var(--shown-width)))); }
   #svg-main > foreignObject > div {
     height: ${height}px;
-    transform: scale(tan(atan2(var(--weeb-shown), ${width}px)));
+    transform: scale(tan(atan2(var(--shown-width), ${width}px)));
     transform-origin: 0 0;
   }
 }`

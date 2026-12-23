@@ -26,6 +26,15 @@ HTTP POST /                                        # só via service binding —
 
 **Testes:** o bundle do Worker lê `@weeb/weeb-plugins` do `src` (paths do `tsconfig.json`), e o `svg-generator/vitest.config.ts` faz os testes lerem do mesmo lugar. Sem ele, o vitest caía no `dist` pelos `exports` do pacote, e um teste podia passar com o `src` quebrado até o próximo `pnpm build:deps`. Para exercitar o caminho de produção, gere sem `dev` e simule só o `fetch` (ver o bloco "Dev.to sem dev" em `worker.test.ts`).
 
+### Card reduzido no Safari
+
+No celular a coluna do README é mais estreita que qualquer card, então o `<img>` aparece menor que o `width` do SVG. O WebKit (Safari e todo navegador do iPhone) reduz o conteúdo simples do `<foreignObject>`, mas não o que ele pinta como camada: `position`, `overflow: hidden`, `opacity`, `transform`. Até 23/12/2026 o card saía cortado e com as barras em tamanho cheio por cima do texto (issue #191).
+
+O `safariScalingCss` (`src/renderer/safari-scaling.ts`) resolve no contêiner do SVG, de uma vez para todos os plugins, estilos e tiles: o card inteiro vira uma camada que se reduz pela largura mostrada (`100cqw` da raiz). Só o WebKit lê a regra, a partir do Safari 16.4. **Componente de plugin não precisa de cuidado especial:** pode usar `position` e `overflow` à vontade.
+
+- **Não ponha outra camada entre o `<foreignObject>` e a `div` que leva a regra**, nem mude a altura dela por CSS que venha depois: em `%`, o WebKit mede pela altura mostrada e corta.
+- **Para conferir:** `pnpm --filter @weeb/svg-generator audit:scaling` compara cada seção a 330, 500 e 830 px no WebKit e no Chrome. O CI roda no job "Cards in Safari", e na falha guarda as fotos. Com `--without-rule` dá para ver o que ele pega.
+
 ### Deploy do gerador
 
 Pelo **Workers Builds**, a integração git da Cloudflare para Workers (o dashboard usa a do Pages). A Cloudflare clona o repo e gera o próprio token de deploy na conta: nada de `CLOUDFLARE_API_TOKEN` no GitHub. O job de deploy que existia no CI dependia desse secret, que não estava cadastrado, e falhou nos 19 pushes na main entre 15/08 e 13/11/2026.
