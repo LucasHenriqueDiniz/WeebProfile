@@ -11,14 +11,14 @@
 
 **Cinzas do estilo default** (medidos contra as páginas do GitHub, `#ffffff` e `#0d1117`; `theme-utils.test.ts` cobra os oito temas):
 
-| Texto      | Fixo, base                  | Branco / escuro | Fixo em página escura      | Escuro      | `auto` claro | Branco | `auto` escuro | Escuro |
-| ---------- | --------------------------- | --------------- | -------------------------- | ----------- | ------------ | ------ | ------------- | ------ |
-| principal  | `#717e8a`                   | 4,16 / 4,55     | `#9fa9b5`                  | 7,95        | `#59636e`    | 6,11   | `#9fa9b5`     | 7,95   |
-| secundário | `rgba(112, 125, 137, 0.97)` | 3,99 / 4,29     | `#6e7781`, claro `#8c959f` | 4,16 / 6,23 | `#656d76`    | 5,25   | `#8b949e`     | 6,15   |
+| Texto      | Fixo, base                  | Branco / escuro | Fixo em página escura      | Escuro      | `auto` claro               | Branco | `auto` escuro | Escuro |
+| ---------- | --------------------------- | --------------- | -------------------------- | ----------- | -------------------------- | ------ | ------------- | ------ |
+| principal  | `#717e8a`                   | 4,16 / 4,55     | `#9fa9b5`                  | 7,95        | `#5d6772`                  | 5,76   | `#9fa9b5`     | 7,95   |
+| secundário | `rgba(112, 125, 137, 0.97)` | 3,99 / 4,29     | `#6e7781`, claro `#8c959f` | 4,16 / 6,23 | `rgba(96, 104, 113, 0.94)` | 4,94   | `#8b949e`     | 6,15   |
 
 O card é transparente, então no modo fixo a cor da base pode cair nos dois fundos. O contraste de uma cor opaca no branco vezes o contraste dela no escuro dá sempre 18,9: nenhuma passa de 4,35 nos dois, e nenhuma é mais fraca que outra nos dois. Por isso o secundário da base é translúcido, puxando para o fundo que estiver embaixo; trocá-lo por uma cor opaca inverte a hierarquia num dos temas do GitHub.
 
-**`auto` claro em página escura:** no Safari a variante clara pode cair no GitHub escuro (medição na seção do modo `auto`). Por isso o texto dela não é o quase preto do GitHub: `#59636e` dá 3,10 no escuro e `#656d76` dá 3,61, contra 1,20 do `#1f2328` que ela tinha até 23/12/2026. O teste exige 4,5 no branco e na superfície e 3,0 no escuro. O quase preto ficou em `lightSurfaceText`, para o texto em cima da superfície do tema.
+**`auto` claro em página escura:** no Safari a variante clara pode cair no GitHub escuro (medição na seção do modo `auto`). Por isso o texto dela não é o quase preto do GitHub: o principal dá 3,29 no escuro (3,03 sobre `bg-default-muted/10`) e o secundário 3,10, contra 1,20 do `#1f2328` que ela tinha até 23/12/2026. O teste exige 4,5 no branco e na superfície, 3,0 no escuro e o secundário mais fraco nos dois. O quase preto ficou em `lightSurfaceText`, para o texto em cima da superfície clara do tema.
 
 **Fixo em página escura:** o card fixo leva também um `@media (prefers-color-scheme: dark)` que troca só o texto pelos cinzas que os cards tinham até 12/2026 (`fixedDarkPageText` em `themes.ts`, `buildDarkPageCss` em `theme-utils.ts`). Destaque e superfície não mudam. A base continua inline no container, e quem não entende a regra, ou erra o tema da página, mostra a base, que lê nos dois fundos. Tema custom e terminal não levam a regra. Ela usa `!important` (só isso ganha de declaração inline) dentro de `:where` (peso zero, para o CSS próprio do autor continuar ganhando): CSS próprio que pinta um fundo claro no card tem que fixar também o texto, com `--default-color-default: … !important`.
 

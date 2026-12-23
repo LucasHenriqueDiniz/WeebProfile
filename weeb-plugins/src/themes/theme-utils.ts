@@ -58,9 +58,10 @@ const resolveDefaultThemeName = (theme: string): string => DEFAULT_THEME_NAMES[t
  * Adds the text colors for a block that paints the theme's surface behind it
  * (`.default-on-surface`, in styles/default/styles.css).
  *
- * The text of a fixed card, and of the light variant of auto, has to read on both of GitHub's
- * pages, but their surface is opaque and light whatever the page: there it can be darker. In
- * every other palette the surface goes with the text it already has.
+ * The base text of a fixed card, and the text of the light variant of auto, may land on either
+ * of GitHub's pages, but the surface drawn with them is opaque and light: there it can be
+ * darker. On a dark page a fixed card changes both (`getDarkPageText`). In every other palette
+ * the surface goes with the text it already has.
  */
 const withSurfaceText = (variables: ThemeVariables, text: Record<string, string> = variables): ThemeVariables => ({
   ...variables,

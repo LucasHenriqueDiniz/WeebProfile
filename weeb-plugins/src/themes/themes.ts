@@ -134,7 +134,7 @@ export const defaultThemes: Record<string, ThemeVariables> = {
   },
 }
 
-/** GitHub's own text grays, for the theme's surface: light behind them whatever the page. */
+/** GitHub's own text grays, for the light surfaces of these themes. */
 export const lightSurfaceText = {
   "--default-color-default": "#1f2328",
   "--default-color-muted": "#59636e",
@@ -146,13 +146,14 @@ export const lightSurfaceText = {
  * surfaces with text for a light page, 4.5:1 or more on white and on the theme's surface.
  *
  * Not darker than this: Safari can show this variant on GitHub's dark page (see
- * docs/agents/themes.md), where the #1f2328 it had until 23/12/2026 was 1.2:1. These are 3:1.
+ * docs/agents/themes.md), where the #1f2328 it had until 23/12/2026 was 1.2:1. These are 3:1
+ * or more, and the secondary is translucent to stay the weaker one on both pages.
  */
 const defaultLightText = {
-  "--default-color-default": "#59636e",
-  "--default-color-muted": "#656d76",
-  "--default-color-muted-light": "#656d76",
-  "--default-color-raw": "#59636e",
+  "--default-color-default": "#5d6772",
+  "--default-color-muted": "rgba(96, 104, 113, 0.94)",
+  "--default-color-muted-light": "rgba(96, 104, 113, 0.94)",
+  "--default-color-raw": "#5d6772",
 }
 
 export const defaultLightThemes: Record<string, ThemeVariables> = Object.fromEntries(
