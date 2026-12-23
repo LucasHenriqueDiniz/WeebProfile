@@ -7,7 +7,11 @@ import { PreviewSvgContainer } from "./PreviewSvgContainer"
 
 // The theme store asks for the system's theme as it loads, and jsdom has no matchMedia.
 vi.hoisted(() => {
-  window.matchMedia = ((media: string) => ({ media, matches: false })) as unknown as typeof window.matchMedia
+  window.matchMedia = ((media: string) => ({
+    media,
+    matches: false,
+    addEventListener: () => {},
+  })) as unknown as typeof window.matchMedia
 })
 
 let root: Root
