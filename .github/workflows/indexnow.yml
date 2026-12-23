@@ -2,6 +2,7 @@ name: Announce changed pages to IndexNow
 
 # Once a day and not on each push: Cloudflare publishes minutes after a push, and the script reads what
 # changed from the live sitemap.
+# GitHub turns a schedule off after 60 days with no commit in the repo; the Actions tab turns it on again.
 on:
   schedule:
     - cron: "5 10 * * *"

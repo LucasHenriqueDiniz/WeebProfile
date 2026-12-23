@@ -28,12 +28,12 @@ async function read(url) {
   return response.text()
 }
 
-/** Each page of a sitemap with the day it last changed, or "" where the sitemap does not say. */
+/** Each page of a sitemap with the date of its last change, or "" where the sitemap does not say. */
 async function pagesOf(url) {
   const xml = await read(url)
   const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => [
     /<loc>\s*([^<\s]+)/.exec(entry)?.[1],
-    /<lastmod>\s*(\d{4}-\d{2}-\d{2})/.exec(entry)?.[1] ?? "",
+    /<lastmod>\s*([^<\s]+)/.exec(entry)?.[1] ?? "",
   ])
   if (entries.length === 0) throw new Error(`${url} lists no page.`)
   return Object.fromEntries(entries)
