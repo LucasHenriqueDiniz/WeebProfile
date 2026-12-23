@@ -610,6 +610,10 @@
   min-width: 0px
 }
 
+.min-w-2 {
+  min-width: 0.5rem
+}
+
 .max-w-\[300px\] {
   max-width: 300px
 }
@@ -644,6 +648,10 @@
 
 .flex-shrink-0 {
   flex-shrink: 0
+}
+
+.shrink {
+  flex-shrink: 1
 }
 
 .shrink-0 {
@@ -1183,6 +1191,16 @@
   padding: 1.5rem
 }
 
+.px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+.px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
+}
+
 .px-1 {
   padding-left: 0.25rem;
   padding-right: 0.25rem
@@ -1313,6 +1331,10 @@
 
 .pl-1 {
   padding-left: 0.25rem
+}
+
+.pl-2 {
+  padding-left: 0.5rem
 }
 
 .pl-3 {
@@ -1596,6 +1618,10 @@
   letter-spacing: -0.05em
 }
 
+.tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -1822,6 +1848,10 @@
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
 }
 
+.outline {
+  outline-style: solid
+}
+
 .ring {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
@@ -2008,6 +2038,14 @@
 
 #svg-main.half .half\:grid-cols-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr))
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
 }
 
 #svg-main.half .half\:flex-col {

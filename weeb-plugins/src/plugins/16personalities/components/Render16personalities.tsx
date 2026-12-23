@@ -56,6 +56,11 @@ const DefaultPersonality = ({ data, config }: { data: Personality16Data; config:
   )
 }
 
+/** The address as people read it: whole, it is wider than a half terminal and was cut mid-word. */
+function shortUrl(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+}
+
 /**
  * Renderiza o plugin 16personalities
  */
@@ -135,7 +140,7 @@ export function RenderPersonality16({
                 </div>
               </div>
             )}
-            {showLink && <TerminalLineWithDots title="🔗 Link" value={data.url} href={data.url} />}
+            {showLink && <TerminalLineWithDots title="🔗 Link" value={shortUrl(data.url)} href={data.url} />}
           </div>
         }
         wrapTerminalBody={true}

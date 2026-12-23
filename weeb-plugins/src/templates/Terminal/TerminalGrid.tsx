@@ -42,7 +42,7 @@ function TerminalGridItem({
         </span>
       )}
       <span
-        className={`text-terminal-muted text-sm w-full whitespace-nowrap pr-1 text-end ${isOdd ? "bg-terminal-stripe" : ""}`}
+        className={`text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end ${isOdd ? "bg-terminal-stripe" : ""}`}
       >
         <AnimatedNumber value={value} />
       </span>
@@ -86,6 +86,17 @@ function TerminalGridHeader({
   )
 }
 
+/**
+ * The value column is as wide as its values and the names take the rest. In equal columns
+ * "163 contributions" ran past the card's edge and was cut there, while a repository's name lost
+ * half its letters beside an empty half of a column. The cap leaves a name its room when the
+ * value is text, such as a license.
+ */
+const GRID_COLUMNS = {
+  2: "minmax(0, 1fr) fit-content(70%)",
+  3: "minmax(0, 1fr) minmax(0, 1fr) fit-content(50%)",
+} as const
+
 export function TerminalGrid({ data, rightText, centerText, leftText }: TerminalGridProps): React.ReactElement {
   const columns = data.some((item) => item.subtitle) ? 3 : 2
   // The cells are the grid's children: the header's, then each row's, left to right.
@@ -93,8 +104,8 @@ export function TerminalGrid({ data, rightText, centerText, leftText }: Terminal
 
   return (
     <div
-      className={withCascade(`grid ${columns === 3 ? "grid-cols-3" : "grid-cols-2"}`, cascade)}
-      style={cascade?.style}
+      className={withCascade("grid", cascade)}
+      style={{ gridTemplateColumns: GRID_COLUMNS[columns], ...cascade?.style }}
     >
       <TerminalGridHeader rightText={rightText} centerText={centerText} leftText={leftText} columns={columns} />
       {data.map((item, index) => (

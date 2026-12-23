@@ -295,6 +295,8 @@
 
 #svg-main .favorite-overlay-simple * {
   color: white !important;
+  /* `overflow: hidden` clips at the line's box: at 1 it cut the tails of g and y. */
+  line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

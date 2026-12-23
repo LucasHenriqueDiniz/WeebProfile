@@ -369,45 +369,11 @@ export function topicsHeight(
 
 /**
  * Overview. Default: name and meta row, the description when there is one, the stars row,
- * and the 92px chart when there are two points of history; the meta row (language, forks,
- * issues, license) shrinks and wraps to a second line when it does not fit. Terminal: one
- * `text-sm` line in `py-1` that wraps the same way.
+ * and the 92px chart when there are two points of history. Terminal: one `text-sm` line with
+ * 4px over and under it. The meta row and the terminal line are one line whatever they hold:
+ * a fact that does not fit is left out (MetaItems in redesign.tsx).
  */
-export function overviewHeight(repo: GithubRepoData, isTerminal: boolean, width: number, scale = 1): number {
-  if (isTerminal) {
-    const others = [`★ ${repo.stargazerCount}`, `⑂ ${repo.forkCount}`, `issues ${repo.openIssuesCount}`]
-    // Firefox breaks after the "/" of owner/repo, Chrome and WebKit do not: the most lines of the two.
-    const rowLines = Math.max(
-      ...[false, true].map((slash) =>
-        flexRowLines(
-          [repo.nameWithOwner, ...others].map((text, i) => ({
-            fixed: 0,
-            text: pieces(text, 14, "mono", 400, slash && i === 0),
-          })),
-          gapAt(16, scale),
-          terminalInner(width)
-        )
-      )
-    )
-    return TERMINAL_COMMAND + 8 + SM_LINE * rowLines
-  }
-
-  // Meta row: `text-xs`, `gap-3.5`, a 3px dot between items.
-  const items: RowItem[] = []
-  const dot: RowItem = { fixed: 3, text: [] }
-  if (repo.primaryLanguage) {
-    items.push({ fixed: 8 + gapAt(6, scale), text: pieces(repo.primaryLanguage.name, 12, "poppins") }, dot)
-  }
-  const counter = (value: number, label: string): RowItem => ({
-    fixed: 0,
-    text: [
-      { width: textWidth(formatCount(value), 12, "poppins", 600), space: 0 },
-      { width: textWidth(label, 12), space: textWidth(" ", 12) },
-    ],
-  })
-  items.push(counter(repo.forkCount, "forks"), dot, counter(repo.openIssuesCount, "issues"))
-  if (repo.licenseInfo?.spdxId) items.push(dot, { fixed: 0, text: pieces(repo.licenseInfo.spdxId, 12, "poppins") })
-  const metaLines = flexRowLines(items, gapAt(14, scale), cardInner(width))
-
-  return 105.4 + (repo.description ? 22 : 0) + (repo.starHistory.length >= 2 ? 98 : 0) + XS_LINE * (metaLines - 1)
+export function overviewHeight(repo: GithubRepoData, isTerminal: boolean): number {
+  if (isTerminal) return TERMINAL_COMMAND + 8 + SM_LINE
+  return 105.4 + (repo.description ? 22 : 0) + (repo.starHistory.length >= 2 ? 98 : 0)
 }

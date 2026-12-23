@@ -43,24 +43,34 @@ function AreaChart({ points, gradientId }: { points: StarHistoryPoint[]; gradien
   const last = coords[coords.length - 1]
   const animations = useAnimations()
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-      preserveAspectRatio="none"
-      className={animations ? "mt-2 w-full weeb-bar" : "mt-2 w-full"}
-      style={{ height: CHART_H }}
-      aria-hidden="true"
-    >
-      <HlFillGradient id={gradientId} />
-      <path d={`${line} L ${CHART_W},${CHART_H} L 0,${CHART_H} Z`} fill={`url(#${gradientId})`} />
-      <path d={line} fill="none" stroke={HL} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+    <div className="relative mt-2" style={{ height: CHART_H }}>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+        preserveAspectRatio="none"
+        className={animations ? "block w-full weeb-bar" : "block w-full"}
+        style={{ height: CHART_H }}
+        aria-hidden="true"
+      >
+        <HlFillGradient id={gradientId} />
+        <path d={`${line} L ${CHART_W},${CHART_H} L 0,${CHART_H} Z`} fill={`url(#${gradientId})`} />
+        <path d={line} fill="none" stroke={HL} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {/* Outside the svg, which stretches to the card: in a full card the dot was an ellipse. */}
       {last && (
-        <>
-          <circle cx={last.x - 6} cy={last.y} r={4.5} fill={HL} />
-          <circle cx={last.x - 6} cy={last.y} r={8} fill={HL} opacity={0.18} />
-        </>
+        <span
+          className="absolute rounded-full"
+          style={{
+            width: 9,
+            height: 9,
+            right: 1.5,
+            top: last.y - 4.5,
+            background: HL,
+            boxShadow: `0 0 0 3.5px color-mix(in srgb, ${HL} 18%, transparent)`,
+          }}
+        />
       )}
-    </svg>
+    </div>
   )
 }
 

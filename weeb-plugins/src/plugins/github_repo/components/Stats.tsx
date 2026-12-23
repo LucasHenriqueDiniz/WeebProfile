@@ -38,7 +38,7 @@ function GridStats({ data }: { data: GithubRepoData }): React.ReactElement {
     <Card>
       <div className={withCascade("grid grid-cols-4", cascade)} style={cascade?.style}>
         {items.map((item, i) => (
-          <div key={item.label} className="relative px-2 py-4 text-center">
+          <div key={item.label} className="relative px-0.5 py-4 text-center">
             {i > 0 && <CellDivider />}
             <div
               className="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text"
@@ -46,7 +46,7 @@ function GridStats({ data }: { data: GithubRepoData }): React.ReactElement {
             >
               <AnimatedNumber value={formatCount(item.value)} />
             </div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">{item.label}</div>
+            <div className="mt-1 text-[10px] uppercase tracking-[0.06em] text-default-muted-light">{item.label}</div>
           </div>
         ))}
       </div>
@@ -92,7 +92,7 @@ function SparkStats({ data }: { data: GithubRepoData }): React.ReactElement {
     <Card>
       <div className={withCascade("grid grid-cols-4", cascade)} style={cascade?.style}>
         {items.map((item, i) => (
-          <div key={item.label} className="relative px-2 py-4 text-center">
+          <div key={item.label} className="relative px-0.5 py-4 text-center">
             {i > 0 && <CellDivider />}
             <div
               className="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text"
@@ -100,7 +100,7 @@ function SparkStats({ data }: { data: GithubRepoData }): React.ReactElement {
             >
               <AnimatedNumber value={formatCount(item.value)} />
             </div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.1em] text-default-muted-light">{item.label}</div>
+            <div className="mt-1 text-[10px] uppercase tracking-[0.06em] text-default-muted-light">{item.label}</div>
             {item.hot && hasSpark && (
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -151,7 +151,7 @@ function FeaturedStats({ data }: { data: GithubRepoData }): React.ReactElement {
             <div className="text-lg font-semibold leading-tight text-default-text">
               <AnimatedNumber value={formatCount(item.value)} />
             </div>
-            <div className="text-[10px] uppercase tracking-[0.1em] text-default-muted-light">{item.label}</div>
+            <div className="text-[10px] uppercase tracking-[0.06em] text-default-muted-light">{item.label}</div>
           </div>
         ))}
       </div>
