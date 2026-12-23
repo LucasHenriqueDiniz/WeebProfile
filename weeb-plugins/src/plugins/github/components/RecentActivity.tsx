@@ -4,9 +4,12 @@ import { RiGitClosePullRequestLine, RiGitMergeLine, RiGitPullRequestLine } from 
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
-import { itemCascade, useAnimations, useItemCascade, withCascade } from "../../../templates/animations"
+import { useItemCascade, withCascade } from "../../../templates/animations"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
-import { formatRelativeTime, formatRelativeTimeShort } from "../../shared/utils/formatting"
+import { formatRelativeTimeShort } from "../../shared/utils/formatting"
+import { abbreviateNumber } from "../../../utils/number"
+import type { IconType } from "react-icons"
+import { listColumns, Rows, TextRow } from "./rows"
 import type { GithubConfig, GithubData } from "../types"
 import { ExternalLink } from "../../../utils/external-link"
 
@@ -15,29 +18,6 @@ interface RecentActivityProps {
   config: GithubConfig
   style: "default" | "terminal"
   size: "half" | "full"
-}
-
-// Agrupar atividades por dia
-export function groupActivitiesByDay(
-  activities: GithubData["recentActivity"]
-): Map<string, GithubData["recentActivity"]> {
-  const grouped = new Map<string, GithubData["recentActivity"]>()
-
-  if (!activities) {
-    return grouped
-  }
-
-  for (const activity of activities) {
-    const date = new Date(activity.date)
-    const dayKey = date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-
-    if (!grouped.has(dayKey)) {
-      grouped.set(dayKey, [])
-    }
-    grouped.get(dayKey)!.push(activity)
-  }
-
-  return grouped
 }
 
 // Formatação de label de dia (Today, Yesterday, etc)
@@ -61,165 +41,79 @@ function formatDayLabel(dateString: string): string {
   }
 }
 
-const DefaultRecentActivity = ({ data, max }: { data: GithubData["recentActivity"]; max: number }) => {
-  const activities = data ? data.slice(0, max) : []
-  const grouped = groupActivitiesByDay(activities)
-  const sortedDays = Array.from(grouped.keys()).sort((a, b) => {
-    return new Date(b).getTime() - new Date(a).getTime()
-  })
-  // Days cascade, and so do the events of each day: one busy day still cascades.
-  const animations = useAnimations()
-  const dayCascade = animations ? itemCascade(sortedDays.length) : null
+/** GitHub's own colors for what happened, in tones that read on a light page and on a dark one. */
+const EVENTS: Record<string, { label: string; color: string; Icon: IconType }> = {
+  commit: { label: "Pushed", color: "#8b949e", Icon: FaCode },
+  pr: { label: "Opened", color: "#2da44e", Icon: RiGitPullRequestLine },
+  issue: { label: "Issue", color: "#2da44e", Icon: FaExclamationCircle },
+  comment: { label: "Commented", color: "#8b949e", Icon: FaComment },
+  branch: { label: "Branch", color: "#4c8df6", Icon: FaCodeBranch },
+  merged: { label: "Merged", color: "#8957e5", Icon: RiGitMergeLine },
+  closed: { label: "Closed", color: "#e5484d", Icon: RiGitClosePullRequestLine },
+}
 
+/**
+ * One event, two lines: what it was and the day, then what kind, where and how big. Each used
+ * to take four lines under a heading with the day, and the day again as "1/15/2025".
+ */
+const DefaultRecentActivity = ({
+  data,
+  max,
+  size,
+}: {
+  data: GithubData["recentActivity"]
+  max: number
+  size: "half" | "full"
+}) => {
   if (!data || data.length === 0) {
     return <div className="text-default-muted text-sm">No recent activity</div>
   }
+  const newestFirst = data.slice(0, max).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
-  const getIcon = (type: string) => {
-    const iconClass = "text-default-muted"
-    switch (type) {
-      case "commit":
-        return <FaCode className={iconClass} size={14} />
-      case "pr":
-        return <RiGitPullRequestLine className={iconClass} size={14} />
-      case "issue":
-        return <FaExclamationCircle className={iconClass} size={14} />
-      case "comment":
-        return <FaComment className={iconClass} size={14} />
-      case "branch":
-        return <FaCodeBranch className={iconClass} size={14} />
-      case "merged":
-        return <RiGitMergeLine className={iconClass} size={14} />
-      case "closed":
-        return <RiGitClosePullRequestLine className={iconClass} size={14} />
-      default:
-        return <FaCode className={iconClass} size={14} />
-    }
-  }
-
-  const getTypeBadge = (type: string) => {
-    switch (type) {
-      case "commit":
-        return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
-            PUSH
-          </span>
-        )
-      case "pr":
-        return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
-            PR
-          </span>
-        )
-      case "issue":
-        return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
-            ISSUE
-          </span>
-        )
-      case "comment":
-        return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
-            COMMENT
-          </span>
-        )
-      case "branch":
-        return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
-            BRANCH
-          </span>
-        )
-      case "merged":
-        return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
-            MERGE
-          </span>
-        )
-      case "closed":
-        return (
-          <span className="text-xs px-1.5 py-0.5 rounded font-mono bg-default-muted/10 text-default-text border border-default-border/50">
-            CLOSED
-          </span>
-        )
-      default:
-        return null
-    }
-  }
-
-  // One list: a hairline between every event and every day, 8px either side of it.
   return (
-    <div className={withCascade("flex flex-col", dayCascade)} style={dayCascade?.style}>
-      {sortedDays.map((dayKey, dayIndex) => {
-        const dayActivities = grouped.get(dayKey)
-        if (!dayActivities || dayActivities.length === 0) return null
-        const firstActivity = dayActivities[0]
-        if (!firstActivity) return null
-        const dayLabel = formatDayLabel(firstActivity.date)
-        const eventCascade = animations ? itemCascade(dayActivities.length) : null
-
-        return (
-          <div
-            key={dayKey}
-            className={`flex flex-col ${dayIndex > 0 ? "pt-2 border-0 border-t border-solid border-default-border" : ""}`}
-          >
-            {/* Header do dia */}
-            <div className="text-xs font-semibold text-default-muted uppercase tracking-wide">{dayLabel}</div>
-
-            {/* The day's events: one list, a hairline between them */}
-            <div className={withCascade("flex flex-col", eventCascade)} style={eventCascade?.style}>
-              {dayActivities.map((activity, index) => {
-                return (
-                  <ExternalLink
-                    key={index}
-                    href={activity.url}
-                    className={`flex items-start gap-3 py-2 ${index > 0 ? "border-0 border-t border-solid border-default-border" : ""}`}
-                  >
-                    {/* Icon */}
-                    <div className="flex-shrink-0 mt-0.5">{getIcon(activity.type)}</div>
-
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        {getTypeBadge(activity.type)}
-                        <span className="text-xs text-default-muted font-mono">
-                          {formatRelativeTime(activity.date)}
-                        </span>
-                      </div>
-
-                      <div className="text-sm text-default-text mb-1">
-                        <span className="text-default-link font-medium line-clamp-2">{activity.title}</span>
-                      </div>
-
-                      <div className="flex items-center gap-x-2 flex-wrap">
-                        {activity.filesChanged && (
-                          <>
-                            <span className="text-xs text-default-muted">
-                              {activity.filesChanged.files} file{activity.filesChanged.files !== 1 ? "s" : ""}
-                            </span>
-                            {activity.filesChanged.additions > 0 && (
-                              <span className="text-xs font-mono text-green-600 dark:text-green-400">
-                                +{activity.filesChanged.additions}
-                              </span>
-                            )}
-                            {activity.filesChanged.deletions > 0 && (
-                              <span className="text-xs font-mono text-red-600 dark:text-red-400">
-                                -{activity.filesChanged.deletions}
-                              </span>
-                            )}
-                          </>
-                        )}
-                        <span className="text-xs text-default-muted font-mono truncate max-w-full">
-                          {activity.repository}
-                        </span>
-                      </div>
-                    </div>
-                  </ExternalLink>
-                )
-              })}
-            </div>
-          </div>
-        )
-      })}
+    <div style={{ marginTop: 4 }}>
+      <Rows columns={listColumns(size)}>
+        {newestFirst.map((activity, index) => {
+          const { label, color, Icon } = EVENTS[activity.type] ?? EVENTS["commit"]!
+          return (
+            <TextRow
+              key={index}
+              href={activity.url}
+              lead={
+                <span
+                  className="flex items-center justify-center rounded-full flex-shrink-0"
+                  style={{ width: 30, height: 30, marginTop: 5, color, background: `${color}24` }}
+                >
+                  <Icon size={15} style={{ color }} />
+                </span>
+              }
+              title={activity.title}
+              end={
+                <span className="flex-shrink-0 text-default-muted" style={{ fontSize: 13 }}>
+                  {formatDayLabel(activity.date)}
+                </span>
+              }
+              detail={
+                <>
+                  <span className="truncate">
+                    {label} · {activity.repository}
+                  </span>
+                  {activity.filesChanged && (
+                    <span className="flex-shrink-0 font-medium">
+                      {activity.filesChanged.additions > 0 && (
+                        <span style={{ color: "#2da44e" }}>+{abbreviateNumber(activity.filesChanged.additions)}</span>
+                      )}{" "}
+                      {activity.filesChanged.deletions > 0 && (
+                        <span style={{ color: "#e5484d" }}>−{abbreviateNumber(activity.filesChanged.deletions)}</span>
+                      )}
+                    </span>
+                  )}
+                </>
+              }
+            />
+          )
+        })}
+      </Rows>
     </div>
   )
 }
@@ -292,7 +186,7 @@ export function GithubRecentActivity({ data, config, style, size }: RecentActivi
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaClock />} />}
-            <DefaultRecentActivity data={activities} max={max} />
+            <DefaultRecentActivity data={activities} max={max} size={size} />
           </>
         }
         terminalComponent={

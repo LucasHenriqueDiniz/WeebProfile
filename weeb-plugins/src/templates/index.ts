@@ -15,10 +15,14 @@ export {
 export { AnimatedNumber } from "./AnimatedNumber"
 
 // Default Templates
+export { BigStats, BIG_STATS_HEIGHT, type BigStat } from "./Default/BigStats"
 export { DefaultGrid } from "./Default/DefaultGrid"
 export { DefaultImageGrid } from "./Default/DefaultImageGrid"
 export { DefaultList } from "./Default/DefaultList"
 export { StatisticRow, type StatisticsRowProps, type StatProps } from "./Default/DefaultStatRow"
+export { LineRows, LINE_ROW_HEIGHT, type LineRow } from "./Default/LineRows"
+export { StatPairs, statPairsHeight, type StatPair } from "./Default/StatPairs"
+export { CountBars, countBarsHeight, type CountBarItem } from "./CountBars"
 export { DefaultTitle } from "./Default/DefaultTitle"
 export { HorizontalMultipleItemsBar } from "./Default/HorizontalMultipleItemsBar"
 

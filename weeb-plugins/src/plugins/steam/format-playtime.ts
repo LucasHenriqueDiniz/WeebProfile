@@ -25,3 +25,11 @@ export function formatPlaytime(minutes: number): string {
   if (hours > 0) return `${hours}h`
   return `${total}m`
 }
+
+/** Playtime as Steam's own library says it, in hours: "1,240 h", "2.5 h", "45 min". */
+export function formatHours(minutes: number): string {
+  const total = Math.max(0, Math.floor(minutes))
+  if (total < 60) return `${total} min`
+  const hours = total / 60
+  return `${(hours < 10 ? Math.round(hours * 10) / 10 : Math.round(hours)).toLocaleString("en-US")} h`
+}

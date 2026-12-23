@@ -31,8 +31,8 @@ const titleH = (hidden: boolean, size: "half" | "full"): number => (hidden ? 0 :
 const isHidden = (value: unknown): boolean => value === true || value === "true"
 const TERMINAL_LINE_H = 20
 
-/** Width the default style's sections get: the card minus 16px on each side (measured: 383 and 798). */
-const CONTENT_WIDTH = { half: 415 - 32, full: 830 - 32 } as const
+/** Width the default style's sections get: the card minus 8px on each side. */
+const CONTENT_WIDTH = { half: 415 - 16, full: 830 - 16 } as const
 /**
  * DefaultTitle is 40px (a 28px row plus `my-1.5`), and the section's column puts
  * `gap-2.5` (half) or `gap-3` (full) under it. Top tags uses the measured values; the

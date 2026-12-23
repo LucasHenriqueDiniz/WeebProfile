@@ -758,7 +758,9 @@ async function fetchFollowup(
  */
 const MAX_REPOSITORY_PAGES = 5
 
-type OwnedRepository = GithubData["repositories"]["nodes"][number] & { licenseInfo: { name: string } | null }
+type OwnedRepository = GithubData["repositories"]["nodes"][number] & {
+  licenseInfo: { name: string; spdxId?: string | null } | null
+}
 
 interface OwnedRepositories {
   /** Every repository the user owns that the card counts, not only the pages read. */
@@ -821,11 +823,11 @@ async function fetchOwnedRepositories(
 /** The license the most of these repositories use, and how many use it. */
 function favoriteLicenseOf(repositories: OwnedRepository[]): GithubData["favoriteLicense"] {
   const total = repositories.length
-  const licenses = repositories.flatMap((repo) => (repo.licenseInfo ? [repo.licenseInfo.name] : []))
+  const licenses = repositories.flatMap((repo) => (repo.licenseInfo ? [repo.licenseInfo] : []))
 
   const licenseCount = new Map<string, number>()
-  licenses.forEach((license) => {
-    licenseCount.set(license, (licenseCount.get(license) || 0) + 1)
+  licenses.forEach(({ name }) => {
+    licenseCount.set(name, (licenseCount.get(name) || 0) + 1)
   })
 
   let favoriteLicense = "No License"
@@ -838,11 +840,8 @@ function favoriteLicenseOf(repositories: OwnedRepository[]): GithubData["favorit
     }
   })
 
-  return {
-    name: favoriteLicense,
-    count: maxCount,
-    total,
-  }
+  const spdxId = licenses.find(({ name }) => name === favoriteLicense)?.spdxId
+  return { name: favoriteLicense, ...(spdxId && { spdxId }), count: maxCount, total }
 }
 
 interface StarListsAnswer {

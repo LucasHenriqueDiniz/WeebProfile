@@ -20,6 +20,10 @@
     },
     "favorites_anime": {
       "config": {
+        "favorites_anime_fill_width": {
+          "description": "On a full-width card, five to nine covers grow to fill the row",
+          "label": "Fill the card width"
+        },
         "favorites_anime_hide_title": {
           "label": "Hide title"
         },

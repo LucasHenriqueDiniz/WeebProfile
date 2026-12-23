@@ -183,16 +183,8 @@
   margin-bottom: 0.25rem
 }
 
-.mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 .mb-2 {
   margin-bottom: 0.5rem
-}
-
-.mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 .mb-3 {
@@ -473,20 +465,8 @@
   max-height: 50px
 }
 
-.min-h-\[120px\] {
-  min-height: 120px
-}
-
 .min-h-\[50px\] {
   min-height: 50px
-}
-
-.min-h-\[75px\] {
-  min-height: 75px
-}
-
-.min-h-\[80px\] {
-  min-height: 80px
 }
 
 .w-1 {
@@ -585,10 +565,6 @@
   width: 3px
 }
 
-.w-\[50px\] {
-  width: 50px
-}
-
 .w-auto {
   width: auto
 }
@@ -658,6 +634,14 @@
   flex-shrink: 0
 }
 
+.flex-grow {
+  flex-grow: 1
+}
+
+.grow {
+  flex-grow: 1
+}
+
 .scale-110 {
   --tw-scale-x: 1.1;
   --tw-scale-y: 1.1;
@@ -724,10 +708,6 @@
 
 .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-.grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 .grid-cols-\[auto_min-content\] {
@@ -838,10 +818,6 @@
   gap: 1.5rem
 }
 
-.gap-\[1px\] {
-  gap: 1px
-}
-
 .gap-\[3px\] {
   gap: 3px
 }
@@ -901,6 +877,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+.self-start {
+  align-self: flex-start
 }
 
 .self-end {
@@ -1066,14 +1046,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-.border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-.border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1082,18 +1054,6 @@
 .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-.bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-.bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-.bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 .bg-blue-50 {
@@ -1143,6 +1103,10 @@
 .bg-yellow-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
+}
+
+.fill-current {
+  fill: currentColor
 }
 
 .fill-yellow-500 {
@@ -1755,18 +1719,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-.text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-.text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-.text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -1960,64 +1912,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2056,36 +1952,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2098,11 +1975,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2121,16 +1993,6 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
   .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))

@@ -79,7 +79,7 @@ export function Profile({ data, config, style = "default", size = "half" }: Prof
               )}
               <div className="flex-1 min-w-0 flex flex-col">
                 <p
-                  className="truncate text-default-highlight"
+                  className="truncate text-default-text"
                   style={{ fontSize: "1rem", lineHeight: "24px", height: "24px", fontWeight: 600 }}
                 >
                   {p.title && (

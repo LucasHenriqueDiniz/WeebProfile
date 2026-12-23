@@ -133,7 +133,8 @@ interface CodeforcesSubmissionResponse {
     startTimeSeconds?: number
   }
   programmingLanguage: string
-  verdict: string
+  /** Absent while the submission waits to be judged. */
+  verdict?: string
   testset: string
   passedTestCount: number
   timeConsumedMillis: number
@@ -143,7 +144,8 @@ interface CodeforcesSubmissionResponse {
 /**
  * Converte veredicto do Codeforces para formato legível
  */
-function formatVerdict(verdict: string): string {
+function formatVerdict(verdict: string | undefined): string {
+  if (!verdict || verdict === "TESTING") return "In Queue"
   const verdictMap: Record<string, string> = {
     OK: "Accepted",
     WRONG_ANSWER: "Wrong Answer",

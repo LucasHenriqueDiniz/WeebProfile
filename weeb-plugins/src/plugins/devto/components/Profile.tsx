@@ -43,7 +43,7 @@ export function Profile({ profile, config, style = "default", size = "half" }: P
                 />
               )}
               <div className={withCascade("flex flex-col min-w-0 flex-1", cascade)} style={cascade?.style}>
-                <p className="text-base font-semibold truncate text-default-highlight">{profile.name}</p>
+                <p className="text-base font-semibold truncate text-default-text">{profile.name}</p>
                 <p className="text-xs text-default-muted truncate">@{profile.username}</p>
                 <div className="flex gap-3 text-xs text-default-muted">
                   {profile.location && (

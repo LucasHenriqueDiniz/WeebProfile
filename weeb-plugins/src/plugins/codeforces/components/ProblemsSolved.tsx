@@ -5,8 +5,8 @@
 import React from "react"
 import { FaCheckCircle } from "react-icons/fa"
 import { IoStatsChartOutline } from "react-icons/io5"
-import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { CascadeGroup, useItemCascade, withCascade } from "../../../templates/animations"
+import { BigStats } from "../../../templates/Default/BigStats"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -15,12 +15,8 @@ import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { formatNumber } from "../../shared/utils/formatting"
 import type { CodeforcesConfig } from "../types"
 
-/**
- * Columns of the breakdown grid, matching `grid-cols-10 half:grid-cols-5` below. A
- * fixed grid gives a row count calculateHeight can know; the wrapping row it replaced
- * spilled out of the section once the whole history brought nine or more groups.
- */
-export const DIFFICULTY_COLUMNS = { half: 5, full: 10 } as const
+/** The tallest column (40px) with its number over it and its letter under it. */
+export const PROBLEMS_SOLVED_HEIGHT = 14 + 40 + 18
 
 interface ProblemsSolvedProps {
   total: number
@@ -58,6 +54,7 @@ export function ProblemsSolved({
       return aIndex - bIndex
     })
   const cascade = useItemCascade(sortedDifficulties.length)
+  const top = Math.max(1, ...sortedDifficulties.map(([, count]) => count))
 
   return (
     <section id="codeforces-problems-solved">
@@ -66,29 +63,38 @@ export function ProblemsSolved({
         defaultComponent={
           <div className="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5">
             {!hideTitle && <DefaultTitle title={title} icon={<IoStatsChartOutline />} />}
-            <div className="flex gap-4 half:gap-3 items-start w-full">
-              <div className="flex flex-col items-start w-full gap-2">
-                <div className="flex items-center gap-2">
-                  <FaCheckCircle className="text-green-500" />
-                  <p className="text-base font-semibold text-default-highlight">
-                    Total: <AnimatedNumber value={totalLabel} />
-                  </p>
-                </div>
-                {sortedDifficulties.length > 0 && (
-                  // gap-x-1: at 8px a half card's columns are 70px, and "Other: 888"
-                  // (acmsguru has a few hundred problems) is 72px.
-                  <div
-                    className={withCascade("grid grid-cols-10 half:grid-cols-5 gap-x-1 gap-y-2 w-full", cascade)}
-                    style={cascade?.style}
-                  >
-                    {sortedDifficulties.map(([difficulty, count]) => (
-                      <span key={difficulty} className="text-sm text-default-muted whitespace-nowrap">
-                        {difficulty}: {formatNumber(count)}
-                      </span>
-                    ))}
-                  </div>
-                )}
+            <div className="flex items-end gap-6 half:gap-4 w-full" style={{ height: PROBLEMS_SOLVED_HEIGHT }}>
+              <div className="flex-shrink-0 self-start">
+                <BigStats
+                  items={[{ value: totalLabel, label: "solved", icon: <FaCheckCircle className="text-green-500" /> }]}
+                />
               </div>
+              {sortedDifficulties.length > 0 && (
+                // A column per problem letter: how deep into a contest this person gets.
+                <div className={withCascade("flex items-end flex-1 gap-1 min-w-0", cascade)} style={cascade?.style}>
+                  {sortedDifficulties.map(([difficulty, count]) => (
+                    <div key={difficulty} className="flex flex-col items-center flex-1 min-w-0">
+                      <span
+                        className="text-default-muted tabular-nums"
+                        // Ten columns of four digits touch at 11px in a half card.
+                        style={{ fontSize: count >= 1000 ? 10 : 11, lineHeight: "14px" }}
+                      >
+                        {formatNumber(count)}
+                      </span>
+                      <span
+                        className="block w-full bg-default-highlight"
+                        style={{ height: Math.max(3, Math.round((count / top) * 40)), borderRadius: "3px 3px 0 0" }}
+                      />
+                      <span
+                        className="text-default-text font-medium whitespace-nowrap"
+                        style={{ fontSize: 12, lineHeight: "18px" }}
+                      >
+                        {difficulty === "Other" ? "…" : difficulty}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         }

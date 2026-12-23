@@ -24,14 +24,14 @@ describe("steam statistics", () => {
     for (const portuguese of ["jogos", "Horas", "Últimas", "semanas", "Jogos", "Destaque", "Tempo total"]) {
       expect(html).not.toContain(portuguese)
     }
-    expect(html).toContain("Total playtime")
-    expect(html).toContain("Last 2 weeks")
+    expect(html).toContain(">played<")
+    expect(html).toContain(">last 2 weeks<")
   })
 
   it("shows the minutes of a fortnight under an hour", () => {
     const html = render({ ...mock, statistics: { ...mock.statistics, recentPlaytime: 51 } })
-    expect(html).toContain(">51m<")
-    expect(html).not.toContain(">0h<")
+    expect(html).toContain(">51 min<")
+    expect(html).not.toContain(">0 h<")
   })
 })
 
@@ -44,8 +44,8 @@ describe("steam statistics of an account that keeps its total playtime private",
 
   it.each(["default", "terminal"])("leaves the total out instead of saying 0m (%s)", (style) => {
     const html = render(withoutTotals(), style)
-    expect(html).not.toMatch(/Total playtime|Total played|>0m</i)
-    expect(html).toContain(style === "default" ? "Games in library" : "Total Games")
+    expect(html).not.toMatch(/Total playtime|>played<|>0 ?m/i)
+    expect(html).toContain(style === "default" ? `>${mock.statistics.totalGames}<` : "Total Games")
   })
 
   it("draws a dash for the total of a recent game in the terminal", () => {
@@ -54,10 +54,10 @@ describe("steam statistics of an account that keeps its total playtime private",
     expect(html).toContain(">-<")
   })
 
-  it("keeps the total of an account with no games, where 0m is the truth", () => {
+  it("keeps the total of an account with no games, where 0 is the truth", () => {
     const statistics = { ...mock.statistics, totalGames: 0, totalPlaytime: 0, recentPlaytime: 0 }
     const html = render({ ...mock, games: [], statistics })
-    expect(html).toContain("Total playtime")
-    expect(html).toContain(">0m<")
+    expect(html).toContain(">played<")
+    expect(html.match(/>0 min</g)).toHaveLength(2)
   })
 })

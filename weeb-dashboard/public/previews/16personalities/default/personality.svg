@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="svg-main" width="415" height="217" class="half default flex flex-col relative" data-terminal-theme="default" data-default-theme="default"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink"><style>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg-main" width="415" height="220" class="half default flex flex-col relative" data-terminal-theme="default" data-default-theme="default"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink"><style>
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
@@ -92,6 +92,12 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+}
+
+/* A plugin that wraps its sections in one of its own padded them twice: 16px from the card's
+   edge where the others have 8, and two cards one above the other did not line up. */
+#svg-main section section {
+  padding: 0;
 }
 
 /* Plugin CSS Classes - Using CSS theme variables */
@@ -340,6 +346,8 @@
 
 #svg-main .favorite-overlay-simple * {
   color: white !important;
+  /* `overflow: hidden` clips at the line's box: at 1 it cut the tails of g and y. */
+  line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -764,16 +772,8 @@
   margin-bottom: 0.25rem
 }
 
-#svg-main .mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 #svg-main .mb-2 {
   margin-bottom: 0.5rem
-}
-
-#svg-main .mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 #svg-main .mb-3 {
@@ -1054,20 +1054,8 @@
   max-height: 50px
 }
 
-#svg-main .min-h-\[120px\] {
-  min-height: 120px
-}
-
 #svg-main .min-h-\[50px\] {
   min-height: 50px
-}
-
-#svg-main .min-h-\[75px\] {
-  min-height: 75px
-}
-
-#svg-main .min-h-\[80px\] {
-  min-height: 80px
 }
 
 #svg-main .w-1 {
@@ -1166,10 +1154,6 @@
   width: 3px
 }
 
-#svg-main .w-\[50px\] {
-  width: 50px
-}
-
 #svg-main .w-auto {
   width: auto
 }
@@ -1189,6 +1173,10 @@
 
 #svg-main .min-w-0 {
   min-width: 0px
+}
+
+#svg-main .min-w-2 {
+  min-width: 0.5rem
 }
 
 #svg-main .max-w-\[300px\] {
@@ -1227,8 +1215,20 @@
   flex-shrink: 0
 }
 
+#svg-main .shrink {
+  flex-shrink: 1
+}
+
 #svg-main .shrink-0 {
   flex-shrink: 0
+}
+
+#svg-main .flex-grow {
+  flex-grow: 1
+}
+
+#svg-main .grow {
+  flex-grow: 1
 }
 
 #svg-main .scale-110 {
@@ -1297,10 +1297,6 @@
 
 #svg-main .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-#svg-main .grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 #svg-main .grid-cols-\[auto_min-content\] {
@@ -1411,10 +1407,6 @@
   gap: 1.5rem
 }
 
-#svg-main .gap-\[1px\] {
-  gap: 1px
-}
-
 #svg-main .gap-\[3px\] {
   gap: 3px
 }
@@ -1474,6 +1466,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+#svg-main .self-start {
+  align-self: flex-start
 }
 
 #svg-main .self-end {
@@ -1639,14 +1635,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-#svg-main .border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-#svg-main .border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 #svg-main .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1655,18 +1643,6 @@
 #svg-main .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-#svg-main .bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-#svg-main .bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-#svg-main .bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 #svg-main .bg-blue-50 {
@@ -1718,6 +1694,10 @@
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
 }
 
+#svg-main .fill-current {
+  fill: currentColor
+}
+
 #svg-main .fill-yellow-500 {
   fill: #eab308
 }
@@ -1762,6 +1742,16 @@
 
 #svg-main .p-6 {
   padding: 1.5rem
+}
+
+#svg-main .px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+#svg-main .px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
 }
 
 #svg-main .px-1 {
@@ -1894,6 +1884,10 @@
 
 #svg-main .pl-1 {
   padding-left: 0.25rem
+}
+
+#svg-main .pl-2 {
+  padding-left: 0.5rem
 }
 
 #svg-main .pl-3 {
@@ -2177,6 +2171,10 @@
   letter-spacing: -0.05em
 }
 
+#svg-main .tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 #svg-main .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -2310,18 +2308,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-#svg-main .text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-#svg-main .text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-#svg-main .text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 #svg-main .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -2401,6 +2387,10 @@
   --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+#svg-main .outline {
+  outline-style: solid
 }
 
 #svg-main .ring {
@@ -2511,64 +2501,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2591,6 +2525,14 @@
   grid-template-columns: repeat(5, minmax(0, 1fr))
 }
 
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
+}
+
 #svg-main.half .half\:flex-col {
   flex-direction: column
 }
@@ -2599,36 +2541,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2641,11 +2564,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2663,17 +2581,7 @@
   line-height: 1rem
 }
 
-@media (prefers-color-scheme: dark) {#svg-main .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:text-green-400 {
+@media (prefers-color-scheme: dark) {#svg-main .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))
   }
@@ -2683,4 +2591,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="personality-16"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 576 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208 0c-29.9 0-54.7 20.5-61.8 48.2-.8 0-1.4-.2-2.2-.2-35.3 0-64 28.7-64 64 0 4.8.6 9.5 1.7 14C52.5 138 32 166.6 32 200c0 12.6 3.2 24.3 8.3 34.9C16.3 248.7 0 274.3 0 304c0 33.3 20.4 61.9 49.4 73.9-.9 4.6-1.4 9.3-1.4 14.1 0 39.8 32.2 72 72 72 4.1 0 8.1-.5 12-1.2 9.6 28.5 36.2 49.2 68 49.2 39.8 0 72-32.2 72-72V64c0-35.3-28.7-64-64-64zm368 304c0-29.7-16.3-55.3-40.3-69.1 5.2-10.6 8.3-22.3 8.3-34.9 0-33.4-20.5-62-49.7-74 1-4.5 1.7-9.2 1.7-14 0-35.3-28.7-64-64-64-.8 0-1.5.2-2.2.2C422.7 20.5 397.9 0 368 0c-35.3 0-64 28.6-64 64v376c0 39.8 32.2 72 72 72 31.8 0 58.4-20.7 68-49.2 3.9.7 7.9 1.2 12 1.2 39.8 0 72-32.2 72-72 0-4.8-.5-9.5-1.4-14.1 29-12 49.4-40.6 49.4-73.9z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Personality</h2></div></div><div class="flex flex-col gap-4"><div class="flex items-center gap-3"><div class="p-2 rounded-lg bg-default-muted/20"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 576 512" class="w-8 h-8 text-default-text" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208 0c-29.9 0-54.7 20.5-61.8 48.2-.8 0-1.4-.2-2.2-.2-35.3 0-64 28.7-64 64 0 4.8.6 9.5 1.7 14C52.5 138 32 166.6 32 200c0 12.6 3.2 24.3 8.3 34.9C16.3 248.7 0 274.3 0 304c0 33.3 20.4 61.9 49.4 73.9-.9 4.6-1.4 9.3-1.4 14.1 0 39.8 32.2 72 72 72 4.1 0 8.1-.5 12-1.2 9.6 28.5 36.2 49.2 68 49.2 39.8 0 72-32.2 72-72V64c0-35.3-28.7-64-64-64zm368 304c0-29.7-16.3-55.3-40.3-69.1 5.2-10.6 8.3-22.3 8.3-34.9 0-33.4-20.5-62-49.7-74 1-4.5 1.7-9.2 1.7-14 0-35.3-28.7-64-64-64-.8 0-1.5.2-2.2.2C422.7 20.5 397.9 0 368 0c-35.3 0-64 28.6-64 64v376c0 39.8 32.2 72 72 72 31.8 0 58.4-20.7 68-49.2 3.9.7 7.9 1.2 12 1.2 39.8 0 72-32.2 72-72 0-4.8-.5-9.5-1.4-14.1 29-12 49.4-40.6 49.4-73.9z"></path></svg></div><div><div class="text-2xl font-bold text-default-text">ENFJ<!-- --> - <!-- -->Protagonist</div><div class="text-sm text-default-muted">Extroverted<!-- --> • <!-- -->Intuitive<!-- --> • <!-- -->Feeling<!-- --> • <!-- -->Judging</div></div></div><p class="text-default-text text-sm leading-relaxed">Protagonists are inspiring optimists, ready to act according to what they consider right.</p><a href="https://www.16personalities.com/enfj-personality" target="_top" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-default-link hover:text-default-link-hover transition-colors"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="w-4 h-4" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M432,320H400a16,16,0,0,0-16,16V448H64V128H208a16,16,0,0,0,16-16V80a16,16,0,0,0-16-16H48A48,48,0,0,0,0,112V464a48,48,0,0,0,48,48H400a48,48,0,0,0,48-48V336A16,16,0,0,0,432,320ZM488,0h-128c-21.37,0-32.05,25.91-17,41l35.73,35.73L135,320.37a24,24,0,0,0,0,34L157.67,377a24,24,0,0,0,34,0L435.28,133.32,471,169c15,15,41,4.5,41-17V24A24,24,0,0,0,488,0Z"></path></svg><span>Learn more on 16Personalities</span></a></div></section></div></div></div></div></foreignObject></svg>
+</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="personality-16"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-solid my-1.5" style="height:28px;box-sizing:border-box;border-color:color-mix(in srgb, var(--default-color-highlight) 45%, transparent)"><div class="flex flex-shrink-0 items-center text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 576 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208 0c-29.9 0-54.7 20.5-61.8 48.2-.8 0-1.4-.2-2.2-.2-35.3 0-64 28.7-64 64 0 4.8.6 9.5 1.7 14C52.5 138 32 166.6 32 200c0 12.6 3.2 24.3 8.3 34.9C16.3 248.7 0 274.3 0 304c0 33.3 20.4 61.9 49.4 73.9-.9 4.6-1.4 9.3-1.4 14.1 0 39.8 32.2 72 72 72 4.1 0 8.1-.5 12-1.2 9.6 28.5 36.2 49.2 68 49.2 39.8 0 72-32.2 72-72V64c0-35.3-28.7-64-64-64zm368 304c0-29.7-16.3-55.3-40.3-69.1 5.2-10.6 8.3-22.3 8.3-34.9 0-33.4-20.5-62-49.7-74 1-4.5 1.7-9.2 1.7-14 0-35.3-28.7-64-64-64-.8 0-1.5.2-2.2.2C422.7 20.5 397.9 0 368 0c-35.3 0-64 28.6-64 64v376c0 39.8 32.2 72 72 72 31.8 0 58.4-20.7 68-49.2 3.9.7 7.9 1.2 12 1.2 39.8 0 72-32.2 72-72 0-4.8-.5-9.5-1.4-14.1 29-12 49.4-40.6 49.4-73.9z"></path></svg></div><div class="flex justify-between items-center gap-3 w-full min-w-0"><h2 class="text-xl text-default-highlight font-semibold truncate" style="line-height:26px">Personality</h2></div></div><div class="flex flex-col" style="gap:12px;margin-top:6px"><div class="flex items-center gap-4" style="height:62px"><div class="flex-1 min-w-0"><p class="font-bold" style="font-size:34px;line-height:38px;letter-spacing:0.02em;color:#33a474">ENFJ</p><p class="truncate font-semibold text-default-text" style="font-size:15px;line-height:24px">Protagonist</p></div><div class="flex flex-shrink-0" style="gap:6px"><div class="flex flex-col items-center justify-center rounded-lg" style="width:62px;height:62px;background:#33a4741f"><span class="font-bold" style="font-size:20px;line-height:28px;color:#33a474">E</span><span class="text-default-text" style="font-size:10px;line-height:16px">Extroverted</span></div><div class="flex flex-col items-center justify-center rounded-lg" style="width:62px;height:62px;background:#33a4741f"><span class="font-bold" style="font-size:20px;line-height:28px;color:#33a474">N</span><span class="text-default-text" style="font-size:10px;line-height:16px">Intuitive</span></div><div class="flex flex-col items-center justify-center rounded-lg" style="width:62px;height:62px;background:#33a4741f"><span class="font-bold" style="font-size:20px;line-height:28px;color:#33a474">F</span><span class="text-default-text" style="font-size:10px;line-height:16px">Feeling</span></div><div class="flex flex-col items-center justify-center rounded-lg" style="width:62px;height:62px;background:#33a4741f"><span class="font-bold" style="font-size:20px;line-height:28px;color:#33a474">J</span><span class="text-default-text" style="font-size:10px;line-height:16px">Judging</span></div></div></div><p class="text-default-text text-sm leading-relaxed">Protagonists are inspiring optimists, ready to act according to what they consider right.</p><a href="https://www.16personalities.com/enfj-personality" target="_top" rel="noopener noreferrer" class="text-default-muted" style="font-size:13px;line-height:18px">16personalities.com/enfj-personality</a></div></section></div></div></div></div></foreignObject></svg>

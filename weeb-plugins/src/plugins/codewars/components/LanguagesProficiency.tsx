@@ -4,17 +4,16 @@
 
 import React from "react"
 import { FaCode } from "react-icons/fa"
+import { CountBars, type CountBarItem } from "../../../templates/CountBars"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
-import { DefaultList } from "../../../templates/Default/DefaultList"
 import { TerminalList } from "../../../templates/Terminal/TerminalList"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
-import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { CascadeGroup } from "../../../templates/animations"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { getLanguageIcon, capitalizeLanguage } from "../../../utils/language-icons"
-import type { ListItemProps, TerminalLineProps } from "../../../templates/types"
+import type { TerminalLineProps } from "../../../templates/types"
 import type { CodewarsConfig, CodewarsLanguage } from "../types"
 
 interface LanguagesProficiencyProps {
@@ -43,22 +42,12 @@ export function LanguagesProficiency({
     .sort((a, b) => b.score - a.score)
     .slice(0, maxItems)
 
-  const listItems: ListItemProps[] = languagesArray.map((lang) => {
+  const items: CountBarItem[] = languagesArray.map((lang) => {
     const LanguageIcon = getLanguageIcon(lang.language)
-    const capitalizedName = capitalizeLanguage(lang.language)
-
     return {
-      right: (
-        <span className="inline-flex items-center gap-1.5">
-          <LanguageIcon className="w-3.5 h-3.5 text-green-500" />
-          {capitalizedName}
-        </span>
-      ) as any,
-      left: (
-        <span className="text-xs font-semibold text-default-highlight">
-          <AnimatedNumber value={abbreviateNumber(lang.score)} /> points
-        </span>
-      ) as any,
+      name: capitalizeLanguage(lang.language),
+      count: lang.score,
+      icon: <LanguageIcon className="w-3.5 h-3.5 text-default-muted flex-shrink-0" />,
     }
   })
 
@@ -74,7 +63,7 @@ export function LanguagesProficiency({
         defaultComponent={
           <div className="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5">
             {!hideTitle && <DefaultTitle title={title} icon={<FaCode />} />}
-            <DefaultList data={listItems} />
+            <CountBars items={items} style="default" size={size} format={(score) => `${abbreviateNumber(score)} pts`} />
           </div>
         }
         terminalComponent={

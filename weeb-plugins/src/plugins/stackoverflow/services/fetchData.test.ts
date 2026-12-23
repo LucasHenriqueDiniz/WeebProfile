@@ -57,7 +57,7 @@ describe("Stack Overflow tags expertise", () => {
     async (style) => {
       const data = await plugin().fetchData(card(style), false, {})
       const text = renderToStaticMarkup(plugin().render(card(style), data)).replace(/<[^>]+>/g, " ")
-      expect(text).toMatch(/C#.*272\.6K.*score.*Java.*159\.8K.*score/)
+      expect(text).toMatch(/C#.*272\.6K.*Java.*159\.8K/)
     }
   )
 

@@ -69,6 +69,13 @@ export const anilistPluginMetadata = {
           type: "number" as const,
           defaultValue: 10,
         },
+        {
+          key: "favorites_anime_fill_width",
+          label: "Fill the card width",
+          type: "boolean" as const,
+          defaultValue: true,
+          description: "On a full-width card, five to nine covers grow to fill the row",
+        },
       ],
     },
     {

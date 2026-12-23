@@ -475,16 +475,8 @@
   margin-bottom: 0.25rem
 }
 
-#svg-main .mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 #svg-main .mb-2 {
   margin-bottom: 0.5rem
-}
-
-#svg-main .mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 #svg-main .mb-3 {
@@ -765,20 +757,8 @@
   max-height: 50px
 }
 
-#svg-main .min-h-\[120px\] {
-  min-height: 120px
-}
-
 #svg-main .min-h-\[50px\] {
   min-height: 50px
-}
-
-#svg-main .min-h-\[75px\] {
-  min-height: 75px
-}
-
-#svg-main .min-h-\[80px\] {
-  min-height: 80px
 }
 
 #svg-main .w-1 {
@@ -877,10 +857,6 @@
   width: 3px
 }
 
-#svg-main .w-\[50px\] {
-  width: 50px
-}
-
 #svg-main .w-auto {
   width: auto
 }
@@ -950,6 +926,14 @@
   flex-shrink: 0
 }
 
+#svg-main .flex-grow {
+  flex-grow: 1
+}
+
+#svg-main .grow {
+  flex-grow: 1
+}
+
 #svg-main .scale-110 {
   --tw-scale-x: 1.1;
   --tw-scale-y: 1.1;
@@ -1016,10 +1000,6 @@
 
 #svg-main .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-#svg-main .grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 #svg-main .grid-cols-\[auto_min-content\] {
@@ -1130,10 +1110,6 @@
   gap: 1.5rem
 }
 
-#svg-main .gap-\[1px\] {
-  gap: 1px
-}
-
 #svg-main .gap-\[3px\] {
   gap: 3px
 }
@@ -1193,6 +1169,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+#svg-main .self-start {
+  align-self: flex-start
 }
 
 #svg-main .self-end {
@@ -1358,14 +1338,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-#svg-main .border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-#svg-main .border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 #svg-main .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1374,18 +1346,6 @@
 #svg-main .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-#svg-main .bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-#svg-main .bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-#svg-main .bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 #svg-main .bg-blue-50 {
@@ -1435,6 +1395,10 @@
 #svg-main .bg-yellow-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
+}
+
+#svg-main .fill-current {
+  fill: currentColor
 }
 
 #svg-main .fill-yellow-500 {
@@ -2047,18 +2011,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-#svg-main .text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-#svg-main .text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-#svg-main .text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 #svg-main .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -2252,64 +2204,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2348,36 +2244,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2390,11 +2267,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2412,17 +2284,7 @@
   line-height: 1rem
 }
 
-@media (prefers-color-scheme: dark) {#svg-main .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:text-green-400 {
+@media (prefers-color-scheme: dark) {#svg-main .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))
   }
@@ -2432,22 +2294,22 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><div class="font-mono terminal-container terminal-body px-2 "><section id="github-lines"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run github lines</span></div><div class="flex flex-col"><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Lines added</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
+</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><div class="font-mono terminal-container terminal-body px-2 "><section id="github-lines"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run github lines</span></div><div class="flex flex-col"><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Lines added</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">625.3K</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Lines deleted</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">625.3K</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Lines deleted</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">306.0K</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Repositories</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">306.0K</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Repositories</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;max-width:75%">6 of 20</span></div><span class="text-xs text-terminal-muted mt-2 px-1" style="line-height:16px">weekly, <!-- -->last 12 months<!-- --> (+ above, - below)</span><div class="mt-1 px-1 text-terminal-muted"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 64" preserveAspectRatio="none" class="block w-full" style="height:64px" aria-hidden="true"><path class="text-terminal-success" fill="currentColor" fill-opacity="0.85" d="M 0,32 L 0.0,25.4 L 10.2,25.7 L 20.4,25.1 L 30.6,23.3 L 40.8,28.4 L 51.0,24.8 L 61.2,32.0 L 71.4,32.0 L 81.6,12.3 L 91.8,8.8 L 102.0,6.0 L 112.2,11.9 L 122.4,10.5 L 132.5,9.6 L 142.7,8.9 L 152.9,32.0 L 163.1,6.9 L 173.3,5.3 L 183.5,11.0 L 193.7,8.6 L 203.9,32.0 L 214.1,3.7 L 224.3,1.9 L 234.5,1.0 L 244.7,32.0 L 254.9,10.0 L 265.1,11.9 L 275.3,14.3 L 285.5,16.9 L 295.7,19.2 L 305.9,21.0 L 316.1,21.9 L 326.3,29.6 L 336.5,32.0 L 346.7,26.5 L 356.9,24.0 L 367.1,21.3 L 377.3,18.8 L 387.5,16.6 L 397.6,23.0 L 407.8,22.0 L 418.0,21.5 L 428.2,32.0 L 438.4,20.8 L 448.6,20.1 L 458.8,18.8 L 469.0,32.0 L 479.2,22.2 L 489.4,19.1 L 499.6,15.9 L 509.8,12.8 L 520.0,32.0 L 520,32 Z"></path><path class="text-red-600 dark:text-red-400" fill="currentColor" fill-opacity="0.85" d="M 0,32 L 0.0,34.7 L 10.2,33.8 L 20.4,35.9 L 30.6,35.9 L 40.8,33.2 L 51.0,36.4 L 61.2,32.0 L 71.4,32.0 L 81.6,36.9 L 91.8,44.3 L 102.0,42.7 L 112.2,37.8 L 122.4,44.2 L 132.5,42.1 L 142.7,39.6 L 152.9,32.0 L 163.1,44.3 L 173.3,41.9 L 183.5,37.2 L 193.7,44.4 L 203.9,32.0 L 214.1,40.2 L 224.3,49.1 L 234.5,45.9 L 244.7,32.0 L 254.9,45.4 L 265.1,41.9 L 275.3,38.6 L 285.5,35.8 L 295.7,38.8 L 305.9,36.5 L 316.1,34.9 L 326.3,33.4 L 336.5,32.0 L 346.7,33.8 L 356.9,36.9 L 367.1,37.2 L 377.3,36.9 L 387.5,35.8 L 397.6,36.8 L 407.8,36.1 L 418.0,35.0 L 428.2,32.0 L 438.4,37.0 L 448.6,35.9 L 458.8,40.0 L 469.0,32.0 L 479.2,35.6 L 489.4,35.2 L 499.6,40.5 L 509.8,39.9 L 520.0,32.0 L 520,32 Z"></path><line x1="0" x2="520" y1="32" y2="32" stroke="currentColor" stroke-opacity="0.3" vector-effect="non-scaling-stroke"></line></svg></div><div class="mt-2"><div class="grid" style="grid-template-columns:minmax(0, 1fr) fit-content(70%)"><span class="truncate text-sm text-white font-semibold bg-terminal-highlight text-center px-1">Repository</span><span class="text-sm whitespace-nowrap bg-terminal-highlight text-white font-semibold text-center px-1">Lines</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 bg-terminal-stripe">weebprofile/weeb-profile</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end bg-terminal-stripe">+412.4K -198.4K</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 ">weebprofile/anime-tracker</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end ">+128.9K -61.2K</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 bg-terminal-stripe">weebprofile/dotfiles</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end bg-terminal-stripe">+48.1K -31.1K</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 ">weebprofile/svg-toolkit</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end ">+22.6K -9.8K</span></div></div></div></section></div></div></div></div></div></foreignObject></svg>
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">6 of 20</span></div><span class="text-xs text-terminal-muted mt-2 px-1" style="line-height:16px">weekly, <!-- -->last 12 months<!-- --> (+ above, - below)</span><div class="mt-1 px-1 text-terminal-muted"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 64" preserveAspectRatio="none" class="block w-full" style="height:64px" aria-hidden="true"><path class="text-terminal-success" fill="currentColor" fill-opacity="0.85" d="M 0,32 L 0.0,25.4 L 10.2,25.7 L 20.4,25.1 L 30.6,23.3 L 40.8,28.4 L 51.0,24.8 L 61.2,32.0 L 71.4,32.0 L 81.6,12.3 L 91.8,8.8 L 102.0,6.0 L 112.2,11.9 L 122.4,10.5 L 132.5,9.6 L 142.7,8.9 L 152.9,32.0 L 163.1,6.9 L 173.3,5.3 L 183.5,11.0 L 193.7,8.6 L 203.9,32.0 L 214.1,3.7 L 224.3,1.9 L 234.5,1.0 L 244.7,32.0 L 254.9,10.0 L 265.1,11.9 L 275.3,14.3 L 285.5,16.9 L 295.7,19.2 L 305.9,21.0 L 316.1,21.9 L 326.3,29.6 L 336.5,32.0 L 346.7,26.5 L 356.9,24.0 L 367.1,21.3 L 377.3,18.8 L 387.5,16.6 L 397.6,23.0 L 407.8,22.0 L 418.0,21.5 L 428.2,32.0 L 438.4,20.8 L 448.6,20.1 L 458.8,18.8 L 469.0,32.0 L 479.2,22.2 L 489.4,19.1 L 499.6,15.9 L 509.8,12.8 L 520.0,32.0 L 520,32 Z"></path><path class="text-red-600 dark:text-red-400" fill="currentColor" fill-opacity="0.85" d="M 0,32 L 0.0,34.7 L 10.2,33.8 L 20.4,35.9 L 30.6,35.9 L 40.8,33.2 L 51.0,36.4 L 61.2,32.0 L 71.4,32.0 L 81.6,36.9 L 91.8,44.3 L 102.0,42.7 L 112.2,37.8 L 122.4,44.2 L 132.5,42.1 L 142.7,39.6 L 152.9,32.0 L 163.1,44.3 L 173.3,41.9 L 183.5,37.2 L 193.7,44.4 L 203.9,32.0 L 214.1,40.2 L 224.3,49.1 L 234.5,45.9 L 244.7,32.0 L 254.9,45.4 L 265.1,41.9 L 275.3,38.6 L 285.5,35.8 L 295.7,38.8 L 305.9,36.5 L 316.1,34.9 L 326.3,33.4 L 336.5,32.0 L 346.7,33.8 L 356.9,36.9 L 367.1,37.2 L 377.3,36.9 L 387.5,35.8 L 397.6,36.8 L 407.8,36.1 L 418.0,35.0 L 428.2,32.0 L 438.4,37.0 L 448.6,35.9 L 458.8,40.0 L 469.0,32.0 L 479.2,35.6 L 489.4,35.2 L 499.6,40.5 L 509.8,39.9 L 520.0,32.0 L 520,32 Z"></path><line x1="0" x2="520" y1="32" y2="32" stroke="currentColor" stroke-opacity="0.3" vector-effect="non-scaling-stroke"></line></svg></div><div class="mt-2"><div class="grid" style="grid-template-columns:minmax(0, 1fr) fit-content(70%)"><span class="truncate text-sm text-white font-semibold bg-terminal-highlight text-center px-1">Repository</span><span class="text-sm whitespace-nowrap bg-terminal-highlight text-white font-semibold text-center px-1">Lines</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 bg-terminal-stripe">weebprofile/weeb-profile</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end bg-terminal-stripe">+412.4K -198.4K</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 ">weebprofile/anime-tracker</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end ">+128.9K -61.2K</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 bg-terminal-stripe">weebprofile/dotfiles</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end bg-terminal-stripe">+48.1K -31.1K</span><span class="font-semibold w-full truncate text-sm text-terminal-warning pl-1 ">weebprofile/svg-toolkit</span><span class="text-terminal-muted text-sm w-full truncate pl-2 pr-1 text-end ">+22.6K -9.8K</span></div></div></div></section></div></div></div></div></div></foreignObject></svg>

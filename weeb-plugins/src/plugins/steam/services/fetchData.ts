@@ -144,9 +144,9 @@ export async function fetchSteamData(
  *   capsule_231x87.jpg   231x87    17,2 KB
  *
  * A lista usa a pequena. No layout em grade cada célula tem ~125px num card de
- * 415px, e no layout em lista a imagem vira fundo desfocado -- nos dois casos a
- * `header` estava superdimensionada, e cada imagem entra no SVG como base64, que
- * ainda infla ~33%. Só o card de destaque, que aparece grande, fica com a `header`.
+ * 415px, e no layout em lista a capa tem 120px -- nos dois casos a `header` estava
+ * superdimensionada, e cada imagem entra no SVG como base64, que ainda infla ~33%.
+ * Só o card de destaque, que aparece grande, fica com a `header`.
  */
 function steamImageUrl(appid: number, variante: "header" | "capsule"): string {
   const arquivo = variante === "header" ? "header.jpg" : "capsule_231x87.jpg"

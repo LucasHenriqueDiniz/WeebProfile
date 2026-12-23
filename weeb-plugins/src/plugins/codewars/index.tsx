@@ -6,6 +6,9 @@ import React from "react"
 import type { Plugin } from "../shared/types/plugin"
 import type { PluginData } from "../../types/index"
 import type { CodewarsConfig, CodewarsData } from "./types"
+import { countBarsHeight } from "../../templates/CountBars"
+import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
+import { LINE_ROW_HEIGHT } from "../../templates/Default/LineRows"
 import { RenderCodewars } from "./components/RenderCodewars"
 import { fetchCodewarsData } from "./services/fetchData"
 
@@ -38,23 +41,21 @@ export const codewarsPlugin: Plugin<CodewarsConfig, PluginData & CodewarsData> =
     const isTerminal = (config as { style?: string }).style === "terminal"
     // DefaultTitle (28px plus `my-1.5`) and the `gap-2.5`/`gap-3` after it.
     const title = (hidden: boolean | undefined): number => (hidden ? 0 : 40 + (size === "full" ? 12 : 10))
-    // DefaultList: 50px rows, `gap-1`.
-    const list = (n: number): number => n * 50 + (n - 1) * 4
 
     let h = 0
     for (const s of config.sections) {
       if (s === "rank_honor") {
-        h += isTerminal ? 64 : title(ne.rank_honor_hide_title) + 24
+        h += isTerminal ? 64 : title(ne.rank_honor_hide_title) + BIG_STATS_HEIGHT
       } else if (s === "completed_kata") {
         const max = ne.completed_kata_max ?? 5
         const n = Math.min(cwData.completedKata?.length ?? max, max)
         if (n === 0) continue
-        h += isTerminal ? 24 + n * 16 : title(ne.completed_kata_hide_title) + list(n)
+        h += isTerminal ? 24 + n * 16 : title(ne.completed_kata_hide_title) + n * LINE_ROW_HEIGHT
       } else if (s === "languages_proficiency") {
         const max = ne.languages_proficiency_max ?? 5
         const n = Math.min(Object.keys(cwData.languages ?? {}).length, max)
         if (n === 0) continue
-        h += isTerminal ? 24 + n * 16 : title(ne.languages_proficiency_hide_title) + list(n)
+        h += isTerminal ? 24 + n * 16 : title(ne.languages_proficiency_hide_title) + countBarsHeight(n, "default")
       } else if (s === "leaderboard_position") {
         // LeaderboardPosition returns <></> when there is no position, and that
         // early return sits above the style branch -- so neither style renders
@@ -62,8 +63,7 @@ export const codewarsPlugin: Plugin<CodewarsConfig, PluginData & CodewarsData> =
         // space on every card whose Codewars profile has no ranking.
         const hasPosition = !!cwData.leaderboardPosition
         if (!hasPosition) continue
-        // The position (text-2xl) over its label.
-        h += isTerminal ? 44 : title(ne.leaderboard_position_hide_title) + 48
+        h += isTerminal ? 44 : title(ne.leaderboard_position_hide_title) + BIG_STATS_HEIGHT
       }
     }
     return h

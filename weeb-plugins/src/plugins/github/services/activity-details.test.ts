@@ -223,8 +223,13 @@ describe("recent activity, pull request", () => {
         const recentActivity = await activity({ events: [pull(action)] }, options)
         return renderToStaticMarkup(plugin().render(card(options), { recentActivity } as never))
       }
-      expect(await draw("closed")).toMatch(/>CLOSED<.*#12 Title of 12/)
-      expect(await draw("opened")).toMatch(/>PR<.*#12 Title of 12/)
+      if (style === "terminal") {
+        expect(await draw("closed")).toMatch(/>CLOSED<.*#12 Title of 12/)
+        expect(await draw("opened")).toMatch(/>PR<.*#12 Title of 12/)
+      } else {
+        expect(await draw("closed")).toMatch(/#12 Title of 12<.*>Closed · /)
+        expect(await draw("opened")).toMatch(/#12 Title of 12<.*>Opened · /)
+      }
     }
   )
 

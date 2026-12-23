@@ -62,7 +62,9 @@ describe("Duolingo languages learning flags", () => {
       for (const titles of [LUIS_TITLES, AMAYACRAB_TITLES]) {
         const markup = render(titles, style)
         expect(markup).not.toMatch(FLAG_EMOJI)
-        expect(drawnFlags(markup)).toEqual(titles.map(getLanguageCode))
+        // The bars go from the most XP down; `render` gives the last course the most
+        const drawn = style === "default" ? [...titles].reverse() : titles
+        expect(drawnFlags(markup)).toEqual(drawn.map(getLanguageCode))
       }
     })
   }

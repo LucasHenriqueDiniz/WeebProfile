@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { PluginManager } from "../../manager"
 import type { GithubData } from "../types"
-import { LanguageChip } from "./LanguageChip"
+import { LanguageDot } from "./rows"
 
 /**
- * The language next to a repository's name was written in the color GitHub gives it:
- * JavaScript at 1.35:1 on a light page, PowerShell at 1.25:1 on a dark one.
+ * The language of a repository was written in the color GitHub gives it: JavaScript at 1.35:1
+ * on a light page, PowerShell at 1.25:1 on a dark one.
  */
 
 const SECTIONS = ["top_repositories", "starred_repositories", "featured_repositories"]
@@ -19,10 +19,11 @@ let mock: GithubData
 
 beforeAll(async () => {
   const config = { ...plugin.config, sections: SECTIONS } as never
-  // Every repository in the mock, wherever a section keeps it, in one of the two languages
+  // Every repository in the mock, wherever a section keeps it, in one of the two languages, and
+  // with no description, which would take the place of the language's name
   let next = 0
   mock = JSON.parse(JSON.stringify(await plugin.fetchData(config, true, undefined, true)), (key, value) =>
-    key === "primaryLanguage" && value ? LANGUAGES[next++ % 2] : value
+    key === "primaryLanguage" && value ? LANGUAGES[next++ % 2] : key === "description" ? null : value
   )
 })
 
@@ -39,18 +40,17 @@ describe("the language of a repository", () => {
     const html = draw(section)
 
     for (const { name, color } of LANGUAGES) {
-      const chip = new RegExp(`<span class="([^"]*)"([^>]*)><span[^>]*style="([^"]*)"></span>${name}</span>`).exec(html)
-      expect(chip, `${name} in ${section}`).not.toBeNull()
-      expect(chip![1]).toContain("text-default-text")
-      expect(chip![2]).not.toContain("style")
-      expect(chip![3]).toBe(`background-color:${color};border:1px solid currentColor`)
+      const drawn = new RegExp(`<span[^>]*style="([^"]*)"></span><span([^>]*)>${name}</span>`).exec(html)
+      expect(drawn, `${name} in ${section}`).not.toBeNull()
+      expect(drawn![1]).toContain(`background-color:${color};box-shadow:inset 0 0 0 1px`)
+      expect(drawn![2]).not.toContain("style")
     }
     expect(html).not.toMatch(/[^-]color:#(f1e05a|012456)/)
   })
 
   it("has a dot also when GitHub gives the language no color", () => {
-    expect(renderToStaticMarkup(<LanguageChip language={{ name: "Fennec", color: null }} />)).toMatch(
-      /style="background-color:(#|rgb|hsl)/
+    expect(renderToStaticMarkup(<LanguageDot language={{ name: "Fennec", color: null }} />)).toMatch(
+      /background-color:(#|rgb|hsl)/
     )
   })
 })

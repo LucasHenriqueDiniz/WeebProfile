@@ -90,7 +90,7 @@ describe("withHeaderImages", () => {
   })
 
   // A imagem entra no SVG como base64, que ainda infla ~33%. A `header` (35 KB) está
-  // superdimensionada para células de ~125px e para fundo desfocado; só o card de
+  // superdimensionada para capas de ~120px, na grade e na lista; só o card de
   // destaque aparece grande. Usar a pequena (17 KB) no resto corta metade do peso.
   it("usa a capa pequena na lista e a grande só no destaque", () => {
     const games: SteamGame[] = [

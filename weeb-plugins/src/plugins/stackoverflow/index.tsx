@@ -6,6 +6,8 @@ import React from "react"
 import type { Plugin } from "../shared/types/plugin"
 import type { PluginData } from "../../types/index"
 import type { StackOverflowConfig, StackOverflowData } from "./types"
+import { countBarsHeight } from "../../templates/CountBars"
+import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
 import { RenderStackOverflow } from "./components/RenderStackOverflow"
 import { fetchStackOverflowData } from "./services/fetchData"
 
@@ -41,19 +43,18 @@ export const stackoverflowPlugin: Plugin<StackOverflowConfig, PluginData & Stack
     let h = 0
     for (const s of config.sections) {
       if (s === "reputation") {
-        h += isTerminal ? 44 : title(ne.reputation_hide_title) + 28
+        h += isTerminal ? 44 : title(ne.reputation_hide_title) + BIG_STATS_HEIGHT
       } else if (s === "badges") {
-        h += isTerminal ? 104 : title(ne.badges_hide_title) + 56
+        h += isTerminal ? 104 : title(ne.badges_hide_title) + BIG_STATS_HEIGHT
       } else if (s === "answers_questions") {
         h += isTerminal
           ? 24 + (ne.answers_questions_hide_questions ? 1 : 2) * 20
-          : title(ne.answers_questions_hide_title) + 28
+          : title(ne.answers_questions_hide_title) + BIG_STATS_HEIGHT
       } else if (s === "tags_expertise") {
         const max = ne.tags_expertise_max ?? 5
         const n = Math.min((data as StackOverflowData).topTags?.length ?? max, max)
         if (n === 0) continue
-        // DefaultList: 50px rows, `gap-1`.
-        h += isTerminal ? 24 + n * 16 : title(ne.tags_expertise_hide_title) + n * 50 + (n - 1) * 4
+        h += isTerminal ? 24 + n * 16 : title(ne.tags_expertise_hide_title) + countBarsHeight(n, "default")
       }
     }
     return h

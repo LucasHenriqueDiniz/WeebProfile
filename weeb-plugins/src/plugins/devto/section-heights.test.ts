@@ -31,6 +31,13 @@ const VARIANTS = {
       id: 500 + i,
     })),
   }),
+  // The top tags of dev.to/ben: the second row of a half card is 391px of the 399 there are
+  "eight tags": (m: DevToData): DevToData => ({
+    ...m,
+    topTags: ["discuss 17", "jokes 16", "watercooler 16", "ai 9", "agents 3", "architecture 3", "aie 2", "community 2"]
+      .map((tag) => tag.split(" "))
+      .map(([name, count]) => ({ name: name!, count: Number(count) })),
+  }),
 }
 
 const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
@@ -82,6 +89,10 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [["recent_articles"], "terminal", "half", "12 articles", {}, [124, 124, 124]],
   [["recent_articles"], "default", "full", "12 articles", {}, [264, 264, 264]],
   [["recent_articles"], "terminal", "full", "12 articles", {}, [124, 124, 124]],
+  [["top_tags"], "default", "half", "eight tags", {}, [104, 104, 104]],
+  [["top_tags"], "default", "half", "eight tags", { top_tags_hide_title: true }, [54, 54, 54]],
+  [["top_tags"], "default", "full", "eight tags", {}, [76, 76, 76]],
+  [["top_tags"], "default", "full", "eight tags", { top_tags_hide_title: true }, [24, 24, 24]],
 ]
 
 const plugin = PluginManager.getInstance().get("devto")!

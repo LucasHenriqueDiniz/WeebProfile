@@ -31,7 +31,9 @@ import {
 } from "react-icons/fa"
 import { GoDotFill } from "react-icons/go"
 import { DEFAULT_FAVORITES_MAX } from "../constants"
+import { PORTRAIT_GAP, PORTRAIT_NAME_HEIGHT, portraitLayout } from "../portrait-layout"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
+import { type MediaRow, MediaRows } from "../../../templates/Default/MediaRows"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { CascadeGroup, useItemCascade, withCascade } from "../../../templates/animations"
@@ -50,7 +52,7 @@ import type {
 } from "../types"
 
 type FavoriteType = "anime" | "manga" | "people" | "characters"
-type ListStyle = "simple" | "compact" | "detailed" | "minimal"
+type ListStyle = "simple" | "compact" | "detailed" | "minimal" | "portraits"
 type FavoriteData = FullAnimeFavorite[] | FullMangaFavorite[] | BasicCharacterFavorite[] | BasicPeopleFavorite[]
 
 // Genre icon and color mapping
@@ -215,8 +217,98 @@ function RenderSimpleFavorites({
 }
 
 // ============================================================================
+// PORTRAITS STYLE - Characters and people
+// ============================================================================
+
+/** "Monkey D., Luffy" is "Monkey D." over "Luffy"; a name with no comma breaks at its first space. */
+function nameLines(name: string): [string, string] {
+  const at = name.indexOf(name.includes(",") ? "," : " ")
+  return at < 0 ? [name, ""] : [name.slice(0, at).trim(), name.slice(at + 1).trim()]
+}
+
+/**
+ * A character or a person is a face first: the portrait whole, the name under it on two lines
+ * ("Senjougahara" / "Hitagi"). The simple grid covers the picture with it, on one line.
+ */
+function PortraitGrid({
+  data,
+  type,
+  size,
+}: {
+  data: Array<BasicCharacterFavorite | BasicPeopleFavorite>
+  type: "characters" | "people"
+  size: "half" | "full"
+}): React.ReactElement {
+  const cascade = useItemCascade(data.length)
+  const { columns, portraitHeight } = portraitLayout(data.length, size)
+  return (
+    <div
+      className={withCascade("grid w-full", cascade)}
+      style={{
+        gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+        gap: PORTRAIT_GAP,
+        marginTop: 4,
+        ...cascade?.style,
+      }}
+    >
+      {data.map((item, index) => {
+        const [first, rest] = nameLines(item.name)
+        return (
+          <ExternalLink
+            key={`portrait-${item.mal_id}-${index}`}
+            href={malFavoriteUrl(type, item.mal_id)}
+            className="flex flex-col items-center min-w-0"
+          >
+            <span className="block w-full overflow-hidden rounded-lg" style={{ height: portraitHeight }}>
+              <ImageComponent
+                url64={item.image}
+                alt={item.name}
+                className="w-full h-full object-cover"
+                width={75}
+                height={112}
+              />
+            </span>
+            <span
+              className="w-full text-center font-medium text-default-text"
+              style={{ fontSize: 12, lineHeight: "16px", height: PORTRAIT_NAME_HEIGHT, paddingTop: 6 }}
+            >
+              <span className="block truncate">{first}</span>
+              {rest && <span className="block truncate text-default-muted">{rest}</span>}
+            </span>
+          </ExternalLink>
+        )
+      })}
+    </div>
+  )
+}
+
+// ============================================================================
 // COMPACT STYLE - Compact list
 // ============================================================================
+
+/** An anime or manga on one short row: the place, the cover, the title over what it is, the score. */
+function compactRow(favorite: FullAnimeFavorite | FullMangaFavorite, type: "anime" | "manga", index: number): MediaRow {
+  const fields = favoriteFields(favorite, type)
+  const count = fields.episodes ?? fields.chapters
+  const unit = type === "anime" ? "episode" : "chapter"
+  const details = [
+    favorite.type?.trim() || null,
+    count === null ? null : `${count.toLocaleString("en-US")} ${count === 1 ? unit : `${unit}s`}`,
+    fields.year,
+  ].filter((part) => part !== null)
+  return {
+    rank: index + 1,
+    image: favorite.image,
+    title: favorite.title,
+    subtitle: details.join(" · "),
+    meta: fields.score !== null && (
+      <span className="flex items-center gap-1 font-semibold text-default-highlight">
+        <FaStar size={12} className="text-default-highlight" /> {fields.score}
+      </span>
+    ),
+    href: malFavoriteUrl(type, favorite.mal_id),
+  }
+}
 
 function DefaultCompactFavorite({
   href,
@@ -304,7 +396,7 @@ function DefaultDetailedFavorite({
         <ImageComponent url64={imageUrl} alt={title} className="image-portrait" width={75} height={120} />
       </div>
       <div className="w-full flex flex-col justify-between overflow-hidden">
-        <span className="text-lg font-semibold truncate text-default-muted leading-tight">{title}</span>
+        <span className="text-lg font-semibold truncate text-default-text leading-tight">{title}</span>
         <div className="flex gap-2 items-center">
           {score !== null && (
             <span className="text-default-highlight font-semibold flex items-center gap-1 text-[12px]">
@@ -446,7 +538,7 @@ function DefaultMinimalFavorite({
         <ImageComponent url64={imageUrl} alt={title} className="image-square" width={75} height={75} />
       </div>
       <div className="w-full flex flex-col justify-between overflow-hidden min-w-0">
-        <span className="text-base font-semibold truncate text-default-muted leading-tight">{title}</span>
+        <span className="text-base font-semibold truncate text-default-text leading-tight">{title}</span>
         <div className="flex gap-1.5 items-baseline flex-wrap">
           {score !== null && (
             <span className="text-default-highlight font-semibold flex items-center gap-1 text-[12px]">
@@ -600,7 +692,35 @@ export function FavoritesList({
           </>
         )
 
+      // Only characters and people have it (types.ts).
+      case "portraits":
+        return (
+          <>
+            {!hideTitle && <DefaultTitle title={title} icon={<FaHeart />} />}
+            <PortraitGrid
+              data={displayData as Array<BasicCharacterFavorite | BasicPeopleFavorite>}
+              type={type as "characters" | "people"}
+              size={size}
+            />
+          </>
+        )
+
       case "compact":
+        if (type === "anime" || type === "manga") {
+          return (
+            <>
+              {!hideTitle && <DefaultTitle title={title} icon={<FaHeart />} />}
+              <div style={{ marginTop: 4 }}>
+                <MediaRows
+                  cover="portrait"
+                  rows={(displayData as Array<FullAnimeFavorite | FullMangaFavorite>).map((item, index) =>
+                    compactRow(item, type, index)
+                  )}
+                />
+              </div>
+            </>
+          )
+        }
         return (
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaHeart />} />}
@@ -639,7 +759,7 @@ export function FavoritesList({
         return (
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaHeart />} />}
-            <div className={withCascade("flex flex-col gap-1", cascade)} style={cascade?.style}>
+            <div className={withCascade("flex flex-col gap-3", cascade)} style={{ marginTop: 4, ...cascade?.style }}>
               {displayData.map((item, index) => (
                 <DefaultDetailedFavorite
                   favorite={item as FullAnimeFavorite | FullMangaFavorite}
@@ -700,8 +820,7 @@ export function FavoritesList({
               <TerminalCommand
                 command={getPseudoCommands({
                   plugin: "mal",
-                  section: "favorites",
-                  type,
+                  section: section,
                   limit: MAX_ITEMS,
                 })}
               />
@@ -714,7 +833,11 @@ export function FavoritesList({
                   key={`${type}-simple-${item.mal_id}-${index}`}
                 >
                   {/* 16px lines, as in TerminalCompactFavorite: 17 in Firefox and WebKit otherwise. */}
-                  <p className="sm-text font-semibold text-terminal-warning" style={{ lineHeight: "16px" }}>
+                  <p
+                    className="sm-text font-semibold text-terminal-warning"
+                    // A name has no second line, so it does not need the paragraph's margins.
+                    style={{ lineHeight: "16px", ...("name" in item && { margin: "0 0 4px" }) }}
+                  >
                     * {"name" in item ? treatJapaneseName(item.name) : item.title}
                   </p>
                   {"type" in item && simpleMetaLine(item) !== "" && (
@@ -731,6 +854,8 @@ export function FavoritesList({
           </>
         )
 
+      // A terminal has no portraits: the numbered list of names.
+      case "portraits":
       case "compact":
         return (
           <>

@@ -18,7 +18,7 @@ const baseGames: SteamGame[] = [
     playtime_2weeks: 45,
     img_icon_url: "8dbc71957312bbd3baea65848b545be9eae2a355",
     img_logo_url: "af890f85fd6a7c32d8b2c2b2c2b2c2b2",
-    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg",
+    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/730/capsule_231x87.jpg",
     icon_image: ICONE(730, "8dbc71957312bbd3baea65848b545be9eae2a355"),
   },
   {
@@ -28,7 +28,7 @@ const baseGames: SteamGame[] = [
     playtime_2weeks: 0,
     img_icon_url: "e3f595a92552da3d664ad00277fad2107345f743",
     img_logo_url: "af890f85fd6a7c32d8b2c2b2c2b2c2b2",
-    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/440/header.jpg",
+    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/440/capsule_231x87.jpg",
     icon_image: ICONE(440, "e3f595a92552da3d664ad00277fad2107345f743"),
   },
   {
@@ -47,7 +47,7 @@ const baseGames: SteamGame[] = [
     playtime_2weeks: 15,
     img_icon_url: "fcf6ee4f8b0c0c5ed2c0c5ed2c0c5ed2",
     img_logo_url: "af890f85fd6a7c32d8b2c2b2c2b2c2b2",
-    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/271590/header.jpg",
+    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/271590/capsule_231x87.jpg",
   },
   {
     appid: 1174180,
@@ -56,7 +56,7 @@ const baseGames: SteamGame[] = [
     playtime_2weeks: 30,
     img_icon_url: "fcf6ee4f8b0c0c5ed2c0c5ed2c0c5ed2",
     img_logo_url: "af890f85fd6a7c32d8b2c2b2c2b2c2b2",
-    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/1174180/header.jpg",
+    header_image: "https://cdn.akamai.steamstatic.com/steam/apps/1174180/capsule_231x87.jpg",
   },
 ]
 

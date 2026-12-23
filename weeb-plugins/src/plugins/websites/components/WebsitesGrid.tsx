@@ -54,7 +54,7 @@ export function WebsitesGrid({
                   height={16}
                 />
               )}
-              <p className="text-sm half:text-xs font-semibold text-default-highlight truncate leading-tight">
+              <p className="text-sm half:text-xs font-semibold text-default-text truncate leading-tight">
                 {site.title}
               </p>
             </div>

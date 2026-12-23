@@ -2,7 +2,7 @@ import React from "react"
 import type { IconType } from "react-icons"
 import { DefaultGrid } from "../../../templates/Default/DefaultGrid"
 import { DefaultImageGrid } from "../../../templates/Default/DefaultImageGrid"
-import { DefaultList } from "../../../templates/Default/DefaultList"
+import { MediaRows } from "../../../templates/Default/MediaRows"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -98,11 +98,21 @@ export function TopItems({
         <RenderBasedOnStyle
           style={style}
           defaultComponent={
-            <div className="pb-2">
+            <div className="flex flex-col gap-2">
               {!hideTitle && (
                 <DefaultTitle title={title} subtitle={hideIntervals ? undefined : finalInterval} icon={<Icon />} />
               )}
-              {emptyText ? <EmptyLine text={emptyText} style={style} /> : <DefaultList data={listItems} />}
+              {emptyText ? (
+                <EmptyLine text={emptyText} style={style} />
+              ) : (
+                <MediaRows
+                  rows={limitedData.map((item) => {
+                    const { title: name, image, value } = mapToGridItem(item)
+                    // The artist of an album or a track
+                    return { title: name, image, subtitle: mapToListItem(item).center, meta: value }
+                  })}
+                />
+              )}
             </div>
           }
           terminalComponent={
@@ -136,7 +146,7 @@ export function TopItems({
         <RenderBasedOnStyle
           style={style}
           defaultComponent={
-            <div className="pb-2">
+            <div className="flex flex-col gap-2">
               {!hideTitle && (
                 <DefaultTitle title={title} subtitle={hideIntervals ? undefined : finalInterval} icon={<Icon />} />
               )}
@@ -173,7 +183,7 @@ export function TopItems({
       <RenderBasedOnStyle
         style={style}
         defaultComponent={
-          <div className="pb-2">
+          <div className="flex flex-col gap-2">
             {!hideTitle && (
               <DefaultTitle title={title} subtitle={hideIntervals ? undefined : finalInterval} icon={<Icon />} />
             )}

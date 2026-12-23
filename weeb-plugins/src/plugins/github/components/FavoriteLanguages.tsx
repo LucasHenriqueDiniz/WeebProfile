@@ -83,7 +83,7 @@ const TerminalFavoriteLanguages = ({
           <TerminalLineWithDots
             key={lang.name}
             // The block carries the language's color and the name the theme's, as in
-            // LanguageChip: ShaderLab (#222c37) was unreadable on the terminal's #161b22.
+            // LanguageDot: ShaderLab (#222c37) was unreadable on the terminal's #161b22.
             title={
               <>
                 <span style={{ color: langColor }}>██</span> {lang.name}

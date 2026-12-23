@@ -94,6 +94,12 @@
   box-sizing: border-box;
 }
 
+/* A plugin that wraps its sections in one of its own padded them twice: 16px from the card's
+   edge where the others have 8, and two cards one above the other did not line up. */
+#svg-main section section {
+  padding: 0;
+}
+
 /* Plugin CSS Classes - Using CSS theme variables */
 #svg-main .text-default-muted {
   color: var(--default-color-muted) !important;
@@ -766,16 +772,8 @@
   margin-bottom: 0.25rem
 }
 
-#svg-main .mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 #svg-main .mb-2 {
   margin-bottom: 0.5rem
-}
-
-#svg-main .mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 #svg-main .mb-3 {
@@ -1056,20 +1054,8 @@
   max-height: 50px
 }
 
-#svg-main .min-h-\[120px\] {
-  min-height: 120px
-}
-
 #svg-main .min-h-\[50px\] {
   min-height: 50px
-}
-
-#svg-main .min-h-\[75px\] {
-  min-height: 75px
-}
-
-#svg-main .min-h-\[80px\] {
-  min-height: 80px
 }
 
 #svg-main .w-1 {
@@ -1168,10 +1154,6 @@
   width: 3px
 }
 
-#svg-main .w-\[50px\] {
-  width: 50px
-}
-
 #svg-main .w-auto {
   width: auto
 }
@@ -1241,6 +1223,14 @@
   flex-shrink: 0
 }
 
+#svg-main .flex-grow {
+  flex-grow: 1
+}
+
+#svg-main .grow {
+  flex-grow: 1
+}
+
 #svg-main .scale-110 {
   --tw-scale-x: 1.1;
   --tw-scale-y: 1.1;
@@ -1307,10 +1297,6 @@
 
 #svg-main .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-#svg-main .grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 #svg-main .grid-cols-\[auto_min-content\] {
@@ -1421,10 +1407,6 @@
   gap: 1.5rem
 }
 
-#svg-main .gap-\[1px\] {
-  gap: 1px
-}
-
 #svg-main .gap-\[3px\] {
   gap: 3px
 }
@@ -1484,6 +1466,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+#svg-main .self-start {
+  align-self: flex-start
 }
 
 #svg-main .self-end {
@@ -1649,14 +1635,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-#svg-main .border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-#svg-main .border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 #svg-main .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1665,18 +1643,6 @@
 #svg-main .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-#svg-main .bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-#svg-main .bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-#svg-main .bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 #svg-main .bg-blue-50 {
@@ -1726,6 +1692,10 @@
 #svg-main .bg-yellow-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
+}
+
+#svg-main .fill-current {
+  fill: currentColor
 }
 
 #svg-main .fill-yellow-500 {
@@ -2338,18 +2308,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-#svg-main .text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-#svg-main .text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-#svg-main .text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 #svg-main .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -2543,64 +2501,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2639,36 +2541,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2681,11 +2564,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2703,17 +2581,7 @@
   line-height: 1rem
 }
 
-@media (prefers-color-scheme: dark) {#svg-main .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:text-green-400 {
+@media (prefers-color-scheme: dark) {#svg-main .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))
   }
@@ -2723,4 +2591,4 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="github-repo-star_graph"><div class="default-on-surface overflow-hidden rounded-xl border border-default-border flex flex-col"><div class="flex items-start justify-between px-[18px] pt-4"><div><div class="text-[10px] font-medium uppercase tracking-[0.14em] text-default-muted-light">Star growth</div><div class="flex items-baseline gap-2 mt-1.5"><span class="text-[28px] font-semibold leading-none tracking-[-0.02em] text-default-text">128</span><span class="text-[13px] text-default-muted">stars</span></div></div><span class="text-xs font-medium " style="color:var(--default-color-success)">▲ +10%</span></div><div class="relative mt-2" style="height:110px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 110" preserveAspectRatio="none" class="block w-full" style="height:110px" aria-hidden="true"><defs><linearGradient id="_github_repo-R_1_" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--default-color-highlight)" stop-opacity="0.22"></stop><stop offset="1" stop-color="var(--default-color-highlight)" stop-opacity="0"></stop></linearGradient></defs><path d="M 0,99 L 51.9,89.1 L 103.8,77 L 155.6,64.9 L 207.5,51.5 L 259.4,38.7 L 311.3,28.7 L 363.1,19.5 L 415,11 L 415,110 L 0,110 Z" fill="url(#_github_repo-R_1_)"></path><path d="M 0,99 L 51.9,89.1 L 103.8,77 L 155.6,64.9 L 207.5,51.5 L 259.4,38.7 L 311.3,28.7 L 363.1,19.5 L 415,11" fill="none" stroke="var(--default-color-highlight)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="absolute rounded-full" style="width:9px;height:9px;right:1.5px;top:6.5px;background:var(--default-color-highlight);box-shadow:0 0 0 3.5px color-mix(in srgb, var(--default-color-highlight) 18%, transparent)"></span></div></div></section></div></div></div></div></foreignObject></svg>
+</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="github-repo-star_graph"><div class="default-on-surface overflow-hidden rounded-xl flex flex-col" style="outline:1px solid color-mix(in srgb, var(--default-surface-muted) 32%, transparent);outline-offset:-1px"><div class="flex items-start justify-between px-[18px] pt-4"><div><div class="text-[10px] font-medium uppercase tracking-[0.14em] text-default-muted-light">Star growth</div><div class="flex items-baseline gap-2 mt-1.5"><span class="text-[28px] font-semibold leading-none tracking-[-0.02em] text-default-text">128</span><span class="text-[13px] text-default-muted">stars</span></div></div><span class="text-xs font-medium " style="color:var(--default-color-success)">▲ +10%</span></div><div class="relative mt-2" style="height:110px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 110" preserveAspectRatio="none" class="block w-full" style="height:110px" aria-hidden="true"><defs><linearGradient id="_github_repo-R_1_" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--default-color-highlight)" stop-opacity="0.22"></stop><stop offset="1" stop-color="var(--default-color-highlight)" stop-opacity="0"></stop></linearGradient></defs><path d="M 0,99 L 51.9,89.1 L 103.8,77 L 155.6,64.9 L 207.5,51.5 L 259.4,38.7 L 311.3,28.7 L 363.1,19.5 L 415,11 L 415,110 L 0,110 Z" fill="url(#_github_repo-R_1_)"></path><path d="M 0,99 L 51.9,89.1 L 103.8,77 L 155.6,64.9 L 207.5,51.5 L 259.4,38.7 L 311.3,28.7 L 363.1,19.5 L 415,11" fill="none" stroke="var(--default-color-highlight)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="absolute rounded-full" style="width:9px;height:9px;right:1.5px;top:6.5px;background:var(--default-color-highlight);box-shadow:0 0 0 3.5px color-mix(in srgb, var(--default-color-highlight) 18%, transparent)"></span></div></div></section></div></div></div></div></foreignObject></svg>
