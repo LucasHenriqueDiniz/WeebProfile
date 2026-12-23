@@ -10,6 +10,7 @@ import React from "react"
 import type { Plugin } from "../shared/types/plugin"
 import type { PluginData } from "../../types/index"
 import type { DuolingoConfig, DuolingoData } from "./types"
+import { countBarsHeight } from "../../templates/CountBars"
 import { RenderDuolingo } from "./components/RenderDuolingo"
 import { fetchDuolingoData } from "./services/fetchData"
 
@@ -54,7 +55,7 @@ export const duolingoPlugin: Plugin<DuolingoConfig, PluginData & DuolingoData> =
         if (n === 0) continue
         // DefaultList: 50px rows, `gap-1`. Counted with 8px of padding that is not drawn and a
         // 45px title shown or hidden until 11/2026 (53px of blank space with it hidden).
-        h += isTerminal ? 24 + n * 16 : title(ne.languages_learning_hide_title ?? false) + n * 50 + (n - 1) * 4
+        h += isTerminal ? 24 + n * 16 : title(ne.languages_learning_hide_title ?? false) + countBarsHeight(n, "default")
       }
     }
     return h
