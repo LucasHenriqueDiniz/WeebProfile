@@ -129,7 +129,7 @@ export function WebsiteTile({ site, style, showThumbnail, showDescription }: Web
               className={
                 terminal
                   ? "text-sm font-semibold text-terminal-highlight truncate"
-                  : "text-sm font-semibold text-default-highlight truncate"
+                  : "text-sm font-semibold text-default-text truncate"
               }
               style={line(TITLE_LINE)}
             >

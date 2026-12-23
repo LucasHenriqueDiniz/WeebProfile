@@ -51,7 +51,7 @@ export function WebsitesFeatured({
             height={24}
           />
           <div className="flex-1 min-w-0">
-            <p className="text-base half:text-sm font-semibold text-default-highlight truncate leading-tight">
+            <p className="text-base half:text-sm font-semibold text-default-text truncate leading-tight">
               {featured.title}
             </p>
             {showDescription && featured.description && (

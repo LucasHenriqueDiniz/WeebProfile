@@ -52,7 +52,7 @@ export function RecentArticles({
             >
               {shown.map((article) => (
                 <ExternalLink key={article.id} href={article.url} className="flex flex-col min-w-0 w-full">
-                  <p className="text-sm truncate text-default-highlight">{article.title}</p>
+                  <p className="text-sm truncate text-default-text">{article.title}</p>
                   <div className="flex gap-3 text-xs text-default-muted">
                     <span className="flex items-center gap-1">
                       <FaHeart />

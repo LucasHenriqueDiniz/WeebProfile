@@ -52,7 +52,7 @@ function DefaultRows({ submissions }: { submissions: LeetCodeSubmission[] }): Re
           style={{ height: `${RECENT_ROW_HEIGHT}px`, lineHeight: `${RECENT_ROW_HEIGHT}px` }}
         >
           <FaCheck className="w-3 h-3 flex-shrink-0 text-green-500" />
-          <span className="flex-1 truncate text-sm font-medium text-default-highlight">{submission.title}</span>
+          <span className="flex-1 truncate text-sm font-medium text-default-text">{submission.title}</span>
           <span className="text-xs text-default-muted whitespace-nowrap flex-shrink-0">
             {formatDate(submission.date)}
           </span>
