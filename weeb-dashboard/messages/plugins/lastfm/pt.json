@@ -3,7 +3,7 @@
   "displayName": "LastFM",
   "essentialConfig": {
     "apiKey": {
-      "description": "A chave precisa ser de uma conta com assinatura ativa do Last.fm Pro. Desde 1º de dezembro de 2026, o Last.fm não responde às outras.",
+      "description": "A chave precisa ser de uma conta com assinatura ativa do Last.fm Pro. Desde 1º de dezembro de 2026, o Last.fm não responde às outras. O plugin ListenBrainz tem as mesmas seções e é grátis.",
       "label": "Chave de API LastFM (conta Pro)",
       "placeholder": "sua-chave-api"
     },

@@ -3309,7 +3309,7 @@ export const PLUGINS_METADATA = {
           label: "LastFM API Key (Pro account)",
           type: "password",
           placeholder: "your-api-key",
-          description: "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026.",
+          description: "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026. The ListenBrainz plugin has the same sections and is free.",
           helpUrl: "https://www.last.fm/api/account/create",
           docKey: "lastfm.apiKey",
           i18nKey: {
