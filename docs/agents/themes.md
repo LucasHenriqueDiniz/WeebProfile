@@ -11,14 +11,30 @@
 
 **Cinzas do estilo default** (medidos contra as páginas do GitHub, `#ffffff` e `#0d1117`; `theme-utils.test.ts` cobra os oito temas):
 
-| Texto      | Fixo                        | Branco / escuro | `auto` claro | Branco | `auto` escuro | Escuro |
-| ---------- | --------------------------- | --------------- | ------------ | ------ | ------------- | ------ |
-| principal  | `#717e8a`                   | 4,16 / 4,55     | `#1f2328`    | 15,80  | `#9fa9b5`     | 7,95   |
-| secundário | `rgba(112, 125, 137, 0.97)` | 3,99 / 4,29     | `#59636e`    | 6,11   | `#8b949e`     | 6,15   |
+| Texto      | Fixo, base                  | Branco / escuro | Fixo em página escura      | Escuro      | `auto` claro | Branco | `auto` escuro | Escuro |
+| ---------- | --------------------------- | --------------- | -------------------------- | ----------- | ------------ | ------ | ------------- | ------ |
+| principal  | `#717e8a`                   | 4,16 / 4,55     | `#9fa9b5`                  | 7,95        | `#1f2328`    | 15,80  | `#9fa9b5`     | 7,95   |
+| secundário | `rgba(112, 125, 137, 0.97)` | 3,99 / 4,29     | `#6e7781`, claro `#8c959f` | 4,16 / 6,23 | `#59636e`    | 6,11   | `#8b949e`     | 6,15   |
 
-O card é transparente, então no modo fixo a mesma cor cai nos dois fundos. O contraste de uma cor opaca no branco vezes o contraste dela no escuro dá sempre 18,9: nenhuma passa de 4,35 nos dois, e nenhuma é mais fraca que outra nos dois. Por isso o secundário é translúcido, puxando para o fundo que estiver embaixo; trocá-lo por uma cor opaca inverte a hierarquia num dos temas do GitHub.
+O card é transparente, então no modo fixo a cor da base pode cair nos dois fundos. O contraste de uma cor opaca no branco vezes o contraste dela no escuro dá sempre 18,9: nenhuma passa de 4,35 nos dois, e nenhuma é mais fraca que outra nos dois. Por isso o secundário da base é translúcido, puxando para o fundo que estiver embaixo; trocá-lo por uma cor opaca inverte a hierarquia num dos temas do GitHub.
 
-**Texto sobre a superfície do tema:** a superfície do modo fixo é opaca e clara em qualquer página, e ali os cinzas acima caem para 3,5. Bloco que pinta a superfície e tem texto dentro usa a classe `default-on-surface` (cards do `github_repo`, tiles do Code Habits), não `bg-default-surface`: ela pinta o fundo e troca o texto pelo do `auto` claro (`withSurfaceText` em `themes/theme-utils.ts`). CSS próprio que mude `--default-color-default` no container não alcança esse texto: ali valem `--default-surface-text`, `-muted` e `-muted-light`. Em cima de `bg-default-muted/10` (etiquetas), use `text-default-text`: o secundário cai para 3,6 no branco. Classe com opacidade, como `bg-default-surface/60`, não existe no CSS e não pinta nada.
+**Fixo em página escura:** o card fixo leva também um `@media (prefers-color-scheme: dark)` que troca só o texto pelos cinzas que os cards tinham até 12/2026 (`fixedDarkPageText` em `themes.ts`, `buildDarkPageCss` em `theme-utils.ts`). Destaque e superfície não mudam. A base continua inline no container, e quem não entende a regra, ou erra o tema da página, mostra a base, que lê nos dois fundos. Tema custom e terminal não levam a regra. Ela usa `!important` (só isso ganha de declaração inline) dentro de `:where` (peso zero, para o CSS próprio do autor continuar ganhando).
+
+Medido em 22/12/2026, card fixo dentro de `<img>`, sistema e página em temas iguais e diferentes (10 cargas por combinação no WebKit, WKWebView do macOS 26.5; Chrome 159 responde sempre igual):
+
+| Sistema | Página                | Chrome 159             | WebKit                  |
+| ------- | --------------------- | ---------------------- | ----------------------- |
+| claro   | clara ou sem declarar | base                   | base (20/20)            |
+| claro   | escura                | texto da página escura | base (10/10)            |
+| escuro  | escura                | texto da página escura | base 8, página escura 2 |
+| escuro  | clara                 | base                   | base 7, página escura 3 |
+| escuro  | branca, sem declarar  | texto da página escura | base 7, página escura 3 |
+
+O erro que pesa é o texto da página escura no branco (2,38), que era o de todo card até 12/2026: no Safari pede sistema escuro com página clara; no Chrome, uma página branca que não declara `color-scheme` (o GitHub declara). Firefox não medido aqui.
+
+**O tema da página, no painel:** o `<img>` responde pelo `color-scheme` da página, então o `globals.css` declara o do tema do site em `:root` e `.dark`; sem isso, a galeria no tema claro com o sistema escuro mostrava o texto do escuro. O preview do editor não é `<img>`: o `PreviewSvgContainer` passa o tema do site em `colorVariant`.
+
+**Texto sobre a superfície do tema:** a superfície do modo fixo é opaca e clara em qualquer página, e ali os cinzas da base caem para 3,5 e os da página escura para 2,2. Bloco que pinta a superfície e tem texto dentro usa a classe `default-on-surface` (cards do `github_repo`, tiles do Code Habits), não `bg-default-surface`: ela pinta o fundo e troca o texto pelo do `auto` claro (`withSurfaceText` em `themes/theme-utils.ts`). CSS próprio que mude `--default-color-default` no container não alcança esse texto: ali valem `--default-surface-text`, `-muted` e `-muted-light`. Em cima de `bg-default-muted/10` (etiquetas), use `text-default-text`: o secundário cai para 3,6 no branco. Classe com opacidade, como `bg-default-surface/60`, não existe no CSS e não pinta nada.
 
 **Custom themes:** usuário pode sobrescrever qualquer variável `--default-color-*` via `customThemeColors: Record<string, string>` no wizard do dashboard. O worker e o preview só aceitam cor simples (`sanitizeCustomThemeColors`). Até 11/2026 o worker descartava o campo e o SVG gerado saía no tema base, embora o preview mostrasse as cores.
 
@@ -31,7 +47,7 @@ O card salva só as cores que a pessoa escolheu. O resto vem de `customThemeBase
 Um SVG só, claro no GitHub claro e escuro no GitHub escuro. Liga com `ui_config.colorMode = "auto"` (sem coluna nova; o `theme` continua sendo a paleta) e vale para os dois estilos.
 
 - **Como sai no SVG:** o `PluginStyles` não põe as variáveis inline (declaração inline ganha de qualquer regra, media query inclusa). Emite um `<style>` com a paleta clara na regra base e a escura dentro de `@media (prefers-color-scheme: dark)`, escopado por `data-theme-scope` (`buildAutoThemeCss` em `themes/theme-utils.ts`).
-- **Paletas:** `defaultLightThemes` e `defaultDarkThemes` (as duas variantes de cada tema default; o modo fixo é uma terceira, `defaultThemes`) e `terminalLightThemes` (contraparte clara de cada terminal), em `themes.ts`. Variável de tema nova precisa existir em todas; `theme-utils.test.ts` confere. As faixas zebradas do `TerminalGrid` usam `--terminal-color-stripe` (preto a 25% no escuro, 4% no claro); preto a 25% fixo deixava o texto cinza em 1,9:1 na variante clara. O mesmo teste exige 4,5:1 de todo texto do terminal claro, no fundo e na faixa.
+- **Paletas:** `defaultLightThemes` e `defaultDarkThemes` (as duas variantes de cada tema default; o modo fixo é uma terceira, `defaultThemes`, mais o texto de `fixedDarkPageText`) e `terminalLightThemes` (contraparte clara de cada terminal), em `themes.ts`. Variável de tema nova precisa existir em todas; `theme-utils.test.ts` confere. As faixas zebradas do `TerminalGrid` usam `--terminal-color-stripe` (preto a 25% no escuro, 4% no claro); preto a 25% fixo deixava o texto cinza em 1,9:1 na variante clara. O mesmo teste exige 4,5:1 de todo texto do terminal claro, no fundo e na faixa.
 - **`customThemeColors` no auto:** valem todas na variante clara. A escura herda só `--default-color-highlight`; superfície e texto vêm da paleta escura, senão uma superfície branca customizada desfaria o modo escuro.
 - **Estilo default é transparente:** no auto mudam texto, destaque e superfícies; o fundo é o da página.
 - **Preview do dashboard:** mostra as duas variantes empilhadas, cada uma sobre o fundo da página do GitHub (`ColorVariantsPreview`). A variante é forçada por `colorVariant`, sem media query, então não depende do tema de quem está vendo.

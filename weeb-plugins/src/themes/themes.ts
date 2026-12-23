@@ -55,6 +55,23 @@ const fixedNeutrals = {
 }
 
 /**
+ * The same text where `prefers-color-scheme` says the page is dark: the grays the cards had
+ * until 12/2026, better on a dark page and too weak on a white one (2.38:1 the main one). They
+ * only replace the ones above there, so a viewer that takes a dark page for a light one still
+ * shows text that reads.
+ *
+ *                            on #0d1117
+ *   main text                7.95
+ *   secondary text           4.16, 6.23 the light one
+ */
+export const fixedDarkPageText = {
+  "--default-color-default": "#9fa9b5",
+  "--default-color-muted": "#6e7781",
+  "--default-color-muted-light": "#8c959f",
+  "--default-color-raw": "#9fa9b5",
+}
+
+/**
  * Default themes, as fixed mode draws them. Between them only the surfaces and the
  * highlight change.
  */

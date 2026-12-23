@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import {
   buildAutoThemeCss,
+  buildDarkPageCss,
+  getDarkPageText,
   getDefaultThemeVariables,
   getTerminalThemeVariables,
   getThemeVariantVariables,
@@ -73,6 +75,23 @@ describe("auto color mode CSS", () => {
     for (const name of Object.keys(terminalThemes)) {
       expect(Object.keys(terminalLightThemes[name] ?? {}).sort()).toEqual(Object.keys(terminalThemes[name]!).sort())
     }
+  })
+})
+
+describe("dark page CSS of a fixed card", () => {
+  it("changes the text and nothing else, over the inline theme and under an author's CSS", () => {
+    const css = buildDarkPageCss(".card", "purple")
+    const names = [...css.matchAll(/(--[a-z-]+): /g)].map((match) => match[1])
+
+    expect(css).toMatch(/^@media \(prefers-color-scheme: dark\) \{ :where\(\.card\) \{ .* \} \}$/)
+    expect(names).toEqual(Object.keys(getDarkPageText("purple")))
+    expect(css.match(/ !important;/g)).toHaveLength(names.length)
+    for (const name of names) expect(name).toMatch(/^--default-color-(default|raw|muted|muted-light)$/)
+  })
+
+  it("leaves a custom theme alone", () => {
+    expect(buildDarkPageCss(".card", "custom")).toBe("")
+    expect(buildDarkPageCss(".card", "defaultCustom")).toBe("")
   })
 })
 
@@ -197,6 +216,14 @@ describe("default style text", () => {
       expect(weakest(theme, [...MAIN, ...SECONDARY], page)).toBeGreaterThanOrEqual(3.8)
     }
     expect(weakest(theme, MAIN, DARK)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(NAMES)("takes stronger grays on a dark page in fixed mode, %s", (name) => {
+    const theme = { ...getDefaultThemeVariables(name), ...getDarkPageText(name) }
+
+    expect(weakest(theme, MAIN, DARK)).toBeGreaterThanOrEqual(7)
+    expect(weakest(theme, SECONDARY, DARK)).toBeGreaterThanOrEqual(4)
+    expect(strongest(theme, SECONDARY, DARK)).toBeLessThan(weakest(theme, MAIN, DARK))
   })
 
   // A github_repo card or a Code Habits tile paints the theme's surface, light on both pages

@@ -11,6 +11,7 @@ import {
   defaultLightText,
   defaultLightThemes,
   defaultThemes,
+  fixedDarkPageText,
   terminalLightThemes,
   terminalThemes,
   type ThemeVariables,
@@ -114,8 +115,16 @@ export const getDefaultThemeVariables = (
 }
 
 /**
+ * What a fixed card of the default style changes on a dark page: its text, and nothing else.
+ * Empty for a custom theme, which keeps the colors its author picked.
+ */
+export const getDarkPageText = (theme: string): Record<string, string> =>
+  resolveDefaultThemeName(theme) === "custom" ? {} : fixedDarkPageText
+
+/**
  * Color mode of a card. "fixed" is one palette for every page: the default style is made to
- * read on light and dark ones, and the terminal style is dark. "auto" ships both palettes in
+ * read on light and dark ones, with other grays on the dark one (`getDarkPageText`), and the
+ * terminal style is dark. "auto" ships both palettes in
  * one SVG and lets `prefers-color-scheme` pick, which inside an <img> follows the
  * color-scheme of the page that embeds it (GitHub sets `color-scheme: dark` on its dark
  * themes).
@@ -171,10 +180,10 @@ const SAFE_CSS_VARIABLE = /^--[a-z-]{1,40}$/
 const isSafeDeclaration = (name: string, value: unknown): value is string =>
   SAFE_CSS_VARIABLE.test(name) && typeof value === "string" && SAFE_CSS_VALUE.test(value)
 
-const declarations = (variables: Record<string, string>): string =>
+const declarations = (variables: Record<string, string>, priority = ""): string =>
   Object.entries(variables)
     .filter(([name, value]) => isSafeDeclaration(name, value))
-    .map(([name, value]) => `${name}: ${value};`)
+    .map(([name, value]) => `${name}: ${value}${priority};`)
     .join(" ")
 
 /**
@@ -210,4 +219,16 @@ export const buildAutoThemeCss = (
     `${selector} { ${declarations(light)} }\n` +
     `@media (prefers-color-scheme: dark) { ${selector} { ${declarations(dark)} } }`
   )
+}
+
+/**
+ * CSS for a fixed card of the default style: its text on a dark page. Empty when nothing
+ * changes there.
+ *
+ * The theme's variables stay inline on the container, and only `!important` beats those.
+ * `:where` weighs nothing, so an author's custom CSS that sets them still wins.
+ */
+export const buildDarkPageCss = (selector: string, theme: string): string => {
+  const text = declarations(getDarkPageText(theme), " !important")
+  return text && `@media (prefers-color-scheme: dark) { :where(${selector}) { ${text} } }`
 }

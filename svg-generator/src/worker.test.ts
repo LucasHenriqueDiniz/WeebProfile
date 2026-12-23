@@ -895,6 +895,14 @@ describe("POST / — auto color mode", () => {
     expect(autoStyle(body.svg)).toBe("")
   })
 
+  it("ships the dark page's text of a fixed card, default style, with the theme inline", async () => {
+    const { body } = await post(validRequest({ style: "default", theme: "purple" }))
+    const [css] = body.svg.match(/<style>@media \(prefers-color-scheme: dark\)[^<]*<\/style>/) ?? [""]
+
+    expect(css).toContain("--default-color-default: #9fa9b5 !important;")
+    expect(container(body.svg, "default")).toContain("--default-color-default:#717e8a")
+  })
+
   it("draws the custom theme's colors, which the request used to drop", async () => {
     const { body } = await post(
       validRequest({ theme: "custom", customThemeColors: { "--default-color-highlight": "#e11d48" } })
