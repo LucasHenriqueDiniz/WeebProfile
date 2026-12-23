@@ -42,11 +42,12 @@ const BLOCK = 10
 const SHIFT = 3
 /**
  * How far the mean gray of a block may be from the other engine's, of 255, and the share of a
- * card's blocks that may be further. On 23/12/2026 the most was 1.6%, and without the rule 254
- * of the 630 reduced cards were over 2%: the others have little that WebKit paints as a layer.
+ * card's blocks that may be further. On 23/12/2026 the most was 3.7%, in a terminal list with
+ * emoji, which WebKit draws larger. Without the rule 201 of the 1090 pictures were over 5%, up
+ * to 68%: the others have little that WebKit paints as a layer.
  */
 const BLOCK_TOLERANCE = 16
-const CARD_TOLERANCE = 0.025
+const CARD_TOLERANCE = 0.05
 
 interface Card {
   name: string
@@ -248,7 +249,6 @@ async function compare(
   // One page for each: the pictures of the last one stay in memory until it closes.
   await judge.close()
   results.forEach(({ share, picture }, i) => {
-    if (process.env.CAL && shift > 0) console.log("CAL", share, where(shown[i]!), shown[i]!.card.name)
     if (share <= limit) return
     const title = `${shown[i]!.card.name}, ${where(shown[i]!)}`
     failures.push(`${title}: ${(share * 100).toFixed(1)}% of it differs`)

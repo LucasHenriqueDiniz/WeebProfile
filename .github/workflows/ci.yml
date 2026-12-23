@@ -129,17 +129,12 @@ jobs:
         working-directory: svg-generator
         run: pnpm exec playwright-core install chromium webkit
 
-      - name: Compare every card, reduced, in WebKit and Chrome
+      - name: Compare every card in WebKit and Chrome
         working-directory: svg-generator
-        run: CAL=1 pnpm audit:scaling --shots=scaling-shots
-
-      - name: TEMP without
-        if: always()
-        working-directory: svg-generator
-        run: CAL=1 pnpm audit:scaling --without-rule --shots=scaling-shots/without || true
+        run: pnpm audit:scaling --shots=scaling-shots
 
       - name: Keep the pictures
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: scaling-shots

@@ -33,7 +33,7 @@ No celular a coluna do README é mais estreita que qualquer card, então o `<img
 O `safariScalingCss` (`src/renderer/safari-scaling.ts`) resolve no contêiner do SVG, de uma vez para todos os plugins, estilos e tiles: o card inteiro vira uma camada que se reduz pela largura mostrada (`100cqw` da raiz). Só o WebKit lê a regra, a partir do Safari 16.4, e no tamanho real do card ela não se aplica. **Componente de plugin não precisa de cuidado especial:** pode usar `position` e `overflow` à vontade.
 
 - **Não ponha outra camada entre o `<foreignObject>` e a `div` que leva a regra**, nem mude a altura dela por CSS que venha depois: em `%`, o WebKit mede pela altura mostrada e corta.
-- **Para conferir:** `pnpm --filter @weeb/svg-generator audit:scaling` compara cada seção a 330 e 500 px no WebKit e no Chrome, e no tamanho real o WebKit com e sem a regra, no claro e no escuro. O CI roda no job "Cards in Safari" e, na falha, guarda as fotos. Com `--without-rule` dá para ver o que ele pega.
+- **Para conferir:** `pnpm --filter @weeb/svg-generator audit:scaling` compara cada seção e cada tile, reduzidos (330 e 500 px) e ampliados, no WebKit e no Chrome, e no tamanho real o WebKit com e sem a regra, no claro e no escuro. O CI roda no job "Cards in Safari" e, na falha, guarda as fotos. Com `--without-rule` dá para ver o que ele pega.
 - **SVG guardado no repo** (prévias, `public/hero/real`, `public/template-previews`) leva a regra que tinha quando foi gerado. Mudou a regra, gere de novo.
 
 ### Deploy do gerador
