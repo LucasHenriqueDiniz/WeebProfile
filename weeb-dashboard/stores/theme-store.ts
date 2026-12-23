@@ -37,16 +37,6 @@ export const useThemeStore = create<ThemeState>()(
 
           if (theme === "system") {
             resolvedTheme = getSystemTheme()
-            // Listener para mudanças no sistema
-            if (typeof window !== "undefined") {
-              const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-              const handleChange = (e: MediaQueryListEvent) => {
-                const newTheme = e.matches ? "dark" : "light"
-                set({ resolvedTheme: newTheme })
-                applyTheme(newTheme)
-              }
-              mediaQuery.addEventListener("change", handleChange)
-            }
           } else {
             resolvedTheme = theme
           }
@@ -86,3 +76,11 @@ export const useThemeStore = create<ThemeState>()(
     }
   )
 )
+
+// The page follows the system only while that is the choice, saved or made in this visit.
+if (typeof window !== "undefined") {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    const { theme, setTheme } = useThemeStore.getState()
+    if (theme === "system") setTheme("system")
+  })
+}
