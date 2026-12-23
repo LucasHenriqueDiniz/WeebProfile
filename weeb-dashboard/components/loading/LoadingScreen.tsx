@@ -7,7 +7,7 @@ import { LoadingAnimation } from "./LoadingAnimation"
 // language is looked up where i18next's detector looks: the saved choice, then the browser.
 const LOADING_TEXT: Record<string, string> = { en: "Loading", es: "Cargando", pt: "Carregando" }
 
-function loadingText(): string {
+export function loadingText(): string {
   const wanted = [...navigator.languages]
   try {
     wanted.unshift(localStorage.getItem("i18nextLng") ?? "")

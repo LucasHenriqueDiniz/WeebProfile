@@ -103,7 +103,11 @@ export function WizardShell({
       <div
         className={cn(
           "grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_475px]",
-          outline ? "xl:grid-cols-[264px_minmax(0,1fr)_475px]" : "xl:grid-cols-[minmax(0,1fr)_600px]"
+          // From 1536px what the middle does not use goes to the card, up to a full-width one at
+          // its real size.
+          outline
+            ? "xl:grid-cols-[264px_minmax(0,1fr)_475px] 2xl:grid-cols-[264px_minmax(0,1fr)_min(100vw-904px,890px)]"
+            : "xl:grid-cols-[minmax(0,1fr)_600px] 2xl:grid-cols-[minmax(0,1fr)_min(100vw-640px,890px)]"
         )}
       >
         {outline && wide && (

@@ -14,6 +14,9 @@ export interface CardSection {
   section: string
 }
 
+/** A half-width card is drawn larger where the column has room, to be read from further away. */
+const GROW = 1.4
+
 interface StageProps {
   /** Draws the card for the GitHub page picked. */
   children: (page: GithubPage) => ReactNode
@@ -38,6 +41,7 @@ export function Stage({ children, size, sections, current, onPick, className }: 
   const [page, setPage] = useState<GithubPage>(siteTheme)
   const [expanded, setExpanded] = useState(false)
   const [hidden, setHidden] = useState(false)
+  const [scale, setScale] = useState(1)
   const scrollRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -73,7 +77,9 @@ export function Stage({ children, size, sections, current, onPick, className }: 
           <span className="font-mono font-medium text-foreground">README.md</span>
           <span className="max-md:sr-only"> · {t("sample")}</span>
         </p>
-        <span className="hidden font-mono text-[13px] text-muted-foreground lg:inline">{width} px</span>
+        <span className="hidden font-mono text-[13px] text-muted-foreground lg:inline">
+          {width} px{!empty && Math.round(scale * 100) !== 100 && ` · ${Math.round(scale * 100)}%`}
+        </span>
         <GithubPageToggle page={page} onChange={setPage} />
         {!empty && (
           <button
@@ -128,7 +134,9 @@ export function Stage({ children, size, sections, current, onPick, className }: 
               // The keyboard reaches the same sections through the list of the card.
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
               <div ref={cardRef} className={cn("relative", onPick && "cursor-pointer")} onClickCapture={pick}>
-                <FitWidth width={width}>{children(page)}</FitWidth>
+                <FitWidth width={width} grow={size === "half" ? GROW : 1} onScale={setScale}>
+                  {children(page)}
+                </FitWidth>
                 {outline && (
                   <span
                     aria-hidden
