@@ -5,7 +5,7 @@ import path from "path"
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { writePublicPages } from "./lib/seo/public-pages"
 import { LANDING_PLUGINS } from "./lib/landing/landing-plugins"
-import { isDemoBuild } from "./lib/demo/build"
+import { isDemoBuild, noDemo } from "./lib/demo/build"
 import { isSuspended } from "./lib/plugins/suspended"
 
 /**
@@ -36,25 +36,6 @@ function publicPages(): Plugin {
         return plugin && !isSuspended(id) ? [[id, plugin.displayName] as const] : []
       })
       writePublicPages(__dirname, path.resolve(__dirname, "dist"), Object.fromEntries(names))
-    },
-  }
-}
-
-/** Stops a build that is not a preview deploy if anything of the demonstration is left in it. */
-export function noDemo(isDemo: boolean): Plugin {
-  return {
-    name: "weeb-no-demo",
-    apply: "build",
-    generateBundle(_options, bundle) {
-      if (isDemo) return
-      const left = Object.values(bundle).flatMap((file) =>
-        file.type === "chunk"
-          ? Object.entries(file.modules)
-              .filter(([id, module]) => /\/(lib|components)\/demo\//.test(id) && module.renderedLength > 0)
-              .map(([id]) => path.relative(__dirname, id))
-          : []
-      )
-      if (left.length > 0) this.error(`The demonstration is in a build that is not a preview: ${left.join(", ")}`)
     },
   }
 }
