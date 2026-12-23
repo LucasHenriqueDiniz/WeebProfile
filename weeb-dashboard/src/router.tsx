@@ -1,14 +1,18 @@
 import { createRouter, createRoute, createRootRoute, Outlet, useRouterState } from "@tanstack/react-router"
 import { lazy, Suspense } from "react"
+import CardPageSkeleton from "@/components/loading/CardPageSkeleton"
 import LoadingScreen from "@/components/loading/LoadingScreen"
 import { useLandingAddress } from "@/hooks/useLandingAddress"
 import { forwardTemplateToWizard } from "@/lib/templates/template-route"
 
-function Lazy(factory: () => Promise<{ default: React.ComponentType<any> }>) {
+function Lazy(
+  factory: () => Promise<{ default: React.ComponentType<any> }>,
+  Loading: React.ComponentType = LoadingScreen
+) {
   const Comp = lazy(factory)
   return function LazyRoute() {
     return (
-      <Suspense fallback={<LoadingScreen />}>
+      <Suspense fallback={<Loading />}>
         <Comp />
       </Suspense>
     )
@@ -23,7 +27,7 @@ const DashboardPage = Lazy(() => import("./routes/dashboard"))
 const NewSvgPage = Lazy(() => import("./routes/dashboard.new"))
 const NewProfileSvgPage = Lazy(() => import("./routes/dashboard.new.profile"))
 const NewRepositorySvgPage = Lazy(() => import("./routes/dashboard.new.repository"))
-const SvgViewPage = Lazy(() => import("./routes/dashboard.$id"))
+const SvgViewPage = Lazy(() => import("./routes/dashboard.$id"), CardPageSkeleton)
 const EditSvgPage = Lazy(() => import("./routes/dashboard.$id.edit"))
 const SettingsPage = Lazy(() => import("./routes/dashboard.settings"))
 const TemplatesPage = Lazy(() => import("./routes/templates"))

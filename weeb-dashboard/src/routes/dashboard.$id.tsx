@@ -19,9 +19,8 @@ import { SideBySidePanel } from "@/components/dashboard/SideBySidePanel"
 import { STATUS_DOT } from "@/components/dashboard/SvgLibraryCard"
 import { TILE_PLUGINS, TilesPanel } from "@/components/dashboard/TilesPanel"
 import { BUTTON_COPY, BUTTON_ICON, BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import CardPageSkeleton from "@/components/loading/CardPageSkeleton"
 import { GITHUB_PAGE, GithubPageToggle, type GithubPage } from "@/components/preview/GithubPage"
-import { SvgViewSkeleton } from "@/components/sections/TemplateCardSkeleton"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -319,15 +318,8 @@ export default function SvgViewPage() {
     }
   }
 
-  // Só mostrar loading completo se não tiver dados em cache e estiver carregando inicialmente
-  if (authLoading || (loading && !svg && !urlFromQuery)) {
-    return <LoadingScreen />
-  }
-
-  // Mostrar skeleton se estiver carregando dados mas tiver cache
-  if (loading && svg) {
-    return <SvgViewSkeleton />
-  }
+  // Only with nothing to show: a card kept from before stays on screen while it is read again.
+  if (authLoading || (loading && !svg && !urlFromQuery)) return <CardPageSkeleton />
 
   if (!svg && !urlFromQuery) {
     return (
