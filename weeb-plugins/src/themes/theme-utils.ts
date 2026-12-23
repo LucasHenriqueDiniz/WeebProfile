@@ -116,7 +116,8 @@ export const getDefaultThemeVariables = (
 
 /**
  * What a fixed card of the default style changes on a dark page: its text, and nothing else.
- * Empty for a custom theme, which keeps the colors its author picked.
+ * Empty for a custom theme: its author picked colors by looking at one palette, and the ones
+ * left alone go with those.
  */
 export const getDarkPageText = (theme: string): Record<string, string> =>
   resolveDefaultThemeName(theme) === "custom" ? {} : fixedDarkPageText

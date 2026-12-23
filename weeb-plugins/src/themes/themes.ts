@@ -56,13 +56,14 @@ const fixedNeutrals = {
 
 /**
  * The same text where `prefers-color-scheme` says the page is dark: the grays the cards had
- * until 12/2026, better on a dark page and too weak on a white one (2.38:1 the main one). They
- * only replace the ones above there, so a viewer that takes a dark page for a light one still
- * shows text that reads.
+ * until 12/2026. The main one is far stronger there, and too weak for a white page. They only
+ * replace the ones above on a dark page, so a viewer that takes it for a light one still shows
+ * text that reads.
  *
- *                            on #0d1117
- *   main text                7.95
- *   secondary text           4.16, 6.23 the light one
+ *                            on #0d1117   on white
+ *   main text                7.95         2.38
+ *   secondary text           4.16         4.55
+ *   the light secondary      6.23         3.04
  */
 export const fixedDarkPageText = {
   "--default-color-default": "#9fa9b5",
