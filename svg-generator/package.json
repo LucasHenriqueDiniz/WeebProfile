@@ -21,6 +21,7 @@
     "lint": "eslint src",
     "test": "vitest run",
     "test:generator": "tsx scripts/test-svg-generator.ts",
+    "audit:text": "tsx scripts/audit-text-fit.ts",
     "audit:heights": "tsx scripts/audit-section-heights.ts",
     "audit:list-scaling": "tsx scripts/audit-list-scaling.ts"
   },

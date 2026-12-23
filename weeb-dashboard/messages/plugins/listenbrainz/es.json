@@ -1,0 +1,162 @@
+{
+  "description": "Muestra lo que escuchas, desde ListenBrainz. Gratis y sin crear una clave",
+  "displayName": "ListenBrainz",
+  "sections": {
+    "recent_tracks": {
+      "config": {
+        "recent_tracks_hide_title": {
+          "label": "Ocultar título"
+        },
+        "recent_tracks_max": {
+          "description": "Máximo de 20 canciones",
+          "label": "Máximo de canciones"
+        },
+        "recent_tracks_title": {
+          "defaultValue": "Canciones Recientes",
+          "label": "Título"
+        }
+      },
+      "description": "Las últimas canciones que escuchaste y la que suena ahora",
+      "name": "Canciones Recientes"
+    },
+    "statistics": {
+      "config": {
+        "statistics_hide_featured_track": {
+          "label": "Ocultar canción más reproducida"
+        },
+        "statistics_hide_title": {
+          "label": "Ocultar título"
+        },
+        "statistics_title": {
+          "defaultValue": "Estadísticas",
+          "label": "Título"
+        }
+      },
+      "description": "Total de reproducciones, artistas y canciones favoritas, y tu canción más reproducida",
+      "name": "Estadísticas"
+    },
+    "top_albums": {
+      "config": {
+        "top_albums_hide_title": {
+          "label": "Ocultar título"
+        },
+        "top_albums_max": {
+          "description": "Máximo de 20 álbumes",
+          "label": "Máximo de álbumes"
+        },
+        "top_albums_period": {
+          "label": "Período",
+          "options": {
+            "all_time": "Todo el tiempo",
+            "half_yearly": "Semestre anterior",
+            "month": "Mes anterior",
+            "quarter": "Trimestre anterior",
+            "this_month": "Este mes",
+            "this_week": "Esta semana",
+            "this_year": "Este año",
+            "week": "Semana anterior",
+            "year": "Año anterior"
+          },
+          "tooltip": "ListenBrainz cuenta por calendario. 'Anterior' es el último período que ya terminó: en marzo, el mes anterior es febrero y el año anterior va de enero a diciembre. 'Este' es el que aún está en curso."
+        },
+        "top_albums_style": {
+          "label": "Estilo de visualización",
+          "options": {
+            "default": "Predeterminado (el primero más grande)",
+            "grid": "Cuadrícula",
+            "list": "Lista"
+          },
+          "tooltip": "Predeterminado muestra el primero más grande y los demás pequeños, Cuadrícula los muestra todos del mismo tamaño en filas completas de cuatro, y Lista muestra uno por línea."
+        },
+        "top_albums_title": {
+          "defaultValue": "Álbumes Más Escuchados",
+          "label": "Título"
+        }
+      },
+      "description": "Tus álbumes más escuchados",
+      "name": "Álbumes Más Escuchados"
+    },
+    "top_artists": {
+      "config": {
+        "top_artists_hide_title": {
+          "label": "Ocultar título"
+        },
+        "top_artists_max": {
+          "description": "Máximo de 20 artistas",
+          "label": "Máximo de artistas"
+        },
+        "top_artists_period": {
+          "label": "Período",
+          "options": {
+            "all_time": "Todo el tiempo",
+            "half_yearly": "Semestre anterior",
+            "month": "Mes anterior",
+            "quarter": "Trimestre anterior",
+            "this_month": "Este mes",
+            "this_week": "Esta semana",
+            "this_year": "Este año",
+            "week": "Semana anterior",
+            "year": "Año anterior"
+          },
+          "tooltip": "ListenBrainz cuenta por calendario. 'Anterior' es el último período que ya terminó: en marzo, el mes anterior es febrero y el año anterior va de enero a diciembre. 'Este' es el que aún está en curso."
+        },
+        "top_artists_style": {
+          "label": "Estilo de visualización",
+          "options": {
+            "default": "Predeterminado (el primero más grande)",
+            "grid": "Cuadrícula",
+            "list": "Lista"
+          },
+          "tooltip": "Predeterminado muestra el primero más grande y los demás pequeños, Cuadrícula los muestra todos del mismo tamaño en filas completas de cuatro, y Lista muestra uno por línea."
+        },
+        "top_artists_title": {
+          "defaultValue": "Artistas Más Escuchados",
+          "label": "Título"
+        }
+      },
+      "description": "Tus artistas más escuchados, cada uno con la portada de su álbum que más escuchas",
+      "name": "Artistas Más Escuchados"
+    },
+    "top_tracks": {
+      "config": {
+        "top_tracks_hide_title": {
+          "label": "Ocultar título"
+        },
+        "top_tracks_max": {
+          "description": "Máximo de 20 canciones",
+          "label": "Máximo de canciones"
+        },
+        "top_tracks_period": {
+          "label": "Período",
+          "options": {
+            "all_time": "Todo el tiempo",
+            "half_yearly": "Semestre anterior",
+            "month": "Mes anterior",
+            "quarter": "Trimestre anterior",
+            "this_month": "Este mes",
+            "this_week": "Esta semana",
+            "this_year": "Este año",
+            "week": "Semana anterior",
+            "year": "Año anterior"
+          },
+          "tooltip": "ListenBrainz cuenta por calendario. 'Anterior' es el último período que ya terminó: en marzo, el mes anterior es febrero y el año anterior va de enero a diciembre. 'Este' es el que aún está en curso."
+        },
+        "top_tracks_style": {
+          "label": "Estilo de visualización",
+          "options": {
+            "default": "Predeterminado (el primero más grande)",
+            "grid": "Cuadrícula",
+            "list": "Lista"
+          },
+          "tooltip": "Predeterminado muestra el primero más grande y los demás pequeños, Cuadrícula los muestra todos del mismo tamaño en filas completas de cuatro, y Lista muestra uno por línea."
+        },
+        "top_tracks_title": {
+          "defaultValue": "Canciones Más Escuchadas",
+          "label": "Título"
+        }
+      },
+      "description": "Tus canciones más escuchadas",
+      "name": "Canciones Más Escuchadas"
+    }
+  }
+}

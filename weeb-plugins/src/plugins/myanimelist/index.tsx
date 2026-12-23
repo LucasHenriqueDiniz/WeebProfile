@@ -110,7 +110,8 @@ export const myAnimeListPlugin: Plugin<PluginConfig & MyAnimeListConfig, PluginD
         case "anime_bar":
         case "manga_bar": {
           if (isTerminal) {
-            h += 151
+            // The command, the 20px bar, five 16px lines each `mt-1`, and the body's 8px.
+            h += 152
           } else {
             const rows = size === "full" ? 1 : 3
             const hidden = s === "anime_bar" ? cfg.anime_bar_hide_title : cfg.manga_bar_hide_title

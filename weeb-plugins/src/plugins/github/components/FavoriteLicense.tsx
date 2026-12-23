@@ -24,9 +24,9 @@ const DefaultFavoriteLicense = ({ data, total }: { data: GithubData["favoriteLic
       <div className="flex items-center justify-center h-full">
         <TbLicense size={45} className="text-default-highlight" style={{ fill: "none" }} />
       </div>
-      <div className="flex flex-col w-full">
-        <span className="text-semibold text-default-text text-lg">{data.name}</span>
-        <span className="text-sm text-default-text">
+      <div className="flex flex-col w-full min-w-0">
+        <span className="text-semibold text-default-text text-lg truncate">{data.name}</span>
+        <span className="text-sm text-default-text truncate">
           Used in <AnimatedNumber value={data.count} /> out of <AnimatedNumber value={total} /> repositories
         </span>
       </div>

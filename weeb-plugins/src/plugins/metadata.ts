@@ -3298,7 +3298,7 @@ export const PLUGINS_METADATA = {
   lastfm: {
     name: "lastfm",
     displayName: "LastFM",
-    description: "Show your LastFM music statistics",
+    description: "Show your LastFM music statistics. Needs a paid Last.fm Pro account",
     category: "music",
     icon: "Music",
     requiredFields: ["username"],
@@ -3309,7 +3309,7 @@ export const PLUGINS_METADATA = {
           label: "LastFM API Key (Pro account)",
           type: "password",
           placeholder: "your-api-key",
-          description: "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026.",
+          description: "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026. The ListenBrainz plugin has the same sections and is free.",
           helpUrl: "https://www.last.fm/api/account/create",
           docKey: "lastfm.apiKey",
           i18nKey: {
@@ -3908,6 +3908,410 @@ export const PLUGINS_METADATA = {
       "sections": [
         "solved",
         "skills"
+      ]
+    },
+  },
+
+  listenbrainz: {
+    name: "listenbrainz",
+    displayName: "ListenBrainz",
+    description: "Show what you listen to, from ListenBrainz. Free, with no key to create",
+    category: "music",
+    icon: "Headphones",
+    requiredFields: ["username"],
+    essentialConfigKeys: [],
+    essentialConfigKeysMetadata: [
+
+    ],
+    sections: [
+      {
+        id: "recent_tracks",
+        name: "Recent Tracks",
+        description: "The last tracks you listened to, and the one playing now",
+        i18nKey: {
+          name: "plugins.listenbrainz.sections.recent_tracks.name",
+          description: "plugins.listenbrainz.sections.recent_tracks.description"
+        },
+        configOptions: [
+        {
+          key: "recent_tracks_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.recent_tracks.config.recent_tracks_hide_title.label"
+          }
+        },
+        {
+          key: "recent_tracks_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Recent Music Tracks",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.recent_tracks.config.recent_tracks_title.label",
+            defaultValue: "plugins.listenbrainz.sections.recent_tracks.config.recent_tracks_title.defaultValue"
+          }
+        },
+        {
+          key: "recent_tracks_max",
+          label: "Maximum tracks",
+          type: "number",
+          defaultValue: 5,
+          min: 1,
+          max: 20,
+          step: 1,
+          description: "Maximum 20 tracks",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.recent_tracks.config.recent_tracks_max.label",
+            description: "plugins.listenbrainz.sections.recent_tracks.config.recent_tracks_max.description"
+          }
+        }
+        ]
+      },
+      {
+        id: "statistics",
+        name: "Statistics",
+        description: "Total listens, artists and loved tracks, and your most played track",
+        i18nKey: {
+          name: "plugins.listenbrainz.sections.statistics.name",
+          description: "plugins.listenbrainz.sections.statistics.description"
+        },
+        configOptions: [
+        {
+          key: "statistics_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.statistics.config.statistics_hide_title.label"
+          }
+        },
+        {
+          key: "statistics_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Music Statistics",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.statistics.config.statistics_title.label",
+            defaultValue: "plugins.listenbrainz.sections.statistics.config.statistics_title.defaultValue"
+          }
+        },
+        {
+          key: "statistics_hide_featured_track",
+          label: "Hide most played track",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.statistics.config.statistics_hide_featured_track.label"
+          }
+        }
+        ]
+      },
+      {
+        id: "top_artists",
+        name: "Top Artists",
+        description: "Your most played artists, each with the cover of the album you play most",
+        i18nKey: {
+          name: "plugins.listenbrainz.sections.top_artists.name",
+          description: "plugins.listenbrainz.sections.top_artists.description"
+        },
+        configOptions: [
+        {
+          key: "top_artists_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_artists.config.top_artists_hide_title.label"
+          }
+        },
+        {
+          key: "top_artists_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Top Music Artists",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_artists.config.top_artists_title.label",
+            defaultValue: "plugins.listenbrainz.sections.top_artists.config.top_artists_title.defaultValue"
+          }
+        },
+        {
+          key: "top_artists_max",
+          label: "Maximum artists",
+          type: "number",
+          defaultValue: 5,
+          min: 1,
+          max: 20,
+          step: 1,
+          description: "Maximum 20 artists",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_artists.config.top_artists_max.label",
+            description: "plugins.listenbrainz.sections.top_artists.config.top_artists_max.description"
+          }
+        },
+        {
+          key: "top_artists_style",
+          label: "Display style",
+          type: "select",
+          defaultValue: "default",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          options: [
+            { value: "default", label: "Default (first one large)" },
+            { value: "grid", label: "Grid" },
+            { value: "list", label: "List" }
+          ],
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_artists.config.top_artists_style.label",
+            tooltip: "plugins.listenbrainz.sections.top_artists.config.top_artists_style.tooltip",
+            options: {
+              "default": "plugins.listenbrainz.sections.top_artists.config.top_artists_style.options.default",
+              "grid": "plugins.listenbrainz.sections.top_artists.config.top_artists_style.options.grid",
+              "list": "plugins.listenbrainz.sections.top_artists.config.top_artists_style.options.list"
+            }
+          }
+        },
+        {
+          key: "top_artists_period",
+          label: "Period",
+          type: "select",
+          defaultValue: "all_time",
+          tooltip: "ListenBrainz counts calendar periods. 'Previous' is the last one that ended: in March, the previous month is February and the previous year is January to December. 'This' is the one still running.",
+          options: [
+            { value: "all_time", label: "All time" },
+            { value: "this_week", label: "This week" },
+            { value: "this_month", label: "This month" },
+            { value: "this_year", label: "This year" },
+            { value: "week", label: "Previous week" },
+            { value: "month", label: "Previous month" },
+            { value: "quarter", label: "Previous quarter" },
+            { value: "half_yearly", label: "Previous half-year" },
+            { value: "year", label: "Previous year" }
+          ],
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_artists.config.top_artists_period.label",
+            tooltip: "plugins.listenbrainz.sections.top_artists.config.top_artists_period.tooltip",
+            options: {
+              "all_time": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.all_time",
+              "this_week": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.this_week",
+              "this_month": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.this_month",
+              "this_year": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.this_year",
+              "week": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.week",
+              "month": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.month",
+              "quarter": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.quarter",
+              "half_yearly": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.half_yearly",
+              "year": "plugins.listenbrainz.sections.top_artists.config.top_artists_period.options.year"
+            }
+          }
+        }
+        ]
+      },
+      {
+        id: "top_albums",
+        name: "Top Albums",
+        description: "Your most played albums",
+        i18nKey: {
+          name: "plugins.listenbrainz.sections.top_albums.name",
+          description: "plugins.listenbrainz.sections.top_albums.description"
+        },
+        configOptions: [
+        {
+          key: "top_albums_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_albums.config.top_albums_hide_title.label"
+          }
+        },
+        {
+          key: "top_albums_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Top Albums",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_albums.config.top_albums_title.label",
+            defaultValue: "plugins.listenbrainz.sections.top_albums.config.top_albums_title.defaultValue"
+          }
+        },
+        {
+          key: "top_albums_max",
+          label: "Maximum albums",
+          type: "number",
+          defaultValue: 5,
+          min: 1,
+          max: 20,
+          step: 1,
+          description: "Maximum 20 albums",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_albums.config.top_albums_max.label",
+            description: "plugins.listenbrainz.sections.top_albums.config.top_albums_max.description"
+          }
+        },
+        {
+          key: "top_albums_style",
+          label: "Display style",
+          type: "select",
+          defaultValue: "default",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          options: [
+            { value: "default", label: "Default (first one large)" },
+            { value: "grid", label: "Grid" },
+            { value: "list", label: "List" }
+          ],
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_albums.config.top_albums_style.label",
+            tooltip: "plugins.listenbrainz.sections.top_albums.config.top_albums_style.tooltip",
+            options: {
+              "default": "plugins.listenbrainz.sections.top_albums.config.top_albums_style.options.default",
+              "grid": "plugins.listenbrainz.sections.top_albums.config.top_albums_style.options.grid",
+              "list": "plugins.listenbrainz.sections.top_albums.config.top_albums_style.options.list"
+            }
+          }
+        },
+        {
+          key: "top_albums_period",
+          label: "Period",
+          type: "select",
+          defaultValue: "all_time",
+          tooltip: "ListenBrainz counts calendar periods. 'Previous' is the last one that ended: in March, the previous month is February and the previous year is January to December. 'This' is the one still running.",
+          options: [
+            { value: "all_time", label: "All time" },
+            { value: "this_week", label: "This week" },
+            { value: "this_month", label: "This month" },
+            { value: "this_year", label: "This year" },
+            { value: "week", label: "Previous week" },
+            { value: "month", label: "Previous month" },
+            { value: "quarter", label: "Previous quarter" },
+            { value: "half_yearly", label: "Previous half-year" },
+            { value: "year", label: "Previous year" }
+          ],
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_albums.config.top_albums_period.label",
+            tooltip: "plugins.listenbrainz.sections.top_albums.config.top_albums_period.tooltip",
+            options: {
+              "all_time": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.all_time",
+              "this_week": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.this_week",
+              "this_month": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.this_month",
+              "this_year": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.this_year",
+              "week": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.week",
+              "month": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.month",
+              "quarter": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.quarter",
+              "half_yearly": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.half_yearly",
+              "year": "plugins.listenbrainz.sections.top_albums.config.top_albums_period.options.year"
+            }
+          }
+        }
+        ]
+      },
+      {
+        id: "top_tracks",
+        name: "Top Tracks",
+        description: "Your most played tracks",
+        i18nKey: {
+          name: "plugins.listenbrainz.sections.top_tracks.name",
+          description: "plugins.listenbrainz.sections.top_tracks.description"
+        },
+        configOptions: [
+        {
+          key: "top_tracks_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_hide_title.label"
+          }
+        },
+        {
+          key: "top_tracks_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Top Music Tracks",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_title.label",
+            defaultValue: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_title.defaultValue"
+          }
+        },
+        {
+          key: "top_tracks_max",
+          label: "Maximum tracks",
+          type: "number",
+          defaultValue: 5,
+          min: 1,
+          max: 20,
+          step: 1,
+          description: "Maximum 20 tracks",
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_max.label",
+            description: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_max.description"
+          }
+        },
+        {
+          key: "top_tracks_style",
+          label: "Display style",
+          type: "select",
+          defaultValue: "default",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          options: [
+            { value: "default", label: "Default (first one large)" },
+            { value: "grid", label: "Grid" },
+            { value: "list", label: "List" }
+          ],
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_style.label",
+            tooltip: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_style.tooltip",
+            options: {
+              "default": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_style.options.default",
+              "grid": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_style.options.grid",
+              "list": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_style.options.list"
+            }
+          }
+        },
+        {
+          key: "top_tracks_period",
+          label: "Period",
+          type: "select",
+          defaultValue: "all_time",
+          tooltip: "ListenBrainz counts calendar periods. 'Previous' is the last one that ended: in March, the previous month is February and the previous year is January to December. 'This' is the one still running.",
+          options: [
+            { value: "all_time", label: "All time" },
+            { value: "this_week", label: "This week" },
+            { value: "this_month", label: "This month" },
+            { value: "this_year", label: "This year" },
+            { value: "week", label: "Previous week" },
+            { value: "month", label: "Previous month" },
+            { value: "quarter", label: "Previous quarter" },
+            { value: "half_yearly", label: "Previous half-year" },
+            { value: "year", label: "Previous year" }
+          ],
+          i18nKey: {
+            label: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.label",
+            tooltip: "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.tooltip",
+            options: {
+              "all_time": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.all_time",
+              "this_week": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.this_week",
+              "this_month": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.this_month",
+              "this_year": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.this_year",
+              "week": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.week",
+              "month": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.month",
+              "quarter": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.quarter",
+              "half_yearly": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.half_yearly",
+              "year": "plugins.listenbrainz.sections.top_tracks.config.top_tracks_period.options.year"
+            }
+          }
+        }
+        ]
+      }
+    ],
+    i18nKey: {
+      displayName: "plugins.listenbrainz.displayName",
+      description: "plugins.listenbrainz.description"
+    },
+    exampleConfig: {
+      "enabled": true,
+      "username": "example",
+      "sections": [
+        "recent_tracks",
+        "top_artists"
       ]
     },
   },

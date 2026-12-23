@@ -8,6 +8,7 @@ import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWi
 import { ImageComponent } from "../../../utils/image"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
+import { LASTFM_SOURCE, type MusicSource, shownTotals } from "../source"
 import type { LastFmData } from "../types"
 
 interface StatisticsProps {
@@ -19,12 +20,10 @@ interface StatisticsProps {
   }
   style?: "default" | "terminal"
   size?: "half" | "full"
+  source?: MusicSource
 }
 
-const statisticsList = [
-  { title: "Scrobbles", key: "totalScrobbles" },
-  { title: "Artists", key: "totalArtists" },
-]
+const COLUMNS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" }
 
 const DefaultFeaturedTrack = ({ track }: { track: { track: string; artist: string; image?: string | null } }) => (
   <div className="flex flex-col rounded-xl border border-default-muted/30 bg-default-surface/60 px-4 py-3 half:px-3 half:py-2.5">
@@ -85,16 +84,23 @@ const TerminalFeaturedTrack = ({ track }: { track: { track: string; artist: stri
   )
 }
 
-export function Statistics({ data, config, style = "default", size = "half" }: StatisticsProps): React.ReactElement {
+export function Statistics({
+  data,
+  config,
+  style = "default",
+  size = "half",
+  source = LASTFM_SOURCE,
+}: StatisticsProps): React.ReactElement {
   // Ensure we have valid data with defaults
   if (!data || typeof data !== "object") {
     return <></>
   }
 
   const statistics = data.statistics || { totalScrobbles: "0", totalArtists: "0", lovedTracks: "0" }
+  const totals = shownTotals(source, statistics)
 
   return (
-    <section id="lastfm-statistics">
+    <section id={`${source.plugin}-statistics`}>
       <RenderBasedOnStyle
         style={style}
         defaultComponent={
@@ -105,9 +111,9 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
 
             {/* Layout mais bonito e estável */}
             <div className="flex flex-col gap-3 half:gap-2.5">
-              <div className="grid grid-cols-2 gap-3 half:gap-2.5">
-                {statisticsList.map(({ title, key }) => (
-                  <DefaultStatistic key={key} title={title} value={String((statistics as any)?.[key] || "0")} />
+              <div className={`grid ${COLUMNS[totals.length]} gap-3 half:gap-2.5`}>
+                {totals.map(({ title, key }) => (
+                  <DefaultStatistic key={key} title={title} value={String(statistics[key] || "0")} />
                 ))}
               </div>
 
@@ -121,17 +127,13 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
           <>
             <TerminalCommand
               command={getPseudoCommands({
-                plugin: "lastfm",
+                plugin: source.plugin,
                 section: "statistics",
                 size,
               })}
             />
-            {statisticsList.map(({ title, key }) => (
-              <TerminalLineWithDots
-                key={key}
-                title={title}
-                value={abbreviateNumber(String((statistics as any)?.[key] || "0"))}
-              />
+            {totals.map(({ title, key }) => (
+              <TerminalLineWithDots key={key} title={title} value={abbreviateNumber(String(statistics[key] || "0"))} />
             ))}
             {!config?.statistics_hide_featured_track && data?.featuredTrack && (
               <TerminalFeaturedTrack track={data.featuredTrack} />

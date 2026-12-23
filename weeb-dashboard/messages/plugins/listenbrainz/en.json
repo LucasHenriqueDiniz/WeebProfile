@@ -1,0 +1,162 @@
+{
+  "description": "Show what you listen to, from ListenBrainz. Free, with no key to create",
+  "displayName": "ListenBrainz",
+  "sections": {
+    "recent_tracks": {
+      "config": {
+        "recent_tracks_hide_title": {
+          "label": "Hide title"
+        },
+        "recent_tracks_max": {
+          "description": "Maximum 20 tracks",
+          "label": "Maximum tracks"
+        },
+        "recent_tracks_title": {
+          "defaultValue": "Recent Music Tracks",
+          "label": "Title"
+        }
+      },
+      "description": "The last tracks you listened to, and the one playing now",
+      "name": "Recent Tracks"
+    },
+    "statistics": {
+      "config": {
+        "statistics_hide_featured_track": {
+          "label": "Hide most played track"
+        },
+        "statistics_hide_title": {
+          "label": "Hide title"
+        },
+        "statistics_title": {
+          "defaultValue": "Music Statistics",
+          "label": "Title"
+        }
+      },
+      "description": "Total listens, artists and loved tracks, and your most played track",
+      "name": "Statistics"
+    },
+    "top_albums": {
+      "config": {
+        "top_albums_hide_title": {
+          "label": "Hide title"
+        },
+        "top_albums_max": {
+          "description": "Maximum 20 albums",
+          "label": "Maximum albums"
+        },
+        "top_albums_period": {
+          "label": "Period",
+          "options": {
+            "all_time": "All time",
+            "half_yearly": "Previous half-year",
+            "month": "Previous month",
+            "quarter": "Previous quarter",
+            "this_month": "This month",
+            "this_week": "This week",
+            "this_year": "This year",
+            "week": "Previous week",
+            "year": "Previous year"
+          },
+          "tooltip": "ListenBrainz counts calendar periods. 'Previous' is the last one that ended: in March, the previous month is February and the previous year is January to December. 'This' is the one still running."
+        },
+        "top_albums_style": {
+          "label": "Display style",
+          "options": {
+            "default": "Default (first one large)",
+            "grid": "Grid",
+            "list": "List"
+          },
+          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line."
+        },
+        "top_albums_title": {
+          "defaultValue": "Top Albums",
+          "label": "Title"
+        }
+      },
+      "description": "Your most played albums",
+      "name": "Top Albums"
+    },
+    "top_artists": {
+      "config": {
+        "top_artists_hide_title": {
+          "label": "Hide title"
+        },
+        "top_artists_max": {
+          "description": "Maximum 20 artists",
+          "label": "Maximum artists"
+        },
+        "top_artists_period": {
+          "label": "Period",
+          "options": {
+            "all_time": "All time",
+            "half_yearly": "Previous half-year",
+            "month": "Previous month",
+            "quarter": "Previous quarter",
+            "this_month": "This month",
+            "this_week": "This week",
+            "this_year": "This year",
+            "week": "Previous week",
+            "year": "Previous year"
+          },
+          "tooltip": "ListenBrainz counts calendar periods. 'Previous' is the last one that ended: in March, the previous month is February and the previous year is January to December. 'This' is the one still running."
+        },
+        "top_artists_style": {
+          "label": "Display style",
+          "options": {
+            "default": "Default (first one large)",
+            "grid": "Grid",
+            "list": "List"
+          },
+          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line."
+        },
+        "top_artists_title": {
+          "defaultValue": "Top Music Artists",
+          "label": "Title"
+        }
+      },
+      "description": "Your most played artists, each with the cover of the album you play most",
+      "name": "Top Artists"
+    },
+    "top_tracks": {
+      "config": {
+        "top_tracks_hide_title": {
+          "label": "Hide title"
+        },
+        "top_tracks_max": {
+          "description": "Maximum 20 tracks",
+          "label": "Maximum tracks"
+        },
+        "top_tracks_period": {
+          "label": "Period",
+          "options": {
+            "all_time": "All time",
+            "half_yearly": "Previous half-year",
+            "month": "Previous month",
+            "quarter": "Previous quarter",
+            "this_month": "This month",
+            "this_week": "This week",
+            "this_year": "This year",
+            "week": "Previous week",
+            "year": "Previous year"
+          },
+          "tooltip": "ListenBrainz counts calendar periods. 'Previous' is the last one that ended: in March, the previous month is February and the previous year is January to December. 'This' is the one still running."
+        },
+        "top_tracks_style": {
+          "label": "Display style",
+          "options": {
+            "default": "Default (first one large)",
+            "grid": "Grid",
+            "list": "List"
+          },
+          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line."
+        },
+        "top_tracks_title": {
+          "defaultValue": "Top Music Tracks",
+          "label": "Title"
+        }
+      },
+      "description": "Your most played tracks",
+      "name": "Top Tracks"
+    }
+  }
+}

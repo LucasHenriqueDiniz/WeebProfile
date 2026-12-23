@@ -16,6 +16,8 @@ import { useItemCascade, withCascade } from "../animations"
 export const DEFAULT_GRID_CELL = 100
 export const DEFAULT_GRID_GAP = 4
 export const DEFAULT_GRID_HEIGHT = 2 * DEFAULT_GRID_CELL + DEFAULT_GRID_GAP
+/** How many items it has room for; the rest is not drawn. */
+export const DEFAULT_GRID_ITEMS = { half: 5, full: 13 }
 
 function GridItem({ image, title, value, subtitle, index }: GridItemProps & { index: number }): React.ReactElement {
   return (
@@ -37,7 +39,8 @@ function GridItem({ image, title, value, subtitle, index }: GridItemProps & { in
         />
       </div>
       <div className={`favorite-overlay ${index === 0 ? "p-2" : "p-1"}`}>
-        <div className={`flex flex-col ${index === 0 ? "gap-1" : "gap-0.5"}`}>
+        {/* min-w-0: without it a long title sets the width, and the image's edge cuts it with no "…". */}
+        <div className={`flex flex-col min-w-0 ${index === 0 ? "gap-1" : "gap-0.5"}`}>
           <p className={`font-semibold text-default truncate line-clamp-1 ${index === 0 ? "text-xs" : "text-[10px]"}`}>
             {title}
           </p>
@@ -57,13 +60,7 @@ interface DefaultGridProps {
 }
 
 export function DefaultGrid({ data, size = "full" }: DefaultGridProps): React.ReactElement {
-  // Limitar dados baseado no tamanho
-  let limitedData = data
-  if (data.length > 5 && size === "half") {
-    limitedData = data.slice(0, 5)
-  } else if (data.length > 13 && size === "full") {
-    limitedData = data.slice(0, 13)
-  }
+  const limitedData = data.slice(0, DEFAULT_GRID_ITEMS[size])
 
   const cascade = useItemCascade(limitedData.length)
   return (

@@ -21,7 +21,7 @@ import { HorizontalMultipleItemsBar } from "./Default/HorizontalMultipleItemsBar
 import { PercentageBar } from "./Default/PercentageBar"
 import { StatisticRow } from "./Default/DefaultStatRow"
 import { TerminalCommand } from "./Terminal/TerminalCommand"
-import { TerminalHorizontalMultipleItemsBar } from "./Terminal/TerminalHorizontalMultipleItems"
+import { TerminalHorizontalMultipleItemsBar } from "./Terminal/TerminalHorizontalMultipleItemsBar"
 import { TerminalLineWithDots } from "./Terminal/TerminalLineWithDots"
 import { TerminalStatisticRow } from "./Terminal/TerminalStatisticRow"
 

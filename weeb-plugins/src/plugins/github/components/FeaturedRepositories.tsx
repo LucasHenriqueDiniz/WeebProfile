@@ -11,6 +11,7 @@ import type { GridItemProps } from "../../../templates/types"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubConfig, GithubData } from "../types"
+import { LanguageChip } from "./LanguageChip"
 import { ExternalLink } from "../../../utils/external-link"
 
 interface FeaturedRepositoriesProps {
@@ -41,22 +42,12 @@ const DefaultFeaturedRepositories = ({
           className="flex items-start gap-3 p-4 rounded-lg border border-default-border h-[120px]"
         >
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            {/* One line: a chip pushed to a second one drew 30px past the card's fixed 120 */}
+            <div className="flex items-center gap-2 mb-1.5">
               <span className="font-semibold text-base text-default-text truncate">{repo.nameWithOwner}</span>
-              {repo.primaryLanguage && (
-                <span
-                  className="text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0"
-                  style={{
-                    backgroundColor: `${repo.primaryLanguage.color}15`,
-                    color: repo.primaryLanguage.color,
-                    border: `1px solid ${repo.primaryLanguage.color}30`,
-                  }}
-                >
-                  {repo.primaryLanguage.name}
-                </span>
-              )}
+              {repo.primaryLanguage && <LanguageChip language={repo.primaryLanguage} />}
               {repo.license && size !== "half" && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-default-muted/10 text-default-muted border border-default-border/50 flex-shrink-0">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-default-muted/10 text-default-text border border-default-border/50 flex-shrink-0">
                   {repo.license.spdxId || repo.license.name}
                 </span>
               )}
@@ -94,7 +85,7 @@ const DefaultFeaturedRepositories = ({
                 </div>
               )}
               {repo.createdAt && (
-                <div className="text-xs text-default-muted/70">
+                <div className="text-xs text-default-muted">
                   Created {new Date(repo.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
                 </div>
               )}

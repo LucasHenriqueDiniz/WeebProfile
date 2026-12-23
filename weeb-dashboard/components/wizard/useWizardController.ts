@@ -87,8 +87,12 @@ export function useWizardController({ isEditMode = false, editSvgId }: UseWizard
 
   // Handle finish/create
   const handleFinish = async () => {
-    // Check if there are missing configs
-    if (hasMissingEssential) {
+    setIsSaving(true)
+    // The editor opens before the list of saved keys arrives, and until then none is missing.
+    await useWizardBootstrapStore.getState().bootstrap()
+    const { missingSecrets } = useWizardBootstrapStore.getState()
+    if (selectMissingConfigs({ plugins, pluginsOrder }, { missingSecrets }).length > 0) {
+      setIsSaving(false)
       toast({
         title: t("incompleteTitle"),
         description: t("incompleteDescription"),
@@ -97,7 +101,6 @@ export function useWizardController({ isEditMode = false, editSvgId }: UseWizard
       return
     }
 
-    setIsSaving(true)
     try {
       // 1. Build plugins_config (only plugin-specific configs: enabled, sections, username, requiredFields)
       const svgPluginsConfig: Record<string, any> = {}

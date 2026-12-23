@@ -1,9 +1,9 @@
 {
-  "description": "Show your LastFM music statistics",
+  "description": "Show your LastFM music statistics. Needs a paid Last.fm Pro account",
   "displayName": "LastFM",
   "essentialConfig": {
     "apiKey": {
-      "description": "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026.",
+      "description": "The key has to come from an account with an active Last.fm Pro subscription. Last.fm stopped answering every other key on December 1, 2026. The ListenBrainz plugin has the same sections and is free.",
       "label": "LastFM API Key (Pro account)",
       "placeholder": "your-api-key"
     },

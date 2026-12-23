@@ -46,7 +46,7 @@ export function LeaderboardPosition({
             <div className="flex gap-4 half:gap-3 items-start w-full">
               <div className={withCascade("flex flex-col items-start w-full", cascade)} style={cascade?.style}>
                 <p className="text-sm text-default-muted font-medium">Position</p>
-                <p className="relative text-xl half:text-lg font-black text-default-foreground tabular-nums tracking-tight whitespace-nowrap flex items-center gap-2">
+                <p className="relative text-xl half:text-lg font-black text-default-text tabular-nums tracking-tight whitespace-nowrap flex items-center gap-2">
                   <FaTrophy className="text-yellow-500" />#{abbreviateNumber(position)}
                 </p>
               </div>

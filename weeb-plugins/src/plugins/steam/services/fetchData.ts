@@ -38,7 +38,7 @@ export async function fetchSteamData(
   // message. steamId is the user's to provide; apiKey belongs to the deployment
   // and its absence is an operator error the user can do nothing about.
   if (!steamId) {
-    throw new Error("Steam ID is required. Please configure it in your profile settings.")
+    throw new Error("Steam ID is required. Save it in the Steam plugin, in the editor of this card.")
   }
   if (!apiKey) {
     throw new Error("Steam is unavailable: the server has no Steam Web API key configured.")
@@ -64,7 +64,7 @@ export async function fetchSteamData(
   const playerSummary: SteamPlayerSummary | undefined = playerSummaryData.response?.players?.[0]
   // Steam answers an unknown ID with 200 and an empty list.
   if (!playerSummary) {
-    throw new Error("Steam account not found. Check the Steam ID in your profile settings.")
+    throw new Error("Steam account not found. Check the Steam ID in the Steam plugin, in the editor of this card.")
   }
 
   // Fetch owned games

@@ -35,7 +35,7 @@ const DefaultStarLists = ({ data, max }: { data: GithubData["starLists"]; max: n
     <div className={withCascade("flex flex-col gap-4", cascade)} style={cascade?.style}>
       {lists.map((list, index) => (
         <div key={index} className="p-3 rounded-lg border border-default-border">
-          <h4 className="font-semibold text-base text-default-text mb-2">{list.name}</h4>
+          <h4 className="font-semibold text-base text-default-text mb-2 truncate">{list.name}</h4>
           {list.description && <p className="text-sm text-default-muted mb-3 line-clamp-2">{list.description}</p>}
           <div className="flex flex-col gap-2">
             {list.repositories.slice(0, 5).map((repo, repoIndex) => (

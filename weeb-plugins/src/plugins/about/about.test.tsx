@@ -1,6 +1,8 @@
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+import { defaultThemes } from "../../themes/themes"
+import { getDefaultThemeVariables } from "../../themes/theme-utils"
 import { PluginManager } from "../manager"
 import { BADGE, badgeRows, badgeWidth, linksHeight, neofetchHeight } from "./layout"
 import { MOCK_LINKS, MOCK_NEOFETCH } from "./services/mock-data"
@@ -27,6 +29,21 @@ describe("link badge widths", () => {
     expect(badgeRows([100, 100, 100], 315)).toBe(2)
     expect(badgeRows([400], 300)).toBe(1) // wider than the row: alone on it
     expect(badgeRows([], 300)).toBe(0)
+  })
+})
+
+describe("neofetch palette", () => {
+  // Fixed mode's two secondary grays are the same color, and drew two equal swatches
+  it.each(Object.keys(defaultThemes))("shows a different color in every swatch, %s", (theme) => {
+    const config = { enabled: true, sections: ["neofetch"], style: "default" } as never
+    const html = renderToStaticMarkup(plugin().render(config, data as never))
+    const variables = getDefaultThemeVariables(theme)
+    const swatches = [...html.matchAll(/border-radius:3px;background-color:([^"]+)"/g)].map(([, color]) =>
+      color!.replace(/var\((--[a-z-]+)\)/g, (_, name: string) => variables[name]!)
+    )
+
+    expect(swatches).toHaveLength(5)
+    expect(new Set(swatches).size).toBe(5)
   })
 })
 

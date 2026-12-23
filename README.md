@@ -34,7 +34,8 @@ Your SVG refreshes automatically on a schedule, and you can trigger a manual ref
 | [Stack Overflow](docs/plugins.md#stackoverflow)    | Coding     | Reputation, badges, and activity                             |
 | [WakaTime](docs/plugins.md#wakatime)               | Coding     | Coding time by language, project, editor, and OS             |
 | [Dev.to](docs/plugins.md#devto)                    | Coding     | Profile, recent articles, and top tags                       |
-| [LastFM](docs/plugins.md#lastfm)                   | Music      | Recent tracks, top artists/albums/tracks                     |
+| [LastFM](docs/plugins.md#lastfm)                   | Music      | Recent tracks, top artists/albums/tracks (paid Last.fm Pro)  |
+| [ListenBrainz](docs/plugins.md#listenbrainz)       | Music      | Recent tracks, top artists/albums/tracks (free, no key)      |
 | [MyAnimeList](docs/plugins.md#myanimelist)         | Anime      | Anime/manga stats, favorites, and recent activity            |
 | [AniList](docs/plugins.md#anilist)                 | Anime      | Stats, favorites, and currently watching (suspended for now) |
 | [Steam](docs/plugins.md#steam)                     | Gaming     | Recent and most-played games, stats                          |

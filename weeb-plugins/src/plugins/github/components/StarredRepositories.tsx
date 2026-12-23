@@ -10,6 +10,7 @@ import { useItemCascade, withCascade } from "../../../templates/animations"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubConfig, GithubData } from "../types"
+import { LanguageChip } from "./LanguageChip"
 import { ExternalLink } from "../../../utils/external-link"
 
 const DefaultStarredRepositories = ({
@@ -32,22 +33,12 @@ const DefaultStarredRepositories = ({
             className="flex items-start gap-3 p-3 rounded-lg border border-default-border h-[120px]"
           >
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              {/* One line: a chip pushed to a second one drew 30px past the card's fixed 120 */}
+              <div className="flex items-center gap-2 mb-1.5">
                 <span className="font-semibold text-base text-default-text truncate">
                   {repo.nameWithOwner || repo.name}
                 </span>
-                {repo.primaryLanguage && (
-                  <span
-                    className="text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0"
-                    style={{
-                      backgroundColor: `${repo.primaryLanguage.color}15`,
-                      color: repo.primaryLanguage.color,
-                      border: `1px solid ${repo.primaryLanguage.color}30`,
-                    }}
-                  >
-                    {repo.primaryLanguage.name}
-                  </span>
-                )}
+                {repo.primaryLanguage && <LanguageChip language={repo.primaryLanguage} />}
               </div>
               {repo.description && (
                 <p className="text-sm text-default-muted line-clamp-2 mb-2 leading-relaxed">{repo.description}</p>

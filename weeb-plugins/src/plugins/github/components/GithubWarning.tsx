@@ -39,7 +39,7 @@ const DefaultWarning = ({ warnings }: { warnings: NonNullable<GithubData["warnin
 
   return (
     <div className="flex items-center justify-center py-2 px-3 mt-2">
-      <p className="text-xs text-default-muted italic opacity-75">{message}</p>
+      <p className="text-xs text-default-muted italic">{message}</p>
     </div>
   )
 }

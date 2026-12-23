@@ -69,9 +69,17 @@ What each `fetchData` needs, checked in the code and against the live APIs on 15
 | Stack Overflow  | numeric user id       | 300 requests/day per IP without a key (`quota_max: 300`); the Worker's IP is shared | —                                      | no: one busy hour empties it, and an id is not a name |
 | Repository      | owner/repo + PAT      | same as GitHub                                                                      | —                                      | no                                                    |
 | LastFM          | username + apiKey     | a LastFM key is an application key like Steam's, but there is none yet              | —                                      | no, unless a `LASTFM_API_KEY` app secret is added     |
+| ListenBrainz    | username              | public REST, no key, one call a second for the whole application                    | —                                      | no: see below                                         |
 | Lyfta           | apiKey                | personal key, personal data                                                         | —                                      | no                                                    |
 | Websites        | URLs                  | fetches arbitrary URLs                                                              | —                                      | no: a public SSRF-shaped fetcher                      |
 | 16Personalities | result URL            | no username                                                                         | —                                      | no                                                    |
+
+### ListenBrainz allows one call a second
+
+The limit is for the whole application, so visitors would share it with the cards people
+saved, and a block for passing it would stop those. It is also slow for a visitor: from inside
+Cloudflare 4 of 27 calls answered with a "Verifying your browser" page (22/12/2026), which the
+plugin waits out for 3 and then 6 s. The plugin's page has the sample card.
 
 ### AniList blocks the Worker
 
@@ -133,7 +141,7 @@ as a SHA-256 hash, and the daily cron deletes rows older than a day.
   contents stay in the data center that wrote them, so another region misses once. No write
   quota (KV would have one).
 - Key: `plugin / lowercased username / sections / style / theme / size` under
-  `/__preview-cache/v1/` on the request's own origin. Bump `PREVIEW_CACHE_VERSION` to drop
+  `/__preview-cache/v3/` on the request's own origin. Bump `PREVIEW_CACHE_VERSION` to drop
   every entry.
 - **TTL 1 hour.** Only clean renders (no `pluginErrors`) are stored; a failed upstream or a
   missing account is never cached.

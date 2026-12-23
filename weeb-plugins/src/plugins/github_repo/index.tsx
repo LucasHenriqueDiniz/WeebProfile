@@ -8,6 +8,7 @@ import React from "react"
 import type { Plugin } from "../shared/types/plugin"
 import type { PluginConfig, PluginData } from "../../types/index"
 import type { EssentialPluginConfig } from "../shared/types/base"
+import { GITHUB_TOKEN_REQUIRED } from "../shared/github-token"
 import { CONTENT_SIZE_SCALE, type GithubRepoConfig, type GithubRepoData } from "./types"
 import { bannerHeight } from "./banner-height"
 import { languagesHeight, overviewHeight, starGraphHeight, statsHeight, topicsHeight } from "./section-heights"
@@ -29,7 +30,7 @@ export const githubRepoPlugin: Plugin<PluginConfig & GithubRepoConfig, PluginDat
   fetchData: async (config: PluginConfig & GithubRepoConfig, dev = false, essentialConfig?: EssentialPluginConfig) => {
     const pat = essentialConfig?.pat
     if (!dev && !pat) {
-      throw new Error("GitHub Classic Token is required. Please configure it in your profile settings.")
+      throw new Error(GITHUB_TOKEN_REQUIRED)
     }
     return (await fetchGithubRepoData(config as GithubRepoConfig, dev, pat)) as PluginData & GithubRepoData
   },
@@ -59,7 +60,7 @@ export const githubRepoPlugin: Plugin<PluginConfig & GithubRepoConfig, PluginDat
     if (cfg.sections.includes("star_graph")) h += scaled(starGraphHeight(cfg, repo, isTerminal))
     if (cfg.sections.includes("languages")) h += scaled(languagesHeight(cfg, repo, isTerminal, width, scale))
     if (cfg.sections.includes("topics")) h += scaled(topicsHeight(cfg, repo, isTerminal, width, scale))
-    if (cfg.sections.includes("overview")) h += scaled(overviewHeight(repo, isTerminal, width, scale))
+    if (cfg.sections.includes("overview")) h += scaled(overviewHeight(repo, isTerminal))
     if (cfg.sections.includes("traffic")) h += scaled(trafficHeight(cfg, repo, isTerminal, size))
 
     if (isTerminal && h > 0) {

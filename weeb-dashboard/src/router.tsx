@@ -1,6 +1,7 @@
-import { createRouter, createRoute, createRootRoute, Outlet } from "@tanstack/react-router"
+import { createRouter, createRoute, createRootRoute, Outlet, useRouterState } from "@tanstack/react-router"
 import { lazy, Suspense } from "react"
 import LoadingScreen from "@/components/loading/LoadingScreen"
+import { useLandingAddress } from "@/hooks/useLandingAddress"
 import { forwardTemplateToWizard } from "@/lib/templates/template-route"
 
 function Lazy(factory: () => Promise<{ default: React.ComponentType<any> }>) {
@@ -33,8 +34,13 @@ const PrivacyPage = Lazy(() => import("./routes/privacy"))
 const NotFoundPage = Lazy(() => import("@/components/layout/NotFoundPage"))
 
 // Root layout
+function RootLayout() {
+  useLandingAddress(useRouterState({ select: (state) => state.location.pathname }))
+  return <Outlet />
+}
+
 const rootRoute = createRootRoute({
-  component: () => <Outlet />,
+  component: RootLayout,
 })
 
 const homeRoute = createRoute({

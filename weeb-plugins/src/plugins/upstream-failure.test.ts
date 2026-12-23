@@ -8,6 +8,7 @@ import { fetchDuolingoData } from "./duolingo/services/fetchData"
 import { fetchWakaTimeData } from "./wakatime/services/fetchData"
 import { fetchLeetCodeData } from "./leetcode/services/fetchData"
 import { fetchChessData } from "./chess/services/fetchData"
+import { fetchListenBrainzData } from "./listenbrainz/services/fetchData"
 
 /**
  * A provider failure must reach the generator as a throw. These six used to catch
@@ -15,7 +16,8 @@ import { fetchChessData } from "./chess/services/fetchData"
  * (hasErrors=false) and the dashboard published over the user's last good card.
  *
  * Only 4xx statuses here: fetchJson retries 5xx with real delays, and the throw
- * path after the retries is the same one.
+ * path after the retries is the same one. ListenBrainz asks again after a 429, when the
+ * reset header says.
  */
 const cases = [
   {
@@ -43,6 +45,10 @@ const cases = [
     provider: "Chess.com",
     run: () => fetchChessData({ username: "chess.com:someone", sections: ["ratings"] } as never),
   },
+  {
+    provider: "ListenBrainz",
+    run: () => fetchListenBrainzData({ enabled: true, username: "someone", sections: ["recent_tracks"] }),
+  },
 ]
 
 afterEach(() => vi.restoreAllMocks())
@@ -53,7 +59,8 @@ describe.each(cases)("$provider fetchData when the provider fails", ({ provider,
     async (status) => {
       vi.spyOn(console, "error").mockImplementation(() => {})
       vi.spyOn(globalThis, "fetch").mockImplementation(
-        async () => new Response(JSON.stringify({ error: "nope" }), { status }) as never
+        async () =>
+          new Response(JSON.stringify({ error: "nope" }), { status, headers: { "X-RateLimit-Reset-In": "1" } }) as never
       )
 
       await expect(run()).rejects.toThrow(new RegExp(`${provider}.*${status}`))

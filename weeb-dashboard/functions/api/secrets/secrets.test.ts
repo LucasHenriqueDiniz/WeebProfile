@@ -81,6 +81,24 @@ describe("plugin keys in settings, on a real D1", () => {
     expect(body).not.toContain("ciphertext")
   })
 
+  it("tells the editor which keys are saved, spelled as the plugin declares them", async () => {
+    auth.userId = "user_a"
+    const { onRequestGet } = await import("./presence")
+    const request = new Request("http://local/api/secrets/presence?enabledPlugins=lastfm,github,github_repo")
+    const body = await ((await onRequestGet({ request, env } as never)) as unknown as Response).text()
+    const { presence, missingSecrets } = JSON.parse(body)
+    const saved = { exists: true, updatedAt: "2026-11-12T09:30:00.000Z" }
+    expect(presence).toEqual({
+      lastfm: { apiKey: saved, username: { exists: false } },
+      github: { pat: saved },
+      github_repo: { pat: { ...saved, shared: true } },
+    })
+    expect(missingSecrets).toEqual([
+      { pluginName: "lastfm", missingKeys: [expect.objectContaining({ key: "username" })] },
+    ])
+    expect(body).not.toContain("ciphertext")
+  })
+
   it("removes one key of the caller and leaves the rest, theirs and other users'", async () => {
     auth.userId = "user_a"
     // The settings page sends the metadata's casing (apiKey); rows are lowercase.

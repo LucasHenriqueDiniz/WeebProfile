@@ -32,6 +32,7 @@
       "pending": "Pendiente",
       "failed": "Error"
     },
+    "sortStatus": "Estado",
     "subtitle": "Pega el markdown generado al inicio de tu README de GitHub",
     "title": "Mis SVGs",
     "toast": {
@@ -460,7 +461,8 @@
     "emptyCard": "La tarjeta salió vacía: ninguna de las secciones tenía algo que mostrar.",
     "githubStargazers": "GitHub solo muestra quién dio una estrella a un repositorio a una cuenta que lo administra, y la cuenta de tu token no administra este. Abre Editar y elige otro repositorio, o configura la sección Personas para mostrar tus seguidores.",
     "githubToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo y guárdalo en el plugin GitHub, en el editor de una tarjeta de perfil.",
-    "lastfmPro": "Desde el 1 de diciembre de 2026, Last.fm solo responde a claves de API cuyo dueño tiene una suscripción activa a Last.fm Pro. Suscríbete con la cuenta que creó esta clave o usa la clave de una cuenta que tenga Pro.",
+    "githubRepoToken": "GitHub rechazó el token: no es válido, venció o fue revocado. Crea un token clásico nuevo, abre Editar y guárdalo en el campo debajo del repositorio.",
+    "lastfmPro": "Desde el 1 de diciembre de 2026, Last.fm solo responde a claves de API cuyo dueño tiene una suscripción activa a Last.fm Pro. Suscríbete con la cuenta que creó esta clave o usa la clave de una cuenta que tenga Pro. El plugin ListenBrainz tiene las mismas secciones y es gratis.",
     "missingFields": "Falta un campo o una clave obligatoria de uno de los plugins. Abre Editar y complétalo.",
     "myanimelistFavorites": "MyAnimeList bloquea la página de favoritos para nuestro servidor, y no tenemos una copia guardada de los tuyos. Edita la tarjeta y desactiva las secciones de favoritos: sin ellas vuelve a actualizarse.",
     "myanimelistRefused": "MyAnimeList rechazó la solicitud, así que no hay datos nuevos. No tienes que hacer nada: la tarjeta lo intentará de nuevo sola.",
@@ -695,7 +697,7 @@
       "select": "Seleccionar {{name}}",
       "previewAlt": "Vista previa de {{name}}",
       "missing": "Escribe un repositorio (owner/repo) antes de continuar.",
-      "missingToken": "Antes de continuar, guarda un token de GitHub en el plugin GitHub, en el editor de una tarjeta de perfil."
+      "missingToken": "Antes de continuar, guarda un token de GitHub en el campo debajo del repositorio."
     },
     "order": {
       "tab": "Orden",
@@ -819,6 +821,7 @@
     }
   },
   "templatesPage": {
+    "seoTitle": "Plantillas de tarjetas para el README de GitHub",
     "title": "Galería de Templates",
     "subtitle": "Combinaciones listas de plugins, secciones y tema. Elige una y ajústala con tus datos.",
     "searchPlaceholder": "Buscar templates...",
@@ -1006,7 +1009,8 @@
       },
       "descriptions": {
         "github": "Repositorios, actividad y calendario de contribuciones.",
-        "lastfm": "Pistas recientes, top artistas, álbumes y canciones.",
+        "lastfm": "Pistas recientes, top artistas, álbumes y canciones. Necesita una cuenta Last.fm Pro, que es de pago.",
+        "listenbrainz": "Pistas recientes, estadísticas, top artistas, álbumes y canciones. Gratis y sin crear una clave.",
         "myanimelist": "Estadísticas de anime y manga, favoritos y actividad.",
         "steam": "Juegos recientes, más jugados y horas en la biblioteca.",
         "codeforces": "Rating y estadísticas de programación competitiva.",
@@ -1114,6 +1118,7 @@
       "license": "Licencia"
     },
     "pluginsPage": {
+      "seoTitle": "Tarjetas de anime, música, juegos y código para el README de GitHub",
       "title": "Plugins y secciones",
       "subtitle": "Cada plugin trae secciones listas — esta es la galería completa, renderizada por el generador real.",
       "sections": "secciones",
@@ -1197,7 +1202,7 @@
   },
   "templateDescriptions": {
     "24631805e9b581180f00b670638a0fe3": "Perfil de desarrollador con la actividad, el calendario y los repositorios destacados de GitHub.",
-    "eac59bb5481ce60dc57bf2090ef24c3b": "Combina estadísticas de anime de MyAnimeList con las canciones más escuchadas en Last.fm.",
+    "eac59bb5481ce60dc57bf2090ef24c3b": "Combina estadísticas de anime de MyAnimeList con las canciones más escuchadas en Last.fm (necesita una cuenta Last.fm Pro, que es de pago).",
     "d7ed90cfffbbd466cec24ff05ba3abb9": "Estadísticas de Steam y desafíos completados en Codewars."
   },
   "pluginStatus": {

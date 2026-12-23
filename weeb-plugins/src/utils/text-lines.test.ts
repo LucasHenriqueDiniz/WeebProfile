@@ -67,6 +67,14 @@ describe("textWidth", () => {
     expect(textWidth("TypeScript", 12, "poppins", 600)).toBeGreaterThan(textWidth("TypeScript", 12))
   })
 
+  it("gives no width to what draws nothing of its own", () => {
+    // A family of three, a skin tone, an emoji presentation and an accent apart from its letter
+    expect(textWidth("👨‍👩‍👧", 10)).toBe(textWidth("👨", 10))
+    expect(textWidth("👍🏽", 10)).toBe(textWidth("👍", 10))
+    expect(textWidth("❤\ufe0f", 10)).toBe(textWidth("❤", 10))
+    expect(textWidth("e\u0301", 10)).toBe(textWidth("e", 10))
+  })
+
   it("draws the monospace 0.6em in any weight", () => {
     expect(textWidth("abc", 10, "mono", 600)).toBe(18)
   })

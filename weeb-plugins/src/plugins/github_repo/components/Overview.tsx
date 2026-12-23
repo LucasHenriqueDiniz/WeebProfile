@@ -7,7 +7,7 @@ import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubRepoConfig, GithubRepoData } from "../types"
 import { ScaledBox } from "./ScaledBox"
 import { HlFillGradient } from "./StarGraph"
-import { Card, Delta, DotSep, HL, LangDot, computeStarDelta, formatCount, starCoords } from "./redesign"
+import { Card, Delta, HL, LangDot, MetaItems, computeStarDelta, formatCount, starCoords } from "./redesign"
 import { ExternalLink } from "../../../utils/external-link"
 
 interface OverviewProps {
@@ -42,30 +42,24 @@ function DefaultOverview({ data }: { data: GithubRepoData }): React.ReactElement
         {data.description && (
           <div className="mt-1 truncate text-xs leading-normal text-default-muted">{data.description}</div>
         )}
-        <div className="mt-2.5 flex items-center gap-3.5 text-xs text-default-muted">
-          {data.primaryLanguage && (
-            <>
-              <span className="flex items-center gap-1.5">
+        <MetaItems
+          className="mt-2.5"
+          items={[
+            data.primaryLanguage && (
+              <>
                 <LangDot color={data.primaryLanguage.color} />
                 {data.primaryLanguage.name}
-              </span>
-              <DotSep />
-            </>
-          )}
-          <span>
-            <b className="font-semibold text-default-text">{forks}</b> forks
-          </span>
-          <DotSep />
-          <span>
-            <b className="font-semibold text-default-text">{issues}</b> issues
-          </span>
-          {data.licenseInfo?.spdxId && (
-            <>
-              <DotSep />
-              <span>{data.licenseInfo.spdxId}</span>
-            </>
-          )}
-        </div>
+              </>
+            ),
+            <span key="forks">
+              <b className="font-semibold text-default-text">{forks}</b> forks
+            </span>,
+            <span key="issues">
+              <b className="font-semibold text-default-text">{issues}</b> issues
+            </span>,
+            data.licenseInfo?.spdxId,
+          ]}
+        />
       </div>
       <div className="flex items-baseline justify-between px-[18px]">
         <div className="flex items-baseline gap-2">
@@ -114,17 +108,21 @@ export function Overview({ config, data, style = "default", size = "half" }: Ove
               <TerminalCommand command={getPseudoCommands({ plugin: "github_repo", section: "overview", size })} />
               <ExternalLink
                 href={data.url}
-                className={withCascade("flex items-center gap-4 px-1 py-1 text-sm", cascade)}
-                style={cascade?.style}
+                className={withCascade(
+                  "flex items-center gap-4 mx-1 my-1 text-sm leading-5 whitespace-nowrap overflow-hidden",
+                  cascade
+                )}
+                // One line: a long name gives way with a "…", the numbers stay.
+                style={{ height: 20, ...cascade?.style }}
               >
-                <span className="text-terminal-highlight font-bold">{data.nameWithOwner}</span>
-                <span className="text-terminal-muted">
+                <span className="text-terminal-highlight font-bold truncate min-w-0">{data.nameWithOwner}</span>
+                <span className="text-terminal-muted flex-shrink-0">
                   ★ <AnimatedNumber value={data.stargazerCount} />
                 </span>
-                <span className="text-terminal-muted">
+                <span className="text-terminal-muted flex-shrink-0">
                   ⑂ <AnimatedNumber value={data.forkCount} />
                 </span>
-                <span className="text-terminal-muted">
+                <span className="text-terminal-muted flex-shrink-0">
                   issues <AnimatedNumber value={data.openIssuesCount} />
                 </span>
               </ExternalLink>

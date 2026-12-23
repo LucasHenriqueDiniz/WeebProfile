@@ -50,8 +50,8 @@ export function Card({
 }): React.ReactElement {
   return (
     <div
-      className={`overflow-hidden rounded-xl border border-default-border ${className}`}
-      style={{ background: "var(--default-color-surface)", ...style }}
+      className={`default-on-surface overflow-hidden rounded-xl border border-default-border ${className}`}
+      style={style}
     >
       {children}
     </div>
@@ -97,6 +97,33 @@ export function LangDot({ color, size = 8 }: { color: string; size?: number }): 
       className="inline-block flex-shrink-0 rounded-full"
       style={{ width: size, height: size, background: color }}
     />
+  )
+}
+
+/**
+ * A repository's facts on one 16px line, a dot before each but the first. The line wraps and
+ * hides what wraps: at content size lg or xl a fact that does not fit is left out whole, where
+ * it used to be cut in the middle ("MI", "is"). Its dot goes with it.
+ */
+export function MetaItems({
+  items,
+  className = "",
+}: {
+  items: Array<React.ReactNode | null | false>
+  className?: string
+}): React.ReactElement {
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-3.5 overflow-hidden whitespace-nowrap text-xs text-default-muted ${className}`}
+      style={{ height: 16 }}
+    >
+      {items.filter(Boolean).map((item, i) => (
+        <span key={i} className="flex h-4 items-center gap-3.5">
+          {i > 0 && <DotSep />}
+          <span className="flex items-center gap-1.5">{item}</span>
+        </span>
+      ))}
+    </div>
   )
 }
 

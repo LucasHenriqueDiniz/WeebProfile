@@ -77,8 +77,8 @@ export const SECTION_PREVIEWS: Record<
     stargazers: { default: [415, 593], terminal: [415, 196] },
     top_repositories: { default: [415, 728], terminal: [415, 176] },
     star_lists: { default: [415, 380], terminal: [415, 116] },
-    notable_contributions: { default: [415, 1172], terminal: [415, 276] },
-    recent_activity: { default: [415, 1436], terminal: [415, 292] },
+    notable_contributions: { default: [415, 464], terminal: [415, 276] },
+    recent_activity: { default: [415, 1081], terminal: [415, 256] },
     introduction: { default: [415, 152], terminal: [415, 200] },
     featured_repositories: { default: [415, 456], terminal: [415, 136] },
     sponsorships: { default: [415, 272], terminal: [415, 136] },
@@ -112,6 +112,14 @@ export const SECTION_PREVIEWS: Record<
     recent: { default: [415, 210], terminal: [415, 128] },
   },
 
+  listenbrainz: {
+    recent_tracks: { default: [415, 338], terminal: [415, 136] },
+    statistics: { default: [415, 248], terminal: [415, 154] },
+    top_artists: { default: [415, 276], terminal: [415, 275] },
+    top_albums: { default: [415, 276], terminal: [415, 275] },
+    top_tracks: { default: [415, 276], terminal: [415, 375] },
+  },
+
   lyfta: {
     statistics: { default: [415, 236], terminal: [415, 176] },
     recent_workouts: { default: [415, 316], terminal: [415, 156] },
@@ -124,8 +132,8 @@ export const SECTION_PREVIEWS: Record<
     statistics: { default: [415, 400], terminal: [415, 520] },
     last_activity: { default: [415, 534], terminal: [415, 504] },
     statistics_simple: { default: [415, 124], terminal: [415, 136] },
-    anime_bar: { default: [415, 158], terminal: [415, 175] },
-    manga_bar: { default: [415, 158], terminal: [415, 175] },
+    anime_bar: { default: [415, 158], terminal: [415, 176] },
+    manga_bar: { default: [415, 158], terminal: [415, 176] },
     anime_favorites: { default: [415, 680], terminal: [415, 556] },
     manga_favorites: { default: [415, 680], terminal: [415, 556] },
     character_favorites: { default: [415, 330], terminal: [415, 152] },

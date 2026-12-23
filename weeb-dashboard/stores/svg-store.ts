@@ -20,6 +20,8 @@ interface SvgStore {
   fetchSvgs: (force?: boolean) => Promise<void>
   getSvg: (id: string, force?: boolean) => Promise<Svg | null>
   getSvgSync: (id: string) => Svg | null // Versão síncrona para pegar do cache
+  /** When the server last answered with the card: getSvg answers the kept one if it fails. */
+  svgReadAt: (id: string) => number | null
   updateSvg: (id: string, updates: Partial<Svg>) => void
   removeSvg: (id: string) => void
   clearCache: () => void
@@ -103,20 +105,12 @@ export const useSvgStore = create<SvgStore>()(
           const data = await svgApi.get(id)
           const svg = data.svg
 
-          // Atualizar cache
-          set({
-            svgCache: {
-              ...state.svgCache,
-              [id]: {
-                svg,
-                timestamp: Date.now(),
-              },
-            },
-          })
-
-          // Também atualizar na lista se existir
-          const svgs = state.svgs.map((s) => (s.id === id ? svg : s))
-          set({ svgs })
+          // Atualizar o cache e também a lista, se existir. O estado de agora, não o de antes
+          // do pedido: uma lista que chegou no meio voltava a ser a antiga, com a hora da nova.
+          set((current) => ({
+            svgCache: { ...current.svgCache, [id]: { svg, timestamp: Date.now() } },
+            svgs: current.svgs.map((s) => (s.id === id ? svg : s)),
+          }))
 
           return svg
         } catch (error) {
@@ -140,6 +134,8 @@ export const useSvgStore = create<SvgStore>()(
         }
         return null
       },
+
+      svgReadAt: (id: string) => get().svgCache[id]?.timestamp ?? null,
 
       updateSvg: (id: string, updates: Partial<Svg>) => {
         const state = get()

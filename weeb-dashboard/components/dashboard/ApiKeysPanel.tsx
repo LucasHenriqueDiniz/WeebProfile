@@ -17,6 +17,7 @@ import { pluginKeyRows, type PluginKeyRow } from "@/lib/config/plugin-keys"
 import { getPluginIcon } from "@/lib/plugin-icons"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
 import { formatRelative } from "@/lib/utils/relative-time"
+import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 
 /**
  * The plugin keys and tokens the user saved, in Settings > Account. They used to show
@@ -29,6 +30,7 @@ export function ApiKeysPanel() {
   const locale = useLocale()
   const { tWithFallback } = usePluginI18n()
   const { toast } = useToast()
+  const refreshSecretsPresence = useWizardBootstrapStore((state) => state.refreshSecretsPresence)
   const [rows, setRows] = useState<PluginKeyRow[] | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [confirming, setConfirming] = useState<PluginKeyRow | null>(null)
@@ -67,7 +69,9 @@ export function ApiKeysPanel() {
       await secretsApi.remove(confirming.plugin, confirming.key)
       toast({ title: t("removed", { key: keyLabel(confirming), plugin: pluginName(confirming.plugin) }) })
       setConfirming(null)
-      await load()
+      // The editor keeps its own list of saved keys: without the second read it went on
+      // saying this one was there until the page was reloaded.
+      await Promise.all([load(), refreshSecretsPresence()])
     } catch {
       toast({ title: t("removeFailed"), variant: "destructive" })
     } finally {
