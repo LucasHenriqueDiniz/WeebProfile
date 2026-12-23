@@ -1,13 +1,13 @@
 /**
  * One fixed-height row per item: name, a bar as long as its share of the first item, count.
- * Used by the skills and languages sections. Rows are 20px in both styles, so the height
+ * For any list whose item is a name and a number to compare. Rows are 20px in both styles, so the height
  * is `rows * 20` plus the gaps, whatever the names are.
  */
 
 import React from "react"
-import { AnimatedNumber } from "../../../templates/AnimatedNumber"
-import { CascadeGroup, useAnimations, useItemCascade, withCascade } from "../../../templates/animations"
-import { formatNumber } from "../../shared/utils/formatting"
+import { AnimatedNumber } from "./AnimatedNumber"
+import { CascadeGroup, useAnimations, useItemCascade, withCascade } from "./animations"
+import { formatNumber } from "../plugins/shared/utils/formatting"
 
 export const BAR_ROW_HEIGHT = 20
 /** Gap between rows in the default style; the terminal stacks them with none. */
@@ -27,6 +27,8 @@ export interface CountBarItem {
 
 interface CountBarsProps {
   items: CountBarItem[]
+  /** How the number is written; with thousands separators by default. */
+  format?: (count: number) => string
   style: "default" | "terminal"
   size: "half" | "full"
 }
@@ -35,11 +37,11 @@ function share(count: number, top: number): string {
   return `${Math.max(2, (count / Math.max(top, 1)) * 100)}%`
 }
 
-function DefaultBars({ items, size }: Omit<CountBarsProps, "style">): React.ReactElement {
+function DefaultBars({ items, size, format = formatNumber }: Omit<CountBarsProps, "style">): React.ReactElement {
   const animations = useAnimations()
   const cascade = useItemCascade(items.length)
   const top = items[0]?.count ?? 1
-  const countCh = Math.max(...items.map((item) => formatNumber(item.count).length))
+  const countCh = Math.max(...items.map((item) => format(item.count).length))
 
   return (
     <div
@@ -53,7 +55,7 @@ function DefaultBars({ items, size }: Omit<CountBarsProps, "style">): React.Reac
           style={{ height: `${BAR_ROW_HEIGHT}px`, lineHeight: `${BAR_ROW_HEIGHT}px`, fontSize: "0.875rem" }}
         >
           <span
-            className="inline-flex items-center gap-1.5 text-default-muted whitespace-nowrap overflow-hidden flex-shrink-0"
+            className="inline-flex items-center gap-1.5 text-default-text whitespace-nowrap overflow-hidden flex-shrink-0"
             style={{ width: DEFAULT_NAME_WIDTH[size] }}
           >
             {item.icon}
@@ -69,7 +71,7 @@ function DefaultBars({ items, size }: Omit<CountBarsProps, "style">): React.Reac
             className="font-semibold text-default-highlight whitespace-nowrap text-right flex-shrink-0"
             style={{ width: `${countCh + 1}ch` }}
           >
-            <AnimatedNumber value={formatNumber(item.count)} />
+            <AnimatedNumber value={format(item.count)} />
           </span>
         </div>
       ))}
@@ -77,11 +79,11 @@ function DefaultBars({ items, size }: Omit<CountBarsProps, "style">): React.Reac
   )
 }
 
-function TerminalBars({ items, size }: Omit<CountBarsProps, "style">): React.ReactElement {
+function TerminalBars({ items, size, format = String }: Omit<CountBarsProps, "style">): React.ReactElement {
   const animations = useAnimations()
   const top = items[0]?.count ?? 1
   const nameCh = Math.min(Math.max(...items.map((item) => item.name.length)), TERMINAL_NAME_MAX_CH[size])
-  const countCh = Math.max(...items.map((item) => String(item.count).length))
+  const countCh = Math.max(...items.map((item) => format(item.count).length))
 
   return (
     <CascadeGroup count={items.length}>
@@ -107,7 +109,7 @@ function TerminalBars({ items, size }: Omit<CountBarsProps, "style">): React.Rea
             className="text-terminal-muted whitespace-nowrap text-right flex-shrink-0"
             style={{ width: `${countCh}ch` }}
           >
-            <AnimatedNumber value={item.count} />
+            <AnimatedNumber value={format(item.count)} />
           </span>
         </div>
       ))}
@@ -115,6 +117,15 @@ function TerminalBars({ items, size }: Omit<CountBarsProps, "style">): React.Rea
   )
 }
 
-export function CountBars({ items, style, size }: CountBarsProps): React.ReactElement {
-  return style === "terminal" ? <TerminalBars items={items} size={size} /> : <DefaultBars items={items} size={size} />
+/** Height of `count` rows, gaps included. */
+export function countBarsHeight(count: number, style: "default" | "terminal"): number {
+  return count * BAR_ROW_HEIGHT + (style === "terminal" ? 0 : Math.max(0, count - 1) * DEFAULT_BAR_ROW_GAP)
+}
+
+export function CountBars({ items, style, size, format }: CountBarsProps): React.ReactElement {
+  return style === "terminal" ? (
+    <TerminalBars items={items} size={size} format={format} />
+  ) : (
+    <DefaultBars items={items} size={size} format={format} />
+  )
 }

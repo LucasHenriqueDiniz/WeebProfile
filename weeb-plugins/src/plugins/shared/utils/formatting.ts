@@ -112,3 +112,14 @@ export function truncate(str: string, maxLength: number, suffix = "..."): string
   }
   return str.slice(0, maxLength - suffix.length) + suffix
 }
+
+/**
+ * A day as people write it: "Jan 15", with the year when it is not this one.
+ * Lists used toLocaleDateString(), "1/15/2024", which reads as 1 May in half the world.
+ */
+export function formatDay(date: Date | string): string {
+  const day = typeof date === "string" ? new Date(date) : date
+  if (Number.isNaN(day.getTime())) return ""
+  const sameYear = day.getFullYear() === new Date().getFullYear()
+  return day.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) })
+}

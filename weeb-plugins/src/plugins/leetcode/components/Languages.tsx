@@ -10,7 +10,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { getLanguageIcon } from "../../../utils/language-icons"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { LeetCodeConfig, LeetCodeData } from "../types"
-import { CountBars } from "./CountBars"
+import { CountBars } from "../../../templates/CountBars"
 import { hiddenTitle, shownLanguages } from "./shown"
 
 interface LanguagesProps {
