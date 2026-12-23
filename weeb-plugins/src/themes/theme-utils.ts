@@ -8,10 +8,10 @@
 import {
   customThemeBase,
   defaultDarkThemes,
-  defaultLightText,
   defaultLightThemes,
   defaultThemes,
   fixedDarkPageText,
+  lightSurfaceText,
   terminalLightThemes,
   terminalThemes,
   type ThemeVariables,
@@ -58,8 +58,8 @@ const resolveDefaultThemeName = (theme: string): string => DEFAULT_THEME_NAMES[t
  * Adds the text colors for a block that paints the theme's surface behind it
  * (`.default-on-surface`, in styles/default/styles.css).
  *
- * In fixed mode the card's text is a compromise between GitHub's two pages, but a surface is
- * opaque and light whatever the page: there the text of the light variant reads better. In
+ * The text of a fixed card, and of the light variant of auto, has to read on both of GitHub's
+ * pages, but their surface is opaque and light whatever the page: there it can be darker. In
  * every other palette the surface goes with the text it already has.
  */
 const withSurfaceText = (variables: ThemeVariables, text: Record<string, string> = variables): ThemeVariables => ({
@@ -111,7 +111,7 @@ export const getDefaultThemeVariables = (
     themeVariables["--default-color-highlight"] = primaryColor
   }
 
-  return withSurfaceText(themeVariables, mappedTheme === "custom" ? themeVariables : defaultLightText)
+  return withSurfaceText(themeVariables, mappedTheme === "custom" ? themeVariables : lightSurfaceText)
 }
 
 /**
@@ -173,7 +173,8 @@ export const getThemeVariantVariables = (
   const name = resolveDefaultThemeName(theme)
   if (variant === "light") {
     if (name === "custom") return getDefaultThemeVariables(theme, customColors)
-    return withSurfaceText(defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables))
+    const light = defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables)
+    return withSurfaceText(light, lightSurfaceText)
   }
 
   const dark: ThemeVariables = {
