@@ -69,9 +69,17 @@ What each `fetchData` needs, checked in the code and against the live APIs on 15
 | Stack Overflow  | numeric user id       | 300 requests/day per IP without a key (`quota_max: 300`); the Worker's IP is shared | —                                      | no: one busy hour empties it, and an id is not a name |
 | Repository      | owner/repo + PAT      | same as GitHub                                                                      | —                                      | no                                                    |
 | LastFM          | username + apiKey     | a LastFM key is an application key like Steam's, but there is none yet              | —                                      | no, unless a `LASTFM_API_KEY` app secret is added     |
+| ListenBrainz    | username              | public REST, no key, one call a second for the whole application                    | —                                      | no: see below                                         |
 | Lyfta           | apiKey                | personal key, personal data                                                         | —                                      | no                                                    |
 | Websites        | URLs                  | fetches arbitrary URLs                                                              | —                                      | no: a public SSRF-shaped fetcher                      |
 | 16Personalities | result URL            | no username                                                                         | —                                      | no                                                    |
+
+### ListenBrainz allows one call a second
+
+The limit is for the whole application, so visitors would share it with the cards people
+saved, and a block for passing it would stop those. It is also slow for a visitor: from inside
+Cloudflare 4 of 27 calls answered with a "Verifying your browser" page (22/12/2026), which the
+plugin waits out for 3 and then 6 s. The plugin's page has the sample card.
 
 ### AniList blocks the Worker
 

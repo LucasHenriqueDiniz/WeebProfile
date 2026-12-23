@@ -5,6 +5,7 @@
 
 import React from "react"
 import { MdOutlinePersonOutline } from "react-icons/md"
+import type { MusicSource } from "../source"
 import type { LastFmArtist } from "../types"
 import { TopItems } from "./TopItems"
 import { abbreviateNumber } from "../../../utils/number"
@@ -21,6 +22,7 @@ interface TopArtistsProps {
   }
   style?: "default" | "terminal"
   size?: "half" | "full"
+  source?: MusicSource
 }
 
 export function TopArtists({
@@ -29,6 +31,7 @@ export function TopArtists({
   config,
   style = "default",
   size = "half",
+  source,
 }: TopArtistsProps): React.ReactElement {
   const displayStyle = config.top_artists_style || "default"
 
@@ -45,7 +48,8 @@ export function TopArtists({
       style={style}
       size={size}
       displayStyle={displayStyle}
-      sectionId="lastfm-top-artists"
+      source={source}
+      section="top-artists"
       sectionName="Top Music Artists"
       icon={MdOutlinePersonOutline}
       terminalLabels={{

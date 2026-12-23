@@ -8,6 +8,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
+import { LASTFM_SOURCE, type MusicSource, shownTotals } from "../source"
 import type { LastFmData } from "../types"
 
 interface StatisticsProps {
@@ -19,12 +20,8 @@ interface StatisticsProps {
   }
   style?: "default" | "terminal"
   size?: "half" | "full"
+  source?: MusicSource
 }
-
-const statisticsList = [
-  { title: "Scrobbles", key: "totalScrobbles" },
-  { title: "Artists", key: "totalArtists" },
-]
 
 /** The "Top track" line over the track. */
 export const FEATURED_LABEL_HEIGHT = 24
@@ -41,16 +38,23 @@ const TerminalFeaturedTrack = ({ track }: { track: { track: string; artist: stri
   )
 }
 
-export function Statistics({ data, config, style = "default", size = "half" }: StatisticsProps): React.ReactElement {
+export function Statistics({
+  data,
+  config,
+  style = "default",
+  size = "half",
+  source = LASTFM_SOURCE,
+}: StatisticsProps): React.ReactElement {
   // Ensure we have valid data with defaults
   if (!data || typeof data !== "object") {
     return <></>
   }
 
   const statistics = data.statistics || { totalScrobbles: "0", totalArtists: "0", lovedTracks: "0" }
+  const totals = shownTotals(source, statistics)
 
   return (
-    <section id="lastfm-statistics">
+    <section id={`${source.plugin}-statistics`}>
       <RenderBasedOnStyle
         style={style}
         defaultComponent={
@@ -60,8 +64,8 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
             )}
 
             <BigStats
-              items={statisticsList.map(({ title, key }) => ({
-                value: abbreviateNumber(String((statistics as any)?.[key] || "0")),
+              items={totals.map(({ title, key }) => ({
+                value: abbreviateNumber(String(statistics[key] || "0")),
                 label: title.toLowerCase(),
               }))}
             />
@@ -87,17 +91,13 @@ export function Statistics({ data, config, style = "default", size = "half" }: S
           <>
             <TerminalCommand
               command={getPseudoCommands({
-                plugin: "lastfm",
+                plugin: source.plugin,
                 section: "statistics",
                 size,
               })}
             />
-            {statisticsList.map(({ title, key }) => (
-              <TerminalLineWithDots
-                key={key}
-                title={title}
-                value={abbreviateNumber(String((statistics as any)?.[key] || "0"))}
-              />
+            {totals.map(({ title, key }) => (
+              <TerminalLineWithDots key={key} title={title} value={abbreviateNumber(String(statistics[key] || "0"))} />
             ))}
             {!config?.statistics_hide_featured_track && data?.featuredTrack && (
               <TerminalFeaturedTrack track={data.featuredTrack} />

@@ -5,6 +5,7 @@ const PLUGIN_DISPLAY_NAMES: Record<string, string> = {
   github: "GitHub",
   steam: "Steam",
   lastfm: "LastFM",
+  listenbrainz: "ListenBrainz",
   myanimelist: "MyAnimeList",
   "16personalities": "16Personalities",
   codeforces: "Codeforces",

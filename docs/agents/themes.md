@@ -20,17 +20,17 @@ O card é transparente, então no modo fixo a cor da base pode cair nos dois fun
 
 **Fixo em página escura:** o card fixo leva também um `@media (prefers-color-scheme: dark)` que troca só o texto pelos cinzas que os cards tinham até 12/2026 (`fixedDarkPageText` em `themes.ts`, `buildDarkPageCss` em `theme-utils.ts`). Destaque e superfície não mudam. A base continua inline no container, e quem não entende a regra, ou erra o tema da página, mostra a base, que lê nos dois fundos. Tema custom e terminal não levam a regra. Ela usa `!important` (só isso ganha de declaração inline) dentro de `:where` (peso zero, para o CSS próprio do autor continuar ganhando): CSS próprio que pinta um fundo claro no card tem que fixar também o texto, com `--default-color-default: … !important`.
 
-Medido em 22/12/2026, card fixo dentro de `<img>`, sistema e página em temas iguais e diferentes (10 cargas por combinação no WebKit, WKWebView do macOS 26.5; Chrome 159 responde sempre igual):
+Medido em 22/12/2026, card fixo dentro de `<img>`, sistema e página em temas iguais e diferentes (10 cargas por combinação no WebKit, WKWebView do macOS 26.5; Chrome 159 e Firefox 150 respondem sempre igual):
 
-| Sistema | Página                | Chrome 159             | WebKit                  |
-| ------- | --------------------- | ---------------------- | ----------------------- |
-| claro   | clara ou sem declarar | base                   | base (20/20)            |
-| claro   | escura                | texto da página escura | base (10/10)            |
-| escuro  | escura                | texto da página escura | base 8, página escura 2 |
-| escuro  | clara                 | base                   | base 7, página escura 3 |
-| escuro  | branca, sem declarar  | texto da página escura | base 7, página escura 3 |
+| Sistema | Página                | Chrome 159, Firefox 150 | WebKit                  |
+| ------- | --------------------- | ----------------------- | ----------------------- |
+| claro   | clara ou sem declarar | base                    | base (20/20)            |
+| claro   | escura                | texto da página escura  | base (10/10)            |
+| escuro  | escura                | texto da página escura  | base 8, página escura 2 |
+| escuro  | clara                 | base                    | base 7, página escura 3 |
+| escuro  | branca, sem declarar  | texto da página escura  | base 7, página escura 3 |
 
-O erro que pesa é o texto da página escura no branco (2,38), que era o de todo card até 12/2026: no Safari pede sistema escuro com página clara; no Chrome, uma página branca que não declara `color-scheme` (o GitHub declara). Firefox não medido aqui.
+O erro que pesa é o texto da página escura no branco (2,38), que era o de todo card até 12/2026: no Safari pede sistema escuro com página clara; no Chrome e no Firefox, uma página branca que não declara `color-scheme` (o GitHub declara).
 
 **O tema da página, no painel:** o `<img>` responde pelo `color-scheme` da página, então o `globals.css` declara o do tema do site em `:root` e `.dark`; sem isso, a galeria no tema claro com o sistema escuro mostrava o texto do escuro. O preview do editor não é `<img>`: o `PreviewSvgContainer` passa o tema do site em `colorVariant`.
 

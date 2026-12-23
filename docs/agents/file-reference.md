@@ -5,6 +5,7 @@
 | Registrar novo plugin                      | `weeb-plugins/src/plugins/manager.ts`                    |
 | Metadados de plugin                        | `weeb-plugins/src/plugins/{name}/plugin.metadata.ts`     |
 | Metadata centralizado (auto-gerado)        | `weeb-plugins/src/plugins/metadata.ts`                   |
+| Cards de música (Last.fm e ListenBrainz)   | `weeb-plugins/src/plugins/lastfm/{components,source}`    |
 | Temas visuais                              | `weeb-plugins/src/themes/themes.ts`                      |
 | Lógica de geração SVG                      | `svg-generator/src/generator/svg-generator.ts`           |
 | Renderização React → SVG                   | `svg-generator/src/renderer/react-renderer.tsx`          |

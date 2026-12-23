@@ -459,7 +459,7 @@
     "githubStargazers": "O GitHub só mostra quem deu estrela em um repositório para uma conta que o administra, e a conta do seu token não administra este. Abra Editar e escolha outro repositório, ou configure a seção Pessoas para mostrar seus seguidores.",
     "githubToken": "O GitHub recusou o token: ele é inválido, venceu ou foi revogado. Crie um token clássico novo e salve no plugin GitHub, no editor de um card de perfil.",
     "githubRepoToken": "O GitHub recusou o token: ele é inválido, venceu ou foi revogado. Crie um token clássico novo, abra Editar e salve no campo abaixo do repositório.",
-    "lastfmPro": "Desde 1º de dezembro de 2026, o Last.fm só responde a chaves de API cujo dono tem assinatura ativa do Last.fm Pro. Assine com a conta que criou esta chave ou use a chave de uma conta que tenha o Pro.",
+    "lastfmPro": "Desde 1º de dezembro de 2026, o Last.fm só responde a chaves de API cujo dono tem assinatura ativa do Last.fm Pro. Assine com a conta que criou esta chave ou use a chave de uma conta que tenha o Pro. O plugin ListenBrainz tem as mesmas seções e é grátis.",
     "missingFields": "Falta um campo ou uma chave obrigatória de um dos plugins. Abra Editar e preencha.",
     "myanimelistFavorites": "O MyAnimeList bloqueia a página de favoritos para o nosso servidor, e não temos uma cópia guardada dos seus. Edite o card e desligue as seções de favoritos: sem elas, ele volta a atualizar.",
     "myanimelistRefused": "O MyAnimeList recusou o pedido, então não há dados novos. Você não precisa fazer nada: o card tenta de novo sozinho.",
@@ -818,6 +818,7 @@
     }
   },
   "templatesPage": {
+    "seoTitle": "Modelos de card para o README do GitHub",
     "title": "Galeria de Templates",
     "subtitle": "Combinações prontas de plugins, seções e tema. Escolha uma e ajuste depois com os seus dados.",
     "searchPlaceholder": "Buscar templates...",
@@ -1006,6 +1007,7 @@
       "descriptions": {
         "github": "Repositórios, atividade e calendário de contribuições.",
         "lastfm": "Faixas recentes, top artistas, álbuns e músicas. Precisa de uma conta Last.fm Pro, que é paga.",
+        "listenbrainz": "Faixas recentes, estatísticas, top artistas, álbuns e músicas. Grátis e sem criar chave.",
         "myanimelist": "Estatísticas de anime e manga, favoritos e atividade.",
         "steam": "Jogos recentes, mais jogados e horas na biblioteca.",
         "codeforces": "Rating e estatísticas de programação competitiva.",
@@ -1113,6 +1115,7 @@
       "license": "Licença"
     },
     "pluginsPage": {
+      "seoTitle": "Cards de anime, música, jogos e código para o README do GitHub",
       "title": "Plugins & seções",
       "subtitle": "Cada plugin traz seções prontas — esta é a galeria completa, renderizada pelo gerador de verdade.",
       "sections": "seções",

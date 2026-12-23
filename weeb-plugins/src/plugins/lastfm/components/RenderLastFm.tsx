@@ -1,5 +1,7 @@
 import React from "react"
-import type { LastFmConfig, LastFmData } from "../types"
+import type { BasePluginConfig } from "../../shared/types/base"
+import { LASTFM_SOURCE, type MusicSource } from "../source"
+import type { LastFmData } from "../types"
 import { RecentTracks } from "./RecentTracks"
 import { Statistics } from "./Statistics"
 import { TopArtists } from "./TopArtists"
@@ -8,10 +10,11 @@ import { TopTracks } from "./TopTracks"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 
 interface RenderLastFmProps {
-  config: LastFmConfig
+  config: BasePluginConfig
   data: LastFmData
   style?: "default" | "terminal"
   size?: "half" | "full"
+  source?: MusicSource
 }
 
 export function RenderLastFm({
@@ -19,6 +22,7 @@ export function RenderLastFm({
   data,
   style = "default",
   size = "half",
+  source = LASTFM_SOURCE,
 }: RenderLastFmProps): React.ReactElement {
   if (!config.enabled || !config.sections || config.sections.length === 0) {
     return <></>
@@ -63,10 +67,13 @@ export function RenderLastFm({
             config={sectionConfig}
             style={style}
             size={size}
+            source={source}
           />
         )
       case "statistics":
-        return <Statistics key="statistics" data={data} config={sectionConfig} style={style} size={size} />
+        return (
+          <Statistics key="statistics" data={data} config={sectionConfig} style={style} size={size} source={source} />
+        )
       case "top_artists":
       case "top_artists_default":
       case "top_artists_list":
@@ -92,6 +99,7 @@ export function RenderLastFm({
             }}
             style={style}
             size={size}
+            source={source}
           />
         )
       }
@@ -120,6 +128,7 @@ export function RenderLastFm({
             }}
             style={style}
             size={size}
+            source={source}
           />
         )
       }
@@ -148,6 +157,7 @@ export function RenderLastFm({
             }}
             style={style}
             size={size}
+            source={source}
           />
         )
       }

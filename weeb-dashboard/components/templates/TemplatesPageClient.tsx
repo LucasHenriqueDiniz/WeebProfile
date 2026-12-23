@@ -46,7 +46,7 @@ async function fetchPublicTemplates(): Promise<Template[]> {
 export function TemplatesPageClient() {
   const t = useTranslations("templatesPage")
   const tLanding = useTranslations("landing")
-  useDocumentTitle(t("title"))
+  useDocumentTitle(t("seoTitle"))
   const { user, loading: authLoading } = useAuth()
   const [{ templates, loading, failed }, setGallery] = useState<GalleryState>({
     templates: [],

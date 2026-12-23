@@ -30,6 +30,12 @@ describe("publicRequiredFields", () => {
     expect(publicRequiredFields(PLUGINS_METADATA.github_repo)).toEqual(["owner", "repo"])
   })
 
+  // Its profiles are public: the username goes in the card, not in the account's keys.
+  it("asks ListenBrainz for the username, which is not a secret", () => {
+    expect(publicRequiredFields(PLUGINS_METADATA.listenbrainz)).toEqual(["username"])
+    expect(PLUGINS_METADATA.listenbrainz.essentialConfigKeysMetadata).toEqual([])
+  })
+
   it("does not ask twice for a field that is also a secret", () => {
     expect(publicRequiredFields(PLUGINS_METADATA.lastfm)).toEqual([])
   })

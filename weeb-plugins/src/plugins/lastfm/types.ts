@@ -83,7 +83,7 @@ export interface LastFmData {
   topTracks: TopTrack[]
   statistics: {
     totalScrobbles: string
-    totalArtists: string
+    totalArtists?: string
     lovedTracks: string
   }
   featuredTrack?: LastFmFeaturedTrack | null

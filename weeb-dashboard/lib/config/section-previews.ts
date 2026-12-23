@@ -112,6 +112,14 @@ export const SECTION_PREVIEWS: Record<
     recent: { default: [415, 210], terminal: [415, 128] },
   },
 
+  listenbrainz: {
+    recent_tracks: { default: [415, 338], terminal: [415, 136] },
+    statistics: { default: [415, 248], terminal: [415, 154] },
+    top_artists: { default: [415, 276], terminal: [415, 275] },
+    top_albums: { default: [415, 276], terminal: [415, 275] },
+    top_tracks: { default: [415, 276], terminal: [415, 375] },
+  },
+
   lyfta: {
     statistics: { default: [415, 236], terminal: [415, 176] },
     recent_workouts: { default: [415, 316], terminal: [415, 156] },

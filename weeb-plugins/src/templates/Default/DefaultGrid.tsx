@@ -16,6 +16,8 @@ import { useItemCascade, withCascade } from "../animations"
 export const DEFAULT_GRID_CELL = 100
 export const DEFAULT_GRID_GAP = 4
 export const DEFAULT_GRID_HEIGHT = 2 * DEFAULT_GRID_CELL + DEFAULT_GRID_GAP
+/** How many items it has room for; the rest is not drawn. */
+export const DEFAULT_GRID_ITEMS = { half: 5, full: 13 }
 
 function GridItem({ image, title, value, subtitle, index }: GridItemProps & { index: number }): React.ReactElement {
   return (
@@ -100,13 +102,7 @@ interface DefaultGridProps {
 }
 
 export function DefaultGrid({ data, size = "full" }: DefaultGridProps): React.ReactElement {
-  // Limitar dados baseado no tamanho
-  let limitedData = data
-  if (data.length > 5 && size === "half") {
-    limitedData = data.slice(0, 5)
-  } else if (data.length > 13 && size === "full") {
-    limitedData = data.slice(0, 13)
-  }
+  const limitedData = data.slice(0, DEFAULT_GRID_ITEMS[size])
 
   const cascade = useItemCascade(limitedData.length)
   // Up to five in a full card left its right half empty: they take all of it.

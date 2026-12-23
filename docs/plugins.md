@@ -3,7 +3,7 @@
 # Galeria de plugins e seções
 
 Todos os plugins do WeebProfile e as seções disponíveis para cada um, nos estilos `default` e `terminal`.
-Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 100 seções ao todo.
+Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 105 seções ao todo.
 
 Pra usar de verdade, acesse o [dashboard](https://weebprofile-dashboard.pages.dev), escolha as seções que quiser e cole o markdown gerado no seu README.
 
@@ -21,6 +21,7 @@ Pra usar de verdade, acesse o [dashboard](https://weebprofile-dashboard.pages.de
 - [Repository](#github_repo)
 - [LastFM](#lastfm)
 - [LeetCode](#leetcode)
+- [ListenBrainz](#listenbrainz)
 - [Lyfta](#lyfta)
 - [MyAnimeList](#myanimelist)
 - [Stack Overflow](#stackoverflow)
@@ -854,6 +855,73 @@ Show your LeetCode problems solved, skills, languages and recent submissions
     <tr>
       <td><code>recent</code></td>
       <td><img src="../weeb-dashboard/public/previews/leetcode/terminal/recent.svg" width="415"></td>
+    </tr>
+  </table>
+
+</details>
+
+<a id="listenbrainz"></a>
+
+<details close>
+  <summary><b>ListenBrainz</b></summary>
+
+Show what you listen to, from ListenBrainz. Free, with no key to create
+
+### Default Style
+
+  <table>
+    <tr>
+      <td align="center">Section</td>
+      <td align="center" width="415px">Default Style</td>
+    </tr>
+    <tr>
+      <td><code>recent_tracks</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/default/recent_tracks.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>statistics</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/default/statistics.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>top_artists</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/default/top_artists.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>top_albums</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/default/top_albums.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>top_tracks</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/default/top_tracks.svg" width="415"></td>
+    </tr>
+  </table>
+
+### Terminal Style
+
+  <table>
+    <tr>
+      <td align="center">Section</td>
+      <td align="center" width="415px">Terminal Style</td>
+    </tr>
+    <tr>
+      <td><code>recent_tracks</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/terminal/recent_tracks.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>statistics</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/terminal/statistics.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>top_artists</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/terminal/top_artists.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>top_albums</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/terminal/top_albums.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>top_tracks</code></td>
+      <td><img src="../weeb-dashboard/public/previews/listenbrainz/terminal/top_tracks.svg" width="415"></td>
     </tr>
   </table>
 
