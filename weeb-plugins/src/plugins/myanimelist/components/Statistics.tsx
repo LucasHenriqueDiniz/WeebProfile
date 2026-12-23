@@ -1,9 +1,10 @@
 import React from "react"
-import { FaBookOpen, FaCalendar, FaDatabase, FaQuestionCircle, FaStar, FaVideo } from "react-icons/fa"
+import { FaQuestionCircle } from "react-icons/fa"
 import { FaCircleCheck, FaCirclePause, FaCirclePlay, FaCircleXmark } from "react-icons/fa6"
 import { IoStatsChartOutline } from "react-icons/io5"
 import { RiRestartFill } from "react-icons/ri"
-import { StatisticRow } from "../../../templates/Default/DefaultStatRow"
+import { BigStats, BIG_STATS_HEIGHT } from "../../../templates/Default/BigStats"
+import { StatPairs, statPairsHeight, type StatPair } from "../../../templates/Default/StatPairs"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -20,6 +21,30 @@ interface StatisticsProps {
   style: "default" | "terminal"
   size: "half" | "full"
   hideTerminalEmojis?: boolean
+}
+
+const STATISTICS_INNER_GAP = 10
+export const STATISTICS_BLOCK_GAP = 14
+/** One block of the default style without its title: four big numbers, then the statuses. */
+export const STATISTICS_BLOCK_HEIGHT =
+  STATISTICS_INNER_GAP - 4 + BIG_STATS_HEIGHT + STATISTICS_INNER_GAP + statPairsHeight(6, 2)
+
+const STATUS_ICONS = [
+  <FaCirclePlay key="current" className="fill-mal-watching" />,
+  <FaCircleCheck key="completed" className="fill-mal-completed" />,
+  <FaCirclePause key="on-hold" className="fill-mal-on-hold" />,
+  <FaCircleXmark key="dropped" className="fill-mal-dropped" />,
+  <FaQuestionCircle key="planned" className="fill-mal-plan-to-watch" />,
+  <RiRestartFill key="again" size={16} />,
+]
+
+/** The five statuses with MyAnimeList's colors, and how many were seen again. */
+function statusRows(rows: Array<[number | null, string]>): StatPair[] {
+  return rows.map(([value, label], index) => ({
+    icon: STATUS_ICONS[index],
+    label,
+    value: value === null ? "—" : value.toLocaleString("en-US"),
+  }))
 }
 
 export function Statistics({
@@ -137,147 +162,64 @@ export function Statistics({
     },
   ]
 
+  const blocks = [
+    ...(showAnime
+      ? [
+          {
+            title: animeTitle,
+            numbers: [
+              { value: displayPlainNumber(animeStatistics.mean_score), label: "mean score" },
+              { value: displayPlainNumber(animeStatistics.days_watched), label: "days" },
+              { value: displayNumber(animeStatistics.episodes_watched), label: "episodes" },
+              { value: displayNumber(animeStatistics.total_entries), label: "entries" },
+            ],
+            rows: statusRows([
+              [animeStatistics.watching, "Watching"],
+              [animeStatistics.completed, "Completed"],
+              [animeStatistics.on_hold, "On hold"],
+              [animeStatistics.dropped, "Dropped"],
+              [animeStatistics.plan_to_watch, "Plan to watch"],
+              [animeStatistics.rewatched, "Rewatched"],
+            ]),
+          },
+        ]
+      : []),
+    ...(showManga
+      ? [
+          {
+            title: mangaTitle,
+            numbers: [
+              { value: displayPlainNumber(mangaStatistics.mean_score), label: "mean score" },
+              { value: displayPlainNumber(mangaStatistics.days_read), label: "days" },
+              { value: displayNumber(mangaStatistics.chapters_read), label: "chapters" },
+              { value: displayNumber(mangaStatistics.volumes_read), label: "volumes" },
+            ],
+            rows: statusRows([
+              [mangaStatistics.reading, "Reading"],
+              [mangaStatistics.completed, "Completed"],
+              [mangaStatistics.on_hold, "On hold"],
+              [mangaStatistics.dropped, "Dropped"],
+              [mangaStatistics.plan_to_read, "Plan to read"],
+              [mangaStatistics.reread, "Reread"],
+            ]),
+          },
+        ]
+      : []),
+  ]
+
   const DefaultStatistics = () => (
-    <div className="w-full flex half:flex-col gap-2 p-0 m-0">
-      {showAnime && (
-        <div className="flex flex-col w-full">
-          {!hideTitle && <DefaultTitle icon={<IoStatsChartOutline />} title={animeTitle} />}
-          <div className="w-full flex gap-2 p-0 m-0">
-            <StatisticRow
-              rows={[
-                {
-                  icon: <FaStar />,
-                  title: "Mean Score",
-                  value: displayNumber(animeStatistics.mean_score),
-                  strong: true,
-                },
-                {
-                  icon: <FaCirclePlay className="fill-mal-watching" />,
-                  title: "Watching",
-                  value: displayNumber(animeStatistics.watching),
-                },
-                {
-                  icon: <FaCircleCheck className="fill-mal-completed" />,
-                  title: "Completed",
-                  value: displayNumber(animeStatistics.completed),
-                },
-                {
-                  icon: <FaCirclePause className="fill-mal-on-hold" />,
-                  title: "On Hold",
-                  value: displayNumber(animeStatistics.on_hold),
-                },
-                {
-                  icon: <FaCircleXmark className="fill-mal-dropped" />,
-                  title: "Dropped",
-                  value: displayNumber(animeStatistics.dropped),
-                },
-                {
-                  icon: <FaQuestionCircle className="fill-mal-plan-to-watch" />,
-                  title: "Plan to Watch",
-                  value: displayNumber(animeStatistics.plan_to_watch),
-                },
-              ]}
-            />
-            <StatisticRow
-              rows={[
-                {
-                  icon: <FaCalendar />,
-                  title: "Total Days",
-                  value: displayNumber(animeStatistics.days_watched),
-                  strong: true,
-                },
-                {
-                  icon: <FaDatabase />,
-                  title: "Total Entries",
-                  value: displayNumber(animeStatistics.total_entries),
-                },
-                {
-                  icon: <RiRestartFill size={16} />,
-                  title: "Rewatched",
-                  value: displayNumber(animeStatistics.rewatched),
-                },
-                {
-                  icon: <FaVideo />,
-                  title: "Episodes Watched",
-                  value: displayNumber(animeStatistics.episodes_watched),
-                },
-              ]}
-            />
+    <div className="w-full flex half:flex-col p-0 m-0" style={{ gap: size === "half" ? STATISTICS_BLOCK_GAP : 32 }}>
+      {blocks.map((block) => (
+        <div key={block.title} className="flex flex-col flex-1 min-w-0">
+          {!hideTitle && <DefaultTitle icon={<IoStatsChartOutline />} title={block.title} />}
+          <div style={{ marginTop: STATISTICS_INNER_GAP - 4 }}>
+            <BigStats items={block.numbers} />
+          </div>
+          <div style={{ marginTop: STATISTICS_INNER_GAP }}>
+            <StatPairs items={block.rows} columns={2} />
           </div>
         </div>
-      )}
-      {showManga && (
-        <div className="flex flex-col w-full">
-          {!hideTitle && <DefaultTitle icon={<IoStatsChartOutline />} title={mangaTitle} />}
-          <div className="w-full flex gap-2">
-            <StatisticRow
-              rows={[
-                {
-                  icon: <FaStar />,
-                  title: "Mean Score",
-                  value: displayNumber(mangaStatistics.mean_score),
-                  strong: true,
-                },
-                {
-                  icon: <FaCirclePlay className="fill-mal-watching" />,
-                  title: "Reading",
-                  value: displayNumber(mangaStatistics.reading),
-                },
-                {
-                  icon: <FaCircleCheck className="fill-mal-completed" />,
-                  title: "Completed",
-                  value: displayNumber(mangaStatistics.completed),
-                },
-                {
-                  icon: <FaCirclePause className="fill-mal-on-hold" />,
-                  title: "On Hold",
-                  value: displayNumber(mangaStatistics.on_hold),
-                },
-                {
-                  icon: <FaCircleXmark className="fill-mal-dropped" />,
-                  title: "Dropped",
-                  value: displayNumber(mangaStatistics.dropped),
-                },
-                {
-                  icon: <FaQuestionCircle className="fill-mal-plan-to-watch" />,
-                  title: "Plan to Read",
-                  value: displayNumber(mangaStatistics.plan_to_read),
-                },
-              ]}
-            />
-            <StatisticRow
-              rows={[
-                {
-                  icon: <FaCalendar />,
-                  title: "Total Days",
-                  value: displayNumber(mangaStatistics.days_read),
-                  strong: true,
-                },
-                {
-                  icon: <FaDatabase />,
-                  title: "Total Entries",
-                  value: displayNumber(mangaStatistics.total_entries),
-                },
-                {
-                  icon: <RiRestartFill size={16} />,
-                  title: "Reread",
-                  value: displayNumber(mangaStatistics.reread),
-                },
-                {
-                  icon: <FaBookOpen />,
-                  title: "Chapters Read",
-                  value: displayNumber(mangaStatistics.chapters_read),
-                },
-                {
-                  icon: <FaVideo />,
-                  title: "Volumes Read",
-                  value: displayNumber(mangaStatistics.volumes_read),
-                },
-              ]}
-            />
-          </div>
-        </div>
-      )}
+      ))}
     </div>
   )
 

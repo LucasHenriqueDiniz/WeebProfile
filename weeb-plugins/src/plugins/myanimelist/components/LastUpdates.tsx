@@ -2,7 +2,6 @@ import { format } from "date-fns"
 import React from "react"
 import { FaList, FaStar } from "react-icons/fa"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
-import { PercentageBar } from "../../../templates/Default/PercentageBar"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { itemCascade, useAnimations, withCascade } from "../../../templates/animations"
@@ -40,6 +39,10 @@ interface LastUpdatesProps {
   hideTerminalEmojis?: boolean
 }
 
+/** One update of the default style, and the gap between two. */
+export const UPDATE_HEIGHT = 75
+export const UPDATE_GAP = 10
+
 function DefaultUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga }): React.ReactElement {
   const isAnime = "episodes_total" in update
   const title = update.title
@@ -50,35 +53,56 @@ function DefaultUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga
   const date = format(new Date(update.date), "MMM d, h:mm a")
   const score = update.score ?? 0
 
+  const planned = status.startsWith("Plan to")
+  const unit = isAnime ? "episode" : "chapter"
+  // "? / ?" said nothing: without a total it is where the person is, without either only the status.
+  const progress = total > 0 && current > 0 ? `${current} of ${total}` : current > 0 ? `${unit} ${current}` : null
+  const share = status === "Completed" ? 100 : total > 0 ? Math.min(100, (current / total) * 100) : null
+
   return (
-    <div className="grid grid-cols-[75px_1fr] gap-2 min-h-[75px]">
-      <div className="image-square-container-75">
-        <ImageComponent url64={imgSrc} alt={title} className="image-square" width={75} height={75} />
+    <div className="flex w-full gap-3" style={{ height: UPDATE_HEIGHT }}>
+      {/* The covers are portraits: a square cut their titles and faces. */}
+      <div className="flex-shrink-0 overflow-hidden rounded-md" style={{ width: 52, height: UPDATE_HEIGHT }}>
+        <ImageComponent url64={imgSrc} alt={title} className="w-full h-full object-cover" width={52} height={75} />
       </div>
-      <div className="flex flex-col justify-between w-full min-w-0">
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          {/* 18px, not `leading-none`: truncate clips at the line's box, which cut the tails of g and y. */}
-          <h3
-            className="text-sm font-semibold truncate text-default-text flex-1"
-            style={{ lineHeight: "18px", margin: "-2px 0" }}
-          >
+      <div className="flex flex-col justify-center flex-1 min-w-0">
+        <div className="flex items-baseline gap-3" style={{ lineHeight: "22px" }}>
+          <h3 className="flex-1 font-semibold truncate text-default-text" style={{ fontSize: 15 }}>
             {title}
           </h3>
-          <span className="flex items-center gap-1 text-sm text-default-highlight flex-shrink-0">
-            {score === 0 || !score ? "-" : score} <FaStar size={14} className="text-default-highlight" />
-          </span>
-        </div>
-
-        <PercentageBar current={current} total={total} status={status} />
-
-        <div className="flex justify-between items-center gap-2">
-          <div className="flex items-baseline gap-2 text-sm text-default-text min-w-0">
-            <span className={getStatusColor(status)}>{status}</span>
-            <span className="text-default-muted">
-              {current === 0 || !current ? "?" : current} / {total === 0 || !total ? "?" : total}
+          {score > 0 && (
+            <span
+              className="flex items-center gap-1 font-semibold text-default-highlight flex-shrink-0"
+              style={{ fontSize: 14 }}
+            >
+              <FaStar size={12} className="text-default-highlight" /> {score}
             </span>
-          </div>
-          <span className="text-xs text-default-muted flex-shrink-0">{date}</span>
+          )}
+        </div>
+        <span
+          className={`block w-full overflow-hidden rounded-full ${getStatusColor(status)}`}
+          style={{ height: 6, margin: "7px 0 6px", background: "color-mix(in srgb, currentColor 22%, transparent)" }}
+        >
+          {!planned && (
+            <span
+              className="block h-full rounded-full"
+              style={
+                share === null
+                  ? { background: "linear-gradient(to right, currentColor, transparent)" }
+                  : { width: `${share}%`, background: "currentColor" }
+              }
+            />
+          )}
+        </span>
+        <div
+          className="flex justify-between items-baseline gap-3 whitespace-nowrap"
+          style={{ fontSize: 13, lineHeight: "18px" }}
+        >
+          <span className="truncate text-default-muted">
+            <span className={`font-medium ${getStatusColor(status)}`}>{status}</span>
+            {progress && ` · ${progress}`}
+          </span>
+          <span className="text-default-muted flex-shrink-0">{date}</span>
         </div>
       </div>
     </div>
@@ -186,7 +210,7 @@ export function LastUpdates({ data, config, style, hideTerminalEmojis = false }:
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaList />} />}
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col" style={{ gap: UPDATE_GAP, marginTop: 4 }}>
               {allUpdates.map((update, index) => (
                 <DefaultUpdate key={index} update={update} />
               ))}

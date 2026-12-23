@@ -1,3 +1,4 @@
+import { portraitGridHeight } from "./portrait-layout"
 import { favoriteFields, hasTerminalMetaRow, simpleMetaLine } from "./components/favorite-fields"
 import type { BasicCharacterFavorite, BasicPeopleFavorite, FullAnimeFavorite, FullMangaFavorite } from "./types"
 
@@ -84,11 +85,10 @@ function defaultListHeight(n: number, listStyle: string, type: FavoriteType, siz
     const rows = Math.ceil(n / cols)
     return rows * 120 + (rows - 1) * 8
   }
-  if (media && listStyle === "detailed") return n * 120 + (n - 1) * 4
+  if (!media) return portraitGridHeight(n, size)
+  if (media && listStyle === "detailed") return 4 + n * 120 + (n - 1) * 12
   if (media && listStyle === "minimal") return n * 75 + (n - 1) * 8
-  if (listStyle === "compact") return n * 50 + (n - 1) * 4
-  // characters/people asked for detailed or minimal: compact rows, 8px apart.
-  return n * 50 + (n - 1) * 8
+  return n * 50 + (n - 1) * 4
 }
 
 /** The default style's section title (DefaultTitle). */
