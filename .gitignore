@@ -14,6 +14,7 @@ node_modules
 /svg-generator/node_modules
 /svg-generator/dist
 /svg-generator/debug-previews
+/svg-generator/scaling-shots
 
 # Weeb Plugins 
 /weeb-plugins/node_modules
