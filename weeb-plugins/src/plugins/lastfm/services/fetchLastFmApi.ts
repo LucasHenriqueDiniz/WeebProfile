@@ -30,6 +30,12 @@ function smallestLastFmImage(images?: Array<{ "#text": string; size: string }>):
   )
 }
 
+/** Last.fm sends a list of one item as the item itself (docs/apis/lastfm.md, 13.3). */
+function toArray<T>(value: T | T[] | undefined): T[] {
+  if (value === undefined) return []
+  return Array.isArray(value) ? value : [value]
+}
+
 /**
  * Converte período da API para label legível
  */
@@ -170,7 +176,7 @@ async function fetchRecentTracks(apiKey: string, username: string, limit = 50): 
 
   const response = await lastFmGet<LastFmApiResponse<LastFmTrack[]>>(params)
 
-  const tracks = response.recenttracks?.track || []
+  const tracks = toArray(response.recenttracks?.track)
 
   return tracks.map((track) => {
     const image = smallestLastFmImage(track.image)
@@ -204,7 +210,7 @@ async function fetchTopArtists(
 
   const response = await lastFmGet<LastFmApiResponse<LastFmArtist[]>>(params)
 
-  const artists = response.topartists?.artist || []
+  const artists = toArray(response.topartists?.artist)
 
   // Mapear artistas com suas imagens do Last.fm
   const artistsWithImages = artists.map((artist) => {
@@ -252,7 +258,7 @@ async function fetchTopAlbums(
 
   const response = await lastFmGet<LastFmApiResponse<LastFmAlbum[]>>(params)
 
-  const albums = response.topalbums?.album || []
+  const albums = toArray(response.topalbums?.album)
 
   return albums.map((album) => {
     const image = smallestLastFmImage(album.image)
@@ -286,7 +292,7 @@ async function fetchTopTracks(
 
   const response = await lastFmGet<LastFmApiResponse<TopTrack[]>>(params)
 
-  const tracks = response.toptracks?.track || []
+  const tracks = toArray(response.toptracks?.track)
 
   return tracks.map((track) => {
     const image = smallestLastFmImage(track.image)
@@ -316,16 +322,26 @@ async function fetchTrackCover(apiKey: string, { track, artist }: TopTrack): Pro
   }
 }
 
-/** The track played most of all time, which the statistics show. */
+/**
+ * The track played most of all time, which the statistics show under their totals. The totals
+ * are drawn without it when Last.fm does not answer this one.
+ */
 async function fetchFeaturedTrack(
   apiKey: string,
   username: string,
-  overall: Promise<TopTrack[]> | undefined
+  overall: Promise<TopTrack[]> | undefined,
+  showsCover: boolean
 ): Promise<LastFmFeaturedTrack | null> {
-  const [top] = await (overall ?? fetchTopTracks(apiKey, username, "overall", 1))
-  if (!top) return null
-  const image = isLastFmFallbackImage(top.image) ? await fetchTrackCover(apiKey, top) : top.image
-  return { track: top.track, artist: top.artist, image }
+  try {
+    const [top] = await (overall ?? fetchTopTracks(apiKey, username, "overall", 1))
+    if (!top) return null
+    const { track, artist } = top
+    if (!showsCover) return { track, artist }
+    return { track, artist, image: isLastFmFallbackImage(top.image) ? await fetchTrackCover(apiKey, top) : top.image }
+  } catch (error) {
+    console.warn("[LastFM] No top track:", error instanceof Error ? error.name : error)
+    return null
+  }
 }
 
 /**
@@ -402,6 +418,8 @@ export async function fetchLastFmDataFromApi(
     top_albums_max?: number
     top_tracks_max?: number
     statistics_hide_featured_track?: boolean
+    /** The terminal style draws no picture. */
+    style?: string
     top_artists_period?: "overall" | "7day" | "1month" | "3month" | "6month" | "12month"
     top_albums_period?: "overall" | "7day" | "1month" | "3month" | "6month" | "12month"
     top_tracks_period?: "overall" | "7day" | "1month" | "3month" | "6month" | "12month"
@@ -433,7 +451,12 @@ export async function fetchLastFmDataFromApi(
       ? fetchUserInfo(apiKey, username)
       : Promise.resolve({ totalScrobbles: "0", totalArtists: "0", lovedTracks: "0" }),
     hasStatistics && !config.statistics_hide_featured_track
-      ? fetchFeaturedTrack(apiKey, username, tracksPeriod === "overall" ? topTracksRequest : undefined)
+      ? fetchFeaturedTrack(
+          apiKey,
+          username,
+          tracksPeriod === "overall" ? topTracksRequest : undefined,
+          config.style !== "terminal"
+        )
       : null,
   ])
 

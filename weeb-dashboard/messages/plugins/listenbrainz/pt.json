@@ -66,7 +66,7 @@
             "grid": "Grade",
             "list": "Lista"
           },
-          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho em fileiras completas de quatro, e Lista mostra um por linha."
+          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho, e Lista mostra um por linha."
         },
         "top_albums_title": {
           "defaultValue": "Álbuns Mais Ouvidos",
@@ -107,7 +107,7 @@
             "grid": "Grade",
             "list": "Lista"
           },
-          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho em fileiras completas de quatro, e Lista mostra um por linha."
+          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho, e Lista mostra um por linha."
         },
         "top_artists_title": {
           "defaultValue": "Artistas Mais Ouvidos",
@@ -148,7 +148,7 @@
             "grid": "Grade",
             "list": "Lista"
           },
-          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho em fileiras completas de quatro, e Lista mostra um por linha."
+          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho, e Lista mostra um por linha."
         },
         "top_tracks_title": {
           "defaultValue": "Faixas Mais Ouvidas",

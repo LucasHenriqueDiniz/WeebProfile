@@ -68,7 +68,7 @@ describe("the top track of the statistics", () => {
   let calls: string[]
 
   /** One track heard just now, another played most of all time and a third in the other periods. */
-  function serve(getInfo: () => Response = () => Response.json({ track: { album: { image: COVER } } })) {
+  function serve(answers: Record<string, () => Response> = {}) {
     calls = []
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = new URL(input instanceof Request ? input.url : String(input))
@@ -76,7 +76,9 @@ describe("the top track of the statistics", () => {
       if (!method) return new Response(PNG, { headers: { "content-type": "image/png" } })
       const period = url.searchParams.get("period")
       calls.push([method, period, url.searchParams.get("limit")].filter(Boolean).join(" "))
-      if (method === "track.getInfo") return getInfo()
+      const answer = answers[method]
+      if (answer) return answer()
+      if (method === "track.getInfo") return Response.json({ track: { album: { image: COVER } } })
       if (method === "user.getinfo") return Response.json({ user: { playcount: "100", artist_count: "9" } })
       if (method === "user.getrecenttracks") {
         return Response.json({
@@ -88,8 +90,8 @@ describe("the top track of the statistics", () => {
     })
   }
 
-  const card = async (sections: string[], nonEssential: object = {}): Promise<LastFmData> => {
-    const config = { enabled: true, sections, nonEssential } as never
+  const card = async (sections: string[], nonEssential: object = {}, style = "default"): Promise<LastFmData> => {
+    const config = { enabled: true, sections, nonEssential, style } as never
     const plugin = PluginManager.getInstance().get("lastfm")!
     return (await plugin.fetchData(config, false, { apiKey: KEY, username: "rj" } as never)) as LastFmData
   }
@@ -128,10 +130,27 @@ describe("the top track of the statistics", () => {
   })
 
   it("goes without its cover when Last.fm does not give one", async () => {
-    serve(() => Response.json({ error: 6, message: "Track not found" }))
+    serve({ "track.getInfo": () => Response.json({ error: 6, message: "Track not found" }) })
     const { featuredTrack } = await card(["statistics"])
 
     expect(featuredTrack?.track).toBe("Most played")
     expect(featuredTrack?.image ?? null).toBeNull()
+  })
+
+  it("reads a list of one track that comes as the track itself", async () => {
+    const track = { name: "Only one", artist: { name: "A" }, playcount: "1", image: COVER }
+    serve({ "user.gettoptracks": () => Response.json({ toptracks: { track } }) })
+    expect((await card(["statistics"])).featuredTrack?.track).toBe("Only one")
+  })
+
+  it("leaves the totals alone when only this request fails", async () => {
+    serve({ "user.gettoptracks": () => Response.json({ error: 11, message: "Service Offline" }) })
+    expect(await card(["statistics"])).toMatchObject({ featuredTrack: null, statistics: { totalScrobbles: "100" } })
+  })
+
+  it("asks for no cover in the terminal style, which draws none", async () => {
+    serve()
+    expect((await card(["statistics"], {}, "terminal")).featuredTrack?.track).toBe("Most played")
+    expect(calls.sort()).toEqual(["user.getinfo", "user.gettoptracks overall 1"])
   })
 })

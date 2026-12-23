@@ -4065,7 +4065,7 @@ export const PLUGINS_METADATA = {
           label: "Display style",
           type: "select",
           defaultValue: "default",
-          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line.",
           options: [
             { value: "default", label: "Default (first one large)" },
             { value: "grid", label: "Grid" },
@@ -4163,7 +4163,7 @@ export const PLUGINS_METADATA = {
           label: "Display style",
           type: "select",
           defaultValue: "default",
-          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line.",
           options: [
             { value: "default", label: "Default (first one large)" },
             { value: "grid", label: "Grid" },
@@ -4261,7 +4261,7 @@ export const PLUGINS_METADATA = {
           label: "Display style",
           type: "select",
           defaultValue: "default",
-          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line.",
           options: [
             { value: "default", label: "Default (first one large)" },
             { value: "grid", label: "Grid" },
