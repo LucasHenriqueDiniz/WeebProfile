@@ -1,13 +1,15 @@
 /**
- * Scaling audit (DEV and CI): is a card whole in Safari when it is shown smaller than its size?
+ * Scaling audit (DEV and CI): is a card whole in Safari when it is not shown at its own size?
  *
  * WebKit does not reduce what it paints as a layer of its own inside an SVG image, so a card in
  * a narrow README came out cut and with its bars over the text (issue #191). The rule that
- * works around it is src/renderer/safari-scaling.ts. Every section, in both styles and sizes:
+ * works around it is src/renderer/safari-scaling.ts. Every section, in both styles and sizes,
+ * and every tile, at the two pixels per point of a phone or a Mac:
  *
- *   - reduced to the width of a phone and of a sidebar, WebKit has to draw what Chrome draws,
- *     compared in blocks of 10px. Each engine has its own letters and line heights, so a block
- *     may be up to 3px away; a piece that is missing or at another scale is not.
+ *   - reduced to the width of a phone and of a sidebar, and a tenth larger, WebKit has to draw
+ *     what Chrome draws, compared in blocks of 10px. Each engine has its own letters and line
+ *     heights, so a block may be up to 3px away; a piece that is missing or at another scale
+ *     is not.
  *   - at the card's own width, the rule has to change nothing that WebKit draws, in light and
  *     in dark.
  *
@@ -32,7 +34,9 @@ import { safariScalingCss } from "../src/renderer/safari-scaling.js"
 
 const SIZES = ["half", "full"] as const
 const STYLES = ["default", "terminal"] as const
-const REDUCED = [330, 500]
+const DENSITY = 2
+/** Where a page of cards ends: a picture of it has to fit in a canvas. */
+const TALLEST = 6000
 const BLOCK = 10
 /** How far a block may be from where the other engine draws it, in px. */
 const SHIFT = 3
@@ -51,6 +55,13 @@ interface Card {
   bare: string
   width: number
   height: number
+  isTile: boolean
+}
+
+/** A card in an <img> of that width. */
+interface Shown {
+  card: Card
+  width: number
 }
 
 const argument = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3)
@@ -63,6 +74,14 @@ const withoutRule = process.argv.includes("--without-rule")
 const PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 globalThis.fetch = async () =>
   new Response(Buffer.from(PIXEL, "base64"), { headers: { "content-type": "image/png", "content-length": "70" } })
+
+/** The card as the audit draws it: with its pictures inside, and without the rule beside it. */
+function drawable(name: string, svg: string, width: number, height: number, isTile: boolean): Card {
+  const whole = svg.replace(/(src|href)="https?:\/\/[^"]+"/g, `$1="data:image/png;base64,${PIXEL}"`)
+  const bare = whole.replace(safariScalingCss(width, height), "")
+  if (bare === whole) throw new Error(`${name} does not have the rule of ${width}x${height}`)
+  return { name, svg: withoutRule ? bare : whole, bare, width, height, isTile }
+}
 
 async function cards(): Promise<Card[]> {
   const list: Card[] = []
@@ -78,20 +97,19 @@ async function cards(): Promise<Card[]> {
             pluginsOrder: [plugin],
             dev: true,
           })
-          const { svg, width, height } = await generateSvg(config)
-          const whole = svg.replace(/(src|href)="https?:\/\/[^"]+"/g, `$1="data:image/png;base64,${PIXEL}"`)
-          const bare = whole.replace(safariScalingCss(width, height), "")
-          list.push({
-            name: `${plugin}/${id} ${style} ${size}`,
-            svg: withoutRule ? bare : whole,
-            bare,
-            width,
-            height,
+          const name = `${plugin}/${id} ${style} ${size}`
+          const result = await generateSvg({ ...config, tiles: true })
+          const errors = Object.entries((result as { _debug?: { pluginsErrors: object } })._debug?.pluginsErrors ?? {})
+          if (errors.length > 0) throw new Error(`${name} was not drawn: ${JSON.stringify(errors)}`)
+          list.push(drawable(name, result.svg, result.width, result.height, false))
+          result.tiles?.forEach((tile, i) => {
+            list.push(drawable(`${name} tile ${i + 1}`, tile.svg, tile.width, tile.height, true))
           })
         }
       }
     }
   }
+  if (list.length === 0) throw new Error(`No plugin named ${only?.join(", ")}`)
   return list
 }
 
@@ -102,31 +120,53 @@ interface Box {
   h: number
 }
 
-/** Cards on one page, each at a place that is the same in both engines. */
-function sheet(list: Card[], width: number | "own", svgOf = (card: Card) => card.svg) {
-  const widthOf = (card: Card) => (width === "own" ? card.width : width)
-  const columnWidth = Math.max(...list.map(widthOf)) + 10
-  const bottoms = Array.from({ length: Math.max(1, Math.floor(1700 / columnWidth)) }, () => 0)
-  const boxes = list.map((card): Box => {
-    const column = bottoms.indexOf(Math.min(...bottoms))
-    const w = widthOf(card)
-    const box = { x: column * columnWidth, y: bottoms[column]!, w, h: Math.round((card.height * w) / card.width) }
-    bottoms[column]! += box.h + 10
-    return box
-  })
-  const images = list.map((card, i) => {
+interface Sheet {
+  shown: Shown[]
+  boxes: Box[]
+  height: number
+}
+
+/** The cards laid out on pages, each at a place that is the same in both engines. */
+function sheets(list: Shown[]): Sheet[] {
+  if (list.length === 0) return []
+  const columnWidth = Math.max(...list.map(({ width }) => width)) + 10
+  const columns = Math.max(1, Math.floor(1700 / columnWidth))
+  const pages: Array<Sheet & { bottoms: number[] }> = []
+  for (const shown of list) {
+    let page = pages.at(-1)
+    if (!page || page.height > TALLEST) {
+      page = { shown: [], boxes: [], height: 0, bottoms: Array.from({ length: columns }, () => 0) }
+      pages.push(page)
+    }
+    const { card, width: w } = shown
+    const column = page.bottoms.indexOf(Math.min(...page.bottoms))
+    const box = { x: column * columnWidth, y: page.bottoms[column]!, w, h: Math.round((card.height * w) / card.width) }
+    page.shown.push(shown)
+    page.boxes.push(box)
+    page.bottoms[column]! += box.h + 10
+    page.height = Math.max(...page.bottoms)
+  }
+  return pages
+}
+
+async function photograph(
+  browser: Browser,
+  { shown, boxes, height }: Sheet,
+  scheme: "light" | "dark",
+  svgOf = (card: Card) => card.svg
+): Promise<string> {
+  const viewport = { width: 1700, height: 900 }
+  const page = await browser.newPage({ viewport, colorScheme: scheme, deviceScaleFactor: DENSITY })
+  const images = shown.map(({ card }, i) => {
     const { x, y, w, h } = boxes[i]!
     const src = `data:image/svg+xml;base64,${Buffer.from(svgOf(card)).toString("base64")}`
     return `<img src="${src}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`
   })
-  return { images: images.join(""), height: Math.max(...bottoms), boxes }
-}
-
-async function photograph(browser: Browser, { images, height }: ReturnType<typeof sheet>, scheme: "light" | "dark") {
-  const page = await browser.newPage({ viewport: { width: 1700, height: 900 }, colorScheme: scheme })
   const background = scheme === "dark" ? "#0d1117" : "#fff"
   const style = `:root{color-scheme:${scheme}}html,body{margin:0;background:${background};height:${height}px}img{position:absolute}`
-  await page.setContent(`<!doctype html><style>${style}</style>${images}`, { waitUntil: "load" })
+  await page.setContent(`<!doctype html><style>${style}</style>${images.join("")}`, { waitUntil: "load" })
+  const broken = (await page.evaluate(`[...document.images].findIndex((image) => !image.naturalWidth)`)) as number
+  if (broken >= 0) throw new Error(`${shown[broken]!.card.name} is not an image the browser can read`)
   // WebKit may paint an SVG before the pictures inside it are decoded, and not again by itself.
   for (const display of ["none", "block"]) {
     await page.evaluate(`document.body.style.display = "${display}"`)
@@ -192,51 +232,61 @@ const failures: string[] = []
 if (shots) mkdirSync(shots, { recursive: true })
 
 async function compare(
-  batch: Card[],
-  where: string,
-  boxes: Box[],
-  pictures: string[],
+  { shown, boxes }: Sheet,
+  where: (shown: Shown) => string,
+  [first, second]: string[],
   { shift, tolerance, limit }: { shift: number; tolerance: number; limit: number }
 ) {
-  const [first, second] = pictures
-  const input = JSON.stringify({ first, second, boxes, block: BLOCK, shift, tolerance, limit, keep: !!shots })
+  const scaled = boxes.map(({ x, y, w, h }) => ({ x: x * DENSITY, y: y * DENSITY, w: w * DENSITY, h: h * DENSITY }))
+  const area = { boxes: scaled, block: BLOCK * DENSITY, shift: shift * DENSITY }
+  const input = JSON.stringify({ first, second, ...area, tolerance, limit, keep: !!shots })
   const results = (await judge.evaluate(`(${COMPARE})(${input})`)) as Array<{ share: number; picture?: string }>
   results.forEach(({ share, picture }, i) => {
+    if (process.env.CAL && shift > 0) console.log("CAL", share, where(shown[i]!), shown[i]!.card.name)
     if (share <= limit) return
-    const { name } = batch[i]!
-    failures.push(`${name}, ${where}: ${(share * 100).toFixed(1)}% of it differs`)
+    const title = `${shown[i]!.card.name}, ${where(shown[i]!)}`
+    failures.push(`${title}: ${(share * 100).toFixed(1)}% of it differs`)
     if (shots && picture) {
-      const file = `${name} ${where}`.replace(/[^a-z0-9]+/gi, "-")
-      writeFileSync(join(shots, `${file}.png`), Buffer.from(picture, "base64"))
+      writeFileSync(join(shots, `${title.replace(/[^a-z0-9]+/gi, "-")}.png`), Buffer.from(picture, "base64"))
     }
   })
 }
 
-for (let start = 0; start < list.length; start += 40) {
-  const batch = list.slice(start, start + 40)
-  for (const width of REDUCED) {
-    // A half card is 415px: at 500 it is not reduced.
-    const reduced = batch.filter((card) => card.width > width)
-    if (reduced.length === 0) continue
-    const page = sheet(reduced, width)
-    const pictures = await Promise.all([chrome, safari].map((browser) => photograph(browser, page, "light")))
-    const limits = { shift: SHIFT, tolerance: BLOCK_TOLERANCE, limit: CARD_TOLERANCE }
-    await compare(reduced, `Chrome and WebKit at ${width}px`, page.boxes, pictures, limits)
-  }
+const whole = list.filter((card) => !card.isTile)
+const at = (shown: Card[], width: (card: Card) => number): Shown[] =>
+  shown.map((card) => ({ card, width: Math.round(width(card)) }))
+const scaled = [
+  at(whole, () => 330),
+  // A half card is 415px: at 500 it is not reduced.
+  at(
+    whole.filter(({ width }) => width > 500),
+    () => 500
+  ),
+  at(whole, ({ width }) => width * 1.1),
+  at(
+    list.filter((card) => card.isTile),
+    ({ width }) => width * 0.6
+  ),
+]
+for (const sheet of scaled.flatMap(sheets)) {
+  const pictures = await Promise.all([chrome, safari].map((browser) => photograph(browser, sheet, "light")))
+  const limits = { shift: SHIFT, tolerance: BLOCK_TOLERANCE, limit: CARD_TOLERANCE }
+  await compare(sheet, ({ width }) => `Chrome and WebKit at ${width}px`, pictures, limits)
+}
+
+for (const sheet of sheets(at(list, ({ width }) => width))) {
   for (const scheme of ["light", "dark"] as const) {
     // WebKit answers a dark page at random inside an image (docs/agents/themes.md)
     const fixed = (svg: string) => (scheme === "dark" ? svg.replaceAll("(prefers-color-scheme: dark)", "all") : svg)
-    const pages = [sheet(batch, "own", (card) => fixed(card.bare)), sheet(batch, "own", (card) => fixed(card.svg))]
-    const pictures = await Promise.all(pages.map((page) => photograph(safari, page, scheme)))
+    const versions = [(card: Card) => fixed(card.bare), (card: Card) => fixed(card.svg)]
+    const pictures = await Promise.all(versions.map((version) => photograph(safari, sheet, scheme, version)))
     if (pictures[0] === pictures[1]) continue
     const limits = { shift: 0, tolerance: 0.5, limit: 0 }
-    await compare(batch, `WebKit without and with the rule, ${scheme}`, pages[1]!.boxes, pictures, limits)
+    await compare(sheet, () => `WebKit without and with the rule, ${scheme}`, pictures, limits)
   }
 }
 
 await Promise.all([chrome.close(), safari.close()])
 if (failures.length > 0) console.log(failures.join("\n"))
-console.log(
-  `${list.length} cards, reduced to ${REDUCED.join(" and ")}px and at their own size: ${failures.length} differ`
-)
+console.log(`${whole.length} cards and ${list.length - whole.length} tiles: ${failures.length} differ`)
 process.exit(failures.length > 0 ? 1 : 0)
