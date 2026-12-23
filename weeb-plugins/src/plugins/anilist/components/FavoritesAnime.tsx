@@ -24,11 +24,17 @@ export const FAVORITES_GAP = 8
 
 /**
  * A full row holds ten; fewer than that used to sit on the left with the rest of the card empty.
- * Now they share the whole width, and the covers grow with their column.
+ * Now they share the whole width, and the covers grow with their column, unless the person turned
+ * `favorites_anime_fill_width` off.
  */
-export function favoritesLayout(count: number, size: "half" | "full"): { columns: number; coverHeight: number } {
+export function favoritesLayout(
+  count: number,
+  size: "half" | "full",
+  fillWidth: AniListConfig["favorites_anime_fill_width"]
+): { columns: number; coverHeight: number } {
   const most = FAVORITES_COLUMNS[size]
-  if (size === "half" || count >= most) return { columns: most, coverHeight: FAVORITES_COVER_HEIGHT }
+  const fills = fillWidth !== false && fillWidth !== "false"
+  if (!fills || size === "half" || count >= most) return { columns: most, coverHeight: FAVORITES_COVER_HEIGHT }
   const columns = Math.max(5, count)
   const width = (814 - (columns - 1) * FAVORITES_GAP) / columns
   return { columns, coverHeight: Math.round(Math.min(200, Math.max(FAVORITES_COVER_HEIGHT, width * 1.4))) }
@@ -41,7 +47,7 @@ export function FavoritesAnime({
   size = "half",
 }: FavoritesAnimeProps): React.ReactElement {
   const shown = (favorites ?? []).slice(0, config.favorites_anime_max ?? FAVORITES_COLUMNS[size] * 2)
-  const { columns, coverHeight } = favoritesLayout(shown.length, size)
+  const { columns, coverHeight } = favoritesLayout(shown.length, size, config.favorites_anime_fill_width)
   const cascade = useItemCascade(shown.length)
 
   // Sem favoritos não há o que mostrar, e devolver <></> aqui é o que mantém

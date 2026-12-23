@@ -30,8 +30,6 @@ import { fetchAniListData } from "./services/fetchData"
 
 /** DefaultTitle (28px plus `my-1.5`), and the `gap-2.5`/`gap-3` after it. */
 const titleH = (hidden: boolean, size: "half" | "full"): number => (hidden ? 0 : 40 + (size === "half" ? 10 : 12))
-/** A watching entry without a cover: its line, and the bar under it. */
-const WATCHING_TEXT_H = 22 + 8 + 6
 /** TerminalCommand ocupa uma linha antes do conteúdo da seção. */
 const TERMINAL_COMMAND_H = 24
 /** TerminalLineWithDots. */
@@ -95,7 +93,7 @@ export const aniListPlugin: Plugin<PluginConfig & AniListConfig, PluginData & An
           const favorites = anilist.favoritesAnime ?? []
           if (favorites.length === 0) break
           const shown = Math.min(favorites.length, cfg.favorites_anime_max ?? FAVORITES_COLUMNS[size] * 2)
-          const { columns, coverHeight } = favoritesLayout(shown, size)
+          const { columns, coverHeight } = favoritesLayout(shown, size, cfg.favorites_anime_fill_width)
           if (isTerminal) {
             height += TERMINAL_COMMAND_H + shown * TERMINAL_SHORT_LINE_H
           } else {
@@ -114,7 +112,7 @@ export const aniListPlugin: Plugin<PluginConfig & AniListConfig, PluginData & An
           } else {
             height +=
               titleH(isHidden(cfg.currently_watching_hide_title), size) +
-              entries.reduce((sum, entry) => sum + (entry.cover ? WATCHING_ROW_HEIGHT : WATCHING_TEXT_H), 0) +
+              entries.length * WATCHING_ROW_HEIGHT +
               (entries.length - 1) * WATCHING_ROW_GAP
           }
           break
