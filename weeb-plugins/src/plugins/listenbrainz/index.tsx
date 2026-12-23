@@ -28,9 +28,10 @@ const LISTENBRAINZ_SOURCE: MusicSource = {
 
 /**
  * The `grid` style draws whole rows of four covers, so with one to three items it would draw
- * only the title. They go in the `default` one instead.
+ * only the title. They go in the `default` one instead. The terminal's is a table, of any size.
  */
 function withDrawableGrids(config: ListenBrainzConfig, data: LastFmData): ListenBrainzConfig {
+  if (config.style === "terminal") return config
   const styles: Record<string, "default"> = {}
   const lists = { top_artists: data.topArtists, top_albums: data.topAlbums, top_tracks: data.topTracks }
   for (const [section, items] of Object.entries(lists)) {

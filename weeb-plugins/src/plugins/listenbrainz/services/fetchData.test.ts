@@ -121,11 +121,15 @@ interface Result {
 }
 type Options = Partial<ListenBrainzConfig> & Record<string, unknown>
 
-const config = (sections: string[], { username = "someone", style, ...nonEssential }: Options): ListenBrainzConfig => ({
+const config = (
+  sections: string[],
+  { username = "someone", style, size, ...nonEssential }: Options
+): ListenBrainzConfig => ({
   enabled: true,
   sections,
   username,
   style,
+  size,
   nonEssential,
 })
 
@@ -195,6 +199,14 @@ describe("the limit of the API", () => {
       ["user/someone/listens?count=5", 6000],
     ])
     expect(data?.recentTracks).toHaveLength(2)
+  })
+
+  it("holds the call of another card that was already waiting", async () => {
+    serve((_, nth) => (nth === 1 ? tooMany("5") : undefined))
+    const results = await generateAll([config(["recent_tracks"], {}), config(["recent_tracks"], {})])
+
+    expect(calls.map(({ at }) => at)).toEqual([0, 5000, 6000, 7000, 8000])
+    expect(results.every(({ data }) => data?.recentTracks.length === 2)).toBe(true)
   })
 
   it("fails after a second 429", async () => {
@@ -298,7 +310,7 @@ describe("time", () => {
       (path) => after(4_900, () => (path.includes("releases") ? json({ payload: { releases } }) : account(path))),
       (signal) => hang(signal)
     )
-    const { data, took } = await generate(ALL_SECTIONS, { top_albums_max: 20 })
+    const { data, took } = await generate(ALL_SECTIONS, { top_albums_max: 20, top_albums_style: "list" })
 
     expect(coverCalls.length).toBeGreaterThan(5)
     expect(data?.topAlbums).toHaveLength(20)
@@ -322,6 +334,42 @@ describe("what the card shows", () => {
       { track: "Matched", artist: "A", date: "05 Dec 2026, 09:07", image: expect.stringMatching(/^data:image\/jpeg/) },
     ])
     expect(calls[1]?.path).toBe("user/someone/listens?count=2")
+  })
+
+  it("does not list twice a track that was sent as a listen while it still plays", async () => {
+    const track_metadata = { track_name: "Playing", artist_name: "C" }
+    const now = START / 1000
+    const recent = async (listened_at: number) => {
+      serve((path) => {
+        if (path.includes("playing-now")) return json({ payload: { listens: [{ track_metadata }] } })
+        const before = { listened_at: now - 900, track_metadata: { track_name: "Before", artist_name: "D" } }
+        return json({ payload: { listens: [{ listened_at, track_metadata }, before] } })
+      })
+      return (await generate(["recent_tracks"])).data?.recentTracks.map(({ track }) => track)
+    }
+
+    expect(await recent(now - 120)).toEqual(["Playing", "Before"])
+    // Yesterday's is another play.
+    expect(await recent(now - 86_400)).toEqual(["Playing", "Playing", "Before"])
+  })
+
+  it.each([
+    ["default", "half", 5],
+    ["default", "full", 13],
+    ["grid", "half", 16],
+    ["list", "half", 18],
+  ])("asks only for the covers the %s style draws, %s", async (top_albums_style, size, drawn) => {
+    const releases = Array.from({ length: 18 }, (_, i) => ({
+      artist_name: "A",
+      release_name: `Album ${i}`,
+      listen_count: 20 - i,
+      ...caa(100 + i),
+    }))
+    serve((path) => (path.includes("releases") ? json({ payload: { releases } }) : undefined))
+    const { data } = await generate(["top_albums"], { top_albums_max: 20, top_albums_style, size })
+
+    expect(data?.topAlbums).toHaveLength(18)
+    expect(coverCalls).toHaveLength(drawn)
   })
 
   it("leaves a listen without mbid_mapping without a cover", async () => {

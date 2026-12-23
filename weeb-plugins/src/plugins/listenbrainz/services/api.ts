@@ -25,18 +25,23 @@ export class ListenBrainzUserNotFound extends Error {}
  * for a promise that another request created.
  */
 let nextCallAt = 0
+/** Until when nobody may call, whoever was told so. */
+let heldUntil = 0
 
 function holdCallsFor(ms: number): void {
-  nextCallAt = Math.max(nextCallAt, Date.now() + ms)
+  heldUntil = Math.max(heldUntil, Date.now() + ms)
 }
 
 /** Reserves the next free second and waits for it. Throws `reason` when it comes too late. */
 async function takeTurn(deadline: number, reason: Error): Promise<void> {
-  const turn = Math.max(Date.now(), nextCallAt)
-  if (turn >= deadline) throw reason
-  nextCallAt = turn + CALL_INTERVAL_MS
-  const wait = turn - Date.now()
-  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+  // Again when another card was told to stop while this one waited.
+  do {
+    const turn = Math.max(Date.now(), nextCallAt, heldUntil)
+    if (turn >= deadline) throw reason
+    nextCallAt = turn + CALL_INTERVAL_MS
+    const wait = turn - Date.now()
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+  } while (Date.now() < heldUntil)
 }
 
 function resetInMs(headers: Headers): number {
