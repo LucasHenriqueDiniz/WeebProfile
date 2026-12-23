@@ -1,0 +1,162 @@
+{
+  "description": "Mostre o que você ouve, direto do ListenBrainz. Grátis e sem criar chave",
+  "displayName": "ListenBrainz",
+  "sections": {
+    "recent_tracks": {
+      "config": {
+        "recent_tracks_hide_title": {
+          "label": "Ocultar título"
+        },
+        "recent_tracks_max": {
+          "description": "Máximo de 20 faixas",
+          "label": "Máximo de faixas"
+        },
+        "recent_tracks_title": {
+          "defaultValue": "Faixas Recentes",
+          "label": "Título"
+        }
+      },
+      "description": "As últimas faixas que você ouviu e a que está tocando agora",
+      "name": "Faixas Recentes"
+    },
+    "statistics": {
+      "config": {
+        "statistics_hide_featured_track": {
+          "label": "Ocultar faixa mais tocada"
+        },
+        "statistics_hide_title": {
+          "label": "Ocultar título"
+        },
+        "statistics_title": {
+          "defaultValue": "Estatísticas",
+          "label": "Título"
+        }
+      },
+      "description": "Total de reproduções, artistas e faixas amadas, e a sua faixa mais tocada",
+      "name": "Estatísticas"
+    },
+    "top_albums": {
+      "config": {
+        "top_albums_hide_title": {
+          "label": "Ocultar título"
+        },
+        "top_albums_max": {
+          "description": "Máximo de 20 álbuns",
+          "label": "Máximo de álbuns"
+        },
+        "top_albums_period": {
+          "label": "Período",
+          "options": {
+            "all_time": "Todo o tempo",
+            "half_yearly": "Semestre anterior",
+            "month": "Mês anterior",
+            "quarter": "Trimestre anterior",
+            "this_month": "Este mês",
+            "this_week": "Esta semana",
+            "this_year": "Este ano",
+            "week": "Semana anterior",
+            "year": "Ano anterior"
+          },
+          "tooltip": "O ListenBrainz conta por calendário. 'Anterior' é o último período que já acabou: em março, o mês anterior é fevereiro e o ano anterior vai de janeiro a dezembro. 'Este' é o que ainda está correndo."
+        },
+        "top_albums_style": {
+          "label": "Estilo de exibição",
+          "options": {
+            "default": "Padrão (primeiro maior)",
+            "grid": "Grade",
+            "list": "Lista"
+          },
+          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho em fileiras completas de quatro, e Lista mostra um por linha."
+        },
+        "top_albums_title": {
+          "defaultValue": "Álbuns Mais Ouvidos",
+          "label": "Título"
+        }
+      },
+      "description": "Seus álbuns mais ouvidos",
+      "name": "Álbuns Mais Ouvidos"
+    },
+    "top_artists": {
+      "config": {
+        "top_artists_hide_title": {
+          "label": "Ocultar título"
+        },
+        "top_artists_max": {
+          "description": "Máximo de 20 artistas",
+          "label": "Máximo de artistas"
+        },
+        "top_artists_period": {
+          "label": "Período",
+          "options": {
+            "all_time": "Todo o tempo",
+            "half_yearly": "Semestre anterior",
+            "month": "Mês anterior",
+            "quarter": "Trimestre anterior",
+            "this_month": "Este mês",
+            "this_week": "Esta semana",
+            "this_year": "Este ano",
+            "week": "Semana anterior",
+            "year": "Ano anterior"
+          },
+          "tooltip": "O ListenBrainz conta por calendário. 'Anterior' é o último período que já acabou: em março, o mês anterior é fevereiro e o ano anterior vai de janeiro a dezembro. 'Este' é o que ainda está correndo."
+        },
+        "top_artists_style": {
+          "label": "Estilo de exibição",
+          "options": {
+            "default": "Padrão (primeiro maior)",
+            "grid": "Grade",
+            "list": "Lista"
+          },
+          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho em fileiras completas de quatro, e Lista mostra um por linha."
+        },
+        "top_artists_title": {
+          "defaultValue": "Artistas Mais Ouvidos",
+          "label": "Título"
+        }
+      },
+      "description": "Seus artistas mais ouvidos, cada um com a capa do álbum que você mais ouve dele",
+      "name": "Artistas Mais Ouvidos"
+    },
+    "top_tracks": {
+      "config": {
+        "top_tracks_hide_title": {
+          "label": "Ocultar título"
+        },
+        "top_tracks_max": {
+          "description": "Máximo de 20 faixas",
+          "label": "Máximo de faixas"
+        },
+        "top_tracks_period": {
+          "label": "Período",
+          "options": {
+            "all_time": "Todo o tempo",
+            "half_yearly": "Semestre anterior",
+            "month": "Mês anterior",
+            "quarter": "Trimestre anterior",
+            "this_month": "Este mês",
+            "this_week": "Esta semana",
+            "this_year": "Este ano",
+            "week": "Semana anterior",
+            "year": "Ano anterior"
+          },
+          "tooltip": "O ListenBrainz conta por calendário. 'Anterior' é o último período que já acabou: em março, o mês anterior é fevereiro e o ano anterior vai de janeiro a dezembro. 'Este' é o que ainda está correndo."
+        },
+        "top_tracks_style": {
+          "label": "Estilo de exibição",
+          "options": {
+            "default": "Padrão (primeiro maior)",
+            "grid": "Grade",
+            "list": "Lista"
+          },
+          "tooltip": "Padrão mostra o primeiro maior e os outros pequenos, Grade mostra todos do mesmo tamanho em fileiras completas de quatro, e Lista mostra um por linha."
+        },
+        "top_tracks_title": {
+          "defaultValue": "Faixas Mais Ouvidas",
+          "label": "Título"
+        }
+      },
+      "description": "Suas faixas mais ouvidas",
+      "name": "Faixas Mais Ouvidas"
+    }
+  }
+}

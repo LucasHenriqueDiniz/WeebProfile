@@ -21,6 +21,7 @@ import { websitesPlugin } from "./websites/index"
 import { aboutPlugin } from "./about/index"
 import { wakatimePlugin } from "./wakatime/index"
 import { wowForeverPlugin } from "./wow_forever/index"
+import { listenbrainzPlugin } from "./listenbrainz/index"
 
 /**
  * The registry of plugins. One instance per isolate, shared by every request the
@@ -57,6 +58,7 @@ export class PluginManager {
     this.register(aboutPlugin)
     this.register(wakatimePlugin)
     this.register(wowForeverPlugin)
+    this.register(listenbrainzPlugin)
   }
 
   public static getInstance(): PluginManager {

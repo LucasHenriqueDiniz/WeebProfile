@@ -31,6 +31,7 @@ describe.each([
     { enabled: true, sections: ["stats", "star_graph"], owner: "octocat", repo: "hello-world" },
     { pat: "ghp_x" },
   ],
+  ["listenbrainz", { enabled: true, sections: ["recent_tracks", "statistics"], username: "someone" }, {}],
 ])("%s", (name, config, secrets) => {
   it("puts a signal on every upstream request", async () => {
     await plugin(name)
@@ -44,10 +45,11 @@ describe.each([
 
 describe("requests to APIs that refuse an anonymous client", () => {
   // Dev.to and the Stack Exchange API answer 403 without a User-Agent, and a Worker's
-  // fetch sends none.
+  // fetch sends none. ListenBrainz asks every client to say who it is.
   it.each([
     ["devto", { enabled: true, sections: ["profile"], username: "someone" }],
     ["stackoverflow", { enabled: true, sections: ["reputation"], userId: "22656" }],
+    ["listenbrainz", { enabled: true, sections: ["recent_tracks"], username: "someone" }],
   ])("%s sends a User-Agent", async (name, config) => {
     const agents: Array<string | null> = []
     vi.mocked(globalThis.fetch).mockImplementation(async (input, init) => {

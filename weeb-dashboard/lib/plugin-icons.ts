@@ -1,4 +1,13 @@
-import { FaGithub, FaSteam, FaLastfmSquare, FaSpotify, FaGlobe, FaIdCard, FaChessKnight } from "react-icons/fa"
+import {
+  FaChessKnight,
+  FaGithub,
+  FaGlobe,
+  FaHeadphones,
+  FaIdCard,
+  FaLastfmSquare,
+  FaSpotify,
+  FaSteam,
+} from "react-icons/fa"
 import { TbNumber16Small } from "react-icons/tb"
 import {
   SiAnilist,
@@ -26,6 +35,8 @@ import type { ComponentType } from "react"
 const PLUGIN_ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
   github: FaGithub,
   lastfm: FaLastfmSquare,
+  // react-icons has no ListenBrainz mark (the MusicBrainz one is another project's).
+  listenbrainz: FaHeadphones,
   myanimelist: SiMyanimelist,
   anilist: SiAnilist,
   devto: SiDevdotto,
