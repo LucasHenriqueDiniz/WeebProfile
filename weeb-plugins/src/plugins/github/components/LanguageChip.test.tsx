@@ -27,7 +27,10 @@ beforeAll(async () => {
 
 const draw = (section: string) =>
   renderToStaticMarkup(
-    plugin.render({ ...plugin.config, enabled: true, sections: [section], style: "default", size: "full" } as never, mock as never)
+    plugin.render(
+      { ...plugin.config, enabled: true, sections: [section], style: "default", size: "full" } as never,
+      mock as never
+    )
   )
 
 describe("the language of a repository", () => {
