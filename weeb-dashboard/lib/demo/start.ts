@@ -12,7 +12,7 @@ export function startDemo(): void {
   // The list a former visit kept has images that lived only in that page.
   localStorage.removeItem("svg-storage")
   if (new URLSearchParams(window.location.search).has("demo")) {
-    for (const key of ["wizard-storage", "wizard-ui-state"]) localStorage.removeItem(key)
+    for (const key of ["wizard-storage", "wizard-ui-state", "weeb:unsaved"]) localStorage.removeItem(key)
   }
 
   const answer = demoApi(state)

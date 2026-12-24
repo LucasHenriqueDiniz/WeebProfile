@@ -21,6 +21,7 @@ import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { ApiException, missingRequiredConfig, svgApi } from "@/lib/api"
 import { debugWizard } from "@/lib/debug"
 import { buildStyleUiConfig } from "@/lib/config/svg-config-helpers"
+import { cardSaved, NEW_PROFILE } from "@/lib/unsaved"
 import { useTranslations } from "@/i18n/use-translations"
 
 interface UseWizardControllerProps {
@@ -223,6 +224,7 @@ export function useWizardController({ isEditMode = false, editSvgId }: UseWizard
       const svgId = data.svg.id
 
       useSvgStore.getState().savedSvg(svgId)
+      cardSaved(isEditMode && editSvgId ? editSvgId : NEW_PROFILE)
 
       // 2. Generate SVG automatically after creating. The loading screen says so.
 

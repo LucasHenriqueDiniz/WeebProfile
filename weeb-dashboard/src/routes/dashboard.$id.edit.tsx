@@ -4,14 +4,17 @@ import { useParams } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { Wizard, type OpenAt } from "@/components/wizard/Wizard"
 import { RepositoryWizard } from "@/components/wizard/RepositoryWizard"
+import { ResumeDialog } from "@/components/wizard/ResumeDialog"
 import { useWizardStore } from "@/stores/wizard-store"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { couldNotRead, useSvgStore } from "@/stores/svg-store"
+import { useUnsaved } from "@/hooks/useUnsaved"
 import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
 import { getPluginMetadata } from "@weeb/weeb-plugins/plugins/metadata"
 import { refusedKey } from "@/lib/plugins/generation-error"
 import { accountKeys } from "@/lib/plugins/required-fields"
 import type { Svg } from "@/lib/db/schema"
+import { PROFILE_EDITOR, REPOSITORY_EDITOR, stopFollowing } from "@/lib/unsaved"
 import LoadFailed from "@/components/loading/LoadFailed"
 import PageWaiting from "@/components/loading/PageWaiting"
 import { readSectionConfigs, readStyleUiConfig } from "@/lib/config/svg-config-helpers"
@@ -88,6 +91,7 @@ export default function EditSvgPage() {
   }
 
   const loadSvgData = (svg: Svg) => {
+    stopFollowing()
     const svgEntityType = (svg as any).entityType || "profile"
     const refused = svg.status === "failed" ? refusedKey(svg.lastError) : null
     setOpenAt(refused ? { ...refused, problem: tRoot(refused.textKey) } : undefined)
@@ -187,6 +191,9 @@ export default function EditSvgPage() {
     setEntityType(svgEntityType)
   }
 
+  const editor = entityType === "repository" ? REPOSITORY_EDITOR : PROFILE_EDITOR
+  const unsaved = useUnsaved(svgId, entityType ? editor : null)
+
   if (failed) return <LoadFailed />
 
   // Until the SVG is in the store, so the wizard never mounts over an empty one.
@@ -194,9 +201,14 @@ export default function EditSvgPage() {
     return <PageWaiting />
   }
 
-  if (entityType === "repository") {
-    return <RepositoryWizard isEditMode={true} editSvgId={svgId} tokenProblem={openAt?.problem} />
-  }
-
-  return <Wizard isEditMode={true} editSvgId={svgId} openAt={openAt} />
+  return (
+    <>
+      <ResumeDialog open={unsaved.offered} saved onContinue={unsaved.resume} onDiscard={unsaved.discard} />
+      {entityType === "repository" ? (
+        <RepositoryWizard key={unsaved.round} isEditMode={true} editSvgId={svgId} tokenProblem={openAt?.problem} />
+      ) : (
+        <Wizard key={unsaved.round} isEditMode={true} editSvgId={svgId} openAt={openAt} />
+      )}
+    </>
+  )
 }
