@@ -9,7 +9,7 @@ import {
 import LoadFailed from "@/components/loading/LoadFailed"
 import PageWaiting from "@/components/loading/PageWaiting"
 import { useLandingAddress } from "@/hooks/useLandingAddress"
-import { outOfSight, usePageLoader } from "@/lib/loading/page-loader"
+import { outOfSight } from "@/lib/loading/page-loader"
 import { cardListPage, cardPage, publicPage, signedInPage, templatePage, templatesPage } from "@/lib/loading/ready"
 import { openEditor } from "@/lib/templates/template-route"
 
@@ -193,12 +193,6 @@ const routeTree = rootRoute.addChildren([
   ...demoRoutes,
 ])
 
-/** A page that opens at once melts into the next one, where the browser can. */
-const melts =
-  typeof window !== "undefined" &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-  !!window.CSS?.supports("selector(:active-view-transition-type(page))")
-
 export const router = createRouter({
   routeTree,
   defaultPreload: "intent",
@@ -209,17 +203,14 @@ export const router = createRouter({
   // A page opened again asks again. The answers are kept by the stores, not by the router.
   defaultGcTime: 0,
   defaultPreloadGcTime: 30_000,
-  defaultViewTransition: melts && {
-    // With the loading screen in, the change happens under it.
-    types: ({ fromLocation, pathChanged }) =>
-      fromLocation && pathChanged && usePageLoader.getState().phase !== "shown" ? ["page"] : false,
-  },
   // Any address no route matches. The default was a bare "Not Found" with no way back.
   defaultNotFoundComponent: NotFoundPage,
   scrollRestoration: true,
 })
 
-// The next page may be ready while the loading screen is still coming in over the one before.
+// The next page may be ready while the loading screen is still coming in over the one before. This is
+// where the router puts it on screen, with or without the browser's view transitions, which are not
+// used: at their end Chrome drew the page before again for a few frames.
 const change = router.startViewTransition
 router.startViewTransition = (commit) => {
   const load = router.latestLoadPromise

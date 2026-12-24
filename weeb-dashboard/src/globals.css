@@ -360,6 +360,12 @@ input[type="color"]::-moz-color-swatch {
     transform: translateY(12px);
   }
 }
+/* A page that opens at once comes in softly, under a bar that does not change. */
+@keyframes page-in {
+  0% {
+    opacity: 0.4;
+  }
+}
 @keyframes page-loader-light {
   to {
     transform: translateX(270%);
@@ -368,6 +374,9 @@ input[type="color"]::-moz-color-swatch {
 @media (prefers-reduced-motion: no-preference) {
   .loading-in {
     animation: loading-in 0.3s ease-out;
+  }
+  main {
+    animation: page-in 0.16s ease-out;
   }
   .page-loader-light {
     animation: page-loader-light 1.7s cubic-bezier(0.45, 0, 0.35, 1) infinite;
@@ -433,16 +442,6 @@ input[type="color"]::-moz-color-swatch {
   .boot-panel .boot-bottom {
     display: block;
   }
-}
-
-/* A page that opens at once melts into the next one (defaultViewTransition in src/router.tsx). */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-timing-function: ease-in-out;
 }
 
 /* The body of /plugins and /templates for who runs no script (lib/seo/public-pages.ts). */
