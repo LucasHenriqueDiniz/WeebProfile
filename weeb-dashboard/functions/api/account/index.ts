@@ -48,7 +48,8 @@ export const onRequestDelete: PagesFunction<CloudflareEnv> = async ({ request, e
     await deleteSvgsFromR2(env, svgIds)
     await deleteGenerationStart(db, userId)
 
-    await deleteClerkUser(env, userId)
+    // In a preview the rows are its own, but the login is the person's real one.
+    if (!env.KEEP_LOGIN_ON_DELETE) await deleteClerkUser(env, userId)
 
     return Response.json({ success: true })
   } catch (e) {

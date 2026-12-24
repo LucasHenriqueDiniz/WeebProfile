@@ -17,6 +17,31 @@ As Pages Functions chamam o `svg-generator` pelo service binding `SVG_GENERATOR`
 
 **Bindings/config Cloudflare:** definidos em `weeb-dashboard/wrangler.toml` ([[d1_databases]], [[r2_buckets]], [vars]). Secrets (`CLERK_SECRET_KEY`, `CRON_SECRET`, `SECRETS_ENCRYPTION_KEY`) são configurados via `wrangler pages secret put <KEY>` — não ficam no `wrangler.toml`.
 
+### Prévias
+
+Cada PR ganha um deploy de prévia, aberto a quem tiver o endereço. Até 24/12/2026 todas gravavam no banco e no bucket de produção, e o gerador delas lia as chaves reais das pessoas. Agora a prévia só alcança o que é dela:
+
+| O quê           | Produção                             | Prévia                                                            |
+| --------------- | ------------------------------------ | ----------------------------------------------------------------- |
+| Banco (D1)      | `weebprofile-db`                     | `weebprofile-db-preview`                                          |
+| Arquivos (R2)   | `weebprofile-svgs`                   | `weebprofile-svgs-preview`                                        |
+| Gerador         | `weeb-svg-generator`                 | `weeb-svg-generator-preview`                                      |
+| Chave de cifra  | `SECRETS_ENCRYPTION_KEY`             | outra `SECRETS_ENCRYPTION_KEY`, igual no Pages e no gerador dela  |
+| Tarefa da noite | cron do gerador, chama o `/api/cron` | não tem: sem cron, e sem `CRON_SECRET` o `/api/cron` responde 401 |
+| Login (Clerk)   | instância de teste                   | **a mesma**, até a troca de `docs/clerk-production-migration.md`  |
+
+- **Onde está:** `[env.preview]` nos `wrangler.toml` de `weeb-dashboard` e `svg-generator`. O `functions/preview-isolation.test.ts` reprova no CI se algo de produção voltar para lá.
+- **Excluir a conta numa prévia** apaga as linhas da prévia e mantém o login (`KEEP_LOGIN_ON_DELETE`), porque ele é o de verdade.
+- **Migration nova:** aplicar no banco das prévias ao abrir o PR, e no de produção antes do merge. De `weeb-dashboard/`:
+
+  ```bash
+  pnpm exec wrangler d1 migrations apply weebprofile-db-preview --env preview --remote
+  ```
+
+- **Dados:** `scripts/preview/seed.sql`, todo inventado. Não copie nada de produção para lá.
+- **Gerador:** não sobe sozinho. Quando `svg-generator/` ou `weeb-plugins/` mudar e a prévia precisar: `pnpm --filter @weeb/svg-generator deploy:preview`.
+- **Prévia antiga não muda:** cada deploy guarda os endereços de quando foi feito. As de antes de 24/12/2026 ainda alcançam produção até serem apagadas.
+
 ---
 
 ## Variáveis de ambiente
