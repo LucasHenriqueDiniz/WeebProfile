@@ -49,7 +49,8 @@ export function TemplatePacks({ templates, waiting = false, href, phone }: Templ
         "pt-11",
         phone === "row"
           ? "scrollbar-hide -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 max-md:pb-3 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-x-8 md:overflow-visible md:px-0"
-          : "grid gap-x-8 gap-y-20 sm:grid-cols-2 lg:grid-cols-3"
+          : // The open pack is wider than its place: what passes the edge of the screen is cut, not scrolled to.
+            "-mx-4 grid gap-x-8 gap-y-20 overflow-x-clip px-4 sm:-mx-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-3"
       )}
     >
       {waiting
