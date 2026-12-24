@@ -7,6 +7,7 @@ import {
   type PLUGINS_METADATA,
   type SectionConfigOption,
 } from "@weeb/weeb-plugins/plugins/metadata"
+import { alongside, Later } from "@/components/loading/Later"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,8 +21,12 @@ import { titleOptionOf } from "@/lib/plugins/catalog"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
 import { translateItemFields } from "@/lib/plugins/item-fields-i18n"
 import { cn } from "@/lib/utils"
-import { ImageInput } from "./ImageInput"
-import { ObjectArrayInput, type ObjectArrayItem, type ObjectArrayItemField } from "./ObjectArrayInput"
+import type { ObjectArrayItem, ObjectArrayItemField } from "./ObjectArrayInput"
+
+// They check a picture with the code that draws the card, which the editor does not wait for.
+const ImageInput = alongside(import("./ImageInput").then((module) => module.ImageInput))
+const ObjectArrayInput = alongside(import("./ObjectArrayInput").then((module) => module.ObjectArrayInput))
+const fieldWaiting = <div className="h-[108px] animate-pulse rounded-xl bg-muted" />
 
 type Config = Record<string, any>
 type Option = SectionConfigOption & { helpUrl?: string }
@@ -194,7 +199,9 @@ function OptionRow({
         />
       )}
       {option.type === "image" && (
-        <ImageInput id={id} value={typeof value === "string" ? value : ""} onChange={onChange} />
+        <Later waiting={fieldWaiting}>
+          <ImageInput id={id} value={typeof value === "string" ? value : ""} onChange={onChange} />
+        </Later>
       )}
       {option.type === "select" && option.options && (
         <Select value={value || option.defaultValue} onValueChange={onChange}>
@@ -219,13 +226,15 @@ function OptionRow({
         />
       )}
       {option.type === "object-array" && option.itemFields && (
-        <ObjectArrayInput
-          value={(Array.isArray(value) ? value : []) as ObjectArrayItem[]}
-          itemFields={translateItemFields(option.itemFields as ObjectArrayItemField[], tWithFallback)}
-          maxItems={option.maxItems}
-          addLabel={t("addItem", { item: label.toLowerCase() })}
-          onChange={onChange}
-        />
+        <Later waiting={fieldWaiting}>
+          <ObjectArrayInput
+            value={(Array.isArray(value) ? value : []) as ObjectArrayItem[]}
+            itemFields={translateItemFields(option.itemFields as ObjectArrayItemField[], tWithFallback)}
+            maxItems={option.maxItems}
+            addLabel={t("addItem", { item: label.toLowerCase() })}
+            onChange={onChange}
+          />
+        </Later>
       )}
       {option.type !== "array" && note}
     </div>

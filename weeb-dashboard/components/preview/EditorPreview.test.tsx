@@ -59,5 +59,5 @@ it("keeps the editor when the code never arrives", async () => {
   await openEditor()
   await act(async () => void (await vi.dynamicImportSettled()))
   expect(host.querySelector("button")).not.toBeNull()
-  expect(host.querySelector("[role=alert]")?.textContent).toBe("failed")
+  expect(host.querySelector("[role=alert]")?.textContent).toContain("reload the page")
 })

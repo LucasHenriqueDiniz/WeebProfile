@@ -688,7 +688,6 @@
     },
     "preview": {
       "loading": "Cargando vista previa...",
-      "failed": "La vista previa no se cargó. Guarda los cambios y recarga la página.",
       "pluginFailed": "No se pudo dibujar el plugin {{plugin}}",
       "unknownError": "Error desconocido",
       "retry": "Intentar de nuevo"
