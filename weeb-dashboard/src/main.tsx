@@ -7,6 +7,10 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/toaster"
 import i18n from "@/i18n/setup"
 import { router } from "./router"
+import { AuthSignal } from "@/components/auth/AuthSignal"
+import { DemoTag } from "@/components/demo/DemoTag"
+import { PageLoader } from "@/components/loading/PageLoader"
+import { startWaiting } from "@/lib/loading/page-loader"
 import "@/src/globals.css"
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string
@@ -38,22 +42,31 @@ window.addEventListener("vite:preloadError", (event) => {
   if (Date.now() - ultima < INTERVALO_MINIMO_MS) return
 
   event.preventDefault()
+  // Until the reload, the page is only late: not a failure to show.
+  startWaiting()
   sessionStorage.setItem(RECARGA_POR_CHUNK, String(Date.now()))
   window.location.reload()
 })
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <I18nextProvider i18n={i18n}>
-      <LocalizedClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY ?? ""}>
-        <TooltipProvider>
-          <RouterProvider router={router} />
-          {/* toast() only writes to a module-level store; this is what renders it. Without
+const render = () =>
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <I18nextProvider i18n={i18n}>
+        <LocalizedClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY ?? ""}>
+          <TooltipProvider>
+            <RouterProvider router={router} />
+            <PageLoader router={router} />
+            <AuthSignal />
+            {/* toast() only writes to a module-level store; this is what renders it. Without
               it, every toast in the app -- a saved setting, an invalid secret, a failed
               SVG generation -- was a silent no-op. At the root so every route gets it. */}
-          <Toaster />
-        </TooltipProvider>
-      </LocalizedClerkProvider>
-    </I18nextProvider>
-  </React.StrictMode>
-)
+            <Toaster />
+            {__DEMO__ && <DemoTag />}
+          </TooltipProvider>
+        </LocalizedClerkProvider>
+      </I18nextProvider>
+    </React.StrictMode>
+  )
+
+if (__DEMO__) void import("@/lib/demo/start").then(({ startDemo }) => startDemo()).then(render)
+else render()

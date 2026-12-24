@@ -1,28 +1,34 @@
 "use client"
 
 /**
- * Shared state for the plugin workspace (the plugin strip and the drawer's plugin panel):
- * the selection, the unlock/save flow of secrets and the missing-config validation. One
- * hook called once, its result passed down as props, so the strip and the drawer cannot
- * hold desynced copies.
+ * Shared state of the profile editor: what is open in it, what goes on the card, the unlock
+ * and save flow of keys, and what is missing. One hook called once, its result passed down as
+ * props, so the list of the card, the catalogue and the preview cannot hold desynced copies.
  */
 
 import { useMemo, useState, useEffect, useCallback } from "react"
 import { useShallow } from "zustand/react/shallow"
 import { useProfileConfig } from "@/hooks/useProfileConfig"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-import {
-  getPluginMetadata,
-  getPluginsGroupedByCategory,
-  type PluginCategory,
-} from "@weeb/weeb-plugins/plugins/metadata"
+import { getPluginMetadata } from "@weeb/weeb-plugins/plugins/metadata"
 import { useWizardStore } from "@/stores/wizard-store"
 import { selectEnabledPluginNames, selectMissingConfigs } from "@/stores/wizard-selectors"
 import { useWizardUIState } from "@/hooks/useWizardUIState"
 import { accountKeys } from "@/lib/plugins/required-fields"
 import { usePluginKeys } from "./usePluginKeys"
 
-export function usePluginWorkspace() {
+/** A field to bring into view and focus. `at` tells one request from the next for the same field. */
+export interface FieldFocus {
+  plugin: string
+  field: string
+  at: number
+}
+
+/**
+ * `card`: the id of the card being edited, none for a new one. A new card opens on the
+ * catalogue; a saved one on the list of what it has.
+ */
+export function usePluginWorkspace({ card }: { card?: string } = {}) {
   const { plugins, pluginsOrder, style } = useWizardStore(
     useShallow((state) => ({
       plugins: state.plugins,
@@ -31,15 +37,14 @@ export function usePluginWorkspace() {
     }))
   )
   const setPluginRequiredField = useWizardStore((state) => state.setPluginRequiredField)
-  const togglePlugin = useWizardStore((state) => state.togglePlugin)
-  const setPluginSections = useWizardStore((state) => state.setPluginSections)
+  const setPluginConfig = useWizardStore((state) => state.setPluginConfig)
+  const reorderPlugins = useWizardStore((state) => state.reorderPlugins)
   const setSectionConfig = useWizardStore((state) => state.setSectionConfig)
   const setPluginsHaveMissingEssentialConfigs = useWizardStore((state) => state.setPluginsHaveMissingEssentialConfigs)
 
-  const [showProfileModal, setShowProfileModal] = useState(false)
-
-  const uiState = useWizardUIState()
-  const { selectedPlugin, setSelectedPlugin } = uiState
+  const view = useWizardUIState(card ?? "new", card ? "order" : "plugins")
+  const { selectedPlugin, open } = view
+  const [fieldFocus, setFieldFocus] = useState<FieldFocus | null>(null)
 
   const keys = usePluginKeys()
   const { handleKeyChange } = keys
@@ -61,47 +66,38 @@ export function usePluginWorkspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missingConfigs.length])
 
-  useEffect(() => {
-    const handleOpenProfileConfig = () => setShowProfileModal(true)
-    window.addEventListener("openProfileConfig", handleOpenProfileConfig)
-    return () => window.removeEventListener("openProfileConfig", handleOpenProfileConfig)
-  }, [])
+  /** Opens the plugin with the cursor in one of its fields. */
+  const goToField = useCallback(
+    (plugin: string, field: string) => {
+      open(plugin)
+      setFieldFocus({ plugin, field, at: Date.now() })
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
 
-  const groupedPlugins = useMemo(() => getPluginsGroupedByCategory(), [])
-
-  const allPlugins = useMemo(() => {
-    return Object.entries(groupedPlugins).flatMap(([catId, categoryPlugins]) =>
-      categoryPlugins.map((plugin) => ({
-        ...plugin,
-        categoryId: catId as PluginCategory,
-      }))
-    )
-  }, [groupedPlugins])
-
-  const selectedPluginEntry = useMemo(() => {
-    if (!selectedPlugin) return null
-    return allPlugins.find((p) => p.name === selectedPlugin) ?? null
-  }, [allPlugins, selectedPlugin])
-
-  // With nothing selected yet the drawer would open on "select a plugin": open the first
-  // plugin in use, or GitHub, so its sections and their previews are there to read.
-  // Selecting does not turn it on. Phones too: the drawer is what they open on.
-  useEffect(() => {
-    if (selectedPlugin) return
-    const first =
-      enabledPlugins[0] ?? (allPlugins.some((plugin) => plugin.name === "github") ? "github" : allPlugins[0]?.name)
-    if (first) setSelectedPlugin(first)
-  }, [selectedPlugin, enabledPlugins, allPlugins, setSelectedPlugin])
+  /**
+   * A plugin is on the card while it has a section there. The first one puts it at the end of
+   * the card, where the person sees it arrive, and without the last one it leaves; its account
+   * and the options of its sections stay for when it comes back.
+   */
+  const setSections = useCallback(
+    (plugin: string, sections: string[]) => {
+      const { plugins, pluginsOrder } = useWizardStore.getState()
+      const wasOn = !!plugins[plugin]?.enabled && (plugins[plugin]?.sections?.length ?? 0) > 0
+      setPluginConfig(plugin, { enabled: sections.length > 0, sections })
+      if (!wasOn && sections.length > 0) reorderPlugins([...pluginsOrder.filter((name) => name !== plugin), plugin])
+    },
+    [setPluginConfig, reorderPlugins]
+  )
 
   const toggleSection = useCallback(
-    (pluginName: string, sectionId: string) => {
-      const currentSections = plugins[pluginName]?.sections || []
-      const newSections = currentSections.includes(sectionId)
-        ? currentSections.filter((id) => id !== sectionId)
-        : [...currentSections, sectionId]
-      setPluginSections(pluginName, newSections)
+    (plugin: string, section: string) => {
+      const state = useWizardStore.getState().plugins[plugin]
+      const current = state?.enabled ? (state.sections ?? []) : []
+      setSections(plugin, current.includes(section) ? current.filter((id) => id !== section) : [...current, section])
     },
-    [plugins, setPluginSections]
+    [setSections]
   )
 
   const handleEssentialConfigChange = useCallback(
@@ -112,38 +108,33 @@ export function usePluginWorkspace() {
     [setPluginRequiredField, handleKeyChange]
   )
 
-  const hasMissingEssential = missingConfigs.length > 0
-
   return {
     // Data
     plugins,
+    pluginsOrder,
     style,
-    allPlugins,
     enabledPlugins,
-    selectedPlugin,
-    selectedPluginEntry,
     missingConfigs,
-    hasMissingEssential,
     essentialConfigs,
     secretsPresence,
     profile,
 
-    setSelectedPlugin,
+    // What is open
+    view,
+    selectedPlugin,
+    fieldFocus,
+    goToField,
 
     // Unlock/save flow
     ...keys,
     handleEssentialConfigChange,
 
-    // Plugin/section actions
-    togglePlugin,
+    // What goes on the card
+    setSections,
     toggleSection,
     setPluginRequiredField,
     setSectionConfig,
-    setPluginSections,
 
-    // Profile modal
-    showProfileModal,
-    setShowProfileModal,
     refreshSecretsPresence,
   }
 }

@@ -2,6 +2,7 @@
 
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
+import { Logo } from "@/components/layout/Logo"
 import { SectionLink, type LandingSection } from "./SectionLink"
 
 const GITHUB_REPO_URL = "https://github.com/LucasHenriqueDiniz/WeebProfile"
@@ -35,60 +36,36 @@ export function LandingFooter() {
     },
   ]
 
+  const linkClass =
+    "inline-flex min-h-9 items-center text-[15px] text-muted-foreground transition-colors hover:text-foreground hover:underline hover:underline-offset-4"
+
   return (
-    <footer className="border-t border-border/60 bg-muted/50 dark:bg-muted/30">
-      <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-10 px-6 py-11">
-        <div className="max-w-[280px]">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img src="/sora/sora-head.png" alt="" className="h-6 w-6 object-contain" />
-            <img src="/weebprofile.png" alt="WeebProfile" className="h-[18px] w-auto object-contain" />
-          </Link>
-          <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground/80">{t("footer.tagline")}</p>
+    <footer className="border-t-2 border-foreground bg-card">
+      <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-10 px-5 py-10 sm:px-6">
+        <div className="max-w-[300px]">
+          <Logo href="/" />
+          <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{t("footer.tagline")}</p>
         </div>
-        <div className="flex flex-wrap gap-14">
+        <div className="flex flex-wrap gap-x-14 gap-y-8">
           {columns.map((col) => (
-            <div key={col.heading} className="flex flex-col gap-2.5">
-              <div className="text-[11.5px] font-semibold tracking-[0.12em] text-muted-foreground/60">
-                {col.heading}
-              </div>
+            <nav key={col.heading} aria-label={col.heading} className="flex flex-col">
+              <h2 className="mb-1 font-body text-[14px] font-extrabold">{col.heading}</h2>
               {col.links.map((link) =>
                 link.section ? (
-                  <SectionLink
-                    key={link.label}
-                    section={link.section}
-                    className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
-                  >
+                  <SectionLink key={link.label} section={link.section} className={linkClass}>
                     {link.label}
                   </SectionLink>
                 ) : link.external ? (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
-                  >
+                  <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                     {link.label}
                   </a>
-                ) : link.href?.startsWith("/") ? (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
-                  >
+                ) : (
+                  <Link key={link.label} href={link.href} className={linkClass}>
                     {link.label}
                   </Link>
-                ) : (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {link.label}
-                  </a>
                 )
               )}
-            </div>
+            </nav>
           ))}
         </div>
       </div>

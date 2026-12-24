@@ -1,11 +1,7 @@
 /**
- * The wizard's view state kept across reloads: the drawer's tab and the selected plugin.
- *
- * It also kept the list's search, category and "only enabled" filter, which the plugin
- * strip replaced, and each field was saved on its own, so saving one wrote the others
- * back as empty: the selection was lost whenever the tab changed after it. The wizard
- * calls this hook twice (controller and plugin workspace), so each field merges into what
- * is stored instead of writing the whole state.
+ * Where the person is in the editor, kept across reloads: the tab, the plugin open in it and
+ * the section whose options are open. It belongs to one card: another one starts afresh, or a
+ * new card would open on the plugin edited last week.
  */
 
 import { useEffect, useState } from "react"
@@ -17,37 +13,53 @@ export type WizardTab = "plugins" | "order" | "style"
 interface WizardUIState {
   activeTab: WizardTab
   selectedPlugin: string | null
+  selectedSection: string | null
 }
 
-function load(): WizardUIState {
-  const fallback: WizardUIState = { activeTab: "plugins", selectedPlugin: null }
-  if (typeof window === "undefined") return fallback
+const TABS: readonly string[] = ["plugins", "order", "style"]
+const text = (value: unknown) => (typeof value === "string" ? value : null)
+
+function load(card: string, start: WizardTab): WizardUIState {
+  const fallback: WizardUIState = { activeTab: start, selectedPlugin: null, selectedSection: null }
   try {
-    const parsed = JSON.parse(localStorage.getItem(WIZARD_UI_STATE_KEY) ?? "{}")
-    const activeTab = ["plugins", "order", "style"].includes(parsed.activeTab) ? parsed.activeTab : "plugins"
-    const selectedPlugin = typeof parsed.selectedPlugin === "string" ? parsed.selectedPlugin : null
-    return { activeTab, selectedPlugin }
+    const stored = JSON.parse(localStorage.getItem(WIZARD_UI_STATE_KEY) ?? "{}")
+    if (stored.card !== card) return fallback
+    return {
+      activeTab: TABS.includes(stored.activeTab) ? stored.activeTab : start,
+      selectedPlugin: text(stored.selectedPlugin),
+      selectedSection: text(stored.selectedSection),
+    }
   } catch {
     return fallback
   }
 }
 
-function save(patch: Partial<WizardUIState>) {
+/** For a card that starts now: the last new one may have been left open somewhere. */
+export function forgetWizardUIState() {
   try {
-    const stored = JSON.parse(localStorage.getItem(WIZARD_UI_STATE_KEY) ?? "{}")
-    localStorage.setItem(WIZARD_UI_STATE_KEY, JSON.stringify({ ...stored, ...patch }))
+    localStorage.removeItem(WIZARD_UI_STATE_KEY)
   } catch {
-    // Storage blocked or unreadable: the view state lasts until the page reloads.
+    // Storage blocked: there is nothing to forget.
   }
 }
 
-export function useWizardUIState() {
-  const [initial] = useState(load)
-  const [activeTab, setActiveTab] = useState<WizardTab>(initial.activeTab)
-  const [selectedPlugin, setSelectedPlugin] = useState<string | null>(initial.selectedPlugin)
+/** `card`: the id of the card being edited, or "new". `start`: the tab a card opens on. */
+export function useWizardUIState(card: string, start: WizardTab) {
+  const [state, setState] = useState(() => load(card, start))
 
-  useEffect(() => save({ activeTab }), [activeTab])
-  useEffect(() => save({ selectedPlugin }), [selectedPlugin])
+  useEffect(() => {
+    try {
+      localStorage.setItem(WIZARD_UI_STATE_KEY, JSON.stringify({ card, ...state }))
+    } catch {
+      // Storage blocked: the view state lasts until the page reloads.
+    }
+  }, [card, state])
 
-  return { activeTab, setActiveTab, selectedPlugin, setSelectedPlugin }
+  return {
+    ...state,
+    setActiveTab: (activeTab: WizardTab) => setState((current) => ({ ...current, activeTab })),
+    /** Opens the list of plugins (null), a plugin, or the options of one of its sections. */
+    open: (selectedPlugin: string | null, selectedSection: string | null = null) =>
+      setState({ activeTab: "plugins", selectedPlugin, selectedSection }),
+  }
 }

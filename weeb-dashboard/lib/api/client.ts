@@ -23,6 +23,15 @@ async function getClerkAuthorizationHeader(): Promise<Record<string, string>> {
 }
 
 /**
+ * Até quando esperar. Sem limite, uma conexão que caiu no meio deixava a tela carregando para
+ * sempre. Gravar e gerar levam mais: o gerador sozinho tem 60 segundos (svg-generation.ts).
+ */
+const READ_TIMEOUT_MS = 20_000
+const WRITE_TIMEOUT_MS = 90_000
+
+const giveUpAfter = (ms: number): AbortSignal | undefined => AbortSignal.timeout?.(ms)
+
+/**
  * Faz uma requisição HTTP e retorna os dados parseados
  *
  * @param url - URL da requisição (relativa, será convertida para absoluta)
@@ -51,6 +60,7 @@ export async function apiRequest<T = any>(url: string, options?: RequestInit): P
   try {
     const authorization = await getClerkAuthorizationHeader()
     response = await fetch(absoluteUrl, {
+      signal: giveUpAfter((options?.method ?? "GET") === "GET" ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS),
       ...options,
       headers: {
         "Content-Type": "application/json",

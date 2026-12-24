@@ -10,16 +10,17 @@ import {
   defaultThemes as themesFromPlugins,
   terminalThemes,
 } from "@weeb/weeb-plugins/themes"
-import React, { useCallback, useEffect, useState } from "react"
+import React, { useCallback, useEffect, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { ChevronDown, Play, RotateCcw } from "lucide-react"
+import { Check, ChevronDown, Play, RotateCcw } from "lucide-react"
 import { useTranslations } from "@/i18n/use-translations"
 
 export interface StyleConfigurationProps {
   style: "default" | "terminal"
+  size: "half" | "full"
   theme: string
   hideTerminalEmojis: boolean
   hideTerminalHeader: boolean
@@ -29,6 +30,7 @@ export interface StyleConfigurationProps {
   customThemeColors: Record<string, string>
   colorMode: "fixed" | "auto"
   setStyle: (style: "default" | "terminal") => void
+  setSize: (size: "half" | "full") => void
   setTheme: (theme: string) => void
   setHideTerminalEmojis: (value: boolean) => void
   setHideTerminalHeader: (value: boolean) => void
@@ -48,6 +50,7 @@ export interface StyleConfigurationProps {
 // Repository wizard (useRepositoryWizardStore) — each passes its own slice down.
 export function StyleConfiguration({
   style,
+  size,
   theme,
   hideTerminalEmojis,
   hideTerminalHeader,
@@ -57,6 +60,7 @@ export function StyleConfiguration({
   customThemeColors,
   colorMode,
   setStyle,
+  setSize,
   setTheme,
   setHideTerminalEmojis,
   setHideTerminalHeader,
@@ -137,94 +141,122 @@ export function StyleConfiguration({
         : themesFromPlugins[name]?.["--default-color-highlight"]
 
   return (
-    <div className="divide-y-2 divide-foreground/10">
-      {/* Style selector */}
-      <div className="py-4 first:pt-0 space-y-2.5">
-        <p className="text-sm font-semibold text-foreground">{t("title")}</p>
-        <div className="flex gap-2">
-          {["default", "terminal"].map((s) => (
-            // O input e filho direto deste label, e o texto visivel vem de t(...) —
-            // uma chamada de funcao que a regra nao consegue resolver estaticamente.
-            // eslint-disable-next-line jsx-a11y/label-has-associated-control
-            <label key={s} className="flex-1 cursor-pointer">
-              <input
-                type="radio"
-                name="style"
-                className="sr-only peer"
-                checked={style === s}
-                onChange={() => setStyle(s as "default" | "terminal")}
-              />
-              <div className="rounded-lg border-2 border-foreground/25 px-3 py-2 text-center transition-all hover:border-foreground/60 peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background">
-                <span className="text-sm font-medium capitalize">{t(`options.${s}`)}</span>
-              </div>
-            </label>
-          ))}
-        </div>
-      </div>
+    <div className="mx-auto max-w-[720px] space-y-7 p-4 lg:p-5">
+      <Choice
+        name="style"
+        title={t("title")}
+        value={style}
+        onChange={setStyle}
+        options={[
+          { id: "default", label: t("options.default"), picture: <StylePicture terminal={false} /> },
+          { id: "terminal", label: t("options.terminal"), picture: <StylePicture terminal /> },
+        ]}
+      />
 
-      {/* No size selector here: the toggle above the preview sets it, next to the card
-          it resizes and on every tab. Two controls for one setting was one too many. */}
-      {/* Theme selector */}
-      <div className="py-4 space-y-2.5">
-        <p className="text-sm font-semibold text-foreground">{t("theme")}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {themes.map((t) => (
+      <Choice
+        name="size"
+        title={t("size")}
+        note={t("sizeDescription")}
+        value={size}
+        onChange={setSize}
+        options={[
+          { id: "half", label: t("options.halfWidth"), detail: "415 px", picture: <SizePicture full={false} /> },
+          { id: "full", label: t("options.fullWidth"), detail: "830 px", picture: <SizePicture full /> },
+        ]}
+      />
+
+      <section>
+        <h3 className={HEADING}>{t("theme")}</h3>
+        <div role="group" aria-label={t("theme")} className="mt-2.5 flex flex-wrap gap-2">
+          {themes.map((name) => (
             <button
               type="button"
-              key={t}
-              onClick={() => setTheme(t)}
+              key={name}
+              aria-pressed={theme === name}
+              onClick={() => setTheme(name)}
               className={cn(
-                "flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-xs font-semibold capitalize transition-all",
-                theme === t
-                  ? "border-foreground bg-card text-foreground shadow-[2px_2px_0_0_hsl(var(--primary))]"
-                  : "border-foreground/20 bg-card text-muted-foreground hover:border-foreground/60 hover:text-foreground"
+                "flex min-h-11 items-center gap-2 rounded-xl border-2 bg-card px-3 text-[15px] font-bold capitalize transition-colors",
+                theme === name ? "border-foreground shadow-ledge-sm" : "border-border hover:border-foreground"
               )}
             >
               <span
                 aria-hidden
-                className="h-2.5 w-2.5 flex-shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
-                style={{ background: themeSwatch(t) }}
+                className="h-5 w-5 flex-none rounded-full border-2 border-foreground"
+                style={{ background: themeSwatch(name) }}
               />
-              {t}
+              {name}
             </button>
           ))}
         </div>
-      </div>
+      </section>
+
+      {/* Custom Theme Colors */}
+      {theme === "custom" && style === "default" && (
+        <section>
+          <div className="flex min-h-11 items-center justify-between gap-2">
+            <h3 className={HEADING}>{t("customColors")}</h3>
+            <Button type="button" variant="outline" size="sm" onClick={resetCustomThemeColors}>
+              <RotateCcw aria-hidden />
+              {t("reset")}
+            </Button>
+          </div>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {DEFAULT_THEME_VARIABLES.filter((v) => v !== "--default-color-raw").map((variable) => {
+              const defaultValue = getDefaultColor(variable)
+              const currentValue = localColors[variable] || defaultValue
+              const label = DEFAULT_THEME_VARIABLE_LABELS[variable]
+              return (
+                <div key={variable} className="space-y-1">
+                  <Label htmlFor={`color-${variable}`} className="text-[14px] font-bold">
+                    {label}
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      aria-label={label}
+                      value={currentValue}
+                      onChange={(e) => handleColorChange(variable, e.target.value)}
+                      className="h-11 w-12 flex-none cursor-pointer rounded-xl border-2 border-foreground bg-card p-1"
+                    />
+                    <Input
+                      id={`color-${variable}`}
+                      type="text"
+                      value={currentValue}
+                      onChange={(e) => handleColorChange(variable, e.target.value)}
+                      placeholder={defaultValue}
+                      className="font-mono"
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Color mode: "auto" ships a light and a dark palette in one SVG */}
-      <div className="py-4 space-y-2.5">
-        <p className="text-sm font-semibold text-foreground">{t("colorMode")}</p>
-        <p className="text-xs text-muted-foreground">{t("colorModeDescription")}</p>
-        <div className="flex gap-2">
-          {(["fixed", "auto"] as const).map((mode) => (
-            // eslint-disable-next-line jsx-a11y/label-has-associated-control
-            <label key={mode} className="flex-1 cursor-pointer">
-              <input
-                type="radio"
-                name="color-mode"
-                className="sr-only peer"
-                checked={colorMode === mode}
-                onChange={() => setColorMode(mode)}
-              />
-              <div className="rounded-lg border-2 border-foreground/25 px-3 py-2 text-center transition-all hover:border-foreground/60 peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background">
-                <span className="text-sm font-medium">
-                  {mode === "auto" ? t("colorModeAuto") : t("colorModeFixed")}
-                </span>
-              </div>
-            </label>
-          ))}
-        </div>
+      <Choice
+        name="color-mode"
+        title={t("colorMode")}
+        note={t("colorModeDescription")}
+        value={colorMode}
+        onChange={setColorMode}
+        options={[
+          { id: "fixed", label: t("colorModeFixed") },
+          { id: "auto", label: t("colorModeAuto") },
+        ]}
+      >
         {colorMode === "auto" && theme === "custom" && style === "default" && (
-          <p className="text-xs text-muted-foreground">{t("colorModeCustomNote")}</p>
+          <p className={NOTE}>{t("colorModeCustomNote")}</p>
         )}
-      </div>
+      </Choice>
 
-      {/* Font selector */}
-      <div className="py-4 space-y-2.5">
-        <p className="text-sm font-semibold text-foreground">{t("font")}</p>
-        <p className="text-xs text-muted-foreground">{t("fontDescription")}</p>
+      <section>
+        <Label htmlFor="card-font" className={HEADING}>
+          {t("font")}
+        </Label>
         <Select value={fontFamily} onValueChange={setFontFamily}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="card-font" className="mt-2.5 w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -234,132 +266,226 @@ export function StyleConfiguration({
             <SelectItem value="mono">Mono</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </section>
 
       {/* Animations: both styles */}
       {setAnimations && (
-        <div className="py-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="space-y-0.5 flex-1">
-              <Label htmlFor="card-animations" className="text-sm font-semibold cursor-pointer">
-                {t("animations")}
-              </Label>
-              <p className="text-xs text-muted-foreground">{t("animationsDescription")}</p>
-            </div>
-            {animations && onReplayAnimations && (
-              <Button type="button" variant="outline" size="sm" onClick={onReplayAnimations} className="h-7 text-xs">
-                <Play className="w-3 h-3 mr-1" />
-                {t("animationsReplay")}
-              </Button>
-            )}
-            <Switch id="card-animations" checked={animations} onCheckedChange={setAnimations} />
-          </div>
-        </div>
-      )}
-
-      {/* Custom Theme Colors */}
-      {theme === "custom" && style === "default" && (
-        <div className="py-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-foreground">{t("customColors")}</p>
-            <Button type="button" variant="outline" size="sm" onClick={resetCustomThemeColors} className="h-7 text-xs">
-              <RotateCcw className="w-3 h-3 mr-1" />
-              {t("reset")}
+        <section>
+          <Toggle
+            id="card-animations"
+            label={t("animations")}
+            note={t("animationsDescription")}
+            checked={animations}
+            onChange={setAnimations}
+            heading
+          />
+          {animations && onReplayAnimations && (
+            <Button type="button" variant="outline" size="sm" onClick={onReplayAnimations} className="mt-2">
+              <Play aria-hidden />
+              {t("animationsReplay")}
             </Button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {DEFAULT_THEME_VARIABLES.filter((v) => v !== "--default-color-raw").map((variable) => {
-              const defaultValue = getDefaultColor(variable)
-              const currentValue = localColors[variable] || defaultValue
-              return (
-                <div key={variable} className="space-y-1.5">
-                  <Label className="text-xs font-medium">{DEFAULT_THEME_VARIABLE_LABELS[variable]}</Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="color"
-                      value={currentValue}
-                      onChange={(e) => handleColorChange(variable, e.target.value)}
-                      className="w-12 h-8 cursor-pointer border border-border bg-background shrink-0 rounded"
-                    />
-                    <Input
-                      type="text"
-                      value={currentValue}
-                      onChange={(e) => handleColorChange(variable, e.target.value)}
-                      placeholder={defaultValue}
-                      className="flex-1 h-8 text-xs font-mono"
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+          )}
+        </section>
       )}
 
       {/* Terminal Options */}
       {style === "terminal" && (
-        <div className="py-4 space-y-2">
-          <p className="text-sm font-semibold text-foreground mb-1">{t("terminalOptions")}</p>
-          <div className="flex items-center justify-between py-1.5">
-            <div className="space-y-0.5 flex-1">
-              <Label htmlFor="hide-emojis" className="text-sm font-medium cursor-pointer">
-                {t("hideEmojis")}
-              </Label>
-              <p className="text-xs text-muted-foreground">{t("hideEmojisDescription")}</p>
-            </div>
-            <Switch id="hide-emojis" checked={hideTerminalEmojis} onCheckedChange={setHideTerminalEmojis} />
-          </div>
-          <div className="flex items-center justify-between py-1.5">
-            <div className="space-y-0.5 flex-1">
-              <Label htmlFor="hide-header" className="text-sm font-medium cursor-pointer">
-                {t("hideHeader")}
-              </Label>
-              <p className="text-xs text-muted-foreground">{t("hideHeaderDescription")}</p>
-            </div>
-            <Switch id="hide-header" checked={hideTerminalHeader} onCheckedChange={setHideTerminalHeader} />
-          </div>
-          <div className="space-y-1.5 py-1.5">
-            <Label htmlFor="terminal-header-text" className="text-sm font-medium cursor-pointer">
+        <section className="space-y-4">
+          <h3 className={HEADING}>{t("terminalOptions")}</h3>
+          <Toggle
+            id="hide-emojis"
+            label={t("hideEmojis")}
+            note={t("hideEmojisDescription")}
+            checked={hideTerminalEmojis}
+            onChange={setHideTerminalEmojis}
+          />
+          <Toggle
+            id="hide-header"
+            label={t("hideHeader")}
+            note={t("hideHeaderDescription")}
+            checked={hideTerminalHeader}
+            onChange={setHideTerminalHeader}
+          />
+          <div className="space-y-1.5">
+            <Label htmlFor="terminal-header-text" className="text-[15px] font-bold">
               {t("terminalHeaderText")}
             </Label>
-            <p className="text-xs text-muted-foreground">{t("terminalHeaderTextDescription")}</p>
             <Input
               id="terminal-header-text"
               type="text"
               value={terminalHeaderText}
               onChange={(e) => setTerminalHeaderText(e.target.value)}
               placeholder="weeb@profile:~"
+              className="font-mono"
             />
+            <p className={NOTE}>{t("terminalHeaderTextDescription")}</p>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Custom CSS - recolhido por padrão: era a maior área da aba (220px de editor)
-          para um recurso avançado. Abre sozinho quando já há CSS salvo. */}
-      <div className="py-4 last:pb-0 space-y-2">
+      {/* Closed until asked for: a feature for a few that took most of the tab. */}
+      <section>
         <button
           type="button"
           onClick={() => setShowCustomCss((open) => !open)}
           aria-expanded={showCustomCss}
-          className="flex w-full items-center justify-between gap-2 text-left"
+          className="flex min-h-11 w-full items-center justify-between gap-2 text-left"
         >
-          <span className="text-sm font-semibold text-foreground">{t("customCss")}</span>
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          <span className={HEADING}>{t("customCss")}</span>
+          <span className="flex items-center gap-1 text-[14px] font-bold text-link">
             {showCustomCss ? t("customCssHide") : t("customCssShow")}
-            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", showCustomCss && "rotate-180")} />
+            <ChevronDown className={cn("h-4 w-4 transition-transform", showCustomCss && "rotate-180")} aria-hidden />
           </span>
         </button>
-        <p className="text-xs text-muted-foreground">{t("customCssDescription")}</p>
+        <p className={NOTE}>{t("customCssDescription")}</p>
         {showCustomCss && (
           <Textarea
+            aria-label={t("customCss")}
             value={customCss}
             onChange={(e) => setCustomCss(e.target.value)}
             placeholder={t("customCssPlaceholder")}
             spellCheck={false}
-            className="w-full min-h-[220px] rounded-md border border-border bg-muted text-foreground px-3 py-2.5 text-xs font-mono leading-relaxed focus:border-primary focus:ring-1 focus:ring-primary"
+            className="mt-2 min-h-[220px] w-full font-mono text-[14px] leading-relaxed"
           />
         )}
+      </section>
+    </div>
+  )
+}
+
+const HEADING = "text-[15px] font-extrabold text-foreground"
+const NOTE = "text-[14px] leading-snug text-muted-foreground"
+
+interface ChoiceProps<T extends string> {
+  name: string
+  title: string
+  note?: string
+  value: T
+  options: { id: T; label: string; detail?: string; picture?: ReactNode }[]
+  onChange: (value: T) => void
+  children?: ReactNode
+}
+
+/** One of two: a pair of tiles, with a drawing of what each does to the card when it helps. */
+function Choice<T extends string>({ name, title, note, value, options, onChange, children }: ChoiceProps<T>) {
+  return (
+    <fieldset>
+      <legend className={HEADING}>{title}</legend>
+      {note && <p className={cn(NOTE, "mt-0.5")}>{note}</p>}
+      <div className="mt-2.5 grid grid-cols-2 gap-3">
+        {options.map((option) => (
+          <label
+            key={option.id}
+            className={cn(
+              "relative flex min-h-11 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 bg-card p-2.5 text-center has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link",
+              value === option.id ? "border-foreground shadow-ledge-sm" : "border-border hover:border-foreground"
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              className="sr-only"
+              checked={value === option.id}
+              onChange={() => onChange(option.id)}
+            />
+            {option.picture}
+            <span className="flex items-center gap-1.5 text-[15px] font-bold first-letter:uppercase">
+              {value === option.id && (
+                <span
+                  aria-hidden
+                  className="flex h-5 w-5 items-center justify-center rounded-md bg-cyan-400 text-[#14142b]"
+                >
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                </span>
+              )}
+              {option.label}
+              {option.detail && (
+                <span className="font-mono text-[13px] font-medium text-muted-foreground">{option.detail}</span>
+              )}
+            </span>
+          </label>
+        ))}
       </div>
+      {children}
+    </fieldset>
+  )
+}
+
+/** The two looks of a card: a titled list of bars, or lines typed after a prompt. */
+function StylePicture({ terminal }: { terminal: boolean }) {
+  return terminal ? (
+    <svg viewBox="0 0 120 56" aria-hidden className="h-14 w-full max-w-[150px]">
+      <rect x="1" y="1" width="118" height="54" rx="8" fill="#0d1420" stroke="hsl(var(--line))" strokeWidth="2" />
+      <circle cx="12" cy="11" r="2.5" fill="#f472b6" />
+      <circle cx="20" cy="11" r="2.5" fill="#fbbf24" />
+      <circle cx="28" cy="11" r="2.5" fill="#22d3ee" />
+      <text x="10" y="29" fontSize="10" fontFamily="monospace" fill="#22d3ee">
+        $
+      </text>
+      <path d="M20 26h38M12 37h66M12 46h48" stroke="#8fa3bd" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 120 56" aria-hidden className="h-14 w-full max-w-[150px]">
+      <rect
+        x="1"
+        y="1"
+        width="118"
+        height="54"
+        rx="8"
+        fill="hsl(var(--paper))"
+        stroke="hsl(var(--line))"
+        strokeWidth="2"
+      />
+      <path d="M12 13h34" stroke="#14142b" strokeWidth="4" strokeLinecap="round" />
+      <path d="M12 26h96M12 36h96M12 46h96" stroke="#cbd5e1" strokeWidth="5" strokeLinecap="round" />
+      <path d="M12 26h70M12 36h46M12 46h26" stroke="#ff7a3d" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** How much of the README's width the card takes. */
+function SizePicture({ full }: { full: boolean }) {
+  return (
+    <svg viewBox="0 0 120 40" aria-hidden className="h-10 w-full max-w-[150px]">
+      <rect x="1" y="1" width="118" height="38" rx="6" fill="none" stroke="hsl(var(--border))" strokeWidth="2" />
+      <rect
+        x="7"
+        y="8"
+        width={full ? 106 : 50}
+        height="24"
+        rx="5"
+        fill="#22d3ee"
+        stroke="hsl(var(--line))"
+        strokeWidth="2"
+      />
+    </svg>
+  )
+}
+
+function Toggle({
+  id,
+  label,
+  note,
+  checked,
+  onChange,
+  heading,
+}: {
+  id: string
+  label: string
+  note: string
+  checked: boolean
+  onChange: (value: boolean) => void
+  heading?: boolean
+}) {
+  return (
+    <div className="flex min-h-11 items-start justify-between gap-4">
+      <div className="min-w-0 space-y-0.5">
+        <Label htmlFor={id} className={cn("cursor-pointer", heading ? HEADING : "text-[15px] font-bold")}>
+          {label}
+        </Label>
+        <p className={NOTE}>{note}</p>
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
     </div>
   )
 }

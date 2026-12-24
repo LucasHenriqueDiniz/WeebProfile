@@ -1,16 +1,25 @@
-// Aparência do Clerk alinhada ao design system (ver BRAND.md): fundo escuro (#0a0f1e, igual ao
-// cartão em AuthDecoration), gradiente purple/pink/cyan da marca, tipografia Sora/Inter.
+/**
+ * Clerk's forms in the look of the site (BRAND.md): ink outlines, a pink button to go on. The
+ * colours are the tokens of src/globals.css, so they follow the theme. The `!`: Clerk's own styles
+ * come later in the page, and draw the outlines as shadows.
+ */
+const FOCUS = "focus:!outline focus:!outline-[3px] focus:!outline-offset-2 focus:!outline-ring"
+const FIELD = `!rounded-xl !border-2 !border-solid !border-foreground bg-card text-foreground !shadow-none ${FOCUS}`
+const LINK = "font-bold text-link underline decoration-2 underline-offset-4 hover:text-link"
+const BLOCK_BUTTON =
+  "min-h-12 !rounded-xl !border-2 !border-solid !border-foreground bg-card text-[16px] font-bold text-foreground !shadow-none transition-colors hover:bg-accent"
+
 export const clerkAppearance = {
   variables: {
-    colorPrimary: "#06b6d4",
+    colorPrimary: "hsl(var(--primary))",
     colorBackground: "transparent",
     colorText: "hsl(var(--foreground))",
     colorTextSecondary: "hsl(var(--muted-foreground))",
-    colorInputBackground: "hsl(var(--muted) / 0.6)",
+    colorInputBackground: "hsl(var(--card))",
     colorInputText: "hsl(var(--foreground))",
-    colorDanger: "#f87171",
+    colorDanger: "hsl(var(--destructive))",
     borderRadius: "0.75rem",
-    fontSize: "0.875rem",
+    fontSize: "1rem",
     fontFamily: "var(--font-body)",
   },
   elements: {
@@ -26,33 +35,29 @@ export const clerkAppearance = {
     headerTitle: "hidden",
     headerSubtitle: "hidden",
     // Clerk's own footer ("Secured by Clerk" / dev-mode notice) ships a dot-grid
-    // background-image meant for light surfaces and clashes with the dark card - hide it
-    // entirely (our own "Não tem conta?" / "Já tem conta?" links live outside this component).
+    // background-image of its own - hide it entirely (our own "Não tem conta?" /
+    // "Já tem conta?" links live outside this component).
     footer: "hidden",
-    socialButtons: "gap-2.5",
-    socialButtonsBlockButton:
-      "rounded-xl border border-border bg-muted/60 hover:bg-accent hover:border-cyan-500/40 text-foreground text-sm font-medium transition-all py-2.5",
-    socialButtonsBlockButtonText: "text-foreground text-sm font-medium",
+    socialButtons: "gap-3",
+    socialButtonsBlockButton: BLOCK_BUTTON,
+    socialButtonsBlockButtonText: "text-foreground text-[16px] font-bold",
     // Ícones monocromáticos (GitHub) o Clerk desenha como máscara CSS, e aí o
     // background-color É a tinta -- o default dele é rgb(33,33,38), quase invisível
-    // sobre a nossa superfície escura (contraste ~1,1:1). Só o variante __github:
-    // o do Google é background-image colorido e ganharia um bloco sólido atrás.
+    // no tema escuro. Só o variante __github: o do Google é background-image colorido
+    // e ganharia um bloco sólido atrás.
     socialButtonsProviderIcon__github: "bg-foreground",
     dividerRow: "my-1",
-    dividerLine: "bg-border",
-    // bg-card (não bg-background): o form agora vive dentro do glass card de AuthDecoration,
-    // então o "recorte" atrás do texto do divider precisa casar com essa superfície.
-    dividerText: "text-[10px] font-semibold tracking-[0.15em] uppercase text-muted-foreground bg-card px-3 rounded",
-    formFieldLabel: "text-xs font-medium text-muted-foreground",
-    formFieldInput:
-      "rounded-xl border border-border bg-muted/60 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 transition",
+    dividerLine: "h-0.5 bg-border",
+    dividerText: "px-3 text-[14px] font-bold text-muted-foreground",
+    formFieldLabel: "text-[15px] font-bold text-foreground",
+    formFieldInput: `min-h-12 px-4 text-[16px] placeholder:text-muted-foreground ${FIELD}`,
     formButtonPrimary:
-      "font-heading rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white text-sm font-bold tracking-wide hover:from-cyan-400 hover:to-purple-400 transition-all hover:scale-[1.01] shadow-[0_0_25px_rgba(56,189,248,0.35)] py-2.5",
+      "min-h-12 !rounded-2xl !border-2 !border-solid !border-foreground !bg-primary !bg-none text-[16px] font-extrabold !text-primary-foreground !shadow-ledge-sm transition-[transform,box-shadow] after:!hidden hover:translate-y-0.5 hover:!shadow-ledge-press active:translate-y-[3px] active:!shadow-none",
     identityPreviewText: "text-foreground",
-    identityPreviewEditButton: "text-cyan-400 hover:text-cyan-300",
-    formResendCodeLink: "text-cyan-400 hover:text-cyan-300",
-    otpCodeFieldInput: "border border-border bg-muted/60 text-foreground rounded-lg",
-    formFieldAction: "text-cyan-400 hover:text-cyan-300",
-    alternativeMethodsBlockButton: "rounded-xl border border-border bg-muted/60 hover:bg-accent text-foreground",
+    identityPreviewEditButton: LINK,
+    formResendCodeLink: LINK,
+    otpCodeFieldInput: FIELD,
+    formFieldAction: LINK,
+    alternativeMethodsBlockButton: BLOCK_BUTTON,
   },
 } as const

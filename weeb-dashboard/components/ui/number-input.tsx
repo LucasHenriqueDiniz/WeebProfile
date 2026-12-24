@@ -98,7 +98,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             type="button"
             variant="outline"
             size="icon"
-            className="h-9 w-9 shrink-0"
+            className="shrink-0"
             onClick={handleDecrement}
             disabled={min !== undefined && value <= min}
           >
@@ -122,7 +122,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             type="button"
             variant="outline"
             size="icon"
-            className="h-9 w-9 shrink-0"
+            className="shrink-0"
             onClick={handleIncrement}
             disabled={max !== undefined && value >= max}
           >

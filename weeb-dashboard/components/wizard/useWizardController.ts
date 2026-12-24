@@ -8,9 +8,9 @@
 import { useRouter } from "@/src/compat/next-navigation"
 import { useMemo, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
+import { useSvgStore } from "@/stores/svg-store"
 import { useWizardStore } from "@/stores/wizard-store"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
-import { useWizardUIState } from "@/hooks/useWizardUIState"
 import {
   selectEnabledPluginNames,
   selectPluginsWithSections,
@@ -33,9 +33,6 @@ export function useWizardController({ isEditMode = false, editSvgId }: UseWizard
   const { toast } = useToast()
   const t = useTranslations("wizard.saveToast")
   const [isSaving, setIsSaving] = useState(false)
-
-  // UX 2: Use persisted UI state for activeTab
-  const { activeTab, setActiveTab } = useWizardUIState()
 
   const {
     plugins,
@@ -225,11 +222,9 @@ export function useWizardController({ isEditMode = false, editSvgId }: UseWizard
 
       const svgId = data.svg.id
 
-      // 2. Generate SVG automatically after creating
-      toast({
-        title: t("generatingTitle"),
-        description: t("generatingDescription"),
-      })
+      useSvgStore.getState().savedSvg(svgId)
+
+      // 2. Generate SVG automatically after creating. The loading screen says so.
 
       try {
         const generateData = await svgApi.generate(svgId)
@@ -342,10 +337,6 @@ export function useWizardController({ isEditMode = false, editSvgId }: UseWizard
   )
 
   return {
-    // State
-    activeTab,
-    setActiveTab,
-
     // Computed
     stats,
     enabledPlugins,

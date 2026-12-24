@@ -23,8 +23,9 @@ vi.mock("@/lib/api", async (importOriginal) => ({
   svgApi: { get, generate, list: async () => ({ svgs: [] }) },
 }))
 vi.mock("@/components/dashboard/DashboardLayout", () => ({
-  DashboardLayout: ({ actions, children }: { actions?: React.ReactNode; children: React.ReactNode }) => (
+  DashboardLayout: ({ description, actions, children }: Record<string, React.ReactNode>) => (
     <main>
+      {description}
       {actions}
       {children}
     </main>

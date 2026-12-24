@@ -20,7 +20,7 @@ export function SuspendedBadge({ pluginId, className }: { pluginId: string; clas
     <span
       title={suspension.reason}
       className={cn(
-        "inline-flex flex-none items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400",
+        "inline-flex flex-none items-center gap-1 rounded-full bg-amber-200 px-2 py-0.5 text-[13px] font-bold text-[#14142b]",
         className
       )}
     >
@@ -34,5 +34,5 @@ export function SuspendedBadge({ pluginId, className }: { pluginId: string; clas
 export function SuspendedReason({ pluginId, className }: { pluginId: string; className?: string }) {
   const suspension = useSuspension(pluginId)
   if (!suspension) return null
-  return <p className={cn("text-xs text-amber-700 dark:text-amber-400", className)}>{suspension.reason}</p>
+  return <p className={cn("text-[14px] font-bold text-foreground", className)}>{suspension.reason}</p>
 }

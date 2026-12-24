@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { useAuth } from "@/hooks/useAuth"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { RepositoryWizard } from "@/components/wizard/RepositoryWizard"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
@@ -11,26 +11,22 @@ export default function NewRepositorySvgPage() {
   const router = useRouter()
   const { reset } = useRepositoryWizardStore()
   useWizardBootstrap()
-  const hasResetRef = useRef(false)
+  // The store may still have the card edited before, and the options are read once, when the
+  // editor opens: it opens after the reset.
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login")
       return
     }
-    if (user && !authLoading && !hasResetRef.current) {
+    if (user && !authLoading && !ready) {
       reset()
-      hasResetRef.current = true
+      setReady(true)
     }
-  }, [user, authLoading, router, reset])
+  }, [user, authLoading, router, reset, ready])
 
-  if (authLoading) {
-    return <LoadingScreen />
-  }
-
-  if (!user) {
-    return null
-  }
+  if (!user || !ready) return <PageWaiting />
 
   return <RepositoryWizard />
 }

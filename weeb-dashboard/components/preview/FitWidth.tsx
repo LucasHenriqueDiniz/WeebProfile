@@ -1,16 +1,19 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 
 interface FitWidthProps {
   /** The child's own width in px: the card's 415 or 830, plus any frame drawn around it. */
   width: number
   children: ReactNode
   className?: string
+  /** How many times its own width the child can take when there is room. Never up, by default. */
+  grow?: number
+  onScale?: (scale: number) => void
 }
 
 /**
- * Shows a fixed-width child scaled down to the width it is given, never up.
+ * Shows a fixed-width child scaled down to the width it is given, and up only as far as `grow`.
  *
  * Card previews render at the SVG's real width, 415 or 830px, and every place that
  * showed one sat in a column narrower than that at common laptop widths: the wizard
@@ -23,7 +26,7 @@ interface FitWidthProps {
  * height keeps changing after mount (the preview iframe grows as images load), so
  * both the available width and the child's height are observed.
  */
-export function FitWidth({ width, children, className }: FitWidthProps) {
+export function FitWidth({ width, children, className, grow = 1, onScale }: FitWidthProps) {
   const outerRef = useRef<HTMLDivElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
@@ -36,7 +39,7 @@ export function FitWidth({ width, children, className }: FitWidthProps) {
 
     const measure = () => {
       const available = outer.clientWidth
-      setScale(available > 0 ? Math.min(1, available / width) : 1)
+      setScale(available > 0 ? Math.min(grow, available / width) : 1)
       // offsetHeight is the untransformed layout height, which is what gets scaled.
       setInnerHeight(inner.offsetHeight)
     }
@@ -46,7 +49,9 @@ export function FitWidth({ width, children, className }: FitWidthProps) {
     observer.observe(outer)
     observer.observe(inner)
     return () => observer.disconnect()
-  }, [width])
+  }, [width, grow])
+
+  useEffect(() => onScale?.(scale), [scale, onScale])
 
   return (
     <div
@@ -54,7 +59,7 @@ export function FitWidth({ width, children, className }: FitWidthProps) {
       className={className}
       style={{
         width: "100%",
-        maxWidth: `${width}px`,
+        maxWidth: `${width * grow}px`,
         height: innerHeight ? `${innerHeight * scale}px` : undefined,
         marginInline: "auto",
         overflow: "hidden",

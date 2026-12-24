@@ -7,6 +7,8 @@ import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templa
 import { AnimatePresence, motion } from "framer-motion"
 import React, { useEffect, useMemo, useState } from "react"
 import { PreviewSvgContainer } from "./PreviewSvgContainer"
+import { useHoldLoading } from "@/components/loading/PageWaiting"
+import { cn } from "@/lib/utils"
 import { PluginErrorBoundary } from "./PluginErrorBoundary"
 
 interface PluginConfig {
@@ -272,14 +274,20 @@ export function PreviewRenderer({
     return { components, animationStep: animate ? timeline.step : undefined }
   }, [pluginsOrder, data, activePluginsMap, preparedPluginsConfig, disableFadeIn, sectionTransition, animate, style])
 
+  useHoldLoading(loading)
+
   if (loading) {
     return (
       <div
-        className="flex flex-col items-center justify-center gap-3"
+        role="status"
+        aria-label={t("loading")}
+        className="animate-pulse space-y-4 py-2"
         style={{ width: `${width}px`, minHeight: "200px" }}
       >
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-        <div className="text-sm text-muted-foreground">{t("loading")}</div>
+        {/* The lines of a card, as on the loading screen (components/loading/PageShape). */}
+        {["w-2/5", "w-4/5", "w-full", "w-3/4", "w-5/6"].map((line) => (
+          <div key={line} className={cn("h-4 rounded-lg bg-[#8b949e]/25", line)} />
+        ))}
       </div>
     )
   }

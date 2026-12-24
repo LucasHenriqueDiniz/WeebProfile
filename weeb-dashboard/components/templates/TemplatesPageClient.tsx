@@ -1,9 +1,10 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { ArrowLeft, ArrowRight, RotateCw, Search } from "lucide-react"
-import { LandingTemplateCard, LandingTemplateCardSkeleton } from "@/components/landing/LandingTemplateCard"
-import { HALFTONE, BUTTON_PRIMARY, BUTTON_SECONDARY, STICKER } from "@/components/landing/sticker"
+import { ArrowRight, RotateCw, Search } from "lucide-react"
+import { TemplatePacks } from "@/components/landing/TemplatePacks"
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, STICKER } from "@/components/landing/sticker"
+import { SiteHeading } from "@/components/layout/SitePage"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAuth } from "@/hooks/useAuth"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle"
@@ -19,23 +20,16 @@ import {
   sortTemplates,
   type GalleryState,
 } from "@/lib/templates/gallery"
+import { fetchPublicTemplates, keptPublicTemplates, type ApiTemplates } from "@/lib/templates/public-templates"
 import { cn } from "@/lib/utils"
 import type { Template } from "@/types/template"
 
 const FIELD =
-  "h-11 rounded-lg border-2 border-foreground bg-card text-[14px] font-medium focus:ring-2 focus:ring-ring focus:ring-offset-0"
+  "h-11 rounded-xl border-2 border-foreground bg-card text-[15px] font-bold focus:ring-2 focus:ring-ring focus:ring-offset-0"
 
-async function fetchOwnTemplates(): Promise<Template[]> {
-  const response = await templateApi.list()
-  return mapApiToTemplates(response.templates ?? [])
-}
-
-async function fetchPublicTemplates(): Promise<Template[]> {
-  const res = await fetch("/api/templates?public=true")
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  const data = (await res.json()) as { templates?: unknown[] }
-  return mapApiToTemplates(data.templates ?? [])
-}
+const toTemplates = (answer: ApiTemplates): Template[] => mapApiToTemplates(answer.templates ?? [])
+const ownTemplates = async () => toTemplates(await templateApi.list())
+const publicTemplates = async () => toTemplates(await fetchPublicTemplates())
 
 /**
  * The templates gallery. The public list goes out at once; once Clerk knows a
@@ -45,13 +39,11 @@ async function fetchPublicTemplates(): Promise<Template[]> {
  */
 export function TemplatesPageClient() {
   const t = useTranslations("templatesPage")
-  const tLanding = useTranslations("landing")
   useDocumentTitle(t("seoTitle"))
   const { user, loading: authLoading } = useAuth()
-  const [{ templates, loading, failed }, setGallery] = useState<GalleryState>({
-    templates: [],
-    loading: true,
-    failed: false,
+  const [{ templates, loading, failed }, setGallery] = useState<GalleryState>(() => {
+    const kept = keptPublicTemplates()
+    return { templates: kept ? toTemplates(kept) : [], loading: !kept, failed: false }
   })
   const [searchTerm, setSearchTerm] = useState("")
   const [styleFilter, setStyleFilter] = useState("all")
@@ -61,10 +53,7 @@ export function TemplatesPageClient() {
   // One list at a time: the public one, or the visitor's own once Clerk knows them.
   const source = gallerySource(authLoading, Boolean(user))
   const loadGallery = useMemo(() => createGalleryLoader(setGallery), [])
-  const load = useCallback(
-    () => loadGallery(source === "mine" ? fetchOwnTemplates : fetchPublicTemplates),
-    [loadGallery, source]
-  )
+  const load = useCallback(() => loadGallery(source === "mine" ? ownTemplates : publicTemplates), [loadGallery, source])
 
   useEffect(() => {
     void load()
@@ -98,28 +87,12 @@ export function TemplatesPageClient() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-6 pb-24 pt-12">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        {tLanding("pluginsPage.backHome")}
-      </Link>
-
-      <div className="mt-6 max-w-[640px]">
-        <div className="inline-block -rotate-1 rounded-md border-2 border-foreground bg-pink-300 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-950">
-          {tLanding("templates.kicker")}
-        </div>
-        <h1 className="mt-4 font-heading text-5xl font-extrabold leading-[1.02] tracking-tight text-foreground md:text-6xl">
-          {t("title")}
-        </h1>
-        <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground [text-wrap:pretty]">{t("subtitle")}</p>
-      </div>
+    <>
+      <SiteHeading title={t("title")} subtitle={t("subtitle")} />
 
       {/* Search and filters only once the gallery outgrows two rows, see showsGalleryToolbar. */}
       {showToolbar && (
-        <div className="mt-10 flex flex-col gap-3 md:flex-row">
+        <div className="mt-8 flex flex-col gap-3 md:flex-row">
           <label className="relative flex-1">
             <span className="sr-only">{t("searchPlaceholder")}</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -177,24 +150,20 @@ export function TemplatesPageClient() {
         </div>
       )}
 
-      <div className={showToolbar ? "mt-8" : "mt-12"} aria-busy={loading}>
+      <div className="mt-4">
         {loading && templates.length === 0 ? (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-7 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <LandingTemplateCardSkeleton key={i} />
-            ))}
-          </div>
+          <TemplatePacks phone="column" templates={[]} waiting />
         ) : failed && templates.length === 0 ? (
-          <div className={cn(STICKER, "px-6 py-12 text-center")} role="alert">
-            <h2 className="font-heading text-2xl font-extrabold text-foreground">{t("loadError")}</h2>
+          <div className={cn(STICKER, "mt-6 px-6 py-12 text-center")} role="alert">
+            <h2 className="font-display text-[24px] leading-tight">{t("loadError")}</h2>
             <button type="button" onClick={() => void load()} className={cn(BUTTON_SECONDARY, "mt-6")}>
               <RotateCw className="h-4 w-4" />
               {t("retry")}
             </button>
           </div>
         ) : visible.length === 0 ? (
-          <div className={cn(STICKER, "px-6 py-12 text-center")}>
-            <h2 className="font-heading text-2xl font-extrabold text-foreground">{t("noTemplatesFound")}</h2>
+          <div className={cn(STICKER, "mt-6 px-6 py-12 text-center")}>
+            <h2 className="font-display text-[24px] leading-tight">{t("noTemplatesFound")}</h2>
             <p className="mx-auto mt-2 max-w-md text-muted-foreground">{t("noTemplatesFoundDescription")}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               {filtering && (
@@ -208,40 +177,36 @@ export function TemplatesPageClient() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-7 md:grid-cols-2 lg:grid-cols-3">
-            {visible.map((template) => (
-              <LandingTemplateCard key={template.id} template={template} />
-            ))}
-          </div>
+          <TemplatePacks phone="column" templates={visible} />
         )}
       </div>
 
       {/* The way out when none of them fits. */}
-      <div className={cn(STICKER, "relative mt-16 overflow-hidden p-7 md:p-9")}>
-        <div
-          className={cn(
-            HALFTONE,
-            "-right-6 -top-6 h-40 w-56 [mask-image:radial-gradient(closest-side,black,transparent)]"
-          )}
+      <section className={cn(STICKER, "relative mt-28 flex flex-wrap items-center gap-x-8 gap-y-5 p-5 sm:p-7")}>
+        <img
+          src="/sora/sora_main-384.webp"
+          alt=""
+          width={384}
+          height={382}
+          loading="lazy"
+          className="absolute bottom-full right-6 -mb-0.5 w-[96px] sm:right-10 sm:w-[112px]"
         />
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-[520px]">
-            <h2 className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-foreground">
-              {t("scratch.title")}
-            </h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("scratch.subtitle")}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/plugins" className={BUTTON_SECONDARY}>
-              {t("scratch.browsePlugins")}
-            </Link>
-            <Link href="/dashboard/new" className={BUTTON_PRIMARY}>
-              {t("scratch.cta")}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+        <div className="min-w-0 flex-1 basis-[320px]">
+          <h2 className="font-display text-[24px] leading-tight md:text-[28px]">{t("scratch.title")}</h2>
+          <p className="mt-1.5 max-w-[560px] text-[16px] leading-relaxed text-muted-foreground">
+            {t("scratch.subtitle")}
+          </p>
         </div>
-      </div>
-    </div>
+        <div className="flex flex-wrap gap-3 max-sm:w-full max-sm:flex-col">
+          <Link href="/plugins" className={BUTTON_SECONDARY}>
+            {t("scratch.browsePlugins")}
+          </Link>
+          <Link href="/dashboard/new" className={BUTTON_PRIMARY}>
+            {t("scratch.cta")}
+            <ArrowRight className="h-5 w-5" aria-hidden />
+          </Link>
+        </div>
+      </section>
+    </>
   )
 }

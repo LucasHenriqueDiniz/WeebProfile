@@ -11,6 +11,8 @@
 - Deploy: **Cloudflare Pages**, pela integração git. À mão: `pnpm run deploy` (= `wrangler pages deploy dist`)
 - Brand/design system: ver [`weeb-dashboard/BRAND.md`](../../weeb-dashboard/BRAND.md)
 
+**Carregamento entre páginas:** o roteador segura a página de antes até a próxima ter código, textos e dados (`loader` de cada rota em `src/router.tsx`, que chama `lib/loading/ready.ts`). Quando entra e quando sai a tela de carregamento é decidido em um lugar só, `lib/loading/page-loader.ts`; o desenho é `components/loading/PageLoader` com a forma da página em `PageShape`. Uma página que ainda não pode ser desenhada devolve `<PageWaiting />`, nunca `null` nem um spinner próprio. `index.html` pinta as barras antes de qualquer script (`#boot`).
+
 As Pages Functions chamam o `svg-generator` pelo service binding `SVG_GENERATOR` via `functions/api/_shared/svg-generation.ts` (`generateSvgViaService`), que inclui retry com backoff exponencial e traduz os erros do gerador. O código de erro de D1 (`D1_UNREACHABLE`) fica numa constante lá; o teste de `svgs/[id]/generate` cobre o contrato.
 
 **Bindings/config Cloudflare:** definidos em `weeb-dashboard/wrangler.toml` ([[d1_databases]], [[r2_buckets]], [vars]). Secrets (`CLERK_SECRET_KEY`, `CRON_SECRET`, `SECRETS_ENCRYPTION_KEY`) são configurados via `wrangler pages secret put <KEY>` — não ficam no `wrangler.toml`.

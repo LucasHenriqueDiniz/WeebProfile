@@ -4,7 +4,7 @@ import type {
   PluginSection,
   SectionConfigOption,
 } from "@weeb/weeb-plugins/plugins/metadata"
-import { pluginSearchTexts } from "./plugin-search"
+import { pluginMatchesQuery, pluginSearchTexts } from "./plugin-search"
 
 /** tWithFallback: an i18n key without "plugins." and the English text to fall back on. */
 export type Translate = (key: string, fallback: string) => string
@@ -146,4 +146,37 @@ export function groupByCategory<T extends { category: PluginCategory }>(
   return categories
     .map((category) => ({ category, plugins: plugins.filter((plugin) => plugin.category === category) }))
     .filter((group) => group.plugins.length > 0)
+}
+
+export interface SectionMatch {
+  plugin: string
+  section: string
+}
+
+/**
+ * The sections a search finds, across every plugin: by their own name, description and id. The
+ * ones whose name has the search come first.
+ */
+export function searchSections(
+  plugins: readonly PluginMetadata[],
+  translate: Translate,
+  query: string
+): SectionMatch[] {
+  if (!query.trim()) return []
+  const byName: SectionMatch[] = []
+  const byText: SectionMatch[] = []
+  for (const plugin of plugins) {
+    for (const section of plugin.sections) {
+      const match = { plugin: plugin.name, section: section.id }
+      const names = [section.name, translated(translate, section.i18nKey?.name, section.name)]
+      const texts = [
+        section.id,
+        section.description,
+        section.description && translated(translate, section.i18nKey?.description, section.description),
+      ]
+      if (pluginMatchesQuery(names, query)) byName.push(match)
+      else if (pluginMatchesQuery(texts, query)) byText.push(match)
+    }
+  }
+  return [...byName, ...byText]
 }

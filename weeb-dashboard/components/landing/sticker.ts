@@ -1,52 +1,57 @@
 /**
- * The landing's sticker look, set by the hero: ink borders, hard offset shadows, no
- * glow and no gradient fills. The hero's own band is fixed light (slate ink on pale
- * cyan); everything below it follows the theme, so "ink" here is the foreground colour.
+ * The site's look, shared by the public pages and the panel: ink outlines, and an edge
+ * underneath whatever can be picked up. No glow, no gradient fills. The colours are the tokens
+ * of src/globals.css, so all of it follows the theme.
  */
 
-/** A card: ink border, hard shadow in the brand purple. */
-export const STICKER = "rounded-2xl border-2 border-foreground bg-card shadow-[6px_6px_0_0_hsl(var(--primary))]"
+/** A card: ink outline and the edge underneath. */
+export const STICKER = "rounded-[20px] border-2 border-foreground bg-card shadow-ledge"
 
-/** A card that is also a link or a button: it lifts towards the pointer. */
+/** A card that is also a link or a button: it rises towards the pointer. */
 export const STICKER_LIFT =
-  "transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_0_hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+  "transition-[transform,box-shadow] duration-150 hover:-translate-y-[3px] hover:shadow-ledge-lift active:translate-y-[3px] active:shadow-ledge-press"
 
-/** The main action: cyan, ink border, ink shadow that shortens when pressed. */
-export const BUTTON_PRIMARY =
-  "inline-flex items-center gap-2 whitespace-nowrap rounded-lg border-2 border-foreground bg-cyan-400 px-6 py-3.5 text-[15px] font-semibold text-slate-950 shadow-[4px_4px_0_0_hsl(var(--foreground))] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-cyan-300 hover:shadow-[3px_3px_0_0_hsl(var(--foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+const PRESS =
+  "shadow-ledge-sm transition-[transform,box-shadow] duration-150 hover:translate-y-0.5 hover:shadow-ledge-press active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-50"
 
-export const BUTTON_SECONDARY =
-  "inline-flex items-center gap-2 whitespace-nowrap rounded-lg border-2 border-foreground bg-background px-5 py-3.5 text-[15px] font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+/** The main action, to create and to save: pink. */
+export const BUTTON_PRIMARY = `inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-foreground bg-primary px-5 text-base font-extrabold text-primary-foreground ${PRESS}`
 
-/** The main action at the size of a toolbar (the signed-in app's headers and cards). */
-export const BUTTON_PRIMARY_SM =
-  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-foreground bg-cyan-400 px-3.5 text-[13px] font-bold text-slate-950 shadow-[3px_3px_0_0_hsl(var(--foreground))] transition-all hover:translate-x-px hover:translate-y-px hover:bg-cyan-300 hover:shadow-[2px_2px_0_0_hsl(var(--foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
+export const BUTTON_SECONDARY = `inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-foreground bg-card px-5 text-base font-extrabold text-foreground ${PRESS}`
+
+/** Copying what goes in the README: cyan. */
+export const BUTTON_COPY = `inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-foreground bg-cyan-400 px-5 text-base font-extrabold text-[#14142b] ${PRESS}`
+
+/** The same at the size of a toolbar. */
+export const BUTTON_PRIMARY_SM = `inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-foreground bg-primary px-4 text-[15px] font-extrabold text-primary-foreground ${PRESS}`
+
+export const BUTTON_COPY_SM = `inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-foreground bg-cyan-400 px-4 text-[15px] font-extrabold text-[#14142b] ${PRESS}`
 
 export const BUTTON_SECONDARY_SM =
-  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-foreground bg-card px-3 text-[13px] font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
+  "inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-foreground bg-card px-3.5 text-[15px] font-bold text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
 
-/** An icon-only button: no border until hovered, so a row of them stays quiet. */
+/** An icon-only button: no outline until hovered, so a row of them stays quiet. */
 export const BUTTON_ICON =
-  "inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg border-2 border-transparent text-muted-foreground transition-colors hover:border-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+  "inline-flex h-11 w-11 flex-none items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
 
-/** A segmented control's frame and its segments (the public header's nav, the style toggle). */
-export const SEGMENTED = "inline-flex items-center rounded-xl border-2 border-foreground bg-card p-0.5"
+/** A segmented control's frame and its segments. */
+export const SEGMENTED = "inline-flex items-center gap-0.5 rounded-[14px] border-2 border-foreground bg-card p-0.5"
 export const segment = (active: boolean) =>
-  `inline-flex items-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-    active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+  `inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 text-[14px] font-bold transition-colors ${
+    active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground"
   }`
 
 /** A small label on a card. */
 export const CHIP =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-foreground/70 bg-background px-2.5 py-0.5 text-[11px] font-semibold text-foreground"
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-2.5 py-0.5 text-[13px] font-bold text-foreground"
 
-/** An icon tile: solid pastel, ink border. The pastel is the caller's (`bg-…-300`). */
+/** An icon tile: solid pastel, ink outline. The pastel is the caller's (`bg-…-300`). */
 export const TILE =
-  "flex h-10 w-10 flex-none items-center justify-center rounded-xl border-2 border-foreground text-slate-950"
+  "flex h-10 w-10 flex-none items-center justify-center rounded-xl border-2 border-foreground text-[#14142b]"
 
-/** Screentone: a dotted patch for a corner of a panel. Position and mask are the caller's. */
+/** A dotted patch for a corner of a panel. Position and mask are the caller's. */
 export const HALFTONE =
-  "pointer-events-none absolute bg-[radial-gradient(hsl(var(--foreground)/0.2)_1.5px,transparent_1.5px)] [background-size:9px_9px]"
+  "pointer-events-none absolute bg-[radial-gradient(hsl(var(--desk-dot))_1.5px,transparent_1.8px)] [background-size:12px_12px]"
 
 /** Kicker and tile colours, by name. */
 export const TONE = {
