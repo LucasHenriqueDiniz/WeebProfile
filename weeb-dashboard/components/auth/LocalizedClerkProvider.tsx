@@ -4,11 +4,20 @@ import { enUS, esES, ptBR } from "@clerk/localizations"
 import { useTranslation } from "react-i18next"
 import type { Locale } from "@/i18n/config"
 
-// The sign-up password's placeholder is the one text of these forms the package leaves in English.
+/**
+ * What the package lacks or says badly. Clerk refuses throwaway e-mail addresses at sign-up, and that
+ * is the only refusal turned on there: the package's text for it lists causes that do not apply.
+ */
+const withOwnTexts = (texts: typeof enUS, throwawayEmail: string, choosePassword?: string): typeof enUS => ({
+  ...texts,
+  ...(choosePassword && { formFieldInputPlaceholder__signUpPassword: choosePassword }),
+  unstable__errors: { ...texts.unstable__errors, not_allowed_access: throwawayEmail },
+})
+
 const LOCALIZATIONS: Record<Locale, typeof enUS> = {
-  en: enUS,
-  es: { ...esES, formFieldInputPlaceholder__signUpPassword: "Crea una contraseña" },
-  pt: { ...ptBR, formFieldInputPlaceholder__signUpPassword: "Crie uma senha" },
+  en: withOwnTexts(enUS, "Temporary email addresses are not accepted here. Use another email."),
+  es: withOwnTexts(esES, "Aquí no se aceptan correos temporales. Usa otro correo.", "Crea una contraseña"),
+  pt: withOwnTexts(ptBR, "Não aceitamos e-mail temporário. Use outro e-mail.", "Crie uma senha"),
 }
 
 /** Clerk's forms in the language of the site. They were in Portuguese for everyone. */
