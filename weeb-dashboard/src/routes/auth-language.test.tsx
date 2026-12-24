@@ -13,7 +13,11 @@ import SignupPage from "./signup"
 /** Signing in, signing up and saving a plugin key were in Portuguese for every visitor. */
 
 const { localizations, auth } = vi.hoisted(() => ({
-  localizations: [] as Array<{ locale: string; formFieldInputPlaceholder__signUpPassword: string }>,
+  localizations: [] as Array<{
+    locale: string
+    formFieldInputPlaceholder__signUpPassword: string
+    unstable__errors: Record<string, string>
+  }>,
   auth: { user: null, loading: false, authUnavailable: false },
 }))
 
@@ -153,11 +157,15 @@ describe("the visitor's language", () => {
   it("gives Clerk's own forms the same language", async () => {
     await show(<LocalizedClerkProvider publishableKey="pk_test">{null}</LocalizedClerkProvider>)
     expect(localizations.at(-1)?.locale).toBe("en-US")
+    expect(localizations.at(-1)?.unstable__errors.not_allowed_access).toMatch(/^Temporary email/)
     await speak("es")
     expect(localizations.at(-1)?.locale).toBe("es-ES")
     expect(localizations.at(-1)?.formFieldInputPlaceholder__signUpPassword).toBe("Crea una contraseña")
     await speak("pt")
     expect(localizations.at(-1)?.locale).toBe("pt-BR")
     expect(localizations.at(-1)?.formFieldInputPlaceholder__signUpPassword).toBe("Crie uma senha")
+    expect(localizations.at(-1)?.unstable__errors.not_allowed_access).toMatch(/e-mail temporário/)
+    // The rest of the package's messages stay.
+    expect(localizations.at(-1)?.unstable__errors.form_password_validation_failed).toBe("Senha incorreta")
   })
 })

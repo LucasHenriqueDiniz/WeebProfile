@@ -2,7 +2,7 @@
 
 Atualizado em 24/12/2026. As partes 1 a 5 são para o Lucas; a 6 é para quem mexe no código.
 
-**Em uma frase:** o site usa a versão de testes do serviço de login, que alguns navegadores bloqueiam, e falta ligar a versão de verdade no endereço `weebprofile.lucashdo.com`.
+**Em uma frase:** o site usa a versão de testes do serviço de login, que alguns navegadores bloqueiam. A versão de verdade já existe, em `weebprofile.lucashdo.com`; faltam três passos seus e a troca.
 
 ---
 
@@ -32,70 +32,47 @@ Em 24/12/2026 são **9 contas, 18 cards e 11 chaves**.
 
 **Como o site sabe quem é quem.** No ambiente de produção todo mundo ganha um número novo. Na primeira entrada, o site procura no ambiente antigo a mesma conta do GitHub ou do Google, ou o mesmo e-mail, sempre já confirmado dos dois lados. Achou, passa tudo para o número novo de uma vez. Se o Clerk não responder na hora, nada se move e a pessoa tenta de novo.
 
-## 3. O que só você faz (uns 25 minutos, em qualquer dia antes da troca)
+## 3. O que só você faz (uns 15 minutos, até domingo, 27/12)
 
-Nada disto muda o site. **Nunca cole uma chave em conversa, issue ou PR:** elas vão direto de uma tela para a outra.
+O endereço `weebprofile.lucashdo.com`, o ambiente de produção no Clerk e os cinco registros do domínio ficaram prontos em 24/12. Faltam três passos, e nenhum muda o site. **Nunca cole uma chave em conversa, issue ou PR:** elas vão direto de uma tela para a outra.
 
-### Passo 1. Ligar o endereço novo (2 min)
+No topo do [Clerk](https://dashboard.clerk.com), confira que está no projeto **WeebProfile** e em **Production**.
 
-1. Abra [Cloudflare → weebprofile-dashboard → Custom domains](https://dash.cloudflare.com/?to=/:account/pages/view/weebprofile-dashboard/domains).
-2. **Set up a custom domain**, digite `weebprofile.lucashdo.com`, **Continue**, **Activate domain**.
-3. Em alguns minutos, <https://weebprofile.lucashdo.com> abre o site.
+### Passo 1. O botão do GitHub (5 min)
 
-### Passo 2. Criar o ambiente de produção no Clerk (3 min)
-
-1. Abra o [Clerk](https://dashboard.clerk.com) e entre no projeto **WeebProfile**.
-2. No topo, clique em **Development → Create production instance**.
-3. Escolha **clonar** as configurações do ambiente de testes.
-4. No domínio, digite `weebprofile.lucashdo.com`. Se perguntar entre **Primary** e **Secondary application**, escolha **Secondary**: assim o login fica só no WeebProfile e não toca no resto de `lucashdo.com`.
-
-### Passo 3. Os cinco registros do domínio (6 min)
-
-Abra lado a lado [Clerk → Domains](https://dashboard.clerk.com/~/domains) e [Cloudflare → DNS de lucashdo.com](https://dash.cloudflare.com/?to=/:account/lucashdo.com/dns/records). Para cada linha: **Add record**, tipo **CNAME**, o nome da tabela, o destino que o Clerk mostra, e a nuvem **cinza** (_DNS only_). Com a nuvem laranja o Clerk não aceita.
-
-| Nome (na Cloudflare)          | Destino        |
-| ----------------------------- | -------------- |
-| `clerk.weebprofile`           | copie do Clerk |
-| `accounts.weebprofile`        | copie do Clerk |
-| `clkmail.weebprofile`         | copie do Clerk |
-| `clk._domainkey.weebprofile`  | copie do Clerk |
-| `clk2._domainkey.weebprofile` | copie do Clerk |
-
-De volta ao Clerk, clique em **Verify** até as cinco ficarem verdes e, quando aparecer, em **Deploy certificates**. Costuma levar minutos; o limite é 48 horas.
-
-### Passo 4. O botão do GitHub (5 min)
-
-1. Abra [GitHub → novo OAuth App](https://github.com/settings/applications/new) e preencha:
+1. No Clerk, abra [SSO connections](https://dashboard.clerk.com/~/user-authentication/sso-connections) e clique em **GitHub**, que já está na lista. Deixe ligadas **Enable for sign-up and sign-in** e **Use custom credentials**. Se ele perguntar o tipo (**App type**), escolha **GitHub OAuth App**. Deixe a aba aberta.
+2. Em outra aba, abra [GitHub → novo OAuth App](https://github.com/settings/applications/new) e preencha:
    - **Application name:** `WeebProfile`
    - **Homepage URL:** `https://weebprofile.lucashdo.com`
-   - **Redirect URI** (ou _Authorization callback URL_): `https://clerk.weebprofile.lucashdo.com/v1/oauth_callback`
-2. **Register application** e depois **Generate a new client secret**. Deixe a aba aberta.
-3. Em outra aba, no Clerk em **Production**, abra [SSO connections](https://dashboard.clerk.com/~/user-authentication/sso-connections) → **Add connection → For all users → GitHub**.
-4. Ligue **Enable for sign-up and sign-in** e **Use custom credentials**. Confira se o endereço de retorno que ele mostra é o mesmo do item 1; se não for, vale o do Clerk.
-5. Copie **Client ID** e **Client secret** do GitHub para o Clerk. **Save**.
+   - **Redirect URI** (ou _Authorization callback URL_): `https://clerk.weebprofile.lucashdo.com/v1/oauth_callback`. Tem que ser igual ao que o Clerk mostra na outra aba; se não for, vale o do Clerk.
+3. **Register application** e depois **Generate a new client secret**.
+4. Copie **Client ID** e **Client secret** para a aba do Clerk. **Save**.
 
-### Passo 5. O botão do Google (7 min)
+### Passo 2. O botão do Google (7 min)
 
-1. Abra o [Google Cloud → Google Auth Platform](https://console.cloud.google.com/auth/overview). Escolha um projeto ou crie o `WeebProfile`. Se for a primeira vez, ele pede nome do app, seu e-mail e o público: **External**. Os termos do Google são você quem aceita.
-2. Em [Clients](https://console.cloud.google.com/auth/clients) → **Create client**, tipo **Web application**:
+1. No Clerk, na mesma página, clique em **Google**, com as mesmas duas opções ligadas. Deixe a aba aberta.
+2. Abra o [Google Cloud → Google Auth Platform](https://console.cloud.google.com/auth/overview). Escolha um projeto ou crie o `WeebProfile`. Se for a primeira vez, ele pede nome do app, seu e-mail e o público: **External**. Os termos do Google são você quem aceita.
+3. Em [Clients](https://console.cloud.google.com/auth/clients) → **Create client**, tipo **Web application**:
    - **Authorized JavaScript origins:** `https://weebprofile.lucashdo.com`
    - **Authorized redirect URIs:** `https://clerk.weebprofile.lucashdo.com/v1/oauth_callback`
-3. Em [Audience](https://console.cloud.google.com/auth/audience), clique em **Publish app**. Sem isso só entra quem estiver numa lista de teste.
-4. No Clerk em **Production**, [SSO connections](https://dashboard.clerk.com/~/user-authentication/sso-connections) → **Add connection → For all users → Google**, com as mesmas duas opções do GitHub ligadas. Copie **Client ID** e **Client secret**. **Save**.
+4. Copie **Client ID** e **Client secret** para a aba do Clerk. **Save**.
+5. Em [Audience](https://console.cloud.google.com/auth/audience), clique em **Publish app**. Sem isso só entra quem estiver numa lista de teste.
 
-### Passo 6. A chave do servidor (2 min)
+### Passo 3. A chave do servidor (3 min)
 
-1. No Clerk em **Production**, abra [API keys](https://dashboard.clerk.com/~/api-keys) e copie a **Secret key**, que começa com `sk_live_`.
-2. Abra [Cloudflare → weebprofile-dashboard → Settings → Variables and Secrets](https://dash.cloudflare.com/?to=/:account/pages/view/weebprofile-dashboard/settings/environment-variables), ambiente **Production**.
-3. **Add**, tipo **Secret**, nome `CLERK_LIVE_SECRET_KEY`, cole e salve. **Não mexa** na `CLERK_SECRET_KEY`, que já está lá: é por ela que o site acha as contas antigas.
+O Clerk mostra uma chave secreta inteira só na hora em que ela é criada. Por isso, crie uma nova:
 
-### Passo 7. Dizer "pode trocar"
+1. Abra antes, em outra aba, a [Cloudflare → weebprofile-dashboard → Settings → Variables and Secrets](https://dash.cloudflare.com/?to=/:account/pages/view/weebprofile-dashboard/settings/environment-variables), ambiente **Production**.
+2. No Clerk, abra [API keys](https://dashboard.clerk.com/~/api-keys). Em **Secret keys**, clique em **+ Add new key**, com o nome `cloudflare`, e crie. Ela começa com `sk_live_`. Copie.
+3. Na Cloudflare, **Add**, tipo **Secret**, nome `CLERK_LIVE_SECRET_KEY`, cole e salve. **Não mexa** na `CLERK_SECRET_KEY`, que já está lá: é por ela que o site acha as contas antigas.
 
-O resto é nosso.
+Se a janela fechar antes de você copiar, apague essa chave e crie outra.
+
+Depois disso, diga **"pode trocar"**. O resto é nosso.
 
 ## 4. O dia da troca
 
-**Sugestão: segunda, 28/12/2026, de manhã**, com os passos 1 a 6 feitos no fim de semana. Longe da meia-noite, quando os cards são refeitos, e com você por perto para entrar pelo Brave.
+**Sugestão: segunda, 28/12/2026, de manhã**, com os três passos da parte 3 feitos no fim de semana. Longe da meia-noite, quando os cards são refeitos, e com você por perto para entrar pelo Brave.
 
 | Ordem | O quê                                                                         | Quem   | Tempo     |
 | ----- | ----------------------------------------------------------------------------- | ------ | --------- |
@@ -113,7 +90,7 @@ O resto é nosso.
 2. **Os donos dos cards, 1 minuto, um agente:** quem já tinha entrado volta para o número antigo com um comando pronto (parte 6). O que a pessoa fez depois da troca vai junto.
 3. **O que não volta sozinho:** quem criou conta **pela primeira vez** depois da troca não consegue entrar enquanto o site estiver na versão antiga. Os cards dessa pessoa continuam no ar e guardados.
 
-Os passos 1 a 6 não precisam ser desfeitos: ficam prontos para a próxima tentativa.
+Os passos da parte 3 não precisam ser desfeitos: ficam prontos para a próxima tentativa.
 
 ---
 
@@ -127,6 +104,9 @@ Tudo o que muda está no PR da troca, que só entra com o "pode trocar".
 - **O build** passa a ler a chave só do `wrangler.toml` quando roda na Cloudflare. A `VITE_CLERK_PUBLISHABLE_KEY` cadastrada em produção, com a `pk_test_`, deixa de valer e pode ser apagada depois.
 - **Contas:** `functions/api/_shared/old-account.ts`, chamado na primeira requisição logada de quem ainda não tem linha em `profiles`. Compara conta do GitHub ou do Google e e-mail verificados nas duas instâncias, move `svgs`, `plugin_secrets`, `templates`, `template_likes` e `profiles` numa transação e anota em `account_moves`. O `id` do card não muda, e a cifra das chaves não depende do dono.
 - **Sessão só do site:** `authorizedParties` com o endereço novo, como o Clerk recomenda para produção.
+- **Até a troca, os dois endereços mostram o mesmo site**, com o login de testes. Para o Google, o oficial é o antigo: está no `<link rel="canonical">` de `/plugins` e `/templates`, no cabeçalho `Link` de `/` e `/templates/<id>` (`public/_headers`), no sitemap e no robots. O PR da troca passa tudo para o novo de uma vez, e um teste reprova se um deles ficar para trás.
+- **Regra de cache, desde 24/12:** em `lucashdo.com` existe a Cache Rule "WeebProfile: sem cache na borda", só para `http.host eq "weebprofile.lucashdo.com"`, com **Bypass cache** e **Browser TTL: Respect origin**. Com ela, o endereço novo entrega os mesmos cabeçalhos do antigo. Sem ela, o domínio troca o `no-cache` de `/svg/<id>.svg` por 4 horas, e um card copiado de lá demora a atualizar no README e não anima de novo ao recarregar. **Para voltar:** [Cloudflare → lucashdo.com → Caching → Cache Rules](https://dash.cloudflare.com/?to=/:account/lucashdo.com/caching/cache-rules), desligar a regra 2.
+- **DMARC:** o Clerk sugere um TXT `_dmarc.weebprofile`. Não precisa: sem ele vale o de `lucashdo.com`, que já é `p=none`.
 - **Endereço antigo:** um script no `index.html` leva as páginas para o novo. `/svg/*` e `/api/*` são Functions, não páginas, e seguem respondendo em `pages.dev`. O cron continua chamando por lá.
 
 **Conferir antes de mesclar, sem ver segredo nenhum:**
@@ -134,6 +114,8 @@ Tudo o que muda está no PR da troca, que só entra com o "pode trocar".
 ```bash
 # Instância de produção no ar, com GitHub e Google ligados
 curl -s "https://clerk.weebprofile.lucashdo.com/v1/environment?_clerk_js_version=5" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['display_config']['instance_environment_type'], [k for k,v in d['user_settings']['social'].items() if v['enabled']])"
+# A regra de cache: num card que existe, tem que vir "no-cache, s-maxage=60", e não "max-age=14400"
+curl -sI "https://weebprofile.lucashdo.com/svg/<id>.svg" | grep -i '^cache-control'
 # Os dois segredos cadastrados (só os nomes)
 cd weeb-dashboard && pnpm exec wrangler pages secret list --project-name weebprofile-dashboard
 # A tabela nova, antes do merge

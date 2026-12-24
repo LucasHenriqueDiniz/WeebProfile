@@ -26,6 +26,15 @@ describe("public pages", () => {
     for (const page of html) expect(page).not.toContain('<div id="root"></div>')
   })
 
+  it("names one official address everywhere: sitemap, robots, pages and headers", () => {
+    const read = (file: string) => readFileSync(path.join(root, "public", file), "utf-8")
+    const origin = read("sitemap.xml").match(/<loc>(https:\/\/[^/]+)/)![1]
+    expect(read("robots.txt")).toContain(`Sitemap: ${origin}/sitemap.xml`)
+    expect(renderPublicPage(template, pages[0]!)).toContain(`rel="canonical" href="${origin}/plugins"`)
+    expect(read("_headers")).toContain(`/\n  Link: <${origin}/>; rel="canonical"\n`)
+    expect(read("_headers")).toContain(`/templates/:id\n  Link: <${origin}/templates/:id>; rel="canonical"\n`)
+  })
+
   it("lists the plugins as text, escaped", () => {
     const html = renderPublicPage(template, pages[0]!)
     expect(html).toContain("<strong>MyAnimeList</strong>: Anime and manga stats")
