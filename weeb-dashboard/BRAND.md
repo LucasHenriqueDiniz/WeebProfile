@@ -39,9 +39,17 @@ The classes are in `components/landing/sticker.ts`, the colours in `src/globals.
 - 150ms for a press, 300ms at most for something that arrives. Only `transform` and `opacity`.
 - All of it stops with `prefers-reduced-motion` (`src/globals.css`).
 
+## Waiting
+
+- One loading screen for the whole site (`components/loading/PageLoader`), in the shape of the page that is coming. No page has one of its own.
+- The page before stays until the next one is ready. A page that takes under 200ms has no loading screen; one that shows it keeps it for 450ms, so it is a step and not a blink.
+- The bar on top is the same height and in the same place on the site and on the panel. It does not move.
+- From 8 seconds on it says so and offers to try again. A page that did not arrive says that too, and never loads for ever.
+- A page that changes its frame changes its shape in `components/loading/PageShape`.
+
 ## Sora
 
-The character is on the public pages, in the empty panel and in the logo (`public/sora`). She says one short line, never an error message.
+The character is on the public pages, in the empty panel and in the logo (`public/sora`). She says one short line, never an error message: next to an error she is only there. While a card is being drawn, which takes seconds, she plays; between pages she is not needed.
 
 ## Words
 

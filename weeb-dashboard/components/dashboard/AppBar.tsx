@@ -1,9 +1,8 @@
-"use client"
-
 import { ChevronDown, Plus } from "lucide-react"
 import { BUTTON_PRIMARY_SM } from "@/components/landing/sticker"
 import { Logo } from "@/components/layout/Logo"
 import { PreferencesMenu } from "@/components/layout/preferences"
+import { TopBar } from "@/components/layout/TopBar"
 import { Link, usePathname } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { cn } from "@/lib/utils"
@@ -27,48 +26,46 @@ export function AppBar() {
   ]
 
   return (
-    <header className="hidden flex-none border-b-2 border-foreground bg-card md:block">
-      <div className="mx-auto flex h-[68px] max-w-[1400px] items-center gap-3 px-6 lg:px-8">
-        <Logo href="/dashboard" />
-        <nav aria-label={t("navigation")} className="ml-4 flex items-center gap-1">
-          {items.map(({ label, href, active }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex h-11 items-center gap-2 rounded-xl px-3.5 text-[15px] font-bold transition-colors",
-                active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground"
-              )}
+    <TopBar className="hidden flex-none md:block">
+      <Logo href="/dashboard" />
+      <nav aria-label={t("navigation")} className="ml-4 flex items-center gap-1">
+        {items.map(({ label, href, active }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex h-11 items-center gap-2 rounded-xl px-3.5 text-[15px] font-bold transition-colors",
+              active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground"
+            )}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="ml-auto flex items-center gap-2">
+        <PreferencesMenu />
+        <UserMenu
+          side="bottom"
+          trigger={
+            <button
+              type="button"
+              aria-label={name}
+              className="flex h-11 items-center gap-1.5 rounded-xl px-1.5 hover:bg-accent"
             >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <PreferencesMenu />
-          <UserMenu
-            side="bottom"
-            trigger={
-              <button
-                type="button"
-                aria-label={name}
-                className="flex h-11 items-center gap-1.5 rounded-xl px-1.5 hover:bg-accent"
-              >
-                <UserAvatar className="h-8 w-8" />
-                <span className="hidden max-w-[140px] truncate text-[15px] font-bold lg:inline">{name}</span>
-                <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
-              </button>
-            }
-          />
-          {!first && (
-            <Link href="/dashboard/new" className={cn(BUTTON_PRIMARY_SM, "ml-1")}>
-              <Plus className="h-4 w-4" strokeWidth={3} aria-hidden />
-              {t("createNew")}
-            </Link>
-          )}
-        </div>
+              <UserAvatar className="h-8 w-8" />
+              <span className="hidden max-w-[140px] truncate text-[15px] font-bold lg:inline">{name}</span>
+              <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
+            </button>
+          }
+        />
+        {!first && (
+          <Link href="/dashboard/new" className={cn(BUTTON_PRIMARY_SM, "ml-1")}>
+            <Plus className="h-4 w-4" strokeWidth={3} aria-hidden />
+            {t("createNew")}
+          </Link>
+        )}
       </div>
-    </header>
+    </TopBar>
   )
 }

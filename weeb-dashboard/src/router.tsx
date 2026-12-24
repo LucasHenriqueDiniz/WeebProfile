@@ -1,40 +1,39 @@
-import { createRouter, createRoute, createRootRoute, Outlet, useRouterState } from "@tanstack/react-router"
-import { lazy, Suspense } from "react"
-import CardPageSkeleton from "@/components/loading/CardPageSkeleton"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import {
+  createRouter,
+  createRoute,
+  createRootRoute,
+  lazyRouteComponent,
+  Outlet,
+  useRouterState,
+} from "@tanstack/react-router"
+import LoadFailed from "@/components/loading/LoadFailed"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { useLandingAddress } from "@/hooks/useLandingAddress"
-import { forwardTemplateToWizard } from "@/lib/templates/template-route"
+import { usePageLoader } from "@/lib/loading/page-loader"
+import { cardListPage, cardPage, publicPage, signedInPage, templatePage, templatesPage } from "@/lib/loading/ready"
+import { openEditor } from "@/lib/templates/template-route"
 
-function Lazy(
-  factory: () => Promise<{ default: React.ComponentType<any> }>,
-  Loading: React.ComponentType = LoadingScreen
-) {
-  const Comp = lazy(factory)
-  return function LazyRoute() {
-    return (
-      <Suspense fallback={<Loading />}>
-        <Comp />
-      </Suspense>
-    )
-  }
-}
+/*
+ * The router keeps the page before on screen until the next one has its code and what its loader
+ * asks for, so a page is drawn whole or not at all. Each loader only warms what the page reads by
+ * itself (lib/loading/ready). What is seen meanwhile is components/loading/PageLoader.
+ */
 
 // Pages
-const HomePage = Lazy(() => import("./routes/home"))
-const LoginPage = Lazy(() => import("./routes/login"))
-const SignupPage = Lazy(() => import("./routes/signup"))
-const DashboardPage = Lazy(() => import("./routes/dashboard"))
-const NewSvgPage = Lazy(() => import("./routes/dashboard.new"))
-const NewProfileSvgPage = Lazy(() => import("./routes/dashboard.new.profile"))
-const NewRepositorySvgPage = Lazy(() => import("./routes/dashboard.new.repository"))
-const SvgViewPage = Lazy(() => import("./routes/dashboard.$id"), CardPageSkeleton)
-const EditSvgPage = Lazy(() => import("./routes/dashboard.$id.edit"))
-const GithubPreviewPage = Lazy(() => import("./routes/dashboard.preview"))
-const SettingsPage = Lazy(() => import("./routes/dashboard.settings"))
-const TemplatesPage = Lazy(() => import("./routes/templates"))
-const PluginsGalleryPage = Lazy(() => import("./routes/plugins"))
-const TemplateDetailPage = Lazy(() => import("./routes/templates.$id"))
-const NotFoundPage = Lazy(() => import("@/components/layout/NotFoundPage"))
+const HomePage = lazyRouteComponent(() => import("./routes/home"))
+const LoginPage = lazyRouteComponent(() => import("./routes/login"))
+const SignupPage = lazyRouteComponent(() => import("./routes/signup"))
+const DashboardPage = lazyRouteComponent(() => import("./routes/dashboard"))
+const NewProfileSvgPage = lazyRouteComponent(() => import("./routes/dashboard.new.profile"))
+const NewRepositorySvgPage = lazyRouteComponent(() => import("./routes/dashboard.new.repository"))
+const SvgViewPage = lazyRouteComponent(() => import("./routes/dashboard.$id"))
+const EditSvgPage = lazyRouteComponent(() => import("./routes/dashboard.$id.edit"))
+const GithubPreviewPage = lazyRouteComponent(() => import("./routes/dashboard.preview"))
+const SettingsPage = lazyRouteComponent(() => import("./routes/dashboard.settings"))
+const TemplatesPage = lazyRouteComponent(() => import("./routes/templates"))
+const PluginsGalleryPage = lazyRouteComponent(() => import("./routes/plugins"))
+const TemplateDetailPage = lazyRouteComponent(() => import("./routes/templates.$id"))
+const NotFoundPage = lazyRouteComponent(() => import("@/components/layout/NotFoundPage"))
 
 // Root layout
 function RootLayout() {
@@ -49,12 +48,14 @@ const rootRoute = createRootRoute({
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  loader: publicPage,
   component: HomePage,
 })
 
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
+  loader: signedInPage,
   component: LoginPage,
 })
 
@@ -65,12 +66,14 @@ const loginRoute = createRoute({
 const loginSplatRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login/$",
+  loader: signedInPage,
   component: LoginPage,
 })
 
 const signupRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/signup",
+  loader: signedInPage,
   component: SignupPage,
 })
 
@@ -78,75 +81,97 @@ const signupRoute = createRoute({
 const signupSplatRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/signup/$",
+  loader: signedInPage,
   component: SignupPage,
 })
 
 const dashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard",
+  loader: cardListPage,
   component: DashboardPage,
 })
 
 const newSvgRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/new",
-  beforeLoad: forwardTemplateToWizard,
-  component: NewSvgPage,
+  beforeLoad: openEditor,
 })
 
 const newProfileSvgRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/new/profile",
+  loader: signedInPage,
   component: NewProfileSvgPage,
 })
 
 const newRepositorySvgRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/new/repository",
+  loader: signedInPage,
   component: NewRepositorySvgPage,
 })
 
 const svgViewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/$id",
+  loader: ({ params }) => cardPage(params.id),
   component: SvgViewPage,
 })
 
 const editSvgRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/$id/edit",
+  loader: ({ params }) => cardPage(params.id),
   component: EditSvgPage,
 })
 
 const githubPreviewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/preview",
+  loader: signedInPage,
   component: GithubPreviewPage,
 })
 
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/settings",
+  loader: cardListPage,
   component: SettingsPage,
 })
 
 const templatesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/templates",
+  loader: templatesPage,
   component: TemplatesPage,
 })
 
 const pluginsGalleryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/plugins",
+  loader: publicPage,
   component: PluginsGalleryPage,
 })
 
 const templateDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/templates/$id",
+  loader: ({ params }) => templatePage(params.id),
   component: TemplateDetailPage,
 })
+
+/** The draft of the legal pages, to be looked at on a preview deploy. Compiled out of production. */
+const demoRoutes = __DEMO__
+  ? ["/terms", "/privacy"].map((path) =>
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path,
+        loader: publicPage,
+        component: lazyRouteComponent(() => import("@/components/demo/LegalSample")),
+      })
+    )
+  : []
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
@@ -165,11 +190,30 @@ const routeTree = rootRoute.addChildren([
   templatesRoute,
   pluginsGalleryRoute,
   templateDetailRoute,
+  ...demoRoutes,
 ])
+
+/** A page that opens at once melts into the next one, where the browser can. */
+const melts =
+  typeof window !== "undefined" &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+  !!window.CSS?.supports("selector(:active-view-transition-type(page))")
 
 export const router = createRouter({
   routeTree,
   defaultPreload: "intent",
+  defaultPendingComponent: PageWaiting,
+  defaultErrorComponent: LoadFailed,
+  // The page before stays for as long as it takes: the loading screen comes in over it.
+  defaultPendingMs: Infinity,
+  // A page opened again asks again. The answers are kept by the stores, not by the router.
+  defaultGcTime: 0,
+  defaultPreloadGcTime: 30_000,
+  defaultViewTransition: melts && {
+    // With the loading screen in, the change happens under it.
+    types: ({ fromLocation, pathChanged }) =>
+      fromLocation && pathChanged && usePageLoader.getState().phase !== "shown" ? ["page"] : false,
+  },
   // Any address no route matches. The default was a bare "Not Found" with no way back.
   defaultNotFoundComponent: NotFoundPage,
   scrollRestoration: true,

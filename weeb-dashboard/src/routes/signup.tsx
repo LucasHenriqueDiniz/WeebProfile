@@ -4,8 +4,8 @@ import { useRouter } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { SignUp, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
-import LoadingScreen from "@/components/loading/LoadingScreen"
-import { AuthDecoration } from "@/components/auth/AuthDecoration"
+import PageWaiting from "@/components/loading/PageWaiting"
+import { AuthDecoration, AuthFormShape, AuthNotice } from "@/components/auth/AuthDecoration"
 import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
 import { useTranslations } from "@/i18n/use-translations"
@@ -29,9 +29,7 @@ export default function SignupPage() {
   if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
     return (
       <AuthDecoration title={t("unavailable.signup")}>
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-          <p className="text-sm text-amber-300">{t("unavailable.notConfigured")}</p>
-        </div>
+        <AuthNotice>{t("unavailable.notConfigured")}</AuthNotice>
       </AuthDecoration>
     )
   }
@@ -42,30 +40,25 @@ export default function SignupPage() {
   }
 
   if (authLoading) {
-    return <LoadingScreen />
+    return <PageWaiting />
   }
 
   return (
-    <AuthDecoration title={t("signup.title")} subtitle={t("signup.subtitle")}>
-      {/* Mesmo esqueleto do login: sem ele o card fica com um vão de segundos e
-          depois salta quando o formulário do Clerk monta. */}
+    <AuthDecoration
+      title={t("signup.title")}
+      subtitle={t("signup.subtitle")}
+      says={t("signup.says")}
+      steps
+      returnTo={returnTo}
+    >
+      {/* The form as tall as it will be: until Clerk is there and then until it has drawn. */}
       <ClerkLoading>
-        <div className="space-y-3" aria-hidden>
-          <div className="h-10 animate-pulse rounded-xl bg-muted/60" />
-          <div className="h-10 animate-pulse rounded-xl bg-muted/60" />
-          <div className="flex items-center gap-3 py-1">
-            <div className="h-px flex-1 bg-border" />
-            <div className="h-2 w-6 animate-pulse rounded bg-muted/60" />
-            <div className="h-px flex-1 bg-border" />
-          </div>
-          <div className="h-3 w-16 animate-pulse rounded bg-muted/60" />
-          <div className="h-10 animate-pulse rounded-xl bg-muted/60" />
-          <div className="h-10 animate-pulse rounded-xl bg-muted/40" />
-        </div>
+        <AuthFormShape fields={2} />
       </ClerkLoading>
 
       <ClerkLoaded>
         <SignUp
+          fallback={<AuthFormShape fields={2} />}
           routing="path"
           path="/signup"
           signInUrl={withReturnTo("/login", returnTo)}
@@ -77,11 +70,11 @@ export default function SignupPage() {
       </ClerkLoaded>
 
       {/* Switch to Login */}
-      <p className="text-[13px] text-center text-muted-foreground mt-6">
+      <p className="mt-6 text-center text-[15px]">
         {t("signup.hasAccount")}{" "}
         <Link
           href={withReturnTo("/login", returnTo)}
-          className="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors"
+          className="font-bold text-link underline decoration-2 underline-offset-4"
         >
           {t("signup.signIn")}
         </Link>

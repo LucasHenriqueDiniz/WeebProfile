@@ -1,14 +1,17 @@
 import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 
-/** The site's name on a tilted tag, with Sora leaning out of it. `ink`: the colour of the outline. */
-export function Logo({ href, ink = "border-foreground", compact }: { href: string; ink?: string; compact?: boolean }) {
+interface LogoTagProps {
+  /** The colour of the outline. */
+  ink?: string
+  /** Two letters on a narrow phone. */
+  compact?: boolean
+}
+
+/** The site's name on a tilted tag, with Sora leaning out of it. */
+export function LogoTag({ ink = "border-foreground", compact }: LogoTagProps) {
   return (
-    <Link
-      href={href}
-      aria-label="WeebProfile"
-      className="group relative flex min-h-11 flex-none items-center rounded-xl pl-5"
-    >
+    <span className="group relative flex min-h-11 flex-none items-center pl-5">
       <img
         src="/sora/sora-head.webp"
         alt=""
@@ -25,6 +28,14 @@ export function Logo({ href, ink = "border-foreground", compact }: { href: strin
         <span className={compact ? "hidden min-[400px]:inline" : undefined}>WeebProfile</span>
         {compact && <span className="min-[400px]:hidden">WP</span>}
       </span>
+    </span>
+  )
+}
+
+export function Logo({ href, ...tag }: LogoTagProps & { href: string }) {
+  return (
+    <Link href={href} aria-label="WeebProfile" className="flex-none rounded-xl">
+      <LogoTag {...tag} />
     </Link>
   )
 }

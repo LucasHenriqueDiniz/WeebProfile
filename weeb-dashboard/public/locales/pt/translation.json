@@ -82,19 +82,19 @@
     "closeMenu": "Fechar menu"
   },
   "auth": {
-    "back": "Voltar",
-    "anime": "Anime & Mangá",
-    "music": "Música",
+    "picked": "{{platforms}} já vai no seu card.",
     "error": "Erro: {{error}}",
     "login": {
-      "title": "Bem-vindo de volta",
-      "subtitle": "Entre para gerenciar seus cards e manter seu perfil do GitHub sempre atualizado.",
+      "title": "Que bom te ver",
+      "subtitle": "Seus cards estão no painel.",
+      "says": "Senti sua falta!",
       "noAccount": "Não tem conta?",
       "create": "Criar conta"
     },
     "signup": {
       "title": "Crie sua conta",
-      "subtitle": "Monte cards com seus stats de código, anime e música em poucos minutos, de graça.",
+      "subtitle": "É grátis e sem cartão. Depois você monta o seu card no painel.",
+      "says": "Primeiro a conta, depois o card!",
       "hasAccount": "Já tem conta?",
       "signIn": "Entrar"
     },
@@ -614,8 +614,6 @@
       "incompleteDescription": "Preencha todos os campos obrigatórios dos plugins habilitados.",
       "invalidTitle": "Nada para gerar",
       "invalidDescription": "Habilite pelo menos um plugin com pelo menos uma seção.",
-      "generatingTitle": "Gerando imagem...",
-      "generatingDescription": "Aguarde enquanto geramos seu SVG.",
       "doneTitle": "Pronto!",
       "createdDescription": "Seu SVG foi criado e gerado.",
       "updatedDescription": "Seu SVG foi atualizado e gerado.",
@@ -1193,7 +1191,8 @@
   "notFoundPage": {
     "title": "Página não encontrada",
     "description": "Este endereço não leva a nada no WeebProfile. O link pode ser antigo ou ter sido digitado errado.",
-    "backHome": "Voltar ao início"
+    "backHome": "Voltar ao início",
+    "plugins": "Ver os plugins"
   },
   "githubPreview": {
     "open": "Prévia no GitHub",

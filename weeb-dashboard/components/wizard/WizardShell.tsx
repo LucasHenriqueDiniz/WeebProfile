@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react"
 import { ArrowLeft, Check } from "lucide-react"
 import { BUTTON_ICON, BUTTON_PRIMARY_SM, BUTTON_SECONDARY_SM } from "@/components/landing/sticker"
 import { PreferencesMenu } from "@/components/layout/preferences"
+import { useDrawing } from "@/components/loading/PageWaiting"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import type { WizardTab } from "@/hooks/useWizardUIState"
 import { useRouter } from "@/i18n/navigation"
@@ -63,6 +64,8 @@ export function WizardShell({
   const tFooter = useTranslations("wizard.footer")
   const router = useRouter()
   const wide = useMediaQuery("(min-width: 1280px)")
+  // Until the card's page takes the place of this one, or this one is needed again.
+  useDrawing(isSaving)
   const tabs: { id: WizardTab; label: string; count?: number }[] = [
     { id: "plugins", label: contentLabel },
     ...(outline && !wide ? [{ id: "order" as const, label: t("tabs.onCard"), count: onCard }] : []),
@@ -86,7 +89,7 @@ export function WizardShell({
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-      <header className="flex h-[60px] flex-none items-center gap-2 border-b-2 border-foreground bg-card px-2 md:gap-3 md:px-4">
+      <header className="flex h-16 flex-none items-center gap-2 border-b-2 border-foreground bg-card px-2 md:gap-3 md:px-4">
         <button
           type="button"
           onClick={() => router.push("/dashboard")}

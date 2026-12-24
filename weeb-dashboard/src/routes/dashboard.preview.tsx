@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { Eye, Monitor, Smartphone, X } from "lucide-react"
 import { useDisplayName } from "@/components/dashboard/UserMenu"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { GithubProfile, GithubRepository } from "@/components/preview/GithubMock"
 import { FitWidth } from "@/components/preview/FitWidth"
 import { GithubPageToggle, type GithubPage } from "@/components/preview/GithubPage"
@@ -80,7 +80,7 @@ export default function GithubPreviewPage() {
     return config ? { owner: config.owner ?? "", repo: config.repo ?? "" } : null
   }, [draft, card, repository.owner, repository.repo])
 
-  if (loading || !user || (cardId && card === undefined)) return <LoadingScreen />
+  if (loading || !user || (cardId && card === undefined)) return <PageWaiting />
 
   const login =
     readGithubLogin(user.id) || guessGithubLogin(user.user_metadata.github_login, card ? [card, ...svgs] : svgs) || name

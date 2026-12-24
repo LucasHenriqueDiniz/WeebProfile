@@ -1,6 +1,5 @@
 "use client"
 
-import { motion } from "framer-motion"
 import { Copy, ExternalLink, KeyRound, Loader2, MoreHorizontal, Pencil, RefreshCw, Trash2 } from "lucide-react"
 import { BUTTON_ICON, BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
 import {
@@ -30,7 +29,6 @@ export const STATUS_DOT: Record<string, string> = {
 
 interface SvgLibraryCardProps {
   svg: Svg
-  index: number
   imageErrored: boolean
   onImageError: () => void
   onImageLoad: () => void
@@ -56,7 +54,6 @@ const MAT_HEIGHT = 250
  */
 export function SvgLibraryCard({
   svg,
-  index,
   imageErrored,
   onImageError,
   onImageLoad,
@@ -123,12 +120,7 @@ export function SvgLibraryCard({
   const title = cardTitle(svg)
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 8) * 0.03, duration: 0.2 }}
-      className={cn(STICKER, "flex flex-col overflow-hidden")}
-    >
+    <article className={cn(STICKER, "flex flex-col overflow-hidden")}>
       {/* The pointer's shortcut to what the title does. */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
@@ -267,7 +259,7 @@ export function SvgLibraryCard({
           </DropdownMenu>
         </div>
       </div>
-    </motion.article>
+    </article>
   )
 }
 

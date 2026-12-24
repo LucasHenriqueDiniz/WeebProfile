@@ -33,10 +33,12 @@ vi.mock("@clerk/react", () => ({
   SignIn: () => null,
   SignUp: () => null,
 }))
-vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }))
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth, seemsSignedIn: () => false }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+  usePathname: () => "/login",
+  useRouter: () => ({ push: vi.fn() }),
 }))
 
 let root: Root
@@ -97,7 +99,7 @@ const unlockDialog = (
 
 describe("the visitor's language", () => {
   it.each([
-    ["sign-in", <LoginPage key="page" />, "Welcome back", "Hola de nuevo", "Bem-vindo de volta"],
+    ["sign-in", <LoginPage key="page" />, "Good to see you", "Qué bueno verte", "Que bom te ver"],
     ["sign-up", <SignupPage key="page" />, "Create your account", "Crea tu cuenta", "Crie sua conta"],
     ["the unlock dialog", unlockDialog, "Unlock this setting", "Desbloquear y cambiar", "Desbloquear e alterar"],
     ["an empty key", secret({}), "Enter Token | Save Token", "Guardar Token", "Salvar Token"],

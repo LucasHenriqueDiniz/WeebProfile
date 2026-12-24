@@ -355,22 +355,22 @@ input[type="color"]::-moz-color-swatch {
   }
 }
 @keyframes loading-in {
-  0%,
-  40% {
+  0% {
     opacity: 0;
+    transform: translateY(12px);
   }
 }
-@keyframes loading-dot {
-  50% {
-    transform: translateY(-5px);
+@keyframes page-loader-light {
+  to {
+    transform: translateX(270%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .loading-in {
-    animation: loading-in 0.4s ease-out;
+    animation: loading-in 0.3s ease-out;
   }
-  .loading-dot {
-    animation: loading-dot 0.9s ease-in-out infinite;
+  .page-loader-light {
+    animation: page-loader-light 1.7s cubic-bezier(0.45, 0, 0.35, 1) infinite;
   }
   .stick {
     animation: stick 0.28s ease-out;
@@ -395,6 +395,54 @@ input[type="color"]::-moz-color-swatch {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The loading screen (components/loading/PageLoader): in over the page before, out from over the
+   page that arrived. The way out is LEAVE_MS in lib/loading/page-loader.ts. */
+.page-loader {
+  transition: opacity 180ms ease-out;
+}
+.page-loader.opacity-0 {
+  transition: opacity 260ms ease-in-out;
+}
+.page-loader-light {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 60%;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.6) 50%, transparent 85%);
+}
+.dark .page-loader-light {
+  background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.07) 50%, transparent 85%);
+}
+
+/* What index.html draws before any script runs. */
+#boot,
+.boot-bottom {
+  display: none;
+}
+.js:not(.boot-none) #boot {
+  display: block;
+}
+@media (max-width: 767px) {
+  .boot-panel .boot-top {
+    display: none;
+  }
+  .boot-panel .boot-bottom {
+    display: block;
+  }
+}
+
+/* A page that opens at once melts into the next one (defaultViewTransition in src/router.tsx). */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: ease-out;
 }
 
 /* The body of /plugins and /templates for who runs no script (lib/seo/public-pages.ts). */

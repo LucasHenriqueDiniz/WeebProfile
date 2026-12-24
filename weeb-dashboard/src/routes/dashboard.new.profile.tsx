@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "@/i18n/navigation"
 import { useSearchParams } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { Wizard, type OpenAt } from "@/components/wizard/Wizard"
 import { forgetWizardUIState } from "@/hooks/useWizardUIState"
 import { parseStarter } from "@/lib/plugins/starter"
@@ -123,7 +123,9 @@ export default function NewProfileSvgPage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      // Back here after signing in, with the same query: a template or a previewed card.
+      // Back here after signing in, with the same query: a template or a previewed card. Once: this
+      // page stays until the next one is ready, and by then the address is the sign-in's.
+      if (window.location.pathname.startsWith("/login")) return
       router.push(withReturnTo("/login", `${window.location.pathname}${window.location.search}`))
       return
     }
@@ -151,13 +153,8 @@ export default function NewProfileSvgPage() {
     setShowResumeDialog(false)
   }
 
-  if (authLoading || isLoadingTemplate) {
-    return <LoadingScreen />
-  }
-
-  if (!user) {
-    return null
-  }
+  // Signed out too: the wait goes on until the sign-in page takes the place of this one.
+  if (!user || isLoadingTemplate) return <PageWaiting />
 
   return (
     <>

@@ -19,7 +19,9 @@ import { SideBySidePanel } from "@/components/dashboard/SideBySidePanel"
 import { STATUS_DOT } from "@/components/dashboard/SvgLibraryCard"
 import { TILE_PLUGINS, TilesPanel } from "@/components/dashboard/TilesPanel"
 import { BUTTON_COPY, BUTTON_ICON, BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
-import CardPageSkeleton from "@/components/loading/CardPageSkeleton"
+import { LoadFailedCard } from "@/components/loading/LoadFailed"
+import PageWaiting from "@/components/loading/PageWaiting"
+import { readOnTheWay } from "@/lib/loading/ready"
 import { GITHUB_PAGE, GithubPageToggle, type GithubPage } from "@/components/preview/GithubPage"
 import { GithubPreviewLink } from "@/components/preview/GithubPreviewLink"
 import { Button } from "@/components/ui/button"
@@ -44,7 +46,7 @@ import { formatRelative } from "@/lib/utils/relative-time"
 import { asShown, generationStuckAt } from "@/lib/utils/stuck-generation"
 import { publicSvgUrl } from "@/lib/utils/svg-url"
 import { useParams, useSearchParams } from "@/src/compat/next-navigation"
-import { useSvgStore } from "@/stores/svg-store"
+import { couldNotRead, useSvgStore } from "@/stores/svg-store"
 import { useThemeStore } from "@/stores/theme-store"
 
 export default function SvgViewPage() {
@@ -91,8 +93,9 @@ export default function SvgViewPage() {
         setLoading(false)
       }
       // The cached row may be from before an edit, which generates again and comes here:
-      // on its own it said a card that had just been fixed was not updating.
-      loadSvg(cached)
+      // on its own it said a card that had just been fixed was not updating. Unless it is what
+      // was read on the way to this page.
+      if (!cached || !readOnTheWay(svgId)) loadSvg(cached)
     }
     // The id, not the user: useAuth builds a new object on every render, and this fetches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -320,7 +323,17 @@ export default function SvgViewPage() {
   }
 
   // Only with nothing to show: a card kept from before stays on screen while it is read again.
-  if (authLoading || (loading && !svg && !urlFromQuery)) return <CardPageSkeleton />
+  if (!user || (loading && !svg && !urlFromQuery)) return <PageWaiting />
+
+  if (!svg && !urlFromQuery && couldNotRead(svgId)) {
+    return (
+      <DashboardLayout>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <LoadFailedCard />
+        </div>
+      </DashboardLayout>
+    )
+  }
 
   if (!svg && !urlFromQuery) {
     return (

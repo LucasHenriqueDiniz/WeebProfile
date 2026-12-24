@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { LogOut } from "lucide-react"
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
 import { DeleteAccountDialog } from "@/components/dashboard/DeleteAccountDialog"
@@ -6,7 +7,7 @@ import { PlatformsPanel } from "@/components/dashboard/PlatformsPanel"
 import { UserAvatar, useDisplayName, useSignOut } from "@/components/dashboard/UserMenu"
 import { BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
 import { LanguageSwitch, ThemeSwitch } from "@/components/layout/preferences"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { useAuth } from "@/hooks/useAuth"
 import { useRouter } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
@@ -24,11 +25,12 @@ export default function SettingsPage() {
   const displayName = useDisplayName()
   const signOut = useSignOut()
 
-  if (authLoading) return <LoadingScreen />
-  if (!user) {
-    router.push("/login")
-    return null
-  }
+  useEffect(() => {
+    if (!authLoading && !user) router.push("/login")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, !user])
+
+  if (!user) return <PageWaiting />
 
   return (
     <DashboardLayout title={t("title")} width="pair">

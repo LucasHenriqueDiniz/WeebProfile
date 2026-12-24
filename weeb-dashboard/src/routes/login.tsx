@@ -4,8 +4,8 @@ import { useRouter } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { SignIn, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
-import LoadingScreen from "@/components/loading/LoadingScreen"
-import { AuthDecoration } from "@/components/auth/AuthDecoration"
+import PageWaiting from "@/components/loading/PageWaiting"
+import { AuthDecoration, AuthFormShape, AuthNotice } from "@/components/auth/AuthDecoration"
 import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
 import { useTranslations } from "@/i18n/use-translations"
@@ -42,9 +42,7 @@ export default function LoginPage() {
   if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
     return (
       <AuthDecoration title={t("unavailable.login")}>
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-          <p className="text-sm text-amber-300">{t("unavailable.notConfigured")}</p>
-        </div>
+        <AuthNotice>{t("unavailable.notConfigured")}</AuthNotice>
       </AuthDecoration>
     )
   }
@@ -58,38 +56,25 @@ export default function LoginPage() {
 
   // Mostrar loading enquanto verifica autenticação
   if (authLoading) {
-    return <LoadingScreen />
+    return <PageWaiting />
   }
 
   return (
-    <AuthDecoration title={t("login.title")} subtitle={t("login.subtitle")}>
+    <AuthDecoration title={t("login.title")} subtitle={t("login.subtitle")} says={t("login.says")} returnTo={returnTo}>
       {authError && (
-        <div className="mb-3 px-2.5 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10">
-          <p className="text-xs text-red-300">{authError.description || t("error", { error: authError.code })}</p>
+        <div className="mb-4">
+          <AuthNotice>{authError.description || t("error", { error: authError.code })}</AuthNotice>
         </div>
       )}
 
-      {/* O <SignIn> não pinta nada enquanto o Clerk carrega, e isso levava ~3s: o card
-          aparecia com título e "Não tem conta?" colados, com cara de quebrado, e depois
-          o formulário entrava empurrando o layout. O esqueleto ocupa a mesma altura,
-          então não há nem vão nem salto -- e é a primeira tela de quem chega. */}
+      {/* The form as tall as it will be: until Clerk is there and then until it has drawn. */}
       <ClerkLoading>
-        <div className="space-y-3" aria-hidden>
-          <div className="h-10 animate-pulse rounded-xl bg-muted/60" />
-          <div className="h-10 animate-pulse rounded-xl bg-muted/60" />
-          <div className="flex items-center gap-3 py-1">
-            <div className="h-px flex-1 bg-border" />
-            <div className="h-2 w-6 animate-pulse rounded bg-muted/60" />
-            <div className="h-px flex-1 bg-border" />
-          </div>
-          <div className="h-3 w-16 animate-pulse rounded bg-muted/60" />
-          <div className="h-10 animate-pulse rounded-xl bg-muted/60" />
-          <div className="h-10 animate-pulse rounded-xl bg-muted/40" />
-        </div>
+        <AuthFormShape />
       </ClerkLoading>
 
       <ClerkLoaded>
         <SignIn
+          fallback={<AuthFormShape />}
           routing="path"
           path="/login"
           signUpUrl={withReturnTo("/signup", returnTo)}
@@ -101,11 +86,11 @@ export default function LoginPage() {
       </ClerkLoaded>
 
       {/* Switch to Signup */}
-      <p className="text-[13px] text-center text-muted-foreground mt-6">
+      <p className="mt-6 text-center text-[15px]">
         {t("login.noAccount")}{" "}
         <Link
           href={withReturnTo("/signup", returnTo)}
-          className="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors"
+          className="font-bold text-link underline decoration-2 underline-offset-4"
         >
           {t("login.create")}
         </Link>

@@ -1,7 +1,8 @@
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
 import { FirstCard } from "@/components/dashboard/FirstCard"
 import { SvgLibraryCard } from "@/components/dashboard/SvgLibraryCard"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import { LoadFailedCard } from "@/components/loading/LoadFailed"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -72,7 +73,7 @@ export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
-  const { svgs: savedSvgs, lastFetchTime, svgsLoading, fetchSvgs, removeSvg, updateSvg } = useSvgStore()
+  const { svgs: savedSvgs, lastFetchTime, svgsLoading, svgsError, fetchSvgs, removeSvg, updateSvg } = useSvgStore()
   // The counts, the filters, the order and the cards all read the status from this list.
   const svgs = useMemo(() => savedSvgs.map((svg) => asShown(svg, lastFetchTime)), [savedSvgs, lastFetchTime])
   useCutOffCheck(user ? savedSvgs : [], lastFetchTime, () => fetchSvgs(true))
@@ -183,8 +184,17 @@ export default function DashboardPage() {
     }
   }
 
-  if (authLoading) return <LoadingScreen />
-  if (!user) return null
+  if (!user || (svgsLoading && total === 0)) return <PageWaiting />
+  // Not the first card's page: who has cards would read there that they are gone.
+  if (svgsError && total === 0) {
+    return (
+      <DashboardLayout>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <LoadFailedCard onRetry={() => void fetchSvgs(true)} />
+        </div>
+      </DashboardLayout>
+    )
+  }
 
   const ready = countOf("completed")
   const generating = countOf("generating")
@@ -265,26 +275,23 @@ export default function DashboardPage() {
 
           {/* One card per SVG, all of the same size: this is the list, the real width is on the card's page. */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {svgsLoading && total === 0
-              ? Array.from({ length: 3 }).map((_, index) => <CardSkeleton key={index} />)
-              : shown.map((svg, index) => (
-                  <SvgLibraryCard
-                    key={svg.id}
-                    svg={svg}
-                    index={index}
-                    imageErrored={imageErrors.has(svg.id)}
-                    onImageError={() => setImageErrors((prev) => new Set(prev).add(svg.id))}
-                    onImageLoad={() => forgetImageError(svg.id)}
-                    onCopyUrl={() => handleCopyUrl(svg)}
-                    onView={() => router.push(`/dashboard/${svg.id}`)}
-                    onEdit={() => router.push(`/dashboard/${svg.id}/edit`)}
-                    onForceGenerate={() => handleForceGenerate(svg)}
-                    onDelete={() => setSvgToDelete(svg.id)}
-                    isGenerating={generatingId === svg.id}
-                    isDeleting={deletingId === svg.id}
-                    t={t}
-                  />
-                ))}
+            {shown.map((svg) => (
+              <SvgLibraryCard
+                key={svg.id}
+                svg={svg}
+                imageErrored={imageErrors.has(svg.id)}
+                onImageError={() => setImageErrors((prev) => new Set(prev).add(svg.id))}
+                onImageLoad={() => forgetImageError(svg.id)}
+                onCopyUrl={() => handleCopyUrl(svg)}
+                onView={() => router.push(`/dashboard/${svg.id}`)}
+                onEdit={() => router.push(`/dashboard/${svg.id}/edit`)}
+                onForceGenerate={() => handleForceGenerate(svg)}
+                onDelete={() => setSvgToDelete(svg.id)}
+                isGenerating={generatingId === svg.id}
+                isDeleting={deletingId === svg.id}
+                t={t}
+              />
+            ))}
             {/* The next one, where it will be. */}
             {statusFilter === "all" && total > 0 && total < MAX_SVGS_FREE_TIER && (
               <div className="flex min-h-[112px] flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed border-foreground/35 p-4 text-center transition-colors hover:border-foreground">
@@ -308,7 +315,7 @@ export default function DashboardPage() {
           </div>
 
           {/* A filter with no match (the library itself is not empty: that is the onboarding). */}
-          {shown.length === 0 && !svgsLoading && (
+          {shown.length === 0 && (
             <div className={cn(STICKER, "mx-auto max-w-md px-6 py-10 text-center")}>
               <h3 className="font-display text-xl">{t("noResultsFound")}</h3>
               <p className="mx-auto mb-6 mt-2 text-sm text-muted-foreground">{t("noResultsDescription")}</p>
@@ -344,19 +351,5 @@ export default function DashboardPage() {
         </DialogContent>
       </Dialog>
     </DashboardLayout>
-  )
-}
-
-function CardSkeleton() {
-  return (
-    <div className={cn(STICKER, "overflow-hidden")} aria-hidden>
-      <div className="h-[250px] animate-pulse bg-muted" />
-      <div className="space-y-3 px-5 py-4">
-        <div className="h-5 w-48 animate-pulse rounded bg-muted" />
-        <div className="h-4 w-full animate-pulse rounded bg-muted/70" />
-        <div className="h-4 w-1/2 animate-pulse rounded bg-muted/70" />
-        <div className="h-11 animate-pulse rounded-xl bg-muted" />
-      </div>
-    </div>
   )
 }

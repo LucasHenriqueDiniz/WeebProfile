@@ -12,12 +12,9 @@ export function templateWizardHref(templateId: string): string {
 }
 
 /**
- * beforeLoad for /dashboard/new. With a template in the URL there is nothing left to
- * choose, and the chooser's cards link to the wizards without the query, so the
- * template was dropped on the way. Forwards straight to the profile wizard with the
- * whole query, which also covers links and post-login returns that still point here.
+ * beforeLoad for /dashboard/new: a new card starts in the profile editor. The address stays for
+ * the links that point to it, and the whole query goes along, a template's id among it.
  */
-export function forwardTemplateToWizard({ search }: { search: Record<string, unknown> }): void {
-  if (search.template === undefined || search.template === "") return
+export function openEditor({ search }: { search: Record<string, unknown> }): never {
   throw redirect({ to: TEMPLATE_WIZARD_PATH, search, replace: true })
 }

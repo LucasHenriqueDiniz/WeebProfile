@@ -18,16 +18,33 @@ import { DEMO_USER, demoState } from "@/lib/demo/session"
  */
 const AUTH_LOAD_TIMEOUT_MS = 8000
 
+/** Desde quando se espera. Uma só para o site: a página que monta depois não recomeça a contar. */
+let waitingSince: number | null = null
+
 function useLoadTimeout(isLoaded: boolean): boolean {
-  const [timedOut, setTimedOut] = useState(false)
+  const left = () => AUTH_LOAD_TIMEOUT_MS - (Date.now() - (waitingSince ??= Date.now()))
+  const [timedOut, setTimedOut] = useState(() => !isLoaded && left() <= 0)
 
   useEffect(() => {
-    if (isLoaded) return
-    const id = setTimeout(() => setTimedOut(true), AUTH_LOAD_TIMEOUT_MS)
+    if (isLoaded) {
+      waitingSince = null
+      return
+    }
+    const id = setTimeout(() => setTimedOut(true), Math.max(0, left()))
     return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded])
 
   return timedOut && !isLoaded
+}
+
+/**
+ * Whether the browser was signed in the last time, before Clerk answers: its cookie has the time
+ * of the session, or 0. Only for what the page draws meanwhile, such as which button the bar has;
+ * it proves nothing about who is there.
+ */
+export function seemsSignedIn(cookies = document.cookie): boolean {
+  return /(?:^|;\s*)__client_uat(?:_[\w-]+)?=[1-9]/.test(cookies)
 }
 
 interface AuthUser {

@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { Svg } from "@/lib/db/schema"
-import { svgApi } from "@/lib/api"
+import { ApiException, svgApi } from "@/lib/api"
 import { withoutUploadedImages } from "@/lib/utils/uploaded-images"
 
 interface SvgStore {
@@ -24,11 +24,18 @@ interface SvgStore {
   svgReadAt: (id: string) => number | null
   updateSvg: (id: string, updates: Partial<Svg>) => void
   removeSvg: (id: string) => void
+  /** After a save: what is kept of the card, and a list that may not have it, are read again. */
+  savedSvg: (id: string) => void
   clearCache: () => void
   setHasHydrated: (state: boolean) => void
 }
 
 const CACHE_MAX_AGE = 5 * 60 * 1000 // 5 minutos
+const EMPTY_MAX_AGE = 5 * 1000
+
+/** Cards the server did not answer for, which is not the same as cards that do not exist. */
+const unread = new Set<string>()
+export const couldNotRead = (id: string) => unread.has(id)
 
 export const useSvgStore = create<SvgStore>()(
   persist(
@@ -50,13 +57,10 @@ export const useSvgStore = create<SvgStore>()(
 
         // Se não for forçado e já temos dados recentes (menos de 5 minutos), não buscar
         // Aumentar tempo de cache para evitar requests desnecessários
-        if (!force && state.svgs.length > 0 && state.lastFetchTime) {
-          const timeSinceLastFetch = Date.now() - state.lastFetchTime
-          if (timeSinceLastFetch < 5 * 60 * 1000) {
-            // 5 minutos
-            return // Cache válido, não fazer fetch
-          }
-        }
+        // Uma lista vazia vale por segundos: o bastante para a página não perguntar de novo o que
+        // o roteador acabou de ler a caminho dela (lib/loading/ready).
+        const keptFor = state.svgs.length > 0 ? CACHE_MAX_AGE : EMPTY_MAX_AGE
+        if (!force && state.lastFetchTime && Date.now() - state.lastFetchTime < keptFor) return
 
         // Só mostrar loading se não tiver dados em cache
         // Se já tiver dados, fazer fetch em background sem mostrar loading
@@ -71,6 +75,7 @@ export const useSvgStore = create<SvgStore>()(
           set({
             svgs: svgsList,
             svgsLoading: false,
+            svgsError: null,
             lastFetchTime: Date.now(),
           })
         } catch (error) {
@@ -104,6 +109,7 @@ export const useSvgStore = create<SvgStore>()(
         try {
           const data = await svgApi.get(id)
           const svg = data.svg
+          unread.delete(id)
 
           // Atualizar o cache e também a lista, se existir. O estado de agora, não o de antes
           // do pedido: uma lista que chegou no meio voltava a ser a antiga, com a hora da nova.
@@ -115,6 +121,8 @@ export const useSvgStore = create<SvgStore>()(
           return svg
         } catch (error) {
           console.error("Error fetching SVG:", error)
+          if (error instanceof ApiException && error.status === 404) unread.delete(id)
+          else unread.add(id)
           // Retornar cache antigo se disponível, mesmo se expirado
           if (state.svgCache[id]) {
             return state.svgCache[id].svg
@@ -166,6 +174,12 @@ export const useSvgStore = create<SvgStore>()(
         delete svgCache[id]
 
         set({ svgs, svgCache })
+      },
+
+      savedSvg: (id: string) => {
+        const svgCache = { ...get().svgCache }
+        delete svgCache[id]
+        set({ svgCache, lastFetchTime: null })
       },
 
       clearCache: () => {

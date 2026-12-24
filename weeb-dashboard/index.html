@@ -33,6 +33,10 @@
       ;(function () {
         // Esconde o corpo estático de /plugins e /templates (lib/seo/public-pages.ts) de quem roda script.
         document.documentElement.classList.add("js")
+        // On a phone the panel has its bar at the bottom (lib/loading/shape.ts), and the preview has none.
+        if (/^\/dashboard\/preview/.test(location.pathname)) document.documentElement.classList.add("boot-none")
+        else if (/^\/dashboard(\/(?!new)[^/]+)?\/?$/.test(location.pathname))
+          document.documentElement.classList.add("boot-panel")
         try {
           var stored = localStorage.getItem("theme-storage")
           var theme = stored ? JSON.parse(stored)?.state?.theme : null
@@ -51,6 +55,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- The bars of the page that is coming, on screen before any script runs. The loading screen
+         (components/loading/PageLoader) goes on from here and takes this away. -->
+    <div id="boot" aria-hidden="true">
+      <div class="boot-top fixed inset-x-0 top-0 h-16 border-b-2 border-foreground bg-card"></div>
+      <div
+        class="boot-bottom fixed inset-x-0 bottom-0 h-[calc(4rem+2px+env(safe-area-inset-bottom))] border-t-2 border-foreground bg-card"
+      ></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
