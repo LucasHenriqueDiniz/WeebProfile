@@ -688,6 +688,7 @@
     },
     "preview": {
       "loading": "Loading preview...",
+      "failed": "The preview did not load. Save your changes and reload the page.",
       "pluginFailed": "The {{plugin}} plugin could not be drawn",
       "unknownError": "Unknown error",
       "retry": "Try again"

@@ -2,7 +2,7 @@
 
 import React from "react"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
-import { PreviewRenderer } from "@/components/preview/PreviewRenderer"
+import { EditorPreview } from "@/components/preview/EditorPreview"
 import { useShallow } from "zustand/react/shallow"
 
 /** `page`: the GitHub page behind the card. A card in "auto" changes with it. */
@@ -63,7 +63,7 @@ export function RepositoryLivePreview({ page }: { page: "light" | "dark" }) {
   return (
     <div className="flex flex-col items-center justify-start" style={{ width: `${previewWidth}px` }}>
       <div className="flex-shrink-0 w-full" style={{ width: `${previewWidth}px` }}>
-        <PreviewRenderer
+        <EditorPreview
           plugins={plugins}
           pluginsOrder={["github_repo"]}
           style={style}

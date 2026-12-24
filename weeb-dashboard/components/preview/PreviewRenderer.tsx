@@ -1,15 +1,13 @@
 "use client"
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
-import { useTranslations } from "@/i18n/use-translations"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
 import React, { useEffect, useMemo, useState } from "react"
 import { PreviewSvgContainer } from "./PreviewSvgContainer"
-import { useHoldLoading } from "@/components/loading/PageWaiting"
-import { cn } from "@/lib/utils"
 import { PluginErrorBoundary } from "./PluginErrorBoundary"
+import { PreviewWaiting } from "./PreviewWaiting"
 
 interface PluginConfig {
   enabled: boolean
@@ -99,7 +97,6 @@ export function PreviewRenderer({
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
   const { data, loading } = useMockPluginData({ plugins })
-  const t = useTranslations("wizard.preview")
 
   // Calcular largura: usar propWidth se fornecido, senão baseado no size
   const width = propWidth ?? (size === "half" ? 415 : 830)
@@ -274,23 +271,7 @@ export function PreviewRenderer({
     return { components, animationStep: animate ? timeline.step : undefined }
   }, [pluginsOrder, data, activePluginsMap, preparedPluginsConfig, disableFadeIn, sectionTransition, animate, style])
 
-  useHoldLoading(loading)
-
-  if (loading) {
-    return (
-      <div
-        role="status"
-        aria-label={t("loading")}
-        className="animate-pulse space-y-4 py-2"
-        style={{ width: `${width}px`, minHeight: "200px" }}
-      >
-        {/* The lines of a card, as on the loading screen (components/loading/PageShape). */}
-        {["w-2/5", "w-4/5", "w-full", "w-3/4", "w-5/6"].map((line) => (
-          <div key={line} className={cn("h-4 rounded-lg bg-[#8b949e]/25", line)} />
-        ))}
-      </div>
-    )
-  }
+  if (loading) return <PreviewWaiting width={width} />
 
   if (renderedPlugins.length === 0 && !loading) {
     // Se não está carregando e não renderizou nada, pode ser que:
