@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, type ReactNode } from "react"
 import { ArrowLeft, Check } from "lucide-react"
-import { BUTTON_ICON, BUTTON_PRIMARY_SM } from "@/components/landing/sticker"
+import { BUTTON_ICON, BUTTON_PRIMARY_SM, BUTTON_SECONDARY_SM } from "@/components/landing/sticker"
 import { PreferencesMenu } from "@/components/layout/preferences"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import type { WizardTab } from "@/hooks/useWizardUIState"
 import { useRouter } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { cn } from "@/lib/utils"
+import { GithubPreviewLink } from "@/components/preview/GithubPreviewLink"
 import { MissingMenu, type MissingField } from "./MissingMenu"
 
 interface WizardShellProps {
@@ -30,6 +31,8 @@ interface WizardShellProps {
   onGoToMissing: (missing: MissingField) => void
   isSaving: boolean
   onSave: () => void
+  /** Which draft the page like GitHub's shows. */
+  kind: "profile" | "repository"
 }
 
 /**
@@ -53,6 +56,7 @@ export function WizardShell({
   onGoToMissing,
   isSaving,
   onSave,
+  kind,
 }: WizardShellProps) {
   const t = useTranslations("wizard.editor")
   const tShell = useTranslations("wizard.shell")
@@ -94,6 +98,12 @@ export function WizardShell({
         <h1 className="min-w-0 flex-1 truncate font-display text-lg leading-tight md:text-xl">{title}</h1>
         {/* On a phone the name needs the room; both are in the panel's account menu. */}
         <PreferencesMenu className="hidden md:inline-flex" />
+        {onCard > 0 && (
+          <GithubPreviewLink
+            source={{ draft: kind }}
+            className={cn(BUTTON_SECONDARY_SM, "flex-none max-md:w-11 max-md:px-0")}
+          />
+        )}
         <span className="hidden items-center gap-2 md:flex">
           <MissingMenu missing={missing} onGo={onGoToMissing} />
           {saveButton()}

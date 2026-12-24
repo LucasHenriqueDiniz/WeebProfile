@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import type { WizardTab } from "@/hooks/useWizardUIState"
 import { useTranslations } from "@/i18n/use-translations"
 import { usePluginText } from "@/lib/plugins/use-plugin-text"
+import { shareRepositoryDraft } from "@/lib/preview/repository-draft"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
 import { REPOSITORY_FIELD, RepositoryConfigPanel } from "./RepositoryConfigPanel"
 import { RepositoryLivePreview } from "./RepositoryLivePreview"
@@ -50,8 +51,12 @@ export function RepositoryWizard({ isEditMode = false, editSvgId, tokenProblem }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Its page on GitHub opens in another tab, and follows what is changed here.
+  useEffect(shareRepositoryDraft, [])
+
   return (
     <WizardShell
+      kind="repository"
       title={owner && repo ? `${owner}/${repo}` : pluginName("github_repo")}
       isEditMode={isEditMode}
       onCard={sections.length}

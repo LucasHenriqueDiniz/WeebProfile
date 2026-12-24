@@ -1,8 +1,8 @@
-import { useEffect } from "react"
 import { ArrowLeft } from "lucide-react"
 import { Header } from "@/components/layout/Header"
 import { LandingFooter } from "@/components/landing/LandingFooter"
 import { BUTTON_PRIMARY, STICKER } from "@/components/landing/sticker"
+import { useNoIndex } from "@/hooks/useNoIndex"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { cn } from "@/lib/utils"
@@ -18,13 +18,7 @@ import { cn } from "@/lib/utils"
 export default function NotFoundPage() {
   const t = useTranslations("notFoundPage")
 
-  useEffect(() => {
-    const meta = document.createElement("meta")
-    meta.name = "robots"
-    meta.content = "noindex"
-    document.head.appendChild(meta)
-    return () => meta.remove()
-  }, [])
+  useNoIndex()
 
   return (
     <div className="relative bg-background">

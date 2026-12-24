@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { WIZARD_UI_STATE_KEY } from "@/hooks/useWizardUIState"
 import { useTranslations } from "@/i18n/use-translations"
 import { accountApi } from "@/lib/api/client"
+import { REPOSITORY_DRAFT_KEY } from "@/lib/preview/repository-draft"
 import { useSvgStore } from "@/stores/svg-store"
 import { useWizardStore } from "@/stores/wizard-store"
 
@@ -41,6 +42,7 @@ function forgetAccountInThisBrowser() {
   useSvgStore.persist.clearStorage()
   try {
     localStorage.removeItem(WIZARD_UI_STATE_KEY)
+    localStorage.removeItem(REPOSITORY_DRAFT_KEY)
   } catch {
     // Storage blocked: there is nothing stored to forget.
   }

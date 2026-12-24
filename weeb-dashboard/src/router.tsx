@@ -29,6 +29,7 @@ const NewProfileSvgPage = Lazy(() => import("./routes/dashboard.new.profile"))
 const NewRepositorySvgPage = Lazy(() => import("./routes/dashboard.new.repository"))
 const SvgViewPage = Lazy(() => import("./routes/dashboard.$id"), CardPageSkeleton)
 const EditSvgPage = Lazy(() => import("./routes/dashboard.$id.edit"))
+const GithubPreviewPage = Lazy(() => import("./routes/dashboard.preview"))
 const SettingsPage = Lazy(() => import("./routes/dashboard.settings"))
 const TemplatesPage = Lazy(() => import("./routes/templates"))
 const PluginsGalleryPage = Lazy(() => import("./routes/plugins"))
@@ -117,6 +118,12 @@ const editSvgRoute = createRoute({
   component: EditSvgPage,
 })
 
+const githubPreviewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/dashboard/preview",
+  component: GithubPreviewPage,
+})
+
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard/settings",
@@ -153,6 +160,7 @@ const routeTree = rootRoute.addChildren([
   newRepositorySvgRoute,
   svgViewRoute,
   editSvgRoute,
+  githubPreviewRoute,
   settingsRoute,
   templatesRoute,
   pluginsGalleryRoute,

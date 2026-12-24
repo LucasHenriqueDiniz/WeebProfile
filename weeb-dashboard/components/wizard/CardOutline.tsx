@@ -56,11 +56,16 @@ export function CardOutline({ workspace, compact = false }: OutlineProps) {
             {t("emptyAdd")}
           </button>
         )}
-        <p>
-          <Link href="/templates" className="font-bold text-link underline decoration-2 underline-offset-4">
-            {t("fromTemplate")}
-          </Link>
-        </p>
+        {[
+          { href: "/templates", label: t("fromTemplate") },
+          { href: "/dashboard/new/repository", label: t("repositoryCard") },
+        ].map(({ href, label }) => (
+          <p key={href}>
+            <Link href={href} className="font-bold text-link underline decoration-2 underline-offset-4">
+              {label}
+            </Link>
+          </p>
+        ))}
       </div>
     )
   }

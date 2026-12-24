@@ -44,15 +44,12 @@
       "markdownCopiedDescription": "Pégalo en tu README.md de GitHub.",
       "svgDeleted": "SVG eliminado"
     },
-    "total": "total",
     "updated": "Actualizado",
     "view": "Ver",
     "quota": {
       "title": "Plan gratis",
       "label": "{{count}} de {{max}} SVGs usados"
     },
-    "readyCount_one": "{{count}} listo",
-    "readyCount_other": "{{count}} listos",
     "generatingCount_one": "{{count}} generando",
     "generatingCount_other": "{{count}} generando",
     "moreActions": "Más acciones",
@@ -65,8 +62,10 @@
       "subtitle": "Elige lo que usas, mira la tarjeta lista y pégala en tu README.",
       "create": "Crear mi primera tarjeta",
       "template": "Empezar desde una plantilla",
-      "repository": "Tarjeta de repositorio"
-    }
+      "repository": "Hacer una tarjeta de repositorio"
+    },
+    "createAnother": "Crear otra tarjeta",
+    "copyShort": "Copiar código"
   },
   "header": {
     "language": "Idioma",
@@ -765,7 +764,8 @@
       "hide": "Ocultar la vista previa",
       "stageEmpty": "Tu tarjeta aparece aquí",
       "stageEmptyHint": "Añade una sección y aparece al momento.",
-      "keyRefused": "Esta clave fue rechazada: venció o fue revocada. Crea otra y guárdala aquí."
+      "keyRefused": "Esta clave fue rechazada: venció o fue revocada. Crea otra y guárdala aquí.",
+      "repositoryCard": "Hacer una tarjeta de repositorio"
     }
   },
   "templatesPage": {
@@ -1194,5 +1194,17 @@
     "title": "Página no encontrada",
     "description": "Esta dirección no lleva a ninguna parte en WeebProfile. El enlace puede ser antiguo o estar mal escrito.",
     "backHome": "Volver al inicio"
+  },
+  "githubPreview": {
+    "open": "Vista en GitHub",
+    "openHint": "Abre una vista previa de tu GitHub con esta tarjeta",
+    "title": "Vista previa: solo tú la ves.",
+    "sample": "La tarjeta usa datos de ejemplo hasta que la guardes.",
+    "saved": "Nada de esta página está publicado en GitHub.",
+    "screen": "Tamaño de pantalla",
+    "computer": "Computadora",
+    "phone": "Celular",
+    "close": "Cerrar la vista previa",
+    "nothing": "Esta tarjeta aún no tiene imagen."
   }
 }

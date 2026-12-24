@@ -44,15 +44,12 @@
       "markdownCopiedDescription": "Cole no seu README.md do GitHub.",
       "svgDeleted": "SVG deletado"
     },
-    "total": "total",
     "updated": "Atualizado",
     "view": "Visualizar",
     "quota": {
       "title": "Plano grátis",
       "label": "{{count}} de {{max}} SVGs usados"
     },
-    "readyCount_one": "{{count}} pronto",
-    "readyCount_other": "{{count}} prontos",
     "generatingCount_one": "{{count}} gerando",
     "generatingCount_other": "{{count}} gerando",
     "moreActions": "Mais ações",
@@ -65,8 +62,10 @@
       "subtitle": "Escolha o que você usa, veja o card pronto e cole no seu README.",
       "create": "Criar meu primeiro card",
       "template": "Começar de um modelo",
-      "repository": "Card de repositório"
-    }
+      "repository": "Fazer um card de repositório"
+    },
+    "createAnother": "Criar outro card",
+    "copyShort": "Copiar código"
   },
   "header": {
     "language": "Idioma",
@@ -765,7 +764,8 @@
       "hide": "Esconder a prévia",
       "stageEmpty": "Seu card aparece aqui",
       "stageEmptyHint": "Adicione uma seção e ela entra na hora.",
-      "keyRefused": "Esta chave foi recusada: venceu ou foi revogada. Crie outra e salve aqui."
+      "keyRefused": "Esta chave foi recusada: venceu ou foi revogada. Crie outra e salve aqui.",
+      "repositoryCard": "Fazer um card de repositório"
     }
   },
   "templatesPage": {
@@ -1194,5 +1194,17 @@
     "title": "Página não encontrada",
     "description": "Este endereço não leva a nada no WeebProfile. O link pode ser antigo ou ter sido digitado errado.",
     "backHome": "Voltar ao início"
+  },
+  "githubPreview": {
+    "open": "Prévia no GitHub",
+    "openHint": "Abre uma prévia do seu GitHub com este card",
+    "title": "Prévia: só você vê.",
+    "sample": "O card usa dados de exemplo até você salvar.",
+    "saved": "Nada nesta página está publicado no GitHub.",
+    "screen": "Tamanho da tela",
+    "computer": "Computador",
+    "phone": "Celular",
+    "close": "Fechar a prévia",
+    "nothing": "Este card ainda não tem imagem."
   }
 }

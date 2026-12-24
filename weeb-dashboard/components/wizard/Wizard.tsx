@@ -64,6 +64,7 @@ export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = 
   return (
     <>
       <WizardShell
+        kind="profile"
         title={onCard.length > 0 ? listPlugins(onCard) : tShell("newSvg")}
         isEditMode={isEditMode}
         onCard={sections.length}
