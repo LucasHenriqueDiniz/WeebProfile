@@ -8,6 +8,7 @@ import PageWaiting from "@/components/loading/PageWaiting"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useAuth } from "@/hooks/useAuth"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle"
+import { useNoIndex } from "@/hooks/useNoIndex"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { templateApi } from "@/lib/api"
@@ -27,6 +28,17 @@ import { TemplatePreview } from "./TemplatePreview"
 type LoadedTemplate = Template & { ui: StyleUiConfig }
 
 const METADATA = PLUGINS_METADATA as Record<string, any>
+
+/** The API said there is no such template. A network failure says nothing about the template. */
+function isNotFound(error: unknown) {
+  return (error as { status?: number } | null)?.status === 404
+}
+
+/** Keeps a page that the API says does not exist out of search engines while it is shown. */
+function NoIndex() {
+  useNoIndex()
+  return null
+}
 
 /** A plugin's name and its sections' names in the page's language. */
 function usePluginText() {
@@ -75,6 +87,8 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   useDocumentTitle(template?.name)
   // Which fetch last settled, so "not found" waits for the one that matters.
   const [settled, setSettled] = useState<string | null>(null)
+  // The request whose answer was a 404: only that one may keep the page out of search engines.
+  const [missingRequest, setMissingRequest] = useState<string | null>(null)
   const [shareCopied, setShareCopied] = useState(false)
 
   const userId = user?.id
@@ -87,7 +101,9 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
         if (!cancelled) setTemplate(toLoaded(data.template))
       })
       // A failure keeps a template already on screen; with none, it is "not found".
-      .catch(() => {})
+      .catch((error) => {
+        if (!cancelled && isNotFound(error)) setMissingRequest(request)
+      })
       .finally(() => {
         if (!cancelled) setSettled(request)
       })
@@ -100,6 +116,7 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   // settled. The owner of a private template reloading the page got a 401 from the
   // anonymous fetch and saw "not found" until the signed-in one came back.
   const loading = !template && (authLoading || settled !== request)
+  const missing = !template && missingRequest === request
 
   const handleLike = async () => {
     if (!template) return
@@ -129,6 +146,7 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   if (!template) {
     return (
       <div className={cn(STICKER, "mx-auto max-w-[480px] p-6 text-center sm:p-8")}>
+        {missing && <NoIndex />}
         <img src="/sora/sora-lost.webp" alt="" width={440} height={393} className="mx-auto h-auto w-[150px]" />
         <h1 className="mt-4 font-display text-[26px] leading-tight">{t("templateNotFound")}</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("templateNotFoundDescription")}</p>

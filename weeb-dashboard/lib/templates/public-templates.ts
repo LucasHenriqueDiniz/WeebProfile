@@ -14,11 +14,19 @@ function keptAnswer<T>(path: string): T | null {
   return answer && Date.now() - answer.at < KEPT_MS ? (answer.data as T) : null
 }
 
+/** The API answered with an error status. Kept apart from a network failure, which has no status. */
+export class PublicReadError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`)
+    this.name = "PublicReadError"
+  }
+}
+
 async function read<T>(path: string): Promise<T> {
   const answer = keptAnswer<T>(path)
   if (answer) return answer
   const res = await fetch(path, { signal: AbortSignal.timeout?.(20_000) })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw new PublicReadError(res.status)
   const data = (await res.json()) as T
   kept.set(path, { at: Date.now(), data })
   return data
