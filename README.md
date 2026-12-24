@@ -16,7 +16,7 @@ A simple and customizable way to display code, anime, and music stats on your Gi
 
 ## 🚀 How it works
 
-1. Go to [weebprofile-dashboard.pages.dev](https://weebprofile-dashboard.pages.dev) and sign in (GitHub, Google or email).
+1. Go to [weebprofile.lucashdo.com](https://weebprofile.lucashdo.com) and sign in (GitHub, Google or email).
 2. Pick the plugins and sections you want, and customize the style (`default` or `terminal`) and colors.
 3. The dashboard generates an SVG and hosts it for you — copy the markdown snippet it gives you.
 4. Paste that snippet into your profile README (`github.com/<username>/<username>/README.md`).

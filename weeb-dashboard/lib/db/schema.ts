@@ -260,3 +260,19 @@ export const previewHits = sqliteTable(
 )
 
 export type PreviewHit = typeof previewHits.$inferSelect
+
+/**
+ * Whose account each one was before production had its own login: the rows moved from the old Clerk
+ * id to the new one. Written once, by functions/api/_shared/old-account.ts.
+ */
+export const accountMoves = sqliteTable(
+  "account_moves",
+  {
+    oldUserId: text("old_user_id").primaryKey(),
+    newUserId: text("new_user_id").notNull(),
+    movedAt: text("moved_at").notNull(),
+  },
+  (table) => ({
+    newUserIdIdx: index("idx_account_moves_new_user_id").on(table.newUserId),
+  })
+)

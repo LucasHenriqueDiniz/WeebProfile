@@ -1,12 +1,20 @@
-import { createClerkClient, verifyToken } from "@clerk/backend"
+import { verifyToken } from "@clerk/backend"
 import { TokenVerificationErrorReason } from "@clerk/backend/errors"
 import { decodeJwt } from "@clerk/backend/jwt"
+import { SITE_ORIGIN } from "../../../lib/site"
+import { clerkSecretKey, getClerkClient, hasOwnLogin } from "./clerk"
 import { attachError } from "./error-log"
+import { bringOldAccount } from "./old-account"
+
+export { clerkSecretKey, getClerkClient }
 
 export interface CloudflareEnv {
   DB: D1Database
   SVGS_BUCKET: R2Bucket
+  /** Of the test instance: the login of previews and local dev, and where production's accounts were until it had its own. */
   CLERK_SECRET_KEY: string
+  /** Of production's own instance. Only there. */
+  CLERK_LIVE_SECRET_KEY?: string
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: string
   R2_PUBLIC_URL: string
   // Service binding to the svg-generator Worker. Preferred over SVG_GENERATOR_URL:
@@ -22,20 +30,6 @@ export interface CloudflareEnv {
   SECRETS_ENCRYPTION_KEY: string
   /** Only in previews, while they sign in with production's Clerk (wrangler.toml, [env.preview.vars]). */
   KEEP_LOGIN_ON_DELETE?: string
-}
-
-// Cache the Clerk client at module scope so its JWKS cache survives across
-// requests on the same warm Worker isolate, instead of every request paying
-// a network round-trip to Clerk to re-fetch signing keys.
-let cachedClerk: ReturnType<typeof createClerkClient> | null = null
-let cachedSecretKey: string | null = null
-
-export function getClerkClient(secretKey: string) {
-  if (!cachedClerk || cachedSecretKey !== secretKey) {
-    cachedClerk = createClerkClient({ secretKey })
-    cachedSecretKey = secretKey
-  }
-  return cachedClerk
 }
 
 /**
@@ -71,6 +65,9 @@ export class AuthUnavailableError extends Error {
  * Throws when it cannot tell (Clerk unreachable, keys missing or wrong), so the
  * route's catch answers 500 and error_log records it. Returning null there tells a
  * signed-in user they are logged out and leaves no trace of why.
+ *
+ * What the person had before production's own login is theirs again by the time this answers
+ * (see old-account.ts), so no route has to know about it.
  */
 export async function getAuthUserId(request: Request, env: CloudflareEnv): Promise<string | null> {
   // Nothing for Clerk to verify, so it could only answer "signed out". Asking anyway
@@ -85,10 +82,13 @@ export async function getAuthUserId(request: Request, env: CloudflareEnv): Promi
   const headerToken = tokenInAuthorizationHeader(request)
   if (headerToken !== undefined && !decodes(headerToken)) return null
 
+  const secretKey = clerkSecretKey(env)
   let state: Awaited<ReturnType<ReturnType<typeof getClerkClient>["authenticateRequest"]>>
   try {
-    state = await getClerkClient(env.CLERK_SECRET_KEY).authenticateRequest(request, {
+    state = await getClerkClient(secretKey).authenticateRequest(request, {
       publishableKey: env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+      // A session of production's own instance counts only when it was made on the site.
+      ...(hasOwnLogin(env) && { authorizedParties: [SITE_ORIGIN] }),
     })
   } catch (error) {
     // Clerk decodes the session cookie outside its own error handling, so a cookie
@@ -102,11 +102,13 @@ export async function getAuthUserId(request: Request, env: CloudflareEnv): Promi
     const detail = state.message
       ? ` (${state.message})`
       : state.reason === "unexpected-error"
-        ? await whatClerkHid(request, env.CLERK_SECRET_KEY)
+        ? await whatClerkHid(request, secretKey)
         : ""
     throw new AuthUnavailableError(`Clerk could not verify the session: ${state.reason}${detail}`)
   }
-  return state.toAuth()?.userId ?? null
+  const userId = state.toAuth()?.userId ?? null
+  if (userId && hasOwnLogin(env)) await bringOldAccount(env, userId)
+  return userId
 }
 
 /**

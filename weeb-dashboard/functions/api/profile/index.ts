@@ -1,7 +1,8 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../_shared/auth"
-import { getAuthUserId, getClerkClient, unauthorized, serverError, badRequest } from "../_shared/auth"
+import { getAuthUserId, getClerkClient, clerkSecretKey, unauthorized, serverError, badRequest } from "../_shared/auth"
 import { getDb } from "../_shared/db"
+import { usernameOf } from "../_shared/old-account"
 import { parseBody, profileUpdateSchema } from "../_shared/validation"
 import { profiles } from "../../../lib/db/schema"
 import { eq } from "drizzle-orm"
@@ -10,9 +11,7 @@ import { normalizeSteamSecret } from "../_shared/steam-vanity"
 
 async function getGitHubUsername(env: CloudflareEnv, userId: string): Promise<string | null> {
   try {
-    const clerk = getClerkClient(env.CLERK_SECRET_KEY)
-    const user = await clerk.users.getUser(userId)
-    return user.username || user.externalAccounts.find((a) => String(a.provider).includes("github"))?.username || null
+    return usernameOf(await getClerkClient(clerkSecretKey(env)).users.getUser(userId))
   } catch {
     return null
   }

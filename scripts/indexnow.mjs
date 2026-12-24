@@ -15,7 +15,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 
-const ORIGIN = "https://weebprofile-dashboard.pages.dev"
+const ORIGIN = "https://weebprofile.lucashdo.com"
 const SITEMAP = `${ORIGIN}/sitemap.xml`
 const KEY = "9646aa3c283ec0bf61cc0e6769989bfc"
 const KEY_URL = `${ORIGIN}/${KEY}.txt`

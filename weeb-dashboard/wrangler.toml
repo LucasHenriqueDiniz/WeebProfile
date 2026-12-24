@@ -36,8 +36,10 @@ service = "weeb-svg-generator"
 
 [vars]
 # NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: lido pelas Pages Functions (server-side, ver functions/api/_shared/auth.ts)
-# O build do Vite lê esta mesma linha como VITE_CLERK_PUBLISHABLE_KEY (ver vite.config.ts), a não ser que ela venha do ambiente
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_cmVsYXRlZC1jdWItMzAuY2xlcmsuYWNjb3VudHMuZGV2JA"
+# O build do Vite lê esta mesma linha como VITE_CLERK_PUBLISHABLE_KEY (ver vite.config.ts).
+# É a instância de produção do Clerk (clerk.weebprofile.lucashdo.com), e o secret dela é CLERK_LIVE_SECRET_KEY.
+# Voltar esta linha para a pk_test_ volta o login inteiro (docs/clerk-production-migration.md).
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsud2VlYnByb2ZpbGUubHVjYXNoZG8uY29tJA"
 SVG_GENERATOR_URL = "https://weeb-svg-generator.lucas-hdo.workers.dev"
 R2_PUBLIC_URL = "https://pub-25de70ed316a4aebacfedae6e26b4a87.r2.dev"
 
@@ -55,8 +57,8 @@ R2_PUBLIC_URL = "https://pub-25de70ed316a4aebacfedae6e26b4a87.r2.dev"
 [env.preview.vars]
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_cmVsYXRlZC1jdWItMzAuY2xlcmsuYWNjb3VudHMuZGV2JA"
 R2_PUBLIC_URL = "https://pub-eb831507e3594d5598e9aebb77a5d189.r2.dev"
-# Production and previews share the login (Clerk) until production has its own, see
-# docs/clerk-production-migration.md: deleting an account in a preview keeps the login.
+# Previews sign in with Clerk's test instance, which still has the accounts people had before
+# production's own login (functions/api/_shared/old-account.ts): deleting one here keeps the login.
 KEEP_LOGIN_ON_DELETE = "true"
 
 [[env.preview.services]]

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { forgetReturnTo, readReturnTo, withReturnTo } from "@/lib/return-to"
 import { useRouter } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
+import { cameFromOldAddress } from "@/lib/auth/moved"
 import { SignUp, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
 import PageWaiting from "@/components/loading/PageWaiting"
@@ -52,6 +53,12 @@ export default function SignupPage() {
       steps
       returnTo={returnTo}
     >
+      {cameFromOldAddress() && (
+        <div className="mb-4">
+          <AuthNotice>{t("moved")}</AuthNotice>
+        </div>
+      )}
+
       {/* The form as tall as it will be: until Clerk is there and then until it has drawn. */}
       <ClerkLoading>
         <AuthFormShape fields={2} className="animate-pulse" />
