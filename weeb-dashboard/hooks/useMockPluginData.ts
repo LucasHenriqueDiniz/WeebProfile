@@ -18,19 +18,40 @@ interface MockPluginData {
   [pluginName: string]: any
 }
 
+const NOTHING_YET: MockPluginData = {}
+
+async function readMockData(pluginName: string, pluginConfig: PluginConfig): Promise<any> {
+  try {
+    const plugin = PluginManager.getInstance().get(pluginName)
+    if (!plugin) {
+      console.warn(`Plugin "${pluginName}" not found`)
+      return
+    }
+    // dev=true para dados mock + previewMode=true
+    const pluginData = await plugin.fetchData(pluginConfig as any, true, undefined, true)
+    if (!pluginData) console.warn(`[useMockPluginData] No data returned for ${pluginName}`)
+    return pluginData
+  } catch (error) {
+    console.error(`[useMockPluginData] ❌ Error loading ${pluginName} mock data:`, error)
+    // Adicionar ao data mesmo em erro para debug
+    return { _error: String(error) }
+  }
+}
+
 /**
  * Hook para buscar dados mockados dos plugins
- * Cacheia dados para evitar múltiplas chamadas
  *
  * Usa os plugins diretamente com fetchData(..., dev=true) para obter dados mock
  * Funciona dinamicamente com qualquer plugin
+ *
+ * `loading` já é true no primeiro render com uma config nova, e `data` troca de uma vez
+ * quando todos chegam: quem desenha nunca junta a config nova com os dados da anterior.
  */
 export function useMockPluginData({ plugins }: UseMockPluginDataProps): {
   data: MockPluginData
   loading: boolean
 } {
-  const [data, setData] = useState<MockPluginData>({})
-  const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState<{ key: string; data: MockPluginData } | null>(null)
 
   // Criar chave única baseada nas configurações dos plugins habilitados
   const pluginsKey = useMemo(() => {
@@ -44,43 +65,19 @@ export function useMockPluginData({ plugins }: UseMockPluginDataProps): {
   }, [plugins])
 
   useEffect(() => {
-    setLoading(true)
-    const loadPromises: Promise<void>[] = []
-
-    // Carregar dados mockados para todos os plugins habilitados (dinâmico)
-    for (const [pluginName, pluginConfig] of Object.entries(plugins)) {
-      if (pluginConfig?.enabled) {
-        loadPromises.push(
-          Promise.resolve(PluginManager.getInstance().get(pluginName))
-            .then((plugin) => {
-              if (!plugin) {
-                console.warn(`Plugin "${pluginName}" not found`)
-                return
-              }
-              return plugin.fetchData(pluginConfig as any, true, undefined, true) // dev=true para dados mock + previewMode=true
-            })
-            .then((pluginData) => {
-              if (pluginData) {
-                setData((prev) => ({ ...prev, [pluginName]: pluginData }))
-                console.debug(`[useMockPluginData] Loaded ${pluginName} (${Object.keys(pluginData).length})`)
-              } else {
-                console.warn(`[useMockPluginData] No data returned for ${pluginName}`)
-              }
-            })
-            .catch((error) => {
-              console.error(`[useMockPluginData] ❌ Error loading ${pluginName} mock data:`, error)
-              // Adicionar ao data mesmo em erro para debug
-              setData((prev) => ({ ...prev, [pluginName]: { _error: String(error) } }))
-            })
-        )
+    let current = true
+    const enabled = Object.entries(plugins).filter((entry): entry is [string, PluginConfig] => !!entry[1]?.enabled)
+    void Promise.all(enabled.map(async ([name, config]) => [name, await readMockData(name, config)] as const)).then(
+      (entries) => {
+        if (current) setLoaded({ key: pluginsKey, data: Object.fromEntries(entries.filter(([, data]) => data)) })
       }
+    )
+    return () => {
+      current = false
     }
-
-    // Aguardar todos os dados carregarem
-    Promise.all(loadPromises).finally(() => {
-      setLoading(false)
-    })
+    // pluginsKey stands for the enabled part of `plugins`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pluginsKey])
 
-  return { data, loading }
+  return { data: loaded?.data ?? NOTHING_YET, loading: loaded?.key !== pluginsKey }
 }

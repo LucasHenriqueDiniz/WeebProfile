@@ -273,6 +273,8 @@ ${cssVariables}
       // but nothing inside the frame should be able to run scripts.
       sandbox="allow-same-origin"
       scrolling="no"
+      // Until the card is measured, the height of the lines that were in its place (PreviewWaiting).
+      height={200}
       // height is driven imperatively by the sync effect above -- keeping it out
       // of this object is what stops a re-render from clobbering the measurement.
       style={{
