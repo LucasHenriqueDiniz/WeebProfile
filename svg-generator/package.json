@@ -15,6 +15,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "pnpm -w build:deps && wrangler deploy",
+    "deploy:preview": "pnpm -w build:deps && wrangler deploy --env preview",
     "build:tsc": "tsc --skipLibCheck",
     "build:check": "tsc",
     "typecheck": "tsc --noEmit",

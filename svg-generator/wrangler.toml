@@ -80,3 +80,39 @@ crons = ["7 3 * * *"]
 [vars]
 DASHBOARD_URL = "https://weebprofile-dashboard.pages.dev"
 JIKAN_EDGE_BASE_URL = "https://jikan-edge.lucas-hdo.workers.dev"
+
+# ============================================================
+# The generator of the preview deploys: another Worker, weeb-svg-generator-preview, with the
+# database and the bucket of the previews (weeb-dashboard/wrangler.toml, [env.preview]) and
+# nothing of production. No cron: it would call production's dashboard.
+#
+# Its secrets are its own (`wrangler secret put <KEY> --env preview`). SECRETS_ENCRYPTION_KEY has
+# to be the same as the preview environment of Pages. The others are optional: without them only
+# those cards fail (Steam, WoW, and the GitHub card of the home page).
+#
+# Deployed by hand when the generator changes: pnpm --filter @weeb/svg-generator deploy:preview
+# ============================================================
+[env.preview]
+workers_dev = false
+
+[env.preview.triggers]
+crons = []
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "weebprofile-db-preview"
+database_id = "7e05d63b-8104-455a-80c6-c82c4b84d665"
+
+[[env.preview.services]]
+binding = "JIKAN_EDGE"
+service = "jikan-edge"
+
+[env.preview.browser]
+binding = "BROWSER"
+
+[[env.preview.r2_buckets]]
+binding = "SCREENSHOTS"
+bucket_name = "weebprofile-svgs-preview"
+
+[env.preview.vars]
+JIKAN_EDGE_BASE_URL = "https://jikan-edge.lucas-hdo.workers.dev"

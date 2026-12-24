@@ -174,6 +174,16 @@ describe("DELETE /api/account on a real D1 and R2", { timeout: 30_000 }, () => {
     expect(await objectsOf("user_b")).toBe(2)
   })
 
+  it("deletes a preview's rows and keeps the login, which is production's", async () => {
+    await seed("user_p")
+    let clerkCalled = false
+    clerk.deleteUser = async () => ((clerkCalled = true), {})
+
+    expect((await deleteAccount("user_p", { KEEP_LOGIN_ON_DELETE: "true" })).status).toBe(200)
+    expect(await rowsOf("user_p")).toEqual(EMPTY)
+    expect(clerkCalled).toBe(false)
+  })
+
   it("answers 401 without a session and deletes nothing", async () => {
     await seed("user_c")
     let clerkCalled = false

@@ -50,12 +50,13 @@ Configuração em Workers & Pages → `weeb-svg-generator` → Settings → Buil
 | Comando de deploy           | `npx wrangler deploy`                                                                                                        |
 | Variáveis de build          | `SKIP_DEPENDENCY_INSTALL=1`, `PNPM_VERSION=10.24.0`, `NODE_VERSION=24.19.0`                                                  |
 | Build watch paths (incluir) | `svg-generator/*`, `weeb-plugins/*`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package.json`                                 |
-| Preview builds              | desligados: o gerador não tem ambiente de preview                                                                            |
+| Preview builds              | desligados: o gerador das prévias é outro Worker, publicado à mão (abaixo)                                                   |
 
 - **Testes no comando de build:** o Workers Builds não espera o CI do GitHub. Teste vermelho para o build antes do `wrangler deploy`.
 - **Install explícito:** com o diretório raiz em `svg-generator/`, o lockfile e o `packageManager` ficam um nível acima. `SKIP_DEPENDENCY_INSTALL` desliga a detecção automática e o comando instala o workspace inteiro com a versão de pnpm e Node do repo (`package.json` e `.nvmrc`).
 - **Secrets do Worker** (`STEAM_API_KEY`, `BATTLENET_CLIENT_ID`, `BATTLENET_CLIENT_SECRET`, `GITHUB_PREVIEW_TOKEN`, `CRON_SECRET`, `SECRETS_ENCRYPTION_KEY`) não são tocados pelo deploy. Sem o client da Battle.net, o card do WoW Forever falha com "no Battle.net client configured"; sem o `GITHUB_PREVIEW_TOKEN`, só o preview público do GitHub fica indisponível. O resto do gerador segue.
 - **Log dos builds:** no painel do Worker e como check run no commit do GitHub.
+- **Gerador das prévias:** `weeb-svg-generator-preview`, o `[env.preview]` do `wrangler.toml`, com banco, bucket e secrets próprios e sem cron. Sobe com `pnpm --filter @weeb/svg-generator deploy:preview`. Para subir junto com o de produção, o comando de deploy acima passa a ser `npx wrangler deploy && npx wrangler deploy --env preview`. Sem a própria `STEAM_API_KEY`, o client da Battle.net e o `GITHUB_PREVIEW_TOKEN`, só esses cards falham nas prévias.
 - **Voltar uma versão:** `pnpm exec wrangler rollback <version-id>` em `svg-generator/` (`wrangler deployments list` mostra as versões).
 
 ### Plano e limites da Cloudflare
