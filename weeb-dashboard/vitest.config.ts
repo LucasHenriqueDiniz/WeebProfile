@@ -20,6 +20,7 @@ export default defineConfig({
     // The .tsx ones render a page or component: each asks for jsdom in its first line.
     include: [
       "functions/**/*.test.ts",
+      "hooks/**/*.test.{ts,tsx}",
       "i18n/**/*.test.ts",
       "lib/**/*.test.ts",
       "stores/**/*.test.ts",

@@ -33,14 +33,14 @@ let root: Root | null = null
 let editor: ReturnType<typeof useUnsaved>
 
 /** An editor's page: it puts the card in the store, and only then is it open. */
-async function open(id: string, load: () => void, which = PROFILE_EDITOR) {
+async function open(id: string, load: () => void, which = PROFILE_EDITOR, offer = true) {
   function Page() {
     const [ready, setReady] = useState(false)
     useEffect(() => {
       load()
       setReady(true)
     }, [])
-    editor = useUnsaved(id, ready ? which : null)
+    editor = useUnsaved(id, ready ? which : null, { offer })
     return null
   }
   root = createRoot(document.createElement("div"))
@@ -141,6 +141,35 @@ describe("a saved card", () => {
   })
 })
 
+describe("the room in the browser", () => {
+  const withCss = (id: string, size: number) => async () => {
+    await open(id, () => loadCard(id))
+    profile().setCustomCss("x".repeat(size))
+    await leave()
+  }
+
+  it("makes the oldest card leave for the one that was just changed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    for (const id of ["svg_1", "svg_2", "svg_3"]) {
+      await withCss(id, 800_000)()
+      vi.setSystemTime(Date.now() + 1000)
+    }
+    expect(["svg_1", "svg_2", "svg_3"].map((id) => unsavedCard(id) !== null)).toEqual([false, true, true])
+    expect(toast).toHaveBeenCalledTimes(3)
+  })
+
+  it("does not say it was kept when it does not fit, or the storage is blocked", async () => {
+    await withCss("svg_1", 2_100_000)()
+    const blocked = vi.spyOn(Storage.prototype, "setItem").mockImplementation((key) => {
+      if (key === UNSAVED_KEY) throw new Error("QuotaExceededError")
+    })
+    await withCss("svg_2", 10)()
+    blocked.mockRestore()
+    expect(toast).not.toHaveBeenCalled()
+    expect(localStorage.getItem(UNSAVED_KEY)).toBeNull()
+  })
+})
+
 describe("a new card", () => {
   it("survives another card being opened in the same editor", async () => {
     await open(NEW_PROFILE, () => profile().reset())
@@ -154,6 +183,20 @@ describe("a new card", () => {
     await act(async () => editor.resume())
     expect(profile().pluginsOrder).toEqual(["github"])
     expect(profile().editingSvgId).toBeNull()
+  })
+
+  it("stays when a template is only looked at", async () => {
+    await open(NEW_PROFILE, () => profile().reset())
+    profile().togglePlugin("github")
+    await leave()
+    toast.mockClear()
+
+    await open(NEW_PROFILE, () => profile().startWith(["steam"]), PROFILE_EDITOR, false)
+    expect(editor.offered).toBe(false)
+    profile().setBasicInfo("Another name", "another-name")
+    await leave()
+    expect(toast).not.toHaveBeenCalled()
+    expect(unsavedCard(NEW_PROFILE)).toMatchObject({ pluginsOrder: ["github"] })
   })
 
   it("is not kept once created, when its editor is emptied", async () => {

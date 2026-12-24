@@ -15,6 +15,8 @@ export const NEW_PROFILE = "new-profile"
 export const NEW_REPOSITORY = "new-repository"
 
 const MOST = 10
+/** In characters. A card full of pictures has some 1.5 million, and the browser keeps 5 for the whole site. */
+const MOST_TEXT = 2_000_000
 const TOO_OLD_MS = 30 * 24 * 60 * 60 * 1000
 
 type Unsaved = Record<string, { at: number; card: object }>
@@ -33,18 +35,30 @@ function read(): Unsaved {
   }
 }
 
-function write(unsaved: Unsaved) {
+/** False when it did not fit, or the storage is blocked: what was there before stays. */
+function write(unsaved: Unsaved): boolean {
+  const text = JSON.stringify(unsaved)
+  if (text.length > MOST_TEXT) return false
   try {
-    if (Object.keys(unsaved).length > 0) localStorage.setItem(UNSAVED_KEY, JSON.stringify(unsaved))
+    if (Object.keys(unsaved).length > 0) localStorage.setItem(UNSAVED_KEY, text)
     else localStorage.removeItem(UNSAVED_KEY)
+    return true
   } catch {
-    // Storage blocked or full: the changes last while the editor is open.
+    return false
   }
 }
 
 export const unsavedCard = (id: string): object | null => read()[id]?.card ?? null
 
-export const keepUnsaved = (id: string, card: object) => write({ ...read(), [id]: { at: Date.now(), card } })
+/** Whether the card is kept. The oldest ones make way when there is no room for all. */
+export function keepUnsaved(id: string, card: object): boolean {
+  const { [id]: _before, ...others } = read()
+  const kept = [[id, { at: Date.now(), card }] as const, ...Object.entries(others)]
+  for (let many = Math.min(kept.length, MOST); many > 0; many--) {
+    if (write(Object.fromEntries(kept.slice(0, many)))) return true
+  }
+  return false
+}
 
 export function forgetUnsaved(id: string) {
   const { [id]: found, ...others } = read()
@@ -120,17 +134,20 @@ export const stopFollowing = () => following?.stop()
 
 /**
  * Keeps the card in `editor` at each change, while it is not as `saved`. Returns how to stop,
- * which tells whether something was left unsaved.
+ * which tells whether something was left unsaved, and is kept.
  */
 export function followCard(id: string, editor: Editor, saved: string): () => boolean {
   let base = saved
   let changed = textOf(editor) !== base
+  let kept = changed
   stopFollowing()
   const stop = editor.store.subscribe(() => {
     const card = editor.card()
+    const before = changed
     changed = card !== null && JSON.stringify(card) !== base
-    if (changed) keepUnsaved(id, card!)
-    else forgetUnsaved(id)
+    if (changed) kept = keepUnsaved(id, card!)
+    // Only what this editor kept: under a new card's id there may be another one, left before.
+    else if (before) forgetUnsaved(id)
   })
   const mine = {
     id,
@@ -146,7 +163,7 @@ export function followCard(id: string, editor: Editor, saved: string): () => boo
   return () => {
     stop()
     if (following === mine) following = null
-    return changed
+    return changed && kept
   }
 }
 
