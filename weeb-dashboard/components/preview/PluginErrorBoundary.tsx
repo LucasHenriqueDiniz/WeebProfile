@@ -39,6 +39,11 @@ export class PluginErrorBoundary extends Component<PluginErrorBoundaryProps, Plu
     console.error(`Plugin ${this.props.pluginName} failed to render:`, error, errorInfo)
   }
 
+  // Another drawing of the plugin, after an option changed: it gets its own chance.
+  componentDidUpdate(previous: PluginErrorBoundaryProps) {
+    if (this.state.hasError && previous.children !== this.props.children) this.handleRetry()
+  }
+
   handleRetry = () => {
     this.setState({ hasError: false, error: null })
   }

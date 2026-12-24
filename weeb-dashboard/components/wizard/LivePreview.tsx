@@ -2,7 +2,7 @@
 
 import React from "react"
 import { useWizardStore } from "@/stores/wizard-store"
-import { PreviewRenderer } from "@/components/preview/PreviewRenderer"
+import { EditorPreview } from "@/components/preview/EditorPreview"
 import { debugPreview } from "@/lib/debug"
 import { useShallow } from "zustand/react/shallow"
 
@@ -129,7 +129,7 @@ export function LivePreview({ page }: { page: "light" | "dark" }) {
   return (
     <div className="flex flex-col items-center justify-start" style={{ width: `${previewWidth}px` }}>
       <div className="flex-shrink-0 w-full" style={{ width: `${previewWidth}px` }}>
-        <PreviewRenderer
+        <EditorPreview
           plugins={debouncedPlugins}
           pluginsOrder={pluginsOrder}
           style={style}
