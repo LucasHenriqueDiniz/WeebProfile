@@ -13,16 +13,16 @@ const HOLD_MS = 1500
  * The page is there but a part of it is not: a loading screen that is in stays a little for it, so
  * the two come together. It never brings one in, and a part that takes long shows its own wait.
  */
-export function useHoldLoading(on: boolean) {
+export function useHoldLoading(on: boolean, most = HOLD_MS) {
   useLayoutEffect(() => {
     if (!on || usePageLoader.getState().phase !== "shown") return
     const done = startWaiting()
-    const id = setTimeout(done, HOLD_MS)
+    const id = setTimeout(done, most)
     return () => {
       clearTimeout(id)
       done()
     }
-  }, [on])
+  }, [on, most])
 }
 
 /**
