@@ -105,6 +105,7 @@ Tudo o que muda está no PR da troca, que só entra com o "pode trocar".
 - **Contas:** `functions/api/_shared/old-account.ts`, chamado na primeira requisição logada de quem ainda não tem linha em `profiles`. Compara conta do GitHub ou do Google e e-mail verificados nas duas instâncias, move `svgs`, `plugin_secrets`, `templates`, `template_likes` e `profiles` numa transação e anota em `account_moves`. O `id` do card não muda, e a cifra das chaves não depende do dono.
 - **Sessão só do site:** `authorizedParties` com o endereço novo, como o Clerk recomenda para produção.
 - **Até a troca, os dois endereços mostram o mesmo site**, com o login de testes. Para o Google, o oficial é o antigo: está no `<link rel="canonical">` de `/plugins` e `/templates`, no cabeçalho `Link` de `/` e `/templates/<id>` (`public/_headers`), no sitemap e no robots. O PR da troca passa tudo para o novo de uma vez, e um teste reprova se um deles ficar para trás.
+- **Regra de cache, desde 24/12:** em `lucashdo.com` existe a Cache Rule "WeebProfile: sem cache na borda", só para `http.host eq "weebprofile.lucashdo.com"`, com **Bypass cache** e **Browser TTL: Respect origin**. Com ela, o endereço novo entrega os mesmos cabeçalhos do antigo. Sem ela, o domínio troca o `no-cache` de `/svg/<id>.svg` por 4 horas, e um card copiado de lá demora a atualizar no README e não anima de novo ao recarregar. **Para voltar:** [Cloudflare → lucashdo.com → Caching → Cache Rules](https://dash.cloudflare.com/?to=/:account/lucashdo.com/caching/cache-rules), desligar a regra 2.
 - **DMARC:** o Clerk sugere um TXT `_dmarc.weebprofile`. Não precisa: sem ele vale o de `lucashdo.com`, que já é `p=none`.
 - **Endereço antigo:** um script no `index.html` leva as páginas para o novo. `/svg/*` e `/api/*` são Functions, não páginas, e seguem respondendo em `pages.dev`. O cron continua chamando por lá.
 
@@ -113,6 +114,8 @@ Tudo o que muda está no PR da troca, que só entra com o "pode trocar".
 ```bash
 # Instância de produção no ar, com GitHub e Google ligados
 curl -s "https://clerk.weebprofile.lucashdo.com/v1/environment?_clerk_js_version=5" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['display_config']['instance_environment_type'], [k for k,v in d['user_settings']['social'].items() if v['enabled']])"
+# A regra de cache: num card que existe, tem que vir "no-cache, s-maxage=60", e não "max-age=14400"
+curl -sI "https://weebprofile.lucashdo.com/svg/<id>.svg" | grep -i '^cache-control'
 # Os dois segredos cadastrados (só os nomes)
 cd weeb-dashboard && pnpm exec wrangler pages secret list --project-name weebprofile-dashboard
 # A tabela nova, antes do merge
