@@ -40,7 +40,7 @@ Cada PR ganha um deploy de prévia, aberto a quem tiver o endereço. Até 24/12/
 
 - **Dados:** `scripts/preview/seed.sql`, todo inventado. Não copie nada de produção para lá.
 - **Gerador:** não sobe sozinho. Quando `svg-generator/` ou `weeb-plugins/` mudar e a prévia precisar: `pnpm --filter @weeb/svg-generator deploy:preview`.
-- **Prévia antiga não muda:** cada deploy guarda os endereços de quando foi feito. As de antes de 24/12/2026 ainda alcançam produção até serem apagadas.
+- **Prévia antiga não muda:** cada deploy guarda os endereços de quando foi feito. As de antes de 24/12/2026 alcançavam produção e foram apagadas. Um ramo criado antes disso ainda abre prévia no banco real: traga a `main` antes de empurrar.
 
 ---
 
