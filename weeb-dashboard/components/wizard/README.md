@@ -21,7 +21,8 @@ The stage stays mounted through all of it, so the card never restarts its animat
 
 ## State
 
-- `useWizardStore` (profile) and `useRepositoryWizardStore` (repository), both persisted.
+- `useWizardStore` (profile, persisted) and `useRepositoryWizardStore` (repository). Each holds one card at a time.
+- `useUnsaved` and `lib/unsaved.ts`: what was changed and not saved, kept per card in this browser and offered (`ResumeDialog`) when that card, or a new one, is opened again.
 - `useWizardUIState`: what is open in the middle.
 - `useWizardController` / `useRepositoryWizardController`: loading and saving.
 - `usePluginWorkspace`: the plugins on the card, required fields and what is missing. A plugin is on the card when it has a section.

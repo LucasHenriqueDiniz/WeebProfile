@@ -100,6 +100,8 @@ export interface WizardState {
   loadFromPreview: (request: PreviewRequest) => void
   /** A new card with these plugins on it, each with its starter sections. */
   startWith: (plugins: string[]) => void
+  /** The card as it was left without being saved (lib/unsaved.ts), over the one loaded. */
+  resume: (card: Partial<WizardState>) => void
 }
 
 /**
@@ -606,6 +608,11 @@ export const useWizardStore = create<WizardState>()(
           plugins[name] = applyPluginDefaults(name, { enabled: true, sections: starterSections(name) })
         }
         set({ plugins, pluginsOrder: [...names] })
+      },
+
+      resume: (card) => {
+        set({ ...card, plugins: { ...generateInitialPluginsForEdit(), ...card.plugins } })
+        get().validateStep(1)
       },
     }),
     {

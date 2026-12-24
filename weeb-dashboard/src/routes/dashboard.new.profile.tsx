@@ -8,20 +8,14 @@ import { forgetWizardUIState } from "@/hooks/useWizardUIState"
 import { parseStarter } from "@/lib/plugins/starter"
 import { useWizardStore } from "@/stores/wizard-store"
 import { selectHasResumableDraft, selectPluginsWithSections } from "@/stores/wizard-selectors"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { useTranslations } from "@/i18n/use-translations"
 import { PREVIEW_HANDOFF_SOURCE, parsePreviewRequest } from "@/lib/preview/public-preview"
 import { forgetReturnTo, withReturnTo } from "@/lib/return-to"
 import { useToast } from "@/hooks/use-toast"
+import { ResumeDialog } from "@/components/wizard/ResumeDialog"
+import { useUnsaved } from "@/hooks/useUnsaved"
 import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
+import { keepUnsaved, NEW_PROFILE, PROFILE_EDITOR, unsavedCard } from "@/lib/unsaved"
 
 export default function NewProfileSvgPage() {
   const t = useTranslations("wizard")
@@ -32,7 +26,6 @@ export default function NewProfileSvgPage() {
   const { reset, startWith, loadFromTemplate, loadFromPreview } = useWizardStore()
   useWizardBootstrap()
   const hasResetRef = useRef(false)
-  const [showResumeDialog, setShowResumeDialog] = useState(false)
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false)
 
   // A card that starts now opens the editor afresh, on its first plugin when it has one:
@@ -135,45 +128,27 @@ export default function NewProfileSvgPage() {
     if (user && !authLoading && !hasResetRef.current && !isLoadingTemplate) {
       if (previewHandoff) {
         // Applied by the effect above; the visitor chose this card, nothing to resume.
-      } else if (hasSavedData && !templateId) {
-        setShowResumeDialog(true)
       } else if (!templateId) {
+        // The store is emptied for the new card; what was in it is offered back.
+        const left = hasSavedData && !unsavedCard(NEW_PROFILE) && PROFILE_EDITOR.card()
+        if (left) keepUnsaved(NEW_PROFILE, left)
         startFresh()
       }
     }
   }, [user, authLoading, router, startFresh, hasSavedData, templateId, isLoadingTemplate, previewHandoff])
 
-  const handleStartFresh = () => {
-    startFresh()
-    setShowResumeDialog(false)
-  }
-
-  const handleContinue = () => {
-    hasResetRef.current = true
-    setShowResumeDialog(false)
-  }
+  // Not over a card that was just chosen, a template or the one tried on the home page.
+  const chosen = !!templateId || !!previewHandoff
+  const unsaved = useUnsaved(NEW_PROFILE, editor.id > 0 ? PROFILE_EDITOR : null, { offer: !chosen })
 
   // Signed out too: the wait goes on until the sign-in page takes the place of this one.
   if (!user || isLoadingTemplate) return <PageWaiting />
 
   return (
     <>
-      <Dialog open={showResumeDialog} onOpenChange={() => {}}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("resumeDialog.title")}</DialogTitle>
-            <DialogDescription>{t("resumeDialog.description")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={handleStartFresh}>
-              {t("resumeDialog.startFresh")}
-            </Button>
-            <Button onClick={handleContinue}>{t("resumeDialog.continue")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ResumeDialog open={unsaved.offered} onContinue={unsaved.resume} onDiscard={unsaved.discard} />
 
-      <Wizard key={editor.id} openAt={editor.openAt} />
+      <Wizard key={`${editor.id}-${unsaved.round}`} openAt={unsaved.round > 0 ? undefined : editor.openAt} />
     </>
   )
 }

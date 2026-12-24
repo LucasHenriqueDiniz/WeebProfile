@@ -522,7 +522,17 @@
       "continue": "Continuar",
       "description": "Detectamos que você tem uma configuração em andamento salva. Deseja continuar de onde parou ou começar do zero?",
       "startFresh": "Começar do zero",
-      "title": "Continuar configuração anterior?"
+      "title": "Continuar configuração anterior?",
+      "saved": {
+        "title": "Continuar de onde parou?",
+        "description": "Você saiu deste card sem salvar o que mudou. As mudanças ficaram guardadas neste navegador.",
+        "discard": "Descartar mudanças"
+      },
+      "kept": {
+        "title": "Suas mudanças ficaram guardadas",
+        "saved": "Você saiu sem salvar. Abra o card de novo para continuar de onde parou.",
+        "new": "Você saiu sem salvar. Comece um card novo para continuar de onde parou."
+      }
     },
     "shell": {
       "newSvg": "Novo SVG",

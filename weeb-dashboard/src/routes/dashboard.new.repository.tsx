@@ -4,7 +4,10 @@ import { useAuth } from "@/hooks/useAuth"
 import PageWaiting from "@/components/loading/PageWaiting"
 import { RepositoryWizard } from "@/components/wizard/RepositoryWizard"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
+import { ResumeDialog } from "@/components/wizard/ResumeDialog"
+import { useUnsaved } from "@/hooks/useUnsaved"
 import { useWizardBootstrap } from "@/hooks/useWizardBootstrap"
+import { NEW_REPOSITORY, REPOSITORY_EDITOR } from "@/lib/unsaved"
 
 export default function NewRepositorySvgPage() {
   const { user, loading: authLoading } = useAuth()
@@ -26,7 +29,14 @@ export default function NewRepositorySvgPage() {
     }
   }, [user, authLoading, router, reset, ready])
 
+  const unsaved = useUnsaved(NEW_REPOSITORY, ready ? REPOSITORY_EDITOR : null)
+
   if (!user || !ready) return <PageWaiting />
 
-  return <RepositoryWizard />
+  return (
+    <>
+      <ResumeDialog open={unsaved.offered} onContinue={unsaved.resume} onDiscard={unsaved.discard} />
+      <RepositoryWizard key={unsaved.round} />
+    </>
+  )
 }

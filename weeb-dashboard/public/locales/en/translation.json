@@ -522,7 +522,17 @@
       "continue": "Continue",
       "description": "We found a saved configuration in progress. Do you want to continue where you left off or start fresh?",
       "startFresh": "Start fresh",
-      "title": "Continue previous configuration?"
+      "title": "Continue previous configuration?",
+      "saved": {
+        "title": "Continue where you left off?",
+        "description": "You left this card without saving what you changed. The changes were kept in this browser.",
+        "discard": "Discard changes"
+      },
+      "kept": {
+        "title": "Your changes were kept",
+        "saved": "You left without saving. Open the card again to continue where you left off.",
+        "new": "You left without saving. Start a new card to continue where you left off."
+      }
     },
     "shell": {
       "newSvg": "New SVG",
