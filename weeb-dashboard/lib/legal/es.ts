@@ -4,7 +4,7 @@ export const es: LegalTexts = {
   terms: {
     title: "Términos de servicio",
     intro:
-      "WeebProfile es un proyecto gratuito y de código abierto, mantenido por una persona, LucasHenriqueDiniz en GitHub. Al crear una cuenta, aceptas estos términos.",
+      "WeebProfile es un proyecto gratuito y de código abierto, mantenido por una persona, Lucas Diniz (LucasHenriqueDiniz en GitHub). Al crear una cuenta, aceptas estos términos.",
     sections: [
       {
         heading: "Qué hace el sitio",
@@ -60,13 +60,14 @@ export const es: LegalTexts = {
   },
   privacy: {
     title: "Política de privacidad",
-    intro: "Qué guarda el sitio sobre ti, para qué, quién más lo recibe y cómo borrarlo.",
+    intro:
+      "Qué guarda el sitio sobre ti, para qué, quién más lo recibe y cómo borrarlo. El responsable de estos datos es Lucas Diniz, que mantiene WeebProfile.",
     sections: [
       {
         heading: "Qué se guarda",
         body: [
           [
-            "Cuenta: tu correo y los datos de acceso. Si entras con otro servicio, también el nombre, el nombre de usuario y la foto que envía.",
+            "Cuenta: tu correo y los datos de acceso. Si entras con GitHub o Google, también lo que ese servicio envía, como se explica más abajo.",
             "Nombres de usuario, ID, claves y tokens de los servicios que conectas. Las claves y los tokens se guardan cifrados, y el sitio nunca los vuelve a mostrar.",
             "Tus tarjetas: opciones, textos, enlaces, las imágenes que subes, las fechas y el último error.",
             "Las plantillas que guardas y las que te gustan.",
@@ -75,7 +76,17 @@ export const es: LegalTexts = {
             "Un registro técnico de cada tarjeta generada: un código calculado a partir de tu cuenta, los sitios fotografiados y los mensajes de error de los servicios, que pueden citar tu nombre de usuario. Se borra después de 7 días.",
             "Si pruebas una vista previa en la página de inicio: un código calculado a partir de tu dirección IP, para limitar el uso. Se borra en un plazo de dos días.",
           ],
-          "Todo esto sirve para crear tus tarjetas, mantener el sitio funcionando y evitar abusos. El sitio no tiene anuncios ni estadísticas de visitantes, y no vende datos.",
+          "Todo esto sirve para crear tus tarjetas, mantener el sitio funcionando y evitar abusos. El sitio no tiene anuncios, no pone en tu navegador ninguna herramienta de medición o rastreo y no vende datos.",
+        ],
+      },
+      {
+        heading: "Entrar con Google o GitHub",
+        body: [
+          [
+            "Google envía solo tu nombre, tu correo y tu foto. El sitio no pide nada más, y no puede ver tu Gmail, tus contactos, tus archivos ni el resto de tu cuenta de Google.",
+            "GitHub envía tu perfil y tus direcciones de correo. Con eso, el sitio no puede ver repositorios privados ni cambiar nada en GitHub.",
+          ],
+          "Estos datos sirven para reconocer tu cuenta y mostrarte tu nombre y tu foto en el panel. Los guarda Clerk, el servicio de acceso. No se usan para anuncios ni se pasan a nadie más.",
         ],
       },
       {
@@ -91,13 +102,13 @@ export const es: LegalTexts = {
         heading: "Quién más recibe datos",
         body: [
           [
-            "Clerk, que se encarga de las cuentas y del acceso.",
-            "Cloudflare, que aloja el sitio, la base de datos y las imágenes. Como cualquier alojamiento, ve la dirección IP de quien visita.",
+            "Clerk, que se encarga de las cuentas y del acceso. También registra cada entrada, con el navegador y la dirección IP.",
+            "Cloudflare, que aloja el sitio, la base de datos y las imágenes. Como cualquier alojamiento, ve la dirección IP de quien visita. También comprueba, en el registro, que no eres un robot.",
             "Los servicios de tus tarjetas, como GitHub o Steam: el sitio les envía tu nombre de usuario y, cuando la necesitan, tu clave. Una vista previa en la página de inicio envía el nombre de usuario escrito en ella.",
             "GitHub, cuando abres la página de una tarjeta: tu navegador le pregunta por el README de tu perfil, así que GitHub ve tu nombre de usuario y tu dirección IP.",
             "Los sitios que pones en una tarjeta: el servidor visita cada uno para obtener una imagen.",
             "Los sitios que alojan las imágenes de ejemplo del editor, como Last.fm, MyAnimeList y GitHub: tu navegador las descarga, así que esos sitios ven tu dirección IP.",
-            "Google, que ofrece las fuentes del sitio: tu navegador las descarga de allí, así que Google ve tu dirección IP. También ofrece el icono de cada sitio que pones en una tarjeta, así que recibe el dominio de ese sitio.",
+            "Google, que ofrece el icono de cada sitio que pones en una tarjeta, así que recibe el dominio de ese sitio.",
           ],
           "Estas empresas pueden tratar los datos fuera de tu país.",
         ],
@@ -105,14 +116,14 @@ export const es: LegalTexts = {
       {
         heading: "Qué queda en tu navegador",
         body: [
-          "Las cookies de Clerk, que mantienen tu sesión abierta. El almacenamiento del navegador también guarda el idioma, el tema, cómo dejaste los paneles, tu lista de tarjetas, la tarjeta que estás editando y las descripciones de imagen y el nombre de usuario de GitHub que escribiste para copiar una tarjeta. Eliminar la cuenta borra lo que es sobre ti.",
+          "Las cookies de Clerk, que mantienen tu sesión abierta. El almacenamiento del navegador también guarda el idioma, el tema, cómo dejaste los paneles, tu lista de tarjetas, la tarjeta que estás editando, con lo que aún no guardaste, y las descripciones de imagen y el nombre de usuario de GitHub que escribiste para copiar una tarjeta. Eliminar la cuenta borra lo que es sobre ti.",
         ],
       },
       {
         heading: "Cuánto tiempo, y cómo borrarlo",
         body: [
           [
-            "Tus datos se guardan mientras exista la cuenta.",
+            "Tus datos se guardan mientras exista la cuenta, aunque dejes de usarla.",
             "Eliminar una tarjeta borra sus imágenes. Quitar una clave, en Configuración, borra la clave.",
             "Eliminar la cuenta, en Configuración, borra tus tarjetas, imágenes, plantillas, claves y el acceso. No se puede deshacer.",
             "Cloudflare mantiene puntos de restauración de la base de datos hasta 30 días, así que un dato borrado puede seguir en uno de ellos hasta entonces.",

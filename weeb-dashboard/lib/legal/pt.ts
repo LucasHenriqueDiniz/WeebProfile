@@ -4,7 +4,7 @@ export const pt: LegalTexts = {
   terms: {
     title: "Termos de serviço",
     intro:
-      "O WeebProfile é um projeto gratuito e de código aberto, mantido por uma pessoa, LucasHenriqueDiniz no GitHub. Ao criar uma conta, você concorda com estes termos.",
+      "O WeebProfile é um projeto gratuito e de código aberto, mantido por uma pessoa, Lucas Diniz (LucasHenriqueDiniz no GitHub). Ao criar uma conta, você concorda com estes termos.",
     sections: [
       {
         heading: "O que o site faz",
@@ -60,13 +60,14 @@ export const pt: LegalTexts = {
   },
   privacy: {
     title: "Política de privacidade",
-    intro: "O que o site guarda sobre você, para quê, quem mais recebe e como apagar.",
+    intro:
+      "O que o site guarda sobre você, para quê, quem mais recebe e como apagar. O responsável por esses dados é Lucas Diniz, que mantém o WeebProfile.",
     sections: [
       {
         heading: "O que é guardado",
         body: [
           [
-            "Conta: seu e-mail e os dados de acesso. Se você entra com outro serviço, também o nome, o nome de usuário e a foto que ele envia.",
+            "Conta: seu e-mail e os dados de acesso. Se você entra com o GitHub ou o Google, também o que esse serviço envia, como está explicado abaixo.",
             "Nomes de usuário, IDs, chaves e tokens dos serviços que você conecta. As chaves e os tokens ficam cifrados, e o site nunca mostra de novo.",
             "Seus cards: opções, textos, links, as imagens que você envia, as datas e o último erro.",
             "Os templates que você salva e os que você curte.",
@@ -75,7 +76,17 @@ export const pt: LegalTexts = {
             "Um registro técnico de cada card gerado: um código calculado a partir da sua conta, os sites fotografados e as mensagens de erro dos serviços, que podem citar seu nome de usuário. Apagado depois de 7 dias.",
             "Se você testa uma prévia na página inicial: um código calculado a partir do seu endereço IP, para limitar o uso. Apagado em até dois dias.",
           ],
-          "Tudo isso serve para criar seus cards, manter o site funcionando e evitar abuso. O site não tem anúncios nem estatísticas de visitantes, e não vende dados.",
+          "Tudo isso serve para criar seus cards, manter o site funcionando e evitar abuso. O site não tem anúncios, não põe no seu navegador nenhuma ferramenta de medição ou rastreamento e não vende dados.",
+        ],
+      },
+      {
+        heading: "Entrar com o Google ou o GitHub",
+        body: [
+          [
+            "O Google envia só seu nome, seu e-mail e sua foto. O site não pede mais nada, e não consegue ver seu Gmail, seus contatos, seus arquivos nem o resto da sua conta do Google.",
+            "O GitHub envia seu perfil e seus endereços de e-mail. Com isso, o site não consegue ver repositórios privados nem mudar nada no GitHub.",
+          ],
+          "Esses dados servem para reconhecer sua conta e mostrar a você seu nome e sua foto no painel. Quem os guarda é a Clerk, o serviço de acesso. Eles não são usados para anúncios nem repassados a mais ninguém.",
         ],
       },
       {
@@ -91,13 +102,13 @@ export const pt: LegalTexts = {
         heading: "Quem mais recebe dados",
         body: [
           [
-            "Clerk, que cuida das contas e do acesso.",
-            "Cloudflare, que hospeda o site, o banco de dados e as imagens. Como qualquer hospedagem, ela vê o endereço IP de quem visita.",
+            "Clerk, que cuida das contas e do acesso. Ela também registra cada entrada, com o navegador e o endereço IP.",
+            "Cloudflare, que hospeda o site, o banco de dados e as imagens. Como qualquer hospedagem, ela vê o endereço IP de quem visita. Também confere, no cadastro, que você não é um robô.",
             "Os serviços dos seus cards, como GitHub ou Steam: o site envia a eles seu nome de usuário e, quando precisam, sua chave. Uma prévia na página inicial envia o nome de usuário digitado nela.",
             "GitHub, quando você abre a página de um card: seu navegador pergunta a ele sobre o README do seu perfil, então o GitHub vê seu nome de usuário e seu endereço IP.",
             "Os sites que você coloca num card: o servidor visita cada um para pegar uma imagem.",
             "Os sites que hospedam as imagens de exemplo do editor, como Last.fm, MyAnimeList e GitHub: seu navegador baixa essas imagens, então esses sites veem seu endereço IP.",
-            "Google, que fornece as fontes do site: seu navegador baixa de lá, então o Google vê seu endereço IP. Ele também fornece o ícone de cada site que você coloca num card, então recebe o domínio desse site.",
+            "Google, que fornece o ícone de cada site que você coloca num card, então recebe o domínio desse site.",
           ],
           "Essas empresas podem tratar os dados fora do seu país.",
         ],
@@ -105,14 +116,14 @@ export const pt: LegalTexts = {
       {
         heading: "O que fica no seu navegador",
         body: [
-          "Os cookies da Clerk, que mantêm você conectado. O armazenamento do navegador também guarda o idioma, o tema, como você deixou os painéis, sua lista de cards, o card que está editando e as descrições de imagem e o nome de usuário do GitHub que você digitou para copiar um card. Excluir a conta apaga o que é sobre você.",
+          "Os cookies da Clerk, que mantêm você conectado. O armazenamento do navegador também guarda o idioma, o tema, como você deixou os painéis, sua lista de cards, o card que está editando, com o que ainda não salvou, e as descrições de imagem e o nome de usuário do GitHub que você digitou para copiar um card. Excluir a conta apaga o que é sobre você.",
         ],
       },
       {
         heading: "Por quanto tempo, e como apagar",
         body: [
           [
-            "Seus dados ficam guardados enquanto a conta existir.",
+            "Seus dados ficam guardados enquanto a conta existir, mesmo que você pare de usar.",
             "Excluir um card apaga as imagens dele. Remover uma chave, em Configurações, apaga a chave.",
             "Excluir a conta, em Configurações, apaga seus cards, imagens, templates, chaves e o acesso. Não dá para desfazer.",
             "A Cloudflare mantém pontos de restauração do banco por até 30 dias, então um dado apagado ainda pode estar em um deles até lá.",
