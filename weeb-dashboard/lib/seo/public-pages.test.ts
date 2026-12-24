@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { APP_TITLE } from "../../hooks/useDocumentTitle"
-import { publicPagesOf, renderPublicPage } from "./public-pages"
+import { en as legal } from "../legal/en"
+import { publicPagesOf, renderNotFound, renderPublicPage } from "./public-pages"
 
 const root = path.resolve(__dirname, "../..")
 const template = readFileSync(path.join(root, "index.html"), "utf-8")
@@ -38,6 +39,41 @@ describe("public pages", () => {
     const html = renderPublicPage(template, pages[0]!)
     expect(html).toContain("<strong>MyAnimeList</strong>: Anime and manga stats")
     expect(html).toContain("Steam &lt;&quot;&amp;&quot;&gt;")
+  })
+
+  it("prints the whole text of the terms and the privacy policy", () => {
+    const privacy = pages.find((page) => page.route === "/privacy")!
+    const html = renderPublicPage(template, privacy)
+    expect(html).toMatch(/<h2[^>]*>What is kept<\/h2><ul[^>]*><li>Account: your email address/)
+    expect(html.match(/<h2/g)).toHaveLength(legal.privacy.sections.length + 1)
+    expect(html).toContain("https://github.com/LucasHenriqueDiniz/WeebProfile/issues</p>")
+    expect(html).toMatch(/Last updated on \d{4}-\d\d-\d\d</)
+  })
+
+  it("links the terms and the privacy policy for who runs no script", () => {
+    const noscript = template.match(/<noscript>[\s\S]*<\/noscript>/)![0]
+    for (const { route } of pages) expect(noscript).toContain(`href="${route}"`)
+  })
+
+  it("answers every route of the app, and leaves the rest to the 404 page", () => {
+    const rules = readFileSync(path.join(root, "public/_redirects"), "utf-8")
+      .split("\n")
+      .filter((line) => line.startsWith("/"))
+      .map((line) => line.split(" ")[0]!)
+    const answered = (address: string) =>
+      pages.some((page) => page.route === address) ||
+      rules.some((rule) => new RegExp(`^${rule.replace("*", ".*").replace(/:\w+/, "[^/]+")}$`).test(address))
+    const routes = [...readFileSync(path.join(root, "src/router.tsx"), "utf-8").matchAll(/ path: "([^"]+)"/g)]
+    expect(routes.length).toBeGreaterThan(15)
+    for (const [, route] of routes) {
+      if (route !== "/") expect(answered(route!.replace(/\$\w*/g, "x")), route).toBe(true)
+    }
+    for (const address of ["/nothing", "/legal/privacy", "/assets/old.js", "/templates/a/b"]) {
+      expect(answered(address), address).toBe(false)
+    }
+    const html = renderNotFound(template)
+    expect(html).toContain("<title>Page not found · WeebProfile</title>")
+    expect(html).not.toContain('rel="canonical"')
   })
 
   it("keeps the title index.html has as the app's own", () => {

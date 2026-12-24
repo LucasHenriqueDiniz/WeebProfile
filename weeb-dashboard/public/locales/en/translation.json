@@ -105,7 +105,10 @@
       "notConfigured": "Sign-in is not set up in this environment (VITE_CLERK_PUBLISHABLE_KEY is missing from the build).",
       "blocked": "The sign-in service did not load. A network or browser extension block is the usual reason (ad blocker, tracking protection).",
       "retry": "Try again"
-    }
+    },
+    "legal": "By continuing, you accept the {terms}. The {privacy} says what is stored.",
+    "terms": "terms of service",
+    "privacy": "privacy policy"
   },
   "homepage": {
     "comparison": {
@@ -1216,5 +1219,12 @@
     "phone": "Phone",
     "close": "Close the preview",
     "nothing": "This card has no image yet."
+  },
+  "legal": {
+    "index": "Parts of this page",
+    "updatedAt": "Last updated on {{date}}",
+    "contact": "Contact",
+    "contactText": "Questions and requests go to the project's page on GitHub. It is public: do not post keys or personal data there.",
+    "contactLink": "Open an issue"
   }
 }

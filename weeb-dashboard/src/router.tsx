@@ -33,6 +33,8 @@ const SettingsPage = lazyRouteComponent(() => import("./routes/dashboard.setting
 const TemplatesPage = lazyRouteComponent(() => import("./routes/templates"))
 const PluginsGalleryPage = lazyRouteComponent(() => import("./routes/plugins"))
 const TemplateDetailPage = lazyRouteComponent(() => import("./routes/templates.$id"))
+const TermsPage = lazyRouteComponent(() => import("./routes/terms"))
+const PrivacyPage = lazyRouteComponent(() => import("./routes/privacy"))
 const NotFoundPage = lazyRouteComponent(() => import("@/components/layout/NotFoundPage"))
 
 // Root layout
@@ -161,17 +163,19 @@ const templateDetailRoute = createRoute({
   component: TemplateDetailPage,
 })
 
-/** The draft of the legal pages, to be looked at on a preview deploy. Compiled out of production. */
-const demoRoutes = __DEMO__
-  ? ["/terms", "/privacy"].map((path) =>
-      createRoute({
-        getParentRoute: () => rootRoute,
-        path,
-        loader: publicPage,
-        component: lazyRouteComponent(() => import("@/components/demo/LegalSample")),
-      })
-    )
-  : []
+const termsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/terms",
+  loader: publicPage,
+  component: TermsPage,
+})
+
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/privacy",
+  loader: publicPage,
+  component: PrivacyPage,
+})
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
@@ -190,7 +194,8 @@ const routeTree = rootRoute.addChildren([
   templatesRoute,
   pluginsGalleryRoute,
   templateDetailRoute,
-  ...demoRoutes,
+  termsRoute,
+  privacyRoute,
 ])
 
 export const router = createRouter({

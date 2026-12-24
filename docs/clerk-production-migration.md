@@ -32,7 +32,7 @@ Em 24/12/2026 são **9 contas, 18 cards e 11 chaves**.
 
 **Como o site sabe quem é quem.** No ambiente de produção todo mundo ganha um número novo. Na primeira entrada, o site procura no ambiente antigo a mesma conta do GitHub ou do Google, ou o mesmo e-mail, sempre já confirmado dos dois lados. Achou, passa tudo para o número novo de uma vez. Se o Clerk não responder na hora, nada se move e a pessoa tenta de novo.
 
-## 3. O que só você faz (uns 15 minutos, até domingo, 27/12)
+## 3. O que só você faz (uns 20 minutos, até domingo, 27/12)
 
 O endereço `weebprofile.lucashdo.com`, o ambiente de produção no Clerk e os cinco registros do domínio ficaram prontos em 24/12. Faltam três passos, e nenhum muda o site. **Nunca cole uma chave em conversa, issue ou PR:** elas vão direto de uma tela para a outra.
 
@@ -48,7 +48,7 @@ No topo do [Clerk](https://dashboard.clerk.com), confira que está no projeto **
 3. **Register application** e depois **Generate a new client secret**.
 4. Copie **Client ID** e **Client secret** para a aba do Clerk. **Save**.
 
-### Passo 2. O botão do Google (7 min)
+### Passo 2. O botão do Google (10 min)
 
 1. No Clerk, na mesma página, clique em **Google**, com as mesmas duas opções ligadas. Deixe a aba aberta.
 2. Abra o [Google Cloud → Google Auth Platform](https://console.cloud.google.com/auth/overview). Escolha um projeto ou crie o `WeebProfile`. Se for a primeira vez, ele pede nome do app, seu e-mail e o público: **External**. Os termos do Google são você quem aceita.
@@ -56,7 +56,13 @@ No topo do [Clerk](https://dashboard.clerk.com), confira que está no projeto **
    - **Authorized JavaScript origins:** `https://weebprofile.lucashdo.com`
    - **Authorized redirect URIs:** `https://clerk.weebprofile.lucashdo.com/v1/oauth_callback`
 4. Copie **Client ID** e **Client secret** para a aba do Clerk. **Save**.
-5. Em [Audience](https://console.cloud.google.com/auth/audience), clique em **Publish app**. Sem isso só entra quem estiver numa lista de teste.
+5. Em [Branding](https://console.cloud.google.com/auth/branding), preencha e salve. O Google não publica o app sem a página de privacidade:
+   - **App logo:** deixe vazio. Com logotipo, o Google pede uma verificação que demora dias.
+   - **Application home page:** `https://weebprofile.lucashdo.com`
+   - **Application privacy policy link:** `https://weebprofile.lucashdo.com/privacy`
+   - **Application terms of service link:** `https://weebprofile.lucashdo.com/terms`
+   - **Authorized domains:** `lucashdo.com`
+6. Em [Audience](https://console.cloud.google.com/auth/audience), clique em **Publish app**. Sem isso só entra quem estiver numa lista de teste.
 
 ### Passo 3. A chave do servidor (3 min)
 
@@ -105,6 +111,7 @@ Tudo o que muda está no PR da troca, que só entra com o "pode trocar".
 - **Contas:** `functions/api/_shared/old-account.ts`, chamado na primeira requisição logada de quem ainda não tem linha em `profiles`. Compara conta do GitHub ou do Google e e-mail verificados nas duas instâncias, move `svgs`, `plugin_secrets`, `templates`, `template_likes` e `profiles` numa transação e anota em `account_moves`. O `id` do card não muda, e a cifra das chaves não depende do dono.
 - **Sessão só do site:** `authorizedParties` com o endereço novo, como o Clerk recomenda para produção.
 - **Até a troca, os dois endereços mostram o mesmo site**, com o login de testes. Para o Google, o oficial é o antigo: está no `<link rel="canonical">` de `/plugins` e `/templates`, no cabeçalho `Link` de `/` e `/templates/<id>` (`public/_headers`), no sitemap e no robots. O PR da troca passa tudo para o novo de uma vez, e um teste reprova se um deles ficar para trás.
+- **Regra de cache, desde 24/12:** em `lucashdo.com` existe a Cache Rule "WeebProfile: sem cache na borda", só para `http.host eq "weebprofile.lucashdo.com"`, com **Bypass cache** e **Browser TTL: Respect origin**. Com ela, o endereço novo entrega os mesmos cabeçalhos do antigo. Sem ela, o domínio troca o `no-cache` de `/svg/<id>.svg` por 4 horas, e um card copiado de lá demora a atualizar no README e não anima de novo ao recarregar. **Para voltar:** [Cloudflare → lucashdo.com → Caching → Cache Rules](https://dash.cloudflare.com/?to=/:account/lucashdo.com/caching/cache-rules), desligar a regra 2.
 - **DMARC:** o Clerk sugere um TXT `_dmarc.weebprofile`. Não precisa: sem ele vale o de `lucashdo.com`, que já é `p=none`.
 - **Endereço antigo:** um script no `index.html` leva as páginas para o novo. `/svg/*` e `/api/*` são Functions, não páginas, e seguem respondendo em `pages.dev`. O cron continua chamando por lá.
 
@@ -113,6 +120,8 @@ Tudo o que muda está no PR da troca, que só entra com o "pode trocar".
 ```bash
 # Instância de produção no ar, com GitHub e Google ligados
 curl -s "https://clerk.weebprofile.lucashdo.com/v1/environment?_clerk_js_version=5" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['display_config']['instance_environment_type'], [k for k,v in d['user_settings']['social'].items() if v['enabled']])"
+# A regra de cache: num card que existe, tem que vir "no-cache, s-maxage=60", e não "max-age=14400"
+curl -sI "https://weebprofile.lucashdo.com/svg/<id>.svg" | grep -i '^cache-control'
 # Os dois segredos cadastrados (só os nomes)
 cd weeb-dashboard && pnpm exec wrangler pages secret list --project-name weebprofile-dashboard
 # A tabela nova, antes do merge

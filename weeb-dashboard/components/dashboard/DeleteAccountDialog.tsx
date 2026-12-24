@@ -18,6 +18,7 @@ import { useTranslations } from "@/i18n/use-translations"
 import { accountApi } from "@/lib/api/client"
 import { REPOSITORY_DRAFT_KEY } from "@/lib/preview/repository-draft"
 import { UNSAVED_KEY } from "@/lib/unsaved"
+import { forgetEmbedPrefs } from "@/lib/utils/embed-prefs"
 import { useSvgStore } from "@/stores/svg-store"
 import { useWizardStore } from "@/stores/wizard-store"
 
@@ -31,12 +32,17 @@ const ITEMS = ["svgs", "secrets", "templates", "login"] as const
 const SIGN_OUT_GRACE_MS = 3000
 
 /**
- * Drafts and generated SVGs this browser kept for the account, in memory and in
- * storage. The state is reset first: `persist` writes every change to storage, which
+ * Drafts, generated SVGs and what was typed to copy them, kept by this browser for the
+ * account, in memory and in storage. The state is reset first: `persist` writes every change to storage, which
  * is cleared after it. The theme stays: it is a preference of the browser, not data of
  * the account.
  */
-function forgetAccountInThisBrowser() {
+function forgetAccountInThisBrowser(userId: string | undefined) {
+  // Before the list of cards is reset
+  forgetEmbedPrefs(
+    userId,
+    useSvgStore.getState().svgs.map((svg) => svg.id)
+  )
   useWizardStore.setState(useWizardStore.getInitialState(), true)
   useWizardStore.persist.clearStorage()
   useSvgStore.setState(useSvgStore.getInitialState(), true)
@@ -57,7 +63,7 @@ function matchesConfirmWord(typed: string, confirmWord: string): boolean {
 
 export function DeleteAccountDialog() {
   const t = useTranslations("settings.account")
-  const { signOut } = useAuth()
+  const { user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState("")
   const [deleting, setDeleting] = useState(false)
@@ -85,7 +91,7 @@ export function DeleteAccountDialog() {
       setDeleting(false)
       return
     }
-    forgetAccountInThisBrowser()
+    forgetAccountInThisBrowser(user?.id)
     // The Clerk user is gone, and its sessions with it, so signing out can fail or
     // never settle. The landing page is where this ends either way.
     await Promise.race([

@@ -75,6 +75,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- For who runs no script: the app draws the home, and its footer, by itself. -->
+    <noscript>
+      <div class="mx-auto max-w-6xl px-6 py-10">
+        <p>WeebProfile makes image cards for your GitHub README. The editor needs JavaScript.</p>
+        <p class="mt-3">
+          <a href="/">Home</a> · <a href="/plugins">Plugins</a> · <a href="/templates">Templates</a> ·
+          <a href="/terms">Terms of service</a> · <a href="/privacy">Privacy policy</a>
+        </p>
+      </div>
+    </noscript>
     <!-- The bars of the page that is coming, on screen before any script runs. The loading screen
          (components/loading/PageLoader) goes on from here and takes this away. -->
     <div id="boot" aria-hidden="true">

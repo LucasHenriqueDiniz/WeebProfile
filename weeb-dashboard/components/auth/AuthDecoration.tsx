@@ -2,11 +2,27 @@ import type { ReactNode } from "react"
 import { CATEGORY_STYLE } from "@/lib/landing/category-style"
 import { STICKER, TILE } from "@/components/landing/sticker"
 import { Header } from "@/components/layout/Header"
+import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { getPluginIcon } from "@/lib/plugin-icons"
 import { parseStarter } from "@/lib/plugins/starter"
 import { pluginMeta, usePluginText } from "@/lib/plugins/use-plugin-text"
 import { cn } from "@/lib/utils"
+
+// A new tab: leaving this page would throw away what was typed in the form.
+const legalLink = (href: string) =>
+  function LegalLink(text: ReactNode) {
+    return (
+      <Link
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-bold text-link underline underline-offset-2"
+      >
+        {text}
+      </Link>
+    )
+  }
 
 interface AuthDecorationProps {
   title: string
@@ -87,6 +103,9 @@ export function AuthDecoration({ title, subtitle, says, steps, returnTo, childre
               </p>
             )}
             <div className="mt-6">{children}</div>
+            <p className="mt-6 text-[14px] leading-relaxed text-muted-foreground">
+              {t.rich("legal", { terms: legalLink("/terms"), privacy: legalLink("/privacy") })}
+            </p>
           </div>
         </div>
       </main>

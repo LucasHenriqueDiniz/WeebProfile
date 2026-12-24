@@ -105,7 +105,10 @@
       "notConfigured": "Autenticação não configurada neste ambiente (VITE_CLERK_PUBLISHABLE_KEY ausente no build).",
       "blocked": "Não foi possível carregar o serviço de autenticação. Isso costuma ser bloqueio de rede ou de extensão do navegador (bloqueador de anúncios, proteção de rastreamento).",
       "retry": "Tentar de novo"
-    }
+    },
+    "legal": "Ao continuar, você aceita os {terms}. A {privacy} diz o que fica guardado.",
+    "terms": "termos de serviço",
+    "privacy": "política de privacidade"
   },
   "homepage": {
     "comparison": {
@@ -1216,5 +1219,12 @@
     "phone": "Celular",
     "close": "Fechar a prévia",
     "nothing": "Este card ainda não tem imagem."
+  },
+  "legal": {
+    "index": "Partes desta página",
+    "updatedAt": "Última atualização: {{date}}",
+    "contact": "Contato",
+    "contactText": "Dúvidas e pedidos vão para a página do projeto no GitHub. Ela é pública: não publique lá chaves nem dados pessoais.",
+    "contactLink": "Abrir uma issue"
   }
 }

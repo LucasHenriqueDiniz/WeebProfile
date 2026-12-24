@@ -20,7 +20,7 @@ function setPublishableKey(production: boolean) {
     process.env.VITE_CLERK_PUBLISHABLE_KEY = key
 }
 
-/** `/plugins` and `/templates` as HTML files of their own, once index.html is written. */
+/** The public pages as HTML files of their own, once index.html is written. */
 function publicPages(): Plugin {
   return {
     name: "weeb-public-pages",

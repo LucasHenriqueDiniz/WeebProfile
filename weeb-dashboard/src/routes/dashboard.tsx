@@ -29,7 +29,7 @@ import type { Svg } from "@/lib/db/schema"
 import { useSvgStore } from "@/stores/svg-store"
 import { generateMarkdown } from "@/lib/utils/markdown"
 import { publicSvgUrl } from "@/lib/utils/svg-url"
-import { embedAltFor } from "@/lib/utils/embed-prefs"
+import { embedAltFor, writeEmbedAlt } from "@/lib/utils/embed-prefs"
 import { asShown } from "@/lib/utils/stuck-generation"
 import { cn } from "@/lib/utils"
 import { ArrowUpDown, Loader2, Plus } from "lucide-react"
@@ -121,6 +121,7 @@ export default function DashboardPage() {
       setDeletingId(svgToDelete)
       await svgApi.delete(svgToDelete)
       removeSvg(svgToDelete)
+      writeEmbedAlt(svgToDelete, "") // what was typed for a card goes with it
       toast({ title: t("toast.svgDeleted"), description: t("toast.deletedSuccess") })
     } catch (error) {
       console.error("Error deleting SVG:", error)

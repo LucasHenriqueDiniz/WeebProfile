@@ -36,3 +36,9 @@ export const writeEmbedAlt = (svgId: string, alt: string) => write(altKey(svgId)
 
 export const readGithubLogin = (userId: string) => read(githubLoginKey(userId))
 export const writeGithubLogin = (userId: string, login: string) => write(githubLoginKey(userId), login.trim() || null)
+
+/** What a deleted account typed. Only its own: another one may use this browser too. */
+export function forgetEmbedPrefs(userId: string | undefined, svgIds: string[]): void {
+  if (userId) write(githubLoginKey(userId), null)
+  for (const svgId of svgIds) write(altKey(svgId), null)
+}
