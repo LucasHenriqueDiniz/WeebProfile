@@ -6,10 +6,22 @@ export function useDrawing(on: boolean) {
   useLayoutEffect(() => (on ? startWaiting({ drawing: true }) : undefined), [on])
 }
 
-/** The page is there but a part of it is not: a loading screen that is in stays until it is. It never brings one in. */
+/** The most a loading screen stays for a part of a page that is already there and can be used. */
+const HOLD_MS = 1500
+
+/**
+ * The page is there but a part of it is not: a loading screen that is in stays a little for it, so
+ * the two come together. It never brings one in, and a part that takes long shows its own wait.
+ */
 export function useHoldLoading(on: boolean) {
   useLayoutEffect(() => {
-    if (on && usePageLoader.getState().phase === "shown") return startWaiting()
+    if (!on || usePageLoader.getState().phase !== "shown") return
+    const done = startWaiting()
+    const id = setTimeout(done, HOLD_MS)
+    return () => {
+      clearTimeout(id)
+      done()
+    }
   }, [on])
 }
 

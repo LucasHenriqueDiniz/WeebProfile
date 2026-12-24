@@ -39,7 +39,7 @@ function Words({ widths, phone = [], line = "h-7", bar = "h-4", className }: Wor
 /** The heading of a page of the site. */
 function Heading({ words, phone, text = ["w-full", "w-1/2"] }: { words: string; phone?: string[]; text?: string[] }) {
   return (
-    <div className="max-w-[640px]">
+    <div className="w-full max-w-[640px]">
       <Words widths={[words]} phone={phone} line="h-[39px] md:h-[59px]" bar="h-7 md:h-11" />
       <Words widths={text} phone={["w-1/3"]} className="mt-3" />
     </div>
@@ -338,9 +338,9 @@ function SettingsShape() {
         </div>
         <div className={cn(STICKER, "p-5")}>
           <Words widths={["w-1/3", "w-4/5"]} />
-          <div className="mt-2 divide-y-2 divide-border">
+          <div className="mt-4 divide-y-2 divide-border">
             {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="flex h-16 items-center gap-4">
+              <div key={index} className="flex h-[70px] items-center gap-4">
                 <div className={cn(BUTTON, "h-10 w-10")} />
                 <Words widths={["w-2/5", "w-3/5"]} line="h-5" bar="h-3.5" className="flex-1" />
               </div>
@@ -425,12 +425,16 @@ function Editor({ isNew }: { isNew: boolean }) {
               )
             )}
           </div>
-          <Words widths={["w-20"]} line="h-[23px]" className="mt-6" />
-          <div className="mt-[7px] grid gap-2 sm:grid-cols-2">
-            {Array.from({ length: 12 }, (_, index) => (
-              <div key={index} className="h-[60px] rounded-2xl border-2 border-foreground/20 bg-card" />
-            ))}
-          </div>
+          {[7, 4].map((platforms, index) => (
+            <div key={platforms} className={index === 0 ? "mt-6" : "mt-[18px]"}>
+              <Words widths={["w-20"]} line="h-[23px]" />
+              <div className="mt-[7px] grid gap-2 sm:grid-cols-2">
+                {Array.from({ length: platforms }, (_, platform) => (
+                  <div key={platform} className="h-[60px] rounded-2xl border-2 border-foreground/20 bg-card" />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -508,6 +512,7 @@ function Text() {
   return (
     <div className={SITE}>
       <Heading words="w-11/12 md:w-[480px]" phone={["w-3/5"]} text={["w-full", "w-11/12", "w-2/3"]} />
+      <Words widths={["w-60"]} line="h-[23px]" className="mt-3" />
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_264px]">
         <div className={cn(STICKER, "h-[1200px] p-5 sm:p-8 md:p-10")}>
           {[0, 1, 2].map((index) => (
@@ -534,7 +539,7 @@ function Lost() {
       <div className="mx-auto grid max-w-[900px] items-center gap-x-12 gap-y-8 md:min-h-[440px] md:grid-cols-[minmax(0,1fr)_340px]">
         <div className="max-md:order-2">
           <Words widths={["w-4/5", "w-3/5"]} line="h-[39px] md:h-[52px]" bar="h-7 md:h-10" />
-          <Words widths={["w-full", "w-11/12"]} className="mt-3 max-w-[460px]" />
+          <Words widths={["w-full", "w-11/12"]} phone={["w-1/2"]} className="mt-3 max-w-[460px]" />
           <div className="mt-6 flex flex-wrap gap-3">
             <div className={cn(PINK, "h-12 w-[194px] rounded-2xl max-sm:w-full")} />
             <div className={cn(BUTTON, "h-12 w-[157px] rounded-2xl max-sm:w-full")} />
@@ -587,7 +592,13 @@ export function PageShape({ shape, cards, story, hideTop, hideBottom }: PageShap
           <TopBar className={cn("static flex-none", bar === "panel" && "hidden md:block", hideTop)}>
             <LogoTag compact={bar === "site"} />
             <div className={cn(B, "ml-4 hidden h-5 w-20 md:block")} />
-            <div className={cn(PINK, "ml-auto h-11 w-28 rounded-xl")} />
+            <div className="ml-auto flex items-center gap-2.5">
+              {/* Nothing to create on the way in, nor before the first card, which has its own button. */}
+              {!["sign-in", "sign-up", "first-card"].includes(shape) && (
+                <div className={cn(PINK, "h-11 w-[121px] rounded-xl")} />
+              )}
+              <div className={cn(B, "mr-2.5 h-5 w-6 md:hidden")} />
+            </div>
           </TopBar>
         )
       )}
