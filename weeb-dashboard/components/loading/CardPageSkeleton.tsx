@@ -34,15 +34,19 @@ export default function CardPageSkeleton() {
             <div className={cn(BAR, "h-11 w-12 rounded-xl sm:w-32")} />
           </div>
         </div>
-        <div className="grid items-start gap-5 py-6 md:py-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6">
-          <div className={cn(STICKER, "space-y-3 p-4 lg:col-start-2 lg:row-start-1")}>
+        <div className="grid items-start gap-5 py-6 md:py-8 lg:grid-cols-[minmax(0,467px)_minmax(0,1fr)] lg:gap-6">
+          <div className={cn(STICKER, "space-y-3 p-5 lg:col-start-2 lg:row-start-1")}>
             <div className={cn(BAR, "h-6 w-3/4")} />
             <div className={cn(BAR, "h-10 w-full")} />
             <div className={cn(BAR, "h-12 w-full rounded-2xl")} />
-            <div className={cn(BAR, "h-36 w-full rounded-xl")} />
+            <div className={cn(BAR, "h-24 w-full rounded-xl")} />
             <div className={cn(BAR, "h-6 w-2/5")} />
           </div>
-          <div className={cn(STICKER, "overflow-hidden lg:col-start-1 lg:row-start-1")}>
+          <div
+            className={
+              "overflow-hidden rounded-[20px] border-2 border-foreground bg-card lg:col-start-1 lg:row-start-1"
+            }
+          >
             <div className="h-12 border-b-2 border-foreground" />
             {/* The card: a picture and its lines, then a chart and its rows. */}
             <div className="bg-paper p-3 md:p-6">

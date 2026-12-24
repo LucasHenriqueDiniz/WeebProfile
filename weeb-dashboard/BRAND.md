@@ -32,6 +32,7 @@ The classes are in `components/landing/sticker.ts`, the colours in `src/globals.
 - Everything that is tapped has 44px, except the handles of the outline in the three-column editor.
 - Titles are on the left. One thing per screen may tilt: the logo.
 - A card inside a card is a sign that one of the outlines should go.
+- In a list the buttons repeat, so they are plain. A solid colour is for the one action of a page.
 
 ## Movement
 

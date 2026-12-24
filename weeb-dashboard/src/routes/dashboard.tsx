@@ -18,7 +18,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { BUTTON_PRIMARY, BUTTON_SECONDARY_SM, CHIP, SEGMENTED, STICKER, segment } from "@/components/landing/sticker"
+import { BUTTON_SECONDARY_SM, CHIP, SEGMENTED, STICKER, segment } from "@/components/landing/sticker"
 import { useAuth } from "@/hooks/useAuth"
 import { useToast } from "@/hooks/use-toast"
 import { useCutOffCheck } from "@/hooks/useCutOffCheck"
@@ -197,17 +197,10 @@ export default function DashboardPage() {
     { id: "failed" as const, label: t("status.failed"), count: failed },
   ].filter((filter) => filter.id === "all" || filter.count > 0 || filter.id === statusFilter)
 
+  // How many of the plan are used, and only what is not as it should be.
   const summary = isTrulyEmpty ? undefined : (
-    <span className="flex flex-wrap items-center gap-2">
-      <span className={CHIP}>
-        {total} {t("total")}
-      </span>
-      {ready > 0 && (
-        <span className={CHIP}>
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          {t("readyCount", { count: ready })}
-        </span>
-      )}
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span>{t("quota.label", { count: total, max: MAX_SVGS_FREE_TIER })}</span>
       {generating > 0 && (
         <span className={CHIP}>
           <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-500" />
@@ -223,15 +216,8 @@ export default function DashboardPage() {
     </span>
   )
 
-  // Creating is in the bar on every page: here only how many of the plan are used.
-  const actions = isTrulyEmpty ? undefined : (
-    <>
-      <QuotaMeter count={total} label={t("quota.label", { count: total, max: MAX_SVGS_FREE_TIER })} />
-    </>
-  )
-
   return (
-    <DashboardLayout title={isTrulyEmpty ? undefined : t("title")} description={summary} actions={actions}>
+    <DashboardLayout title={isTrulyEmpty ? undefined : t("title")} description={summary}>
       {isTrulyEmpty ? (
         <FirstCard />
       ) : (
@@ -299,6 +285,26 @@ export default function DashboardPage() {
                     t={t}
                   />
                 ))}
+            {/* The next one, where it will be. */}
+            {statusFilter === "all" && total > 0 && total < MAX_SVGS_FREE_TIER && (
+              <div className="flex min-h-[112px] flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed border-foreground/35 p-4 text-center transition-colors hover:border-foreground">
+                <Link
+                  href="/dashboard/new"
+                  className="flex w-full flex-1 flex-col items-center justify-end gap-3 rounded-xl p-3 text-[17px] font-extrabold"
+                >
+                  <Plus className="h-8 w-8" strokeWidth={2.5} aria-hidden />
+                  {t("createAnother")}
+                </Link>
+                <span className="flex flex-1 items-start">
+                  <Link
+                    href="/dashboard/new/repository"
+                    className="flex min-h-11 items-center text-[15px] font-bold text-link underline decoration-2 underline-offset-4"
+                  >
+                    {t("start.repository")}
+                  </Link>
+                </span>
+              </div>
+            )}
           </div>
 
           {/* A filter with no match (the library itself is not empty: that is the onboarding). */}
@@ -341,38 +347,15 @@ export default function DashboardPage() {
   )
 }
 
-/** The free plan's use: an ink-bordered bar and the count. */
-function QuotaMeter({ count, label }: { count: number; label: string }) {
-  const atLimit = count >= MAX_SVGS_FREE_TIER
-  return (
-    <div className="flex items-center gap-2.5" title={label}>
-      <div
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={MAX_SVGS_FREE_TIER}
-        aria-valuenow={count}
-        className="h-3 w-28 overflow-hidden rounded-full border-2 border-foreground bg-card"
-      >
-        <span
-          className={cn("block h-full", atLimit ? "bg-amber-400" : "bg-cyan-400")}
-          style={{ width: `${Math.min(100, (count / MAX_SVGS_FREE_TIER) * 100)}%` }}
-        />
-      </div>
-      <span className="font-mono text-[14px] text-muted-foreground">
-        {count}/{MAX_SVGS_FREE_TIER}
-      </span>
-    </div>
-  )
-}
-
 function CardSkeleton() {
   return (
     <div className={cn(STICKER, "overflow-hidden")} aria-hidden>
-      <div className="h-[260px] animate-pulse bg-muted" />
-      <div className="flex items-center gap-3 border-t-2 border-foreground px-5 py-4">
-        <div className="h-8 w-8 animate-pulse rounded-lg bg-muted" />
-        <div className="h-4 w-40 animate-pulse rounded bg-muted" />
+      <div className="h-[250px] animate-pulse bg-muted" />
+      <div className="space-y-3 px-5 py-4">
+        <div className="h-5 w-48 animate-pulse rounded bg-muted" />
+        <div className="h-4 w-full animate-pulse rounded bg-muted/70" />
+        <div className="h-4 w-1/2 animate-pulse rounded bg-muted/70" />
+        <div className="h-11 animate-pulse rounded-xl bg-muted" />
       </div>
     </div>
   )

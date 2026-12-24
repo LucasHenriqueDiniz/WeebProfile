@@ -58,21 +58,20 @@ export function ProfileReadmePanel({ userId, guessedLogin }: { userId: string; g
       <Label htmlFor="github-login" className="mb-1.5 block text-[14px] font-bold">
         {t("usernameLabel")}
       </Label>
-      <Input
-        id="github-login"
-        value={login}
-        onChange={(e) => {
-          setTyped(e.target.value)
-          writeGithubLogin(userId, e.target.value)
-        }}
-        placeholder={t("usernamePlaceholder")}
-        autoComplete="off"
-        spellCheck={false}
-        aria-invalid={login !== "" && !valid}
-        className="mb-3 font-mono"
-      />
-
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          id="github-login"
+          value={login}
+          onChange={(e) => {
+            setTyped(e.target.value)
+            writeGithubLogin(userId, e.target.value)
+          }}
+          placeholder={t("usernamePlaceholder")}
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={login !== "" && !valid}
+          className="min-w-0 flex-1 basis-[200px] font-mono"
+        />
         {current?.kind !== "no-repo" && (
           <Button asChild={!!openUrl} variant="outline" disabled={!openUrl}>
             {openUrl ? (
@@ -86,15 +85,15 @@ export function ProfileReadmePanel({ userId, guessedLogin }: { userId: string; g
           </Button>
         )}
         {showCreate && (
-          <Button asChild variant={current?.kind === "no-repo" ? "default" : "ghost"}>
+          <Button asChild variant={current?.kind === "no-repo" ? "outline" : "ghost"}>
             <a href={createProfileRepoUrl(login)} target="_blank" rel="noopener noreferrer">
               <Plus />
               {t("create")}
             </a>
           </Button>
         )}
-        {current?.kind === "no-repo" && <p className="text-[14px] text-muted-foreground">{t("createHint")}</p>}
       </div>
+      {current?.kind === "no-repo" && <p className="mt-2 text-[14px] text-muted-foreground">{t("createHint")}</p>}
     </PanelCard>
   )
 }

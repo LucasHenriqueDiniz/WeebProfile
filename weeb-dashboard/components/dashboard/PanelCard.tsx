@@ -1,7 +1,14 @@
 import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 
-/** A block at the side of the card's page. No edge underneath: only the card itself has one. */
+/** The blocks next to a card as one panel, with a line between them instead of a box around each. */
+export const PanelGroup = ({ children }: { children: ReactNode }) => (
+  <div className="divide-y-2 divide-border overflow-hidden rounded-[20px] border-2 border-foreground bg-card empty:hidden">
+    {children}
+  </div>
+)
+
+/** One of the blocks of a PanelGroup. */
 export function PanelCard({
   icon: Icon,
   title,
@@ -14,8 +21,8 @@ export function PanelCard({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-[20px] border-2 border-foreground bg-card p-4">
-      <div className="mb-3 flex min-h-9 items-center gap-2.5">
+    <section className="px-5 py-4">
+      <div className="mb-2 flex min-h-9 items-center gap-2.5">
         <Icon className="h-5 w-5 flex-none text-foreground" aria-hidden />
         <h2 className="min-w-0 flex-1 font-body text-[17px] font-extrabold leading-tight text-foreground">{title}</h2>
         {action}

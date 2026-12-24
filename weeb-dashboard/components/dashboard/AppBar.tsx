@@ -6,7 +6,6 @@ import { Logo } from "@/components/layout/Logo"
 import { PreferencesMenu } from "@/components/layout/preferences"
 import { Link, usePathname } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
-import { MAX_SVGS_FREE_TIER } from "@/lib/config/plan"
 import { cn } from "@/lib/utils"
 import { useSvgStore } from "@/stores/svg-store"
 import { UserAvatar, UserMenu, useDisplayName } from "./UserMenu"
@@ -20,7 +19,8 @@ export function AppBar() {
   const t = useTranslations("sidebar")
   const pathname = usePathname()
   const name = useDisplayName()
-  const count = useSvgStore((state) => state.svgs.length)
+  // With no card yet, the page itself is the button to create one.
+  const first = useSvgStore((state) => state.svgs.length === 0) && pathname === "/dashboard"
   const items = [
     { label: t("mySvgs"), href: "/dashboard", active: pathname === "/dashboard" },
     { label: t("settings"), href: "/dashboard/settings", active: pathname.startsWith("/dashboard/settings") },
@@ -42,14 +42,6 @@ export function AppBar() {
               )}
             >
               {label}
-              {href === "/dashboard" && count > 0 && (
-                <span
-                  title={`${count}/${MAX_SVGS_FREE_TIER} ${t("svgsUsed")}`}
-                  className={cn("font-mono text-[13px]", !active && count >= MAX_SVGS_FREE_TIER && "text-foreground")}
-                >
-                  {count}
-                </span>
-              )}
             </Link>
           ))}
         </nav>
@@ -69,10 +61,12 @@ export function AppBar() {
               </button>
             }
           />
-          <Link href="/dashboard/new" className={cn(BUTTON_PRIMARY_SM, "ml-1")}>
-            <Plus className="h-4 w-4" strokeWidth={3} aria-hidden />
-            {t("createNew")}
-          </Link>
+          {!first && (
+            <Link href="/dashboard/new" className={cn(BUTTON_PRIMARY_SM, "ml-1")}>
+              <Plus className="h-4 w-4" strokeWidth={3} aria-hidden />
+              {t("createNew")}
+            </Link>
+          )}
         </div>
       </div>
     </header>

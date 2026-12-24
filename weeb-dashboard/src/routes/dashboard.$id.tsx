@@ -13,7 +13,7 @@ import {
 } from "lucide-react"
 import { CardFailureNotice } from "@/components/dashboard/CardFailureNotice"
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { PanelCard, Snippet } from "@/components/dashboard/PanelCard"
+import { PanelCard, PanelGroup, Snippet } from "@/components/dashboard/PanelCard"
 import { ProfileReadmePanel } from "@/components/dashboard/ProfileReadmePanel"
 import { SideBySidePanel } from "@/components/dashboard/SideBySidePanel"
 import { STATUS_DOT } from "@/components/dashboard/SvgLibraryCard"
@@ -21,6 +21,7 @@ import { TILE_PLUGINS, TilesPanel } from "@/components/dashboard/TilesPanel"
 import { BUTTON_COPY, BUTTON_ICON, BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
 import CardPageSkeleton from "@/components/loading/CardPageSkeleton"
 import { GITHUB_PAGE, GithubPageToggle, type GithubPage } from "@/components/preview/GithubPage"
+import { GithubPreviewLink } from "@/components/preview/GithubPreviewLink"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -442,26 +443,36 @@ export default function SvgViewPage() {
         <CardFailureNotice svg={svg} onFix={svg.status === "failed" && refusedKey(svg.lastError) ? edit : undefined} />
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-6">
+      {/* The README is as wide as the card: a half one in the middle of a wide page looked lost. */}
+      <div
+        className={cn(
+          "grid items-start gap-5 lg:grid-rows-[auto_1fr] lg:gap-6",
+          svg?.size === "full" ? "lg:grid-cols-[minmax(0,1fr)_400px]" : "lg:grid-cols-[minmax(0,467px)_minmax(0,1fr)]"
+        )}
+      >
         {/* What the person came for: first on a phone, at the top of the side on a wide screen. */}
-        <section className={cn(STICKER, "p-4 lg:col-start-2 lg:row-start-1")}>
-          <h2 className="font-display text-[22px] leading-tight">{t("markdown.pasteTitle")}</h2>
-          <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{t("markdown.pasteHint")}</p>
-          <button
-            type="button"
-            onClick={handleCopyMarkdown}
-            disabled={!markdownCode}
-            className={cn(BUTTON_COPY, "mt-3 w-full")}
-          >
-            {copied ? (
-              <Check className="stick h-5 w-5" strokeWidth={3} aria-hidden />
-            ) : (
-              <Copy className="h-5 w-5" aria-hidden />
-            )}
-            {copied ? t("markdown.copied") : t("markdown.copyCode")}
-          </button>
+        <section className={cn(STICKER, "p-5 lg:col-start-2 lg:row-start-1")}>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="min-w-0 flex-1 basis-[260px]">
+              <h2 className="font-display text-[22px] leading-tight">{t("markdown.pasteTitle")}</h2>
+              <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{t("markdown.pasteHint")}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyMarkdown}
+              disabled={!markdownCode}
+              className={cn(BUTTON_COPY, "flex-1 basis-[210px]")}
+            >
+              {copied ? (
+                <Check className="stick h-5 w-5" strokeWidth={3} aria-hidden />
+              ) : (
+                <Copy className="h-5 w-5" aria-hidden />
+              )}
+              {copied ? t("markdown.copied") : t("markdown.copyCode")}
+            </button>
+          </div>
           {markdownCode && (
-            <div className="mt-3">
+            <div className="mt-4">
               <Snippet>{markdownCode}</Snippet>
             </div>
           )}
@@ -490,10 +501,18 @@ export default function SvgViewPage() {
 
         <section
           aria-label={t("preview.title")}
-          className={cn(STICKER, "overflow-hidden lg:col-start-1 lg:row-span-2 lg:row-start-1")}
+          className={
+            "overflow-hidden rounded-[20px] border-2 border-foreground bg-card lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          }
         >
           <div className="flex h-12 items-center gap-2 border-b-2 border-foreground pl-4 pr-1.5">
             <p className="flex-1 font-mono text-[14px] font-medium">README.md</p>
+            {imageUrl && !imageFailed && (
+              <GithubPreviewLink
+                source={{ card: svgId }}
+                className="mr-1 inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2.5 text-[14px] font-bold hover:bg-accent"
+              />
+            )}
             <GithubPageToggle page={page} onChange={setPage} />
           </div>
           <div style={{ background: GITHUB_PAGE[page], colorScheme: page }} className="p-3 md:p-6">
@@ -556,70 +575,74 @@ export default function SvgViewPage() {
           </div>
         </section>
 
-        <div className="space-y-5 lg:col-start-2 lg:row-start-2">
-          {svg && user && <ProfileReadmePanel userId={user.id} guessedLogin={guessedLogin} />}
+        <div className="lg:col-start-2 lg:row-start-2">
+          <PanelGroup>
+            {svg && user && <ProfileReadmePanel userId={user.id} guessedLogin={guessedLogin} />}
 
-          {svg && otherHalves.length > 0 && <SideBySidePanel current={svg} currentAlt={altText} others={otherHalves} />}
+            {svg && otherHalves.length > 0 && (
+              <SideBySidePanel current={svg} currentAlt={altText} others={otherHalves} />
+            )}
 
-          {svg && TILE_PLUGINS.some((plugin) => plugins.includes(plugin)) && (
-            <TilesPanel svgId={svgId} generatedAt={svg.lastGeneratedAt ?? null} />
-          )}
+            {svg && TILE_PLUGINS.some((plugin) => plugins.includes(plugin)) && (
+              <TilesPanel svgId={svgId} generatedAt={svg.lastGeneratedAt ?? null} />
+            )}
 
-          {publicUrl && (
-            <PanelCard
-              icon={Link2}
-              title={t("url.title")}
-              action={
-                <span className="-my-1 -mr-2 flex items-center">
-                  <button type="button" className={BUTTON_ICON} onClick={handleCopyUrl} aria-label={t("url.copyUrl")}>
-                    <Copy className="h-[18px] w-[18px]" />
-                  </button>
-                  <a
-                    href={publicUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={BUTTON_ICON}
-                    aria-label={t("url.open")}
-                  >
-                    <ExternalLink className="h-[18px] w-[18px]" />
-                  </a>
-                </span>
-              }
-            >
-              <Snippet>{publicUrl}</Snippet>
-            </PanelCard>
-          )}
-
-          {svg && (
-            <PanelCard icon={Info} title={t("info.title")}>
-              <dl className="divide-y divide-border text-[14px]">
-                <Fact label={t("info.style")}>
-                  {tStyle(svg.style === "terminal" ? "terminal" : "default")} · {svg.size === "full" ? 830 : 415} px
-                </Fact>
-                {svg.lastGeneratedAt && (
-                  <Fact label={t("info.lastGenerated")}>
-                    <span {...when(svg.lastGeneratedAt)} />
-                  </Fact>
-                )}
-                <Fact label={tEmbed("nextRefresh.label")}>
-                  {nextRefresh ? (
-                    <span
-                      title={tEmbed("nextRefresh.nightly", {
-                        time: nextRefresh.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
-                      })}
+            {publicUrl && (
+              <PanelCard
+                icon={Link2}
+                title={t("url.title")}
+                action={
+                  <span className="-my-1 -mr-2 flex items-center">
+                    <button type="button" className={BUTTON_ICON} onClick={handleCopyUrl} aria-label={t("url.copyUrl")}>
+                      <Copy className="h-[18px] w-[18px]" />
+                    </button>
+                    <a
+                      href={publicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={BUTTON_ICON}
+                      aria-label={t("url.open")}
                     >
-                      {nextRefresh.toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" })}
-                    </span>
-                  ) : (
-                    tEmbed("nextRefresh.paused")
+                      <ExternalLink className="h-[18px] w-[18px]" />
+                    </a>
+                  </span>
+                }
+              >
+                <Snippet>{publicUrl}</Snippet>
+              </PanelCard>
+            )}
+
+            {svg && (
+              <PanelCard icon={Info} title={t("info.title")}>
+                <dl className="divide-y divide-border text-[14px]">
+                  <Fact label={t("info.style")}>
+                    {tStyle(svg.style === "terminal" ? "terminal" : "default")} · {svg.size === "full" ? 830 : 415} px
+                  </Fact>
+                  {svg.lastGeneratedAt && (
+                    <Fact label={t("info.lastGenerated")}>
+                      <span {...when(svg.lastGeneratedAt)} />
+                    </Fact>
                   )}
-                </Fact>
-                <Fact label={t("info.createdAt")}>
-                  <span {...when(svg.createdAt)} />
-                </Fact>
-              </dl>
-            </PanelCard>
-          )}
+                  <Fact label={tEmbed("nextRefresh.label")}>
+                    {nextRefresh ? (
+                      <span
+                        title={tEmbed("nextRefresh.nightly", {
+                          time: nextRefresh.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+                        })}
+                      >
+                        {nextRefresh.toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    ) : (
+                      tEmbed("nextRefresh.paused")
+                    )}
+                  </Fact>
+                  <Fact label={t("info.createdAt")}>
+                    <span {...when(svg.createdAt)} />
+                  </Fact>
+                </dl>
+              </PanelCard>
+            )}
+          </PanelGroup>
         </div>
       </div>
     </DashboardLayout>
