@@ -60,7 +60,7 @@ export function ImageInput({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border/60 bg-muted/40">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-border bg-muted">
           {preview ? (
             <img src={preview} alt="" className="h-full w-full object-cover" />
           ) : (
@@ -69,12 +69,12 @@ export function ImageInput({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
-            <Upload className="mr-1.5 h-3.5 w-3.5" />
+            <Upload aria-hidden />
             {uploaded ? t("replace") : t("upload")}
           </Button>
           {value && (
             <Button type="button" variant="ghost" size="sm" onClick={() => onChange("")}>
-              <X className="mr-1.5 h-3.5 w-3.5" />
+              <X aria-hidden />
               {t("remove")}
             </Button>
           )}
@@ -88,7 +88,7 @@ export function ImageInput({
         />
       </div>
       {uploaded ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {t("uploaded", { size: Math.max(1, Math.round(dataUriBytes(value) / 1000)) })}
         </p>
       ) : (
@@ -100,7 +100,7 @@ export function ImageInput({
           onChange={(e) => onChange(e.target.value)}
         />
       )}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-[13px] font-bold text-destructive">{error}</p>}
     </div>
   )
 }

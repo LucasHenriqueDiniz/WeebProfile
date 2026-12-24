@@ -15,6 +15,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "pnpm -w build:deps && wrangler deploy",
+    "deploy:preview": "pnpm -w build:deps && wrangler deploy --env preview",
     "build:tsc": "tsc --skipLibCheck",
     "build:check": "tsc",
     "typecheck": "tsc --noEmit",
@@ -23,6 +24,7 @@
     "test:generator": "tsx scripts/test-svg-generator.ts",
     "audit:text": "tsx scripts/audit-text-fit.ts",
     "audit:heights": "tsx scripts/audit-section-heights.ts",
+    "audit:scaling": "tsx scripts/audit-scaling.ts",
     "audit:list-scaling": "tsx scripts/audit-list-scaling.ts"
   },
   "dependencies": {

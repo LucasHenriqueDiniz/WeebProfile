@@ -1,132 +1,81 @@
-import { ApiKeysPanel } from "@/components/dashboard/ApiKeysPanel"
-import { PlanUsagePanel } from "@/components/dashboard/PlanUsagePanel"
+import { useEffect } from "react"
+import { LogOut } from "lucide-react"
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
 import { DeleteAccountDialog } from "@/components/dashboard/DeleteAccountDialog"
+import { PlanUsagePanel } from "@/components/dashboard/PlanUsagePanel"
+import { PlatformsPanel } from "@/components/dashboard/PlatformsPanel"
+import { UserAvatar, useDisplayName, useSignOut } from "@/components/dashboard/UserMenu"
+import { BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
+import { LanguageSwitch, ThemeSwitch } from "@/components/layout/preferences"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { useAuth } from "@/hooks/useAuth"
 import { useRouter } from "@/i18n/navigation"
-import { useMemo, useState } from "react"
-import LoadingScreen from "@/components/loading/LoadingScreen"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { motion } from "framer-motion"
 import { useTranslations } from "@/i18n/use-translations"
-import { User, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { SEGMENTED, STICKER, segment } from "@/components/landing/sticker"
-import { UserAvatar, useDisplayName } from "@/components/dashboard/UserMenu"
 
-type Section = "profile" | "account"
-
-const SECTIONS: { id: Section; icon: typeof User }[] = [
-  { id: "profile", icon: User },
-  { id: "account", icon: ShieldAlert },
-]
-
+/**
+ * Everything about the account on one page: who it is, the page's language and theme and the
+ * plan on one side; the platforms on the cards, with their keys, on the other; deleting it last.
+ */
 export default function SettingsPage() {
   const t = useTranslations("settings")
+  const tHeader = useTranslations("header")
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
-  const [activeSection, setActiveSection] = useState<Section>("profile")
   const displayName = useDisplayName()
+  const signOut = useSignOut()
 
-  const sectionLabels = useMemo(
-    () => ({
-      profile: t("profile.title"),
-      account: t("account.title"),
-    }),
-    [t]
-  )
+  useEffect(() => {
+    if (!authLoading && !user) router.push("/login")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, !user])
 
-  if (authLoading) return <LoadingScreen />
-  if (!user) {
-    router.push("/login")
-    return null
-  }
+  if (!user) return <PageWaiting />
 
   return (
-    <DashboardLayout title={t("title")} description={t("description")} width="narrow">
-      <div className="pb-6">
-        {/* Profile and account as two tabs instead of one long scroll. Appearance left:
-            it repeated the language and theme menu the rail already has. */}
-        <div role="tablist" aria-label={t("title")} className={cn(SEGMENTED, "mb-6")}>
-          {SECTIONS.map((section) => {
-            const Icon = section.icon
-            const isActive = activeSection === section.id
-            return (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                key={section.id}
-                onClick={() => setActiveSection(section.id)}
-                className={segment(isActive)}
-              >
-                <Icon className="h-4 w-4 flex-shrink-0" />
-                {sectionLabels[section.id]}
-              </button>
-            )
-          })}
+    <DashboardLayout title={t("title")} width="pair">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+        <div className="grid gap-6">
+          <section className={cn(STICKER, "p-5")}>
+            <div className="flex items-center gap-4">
+              <UserAvatar className="h-[72px] w-[72px]" textClassName="text-2xl" />
+              <div className="min-w-0">
+                <h2 className="truncate font-body text-[21px] font-extrabold leading-tight">{displayName}</h2>
+                <p className="mt-0.5 truncate text-[15px] text-muted-foreground">{user.email}</p>
+              </div>
+            </div>
+            {/* Nothing here to edit: a user name field used to save to a column no card reads. */}
+            <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{t("profile.description")}</p>
+            <button type="button" onClick={signOut} className={cn(BUTTON_SECONDARY_SM, "mt-4 w-full")}>
+              <LogOut className="h-4 w-4" aria-hidden />
+              {tHeader("signOut")}
+            </button>
+          </section>
+
+          <section className={cn(STICKER, "p-5")}>
+            <h2 className="font-body text-[19px] font-extrabold">{t("appearance.title")}</h2>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <span className="text-[15px] font-bold">{tHeader("language")}</span>
+              <LanguageSwitch />
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <span className="text-[15px] font-bold">{t("appearance.theme")}</span>
+              <ThemeSwitch />
+            </div>
+          </section>
+
+          <PlanUsagePanel />
         </div>
 
-        <div className="max-w-2xl">
-          {activeSection === "profile" && (
-            <motion.section
-              key="profile"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className={cn(STICKER, "p-6")}
-            >
-              <p className="text-sm text-muted-foreground mb-6">{t("profile.description")}</p>
-
-              <div className="mb-6 flex max-w-lg items-center gap-4 border-b-2 border-foreground/10 pb-6">
-                <UserAvatar className="h-16 w-16" textClassName="text-xl" />
-                <div className="min-w-0">
-                  <div className="truncate font-heading text-lg font-bold text-foreground">{displayName}</div>
-                  <div className="truncate text-sm text-muted-foreground">{user.email}</div>
-                </div>
-              </div>
-
-              <div className="space-y-4 max-w-lg">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-sm">
-                    {t("profile.email")}
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={user.email || ""}
-                    disabled
-                    className="border-2 border-foreground/30 bg-muted"
-                  />
-                  <p className="text-xs text-muted-foreground">{t("profile.emailCannotChange")}</p>
-                </div>
-                {/* No username field. There was one, with a Save button that had no
-                      handler: it changed nothing, and the value it would have stored
-                      (profiles.username) is read by nothing that draws a card. It also
-                      opened empty, since user_metadata.user_name is a Supabase-era field. */}
-              </div>
-            </motion.section>
-          )}
-
-          {activeSection === "account" && (
-            <motion.section
-              key="account"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className={cn(STICKER, "p-6")}
-            >
-              <p className="text-sm text-muted-foreground mb-6">{t("account.description")}</p>
-              <PlanUsagePanel />
-              <ApiKeysPanel />
-              <div className="max-w-md rounded-xl border-2 border-red-600 bg-red-50 p-4 dark:border-red-400 dark:bg-red-950/30">
-                <p className="text-sm font-bold text-red-700 dark:text-red-400">{t("account.dangerZone")}</p>
-                <p className="text-xs text-muted-foreground mt-1 mb-3">{t("account.dangerZoneDescription")}</p>
-                <DeleteAccountDialog />
-              </div>
-            </motion.section>
-          )}
+        <div className="grid gap-6">
+          <PlatformsPanel />
+          <section className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[20px] border-2 border-destructive bg-card p-5">
+            <div className="min-w-0 flex-1 basis-[280px]">
+              <h2 className="font-body text-[19px] font-extrabold">{t("account.dangerZone")}</h2>
+              <p className="mt-1 text-[15px] text-muted-foreground">{t("account.dangerZoneDescription")}</p>
+            </div>
+            <DeleteAccountDialog />
+          </section>
         </div>
       </div>
     </DashboardLayout>

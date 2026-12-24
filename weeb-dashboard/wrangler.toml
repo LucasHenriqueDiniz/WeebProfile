@@ -41,18 +41,34 @@ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_cmVsYXRlZC1jdWItMzAuY2xlcmsuYWNjb3V
 SVG_GENERATOR_URL = "https://weeb-svg-generator.lucas-hdo.workers.dev"
 R2_PUBLIC_URL = "https://pub-25de70ed316a4aebacfedae6e26b4a87.r2.dev"
 
+# ============================================================
+# Preview deploys (one per PR). Everything a preview can write to is its own: database, card
+# files, generator and encryption key. Nothing of a person is in them, only what
+# scripts/preview/seed.sql invents. functions/preview-isolation.test.ts fails if something
+# of production comes back here.
+#
+# A new migration is applied to this database first (see "Prévias" in docs/agents/dashboard.md):
+#   pnpm exec wrangler d1 migrations apply weebprofile-db-preview --env preview --remote
+# ============================================================
 [env.preview]
-vars = { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_cmVsYXRlZC1jdWItMzAuY2xlcmsuYWNjb3VudHMuZGV2JA", R2_PUBLIC_URL = "https://pub-25de70ed316a4aebacfedae6e26b4a87.r2.dev", SVG_GENERATOR_URL = "https://weeb-svg-generator.lucas-hdo.workers.dev" }
+
+[env.preview.vars]
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_cmVsYXRlZC1jdWItMzAuY2xlcmsuYWNjb3VudHMuZGV2JA"
+R2_PUBLIC_URL = "https://pub-eb831507e3594d5598e9aebb77a5d189.r2.dev"
+# Production and previews share the login (Clerk) until production has its own, see
+# docs/clerk-production-migration.md: deleting an account in a preview keeps the login.
+KEEP_LOGIN_ON_DELETE = "true"
 
 [[env.preview.services]]
 binding = "SVG_GENERATOR"
-service = "weeb-svg-generator"
+service = "weeb-svg-generator-preview"
 
 [[env.preview.d1_databases]]
 binding = "DB"
-database_name = "weebprofile-db"
-database_id = "c7eb434d-7ca2-4c5c-bf63-943e38e46158"
+database_name = "weebprofile-db-preview"
+database_id = "7e05d63b-8104-455a-80c6-c82c4b84d665"
+migrations_dir = "drizzle"
 
 [[env.preview.r2_buckets]]
 binding = "SVGS_BUCKET"
-bucket_name = "weebprofile-svgs"
+bucket_name = "weebprofile-svgs-preview"

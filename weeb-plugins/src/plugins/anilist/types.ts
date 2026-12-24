@@ -21,6 +21,7 @@ export interface AniListConfig {
   favorites_anime_title?: string
   favorites_anime_hide_title?: string | boolean
   favorites_anime_max?: number
+  favorites_anime_fill_width?: string | boolean
 
   currently_watching_title?: string
   currently_watching_hide_title?: string | boolean

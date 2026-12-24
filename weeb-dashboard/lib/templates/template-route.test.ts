@@ -1,6 +1,6 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
 import { describe, expect, it } from "vitest"
-import { forwardTemplateToWizard, templateWizardHref } from "./template-route"
+import { openEditor, templateWizardHref } from "./template-route"
 
 /** The two routes involved, wired the way src/router.tsx wires them, on a memory history. */
 async function load(url: string) {
@@ -8,7 +8,7 @@ async function load(url: string) {
   const chooser = createRoute({
     getParentRoute: () => root,
     path: "/dashboard/new",
-    beforeLoad: forwardTemplateToWizard,
+    beforeLoad: openEditor,
   })
   const profileWizard = createRoute({ getParentRoute: () => root, path: "/dashboard/new/profile" })
   const router = createRouter({
@@ -45,9 +45,9 @@ describe("?template= on the way to the wizard", () => {
     expect(location.search).toEqual({ template: "abc", ref: "gallery" })
   })
 
-  it("/dashboard/new without a template stays on the chooser", async () => {
-    expect((await land("/dashboard/new")).pathname).toBe("/dashboard/new")
-    expect((await land("/dashboard/new?template=")).pathname).toBe("/dashboard/new")
+  it("/dashboard/new without a template opens the editor empty", async () => {
+    expect((await land("/dashboard/new")).pathname).toBe("/dashboard/new/profile")
+    expect((await land("/dashboard/new?start=steam")).search).toEqual({ start: "steam" })
   })
 
   it("the Use template link goes straight to the profile wizard", async () => {

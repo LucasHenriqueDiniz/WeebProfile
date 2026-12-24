@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { ArrowLeft, ArrowRight, BarChart3, Check, Heart, Share2, SquareTerminal } from "lucide-react"
-import { BUTTON_PRIMARY, BUTTON_SECONDARY, CHIP, STICKER, TILE } from "@/components/landing/sticker"
+import { BUTTON_ICON, BUTTON_PRIMARY, BUTTON_SECONDARY, CHIP, STICKER, TILE } from "@/components/landing/sticker"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useAuth } from "@/hooks/useAuth"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle"
@@ -16,6 +17,7 @@ import { getPluginIcon } from "@/lib/plugin-icons"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
 import { mapApiToTemplate } from "@/lib/template-mapper"
 import { useTemplateDescription } from "@/lib/templates/template-description"
+import { fetchPublicTemplate, keptPublicTemplate } from "@/lib/templates/public-templates"
 import { templateWizardHref } from "@/lib/templates/template-route"
 import { effectiveTheme, templatePlugins, themeSwatch } from "@/lib/templates/template-view"
 import { cn } from "@/lib/utils"
@@ -64,7 +66,10 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   const templateDescription = useTemplateDescription()
   const { pluginName, sectionName } = usePluginText()
   const { user, loading: authLoading } = useAuth()
-  const [loaded, setTemplate] = useState<LoadedTemplate | null>(null)
+  const [loaded, setTemplate] = useState<LoadedTemplate | null>(() => {
+    const kept = keptPublicTemplate(templateId)
+    return kept && toLoaded(kept.template)
+  })
   // Moving from one template to another, the previous one is not this page's.
   const template = loaded?.id === templateId ? loaded : null
   useDocumentTitle(template?.name)
@@ -76,12 +81,7 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   const request = `${templateId}:${userId ?? "anonymous"}`
   useEffect(() => {
     let cancelled = false
-    const fetchTemplate = userId
-      ? templateApi.get(templateId)
-      : fetch(`/api/templates/${templateId}`).then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`)
-          return res.json() as Promise<{ template: unknown }>
-        })
+    const fetchTemplate = userId ? templateApi.get(templateId) : fetchPublicTemplate(templateId)
     fetchTemplate
       .then((data) => {
         if (!cancelled) setTemplate(toLoaded(data.template))
@@ -123,44 +123,18 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
     }
   }
 
-  const backLink = (
-    <Link
-      href="/templates"
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-    >
-      <ArrowLeft className="h-4 w-4" />
-      {t("backToTemplates")}
-    </Link>
-  )
-
-  if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-12" aria-busy>
-        {backLink}
-        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
-          <div className="space-y-3 lg:col-start-2">
-            <div className="h-5 w-24 animate-pulse rounded-full bg-muted" />
-            <div className="h-10 w-3/4 animate-pulse rounded bg-muted" />
-            <div className="h-4 w-full animate-pulse rounded bg-muted/70" />
-            <div className="h-12 w-full animate-pulse rounded-lg bg-muted" />
-          </div>
-          <div className={cn(STICKER, "h-[420px] animate-pulse bg-muted/60 lg:col-start-1 lg:row-start-1")} />
-        </div>
-      </div>
-    )
-  }
+  // In the shape of this page, like every other wait of the site.
+  if (loading) return <PageWaiting />
 
   if (!template) {
     return (
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-12">
-        {backLink}
-        <div className={cn(STICKER, "mt-6 px-6 py-14 text-center")}>
-          <h1 className="font-heading text-3xl font-extrabold text-foreground">{t("templateNotFound")}</h1>
-          <p className="mx-auto mt-2 max-w-md text-muted-foreground">{t("templateNotFoundDescription")}</p>
-          <Link href="/templates" className={cn(BUTTON_PRIMARY, "mt-6")}>
-            {t("backToGallery")}
-          </Link>
-        </div>
+      <div className={cn(STICKER, "mx-auto max-w-[480px] p-6 text-center sm:p-8")}>
+        <img src="/sora/sora-lost.webp" alt="" width={440} height={393} className="mx-auto h-auto w-[150px]" />
+        <h1 className="mt-4 font-display text-[26px] leading-tight">{t("templateNotFound")}</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("templateNotFoundDescription")}</p>
+        <Link href="/templates" className={cn(BUTTON_PRIMARY, "mt-5 w-full")}>
+          {t("backToGallery")}
+        </Link>
       </div>
     )
   }
@@ -181,104 +155,91 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   ].filter((extra): extra is string => Boolean(extra))
 
   return (
-    <div className="mx-auto max-w-6xl px-6 pb-24 pt-12">
-      {backLink}
-
-      {/* DOM order is the phone's: title and action, the card, then what is in it. From
-          lg up the card takes the left column next to both. */}
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
-        <div className="lg:col-start-2 lg:row-start-1">
-          <div className="flex flex-wrap gap-1.5">
-            <span className={cn(CHIP, "font-mono")}>
-              <StyleIcon className="h-3 w-3" />
-              {t(`filters.style.${template.style}`)}
-            </span>
-            <span className={cn(CHIP, "font-mono")}>{template.size === "full" ? "830px" : "415px"}</span>
-          </div>
-          <h1 className="mt-4 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-foreground [text-wrap:balance] md:text-5xl">
+    <>
+      <div className="flex items-start gap-1">
+        <Link href="/templates" aria-label={t("backToTemplates")} className={cn(BUTTON_ICON, "-ml-3 md:mt-1.5")}>
+          <ArrowLeft className="h-5 w-5" />
+        </Link>
+        <div className="min-w-0 max-w-[720px]">
+          <h1 className="font-display text-[30px] leading-[1.14] [text-wrap:balance] md:text-[44px]">
             {template.name}
           </h1>
-          <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground [text-wrap:pretty]">
+          <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground [text-wrap:pretty]">
             {templateDescription(template)}
           </p>
+        </div>
+      </div>
 
-          <div className="mt-6 flex gap-2.5">
-            <Link href={templateWizardHref(template.id)} className={cn(BUTTON_PRIMARY, "flex-1 justify-center")}>
-              {t("useTemplate")}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            {/* Likes need an account: signed out, the heart only ever answered 401. */}
-            {user && (
+      {/* As the page of a saved card: the README as wide as the card, and beside it what to do with it. */}
+      <div
+        className={cn(
+          "mt-6 grid items-start gap-5 md:mt-8 lg:gap-6",
+          template.size === "full"
+            ? "lg:grid-cols-[minmax(0,1fr)_340px]"
+            : "lg:grid-cols-[minmax(0,467px)_minmax(0,1fr)]"
+        )}
+      >
+        <div className={cn(STICKER, "overflow-hidden lg:col-start-2 lg:row-start-1")}>
+          <div className="p-5">
+            <div className="flex flex-wrap gap-3">
+              <Link href={templateWizardHref(template.id)} className={cn(BUTTON_PRIMARY, "flex-1")}>
+                {t("useTemplate")}
+                <ArrowRight className="h-5 w-5" aria-hidden />
+              </Link>
+              {/* Likes need an account: signed out, the heart only ever answered 401. */}
+              {user && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={handleLike}
+                      aria-label={likeLabel}
+                      aria-pressed={Boolean(template.liked)}
+                      className={cn(BUTTON_SECONDARY, "px-3.5")}
+                    >
+                      <Heart className={cn("h-5 w-5", template.liked && "fill-pink-500 text-pink-500")} />
+                      {(template.likes ?? 0) > 0 && <span className="tabular-nums">{template.likes}</span>}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>{likeLabel}</TooltipContent>
+                </Tooltip>
+              )}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={handleLike}
-                    aria-label={likeLabel}
-                    aria-pressed={Boolean(template.liked)}
+                    onClick={handleShare}
+                    aria-label={shareLabel}
                     className={cn(BUTTON_SECONDARY, "px-3.5")}
                   >
-                    <Heart className={cn("h-4 w-4", template.liked && "fill-pink-500 text-pink-500")} />
-                    {(template.likes ?? 0) > 0 && <span className="tabular-nums">{template.likes}</span>}
+                    {shareCopied ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>{likeLabel}</TooltipContent>
+                <TooltipContent>{shareLabel}</TooltipContent>
               </Tooltip>
-            )}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  aria-label={shareLabel}
-                  className={cn(BUTTON_SECONDARY, "px-3.5")}
-                >
-                  {shareCopied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>{shareLabel}</TooltipContent>
-            </Tooltip>
-            <span className="sr-only" aria-live="polite">
-              {shareCopied ? t("share.copied") : ""}
-            </span>
+              <span className="sr-only" aria-live="polite">
+                {shareCopied ? t("share.copied") : ""}
+              </span>
+            </div>
+            <p className="mt-3 text-[14px] text-muted-foreground">{t("detail.useHint")}</p>
           </div>
-          <p className="mt-3 text-[13px] text-muted-foreground">{t("detail.useHint")}</p>
-        </div>
 
-        <figure className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          {/* No screentone here: the default style is transparent and the dots showed
-              through the card. */}
-          <div className={cn(STICKER, "overflow-hidden bg-background p-3 sm:p-6")}>
-            <TemplatePreview template={template} ui={template.ui} customCss={template.customCss} />
-          </div>
-          <figcaption className="mt-3 text-[13px] text-muted-foreground">{t("detail.sampleData")}</figcaption>
-        </figure>
-
-        <div className="space-y-7 lg:col-start-2 lg:row-start-2">
-          <section>
-            <h2 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
-              {t("detail.inside")}
-            </h2>
-            <ul className="mt-3 space-y-3">
+          <section className="border-t-2 border-border p-5">
+            <h2 className="font-body text-[17px] font-extrabold">{t("detail.inside")}</h2>
+            <ul className="mt-3 space-y-3.5">
               {plugins.map(({ id, sections }) => {
                 const Icon = getPluginIcon(id)
                 const category = METADATA[id]?.category as keyof typeof CATEGORY_STYLE | undefined
                 return (
                   <li key={id} className="flex gap-3">
-                    <span className={cn(TILE, "h-9 w-9", category ? CATEGORY_STYLE[category]?.sticker : "bg-muted")}>
-                      {Icon ? <Icon className="h-4 w-4" /> : null}
+                    <span className={cn(TILE, category ? CATEGORY_STYLE[category]?.sticker : "bg-muted")}>
+                      {Icon ? <Icon className="h-5 w-5" /> : null}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[15px] font-semibold text-foreground">{pluginName(id)}</div>
-                      {sections.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {sections.map((sectionId) => (
-                            <span key={sectionId} className={CHIP}>
-                              {sectionName(id, sectionId)}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      <div className="text-[16px] font-bold leading-tight">{pluginName(id)}</div>
+                      <p className="mt-0.5 text-[15px] leading-snug text-muted-foreground">
+                        {sections.map((sectionId) => sectionName(id, sectionId)).join(", ")}
+                      </p>
                     </div>
                   </li>
                 )
@@ -286,25 +247,24 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
             </ul>
           </section>
 
-          <section>
-            <h2 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
-              {t("detail.look")}
-            </h2>
-            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
+          <section className="border-t-2 border-border p-5">
+            <h2 className="font-body text-[17px] font-extrabold">{t("detail.look")}</h2>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-[15px]">
               <dt className="text-muted-foreground">{t("style")}</dt>
-              <dd className="font-semibold text-foreground">{t(`filters.style.${template.style}`)}</dd>
+              <dd className="flex items-center gap-2 font-bold">
+                <StyleIcon className="h-4 w-4" aria-hidden />
+                {t(`filters.style.${template.style}`)}
+              </dd>
               <dt className="text-muted-foreground">{t("theme")}</dt>
-              <dd className="flex items-center gap-2 font-semibold text-foreground">
+              <dd className="flex items-center gap-2 font-bold">
                 <span
-                  className="h-3.5 w-3.5 rounded-full border-2 border-foreground"
+                  className="h-4 w-4 rounded-full border-2 border-foreground"
                   style={{ backgroundColor: themeSwatch(template.style, theme, template.ui.customThemeColors) }}
                 />
                 {themeLabel}
               </dd>
               <dt className="text-muted-foreground">{t("detail.size")}</dt>
-              <dd className="font-semibold text-foreground">
-                {template.size === "half" ? t("sizes.half") : t("sizes.full")}
-              </dd>
+              <dd className="font-bold">{template.size === "half" ? t("sizes.half") : t("sizes.full")}</dd>
             </dl>
             {extras.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -317,7 +277,19 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
             )}
           </section>
         </div>
+
+        <figure className="min-w-0 overflow-hidden rounded-[20px] border-2 border-foreground bg-card lg:col-start-1 lg:row-start-1">
+          <figcaption className="flex min-h-12 flex-wrap items-center gap-x-3 border-b-2 border-foreground px-4 py-2 text-[14px] text-muted-foreground">
+            <span className="font-mono font-medium text-foreground">README.md</span>
+            {t("detail.sampleData")}
+          </figcaption>
+          <div className="bg-paper p-3 md:p-6">
+            <div className="mx-auto" style={{ maxWidth: template.size === "full" ? 830 : 415 }}>
+              <TemplatePreview template={template} ui={template.ui} customCss={template.customCss} />
+            </div>
+          </div>
+        </figure>
       </div>
-    </div>
+    </>
   )
 }

@@ -102,6 +102,45 @@ jobs:
         working-directory: weeb-plugins
         run: pnpm validate-config-options
 
+  # Safari does not reduce a card the way the other browsers do (issue #191), and nobody here
+  # opens a README on an iPhone at each change. WebKit is the engine of both.
+  safari:
+    name: Cards in Safari
+    # The WebKit that draws with the system's graphics, as Safari does.
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build weeb-plugins
+        run: pnpm build:deps
+
+      - name: Install browsers
+        working-directory: svg-generator
+        run: pnpm exec playwright-core install chromium webkit
+
+      - name: Compare every card in WebKit and Chrome
+        working-directory: svg-generator
+        run: pnpm audit:scaling --shots=scaling-shots
+
+      - name: Keep the pictures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scaling-shots
+          path: svg-generator/scaling-shots
+          retention-days: 7
+
   # Sem job de deploy: o dashboard sobe pela integração git do Cloudflare Pages e o
   # gerador pelo Workers Builds, a mesma integração para Workers (configuração no
   # docs/agents/svg-generator.md, seção "Deploy do gerador"). O job que existia aqui rodava o

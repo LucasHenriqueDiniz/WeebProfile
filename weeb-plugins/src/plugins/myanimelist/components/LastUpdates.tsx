@@ -2,7 +2,7 @@ import { format } from "date-fns"
 import React from "react"
 import { FaList, FaStar } from "react-icons/fa"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
-import { PercentageBar } from "../../../templates/Default/PercentageBar"
+import { type MediaRow, MediaRows, mediaRowsHeight } from "../../../templates/Default/MediaRows"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { itemCascade, useAnimations, withCascade } from "../../../templates/animations"
@@ -40,7 +40,59 @@ interface LastUpdatesProps {
   hideTerminalEmojis?: boolean
 }
 
+/** One update of the full list, and the gap between two. */
+const UPDATE_HEIGHT = 75
+const UPDATE_GAP = 10
+
+/** The default style's list, without the section title. Its 4px are the margin under that title. */
+export function updatesHeight(count: number, listStyle: MyAnimeListConfig["last_activity_list_style"]): number {
+  if (count === 0) return 0
+  return 4 + (listStyle === "compact" ? mediaRowsHeight(count) : count * UPDATE_HEIGHT + (count - 1) * UPDATE_GAP)
+}
+
+/** The terminal list: three lines of 20px an update, or one. */
+export function terminalUpdatesHeight(count: number, listStyle: MyAnimeListConfig["last_activity_list_style"]): number {
+  if (count === 0) return 0
+  return listStyle === "compact" ? count * 20 + (count - 1) * 4 : count * 68 + (count - 1) * 8
+}
+
+/** Where the person is: "12 of 24", "chapter 41" without a total, null when neither is known. */
+function progressLabel(update: LastUpdatesAnime | LastUpdatesManga): string | null {
+  const isAnime = "episodes_total" in update
+  const total = isAnime ? (update.episodes_total ?? 0) : (update.chapters_total ?? 0)
+  const current = isAnime ? (update.episodes_seen ?? 0) : (update.chapters_read ?? 0)
+  if (current <= 0) return null
+  return total > 0 ? `${current} of ${total}` : `${isAnime ? "episode" : "chapter"} ${current}`
+}
+
+/** The same update on one short row: no bar, and the day without the hour. */
+function compactUpdate(update: LastUpdatesAnime | LastUpdatesManga): MediaRow {
+  const progress = progressLabel(update)
+  const score = update.score ?? 0
+  return {
+    image: update.image,
+    title: update.title,
+    subtitle: (
+      <>
+        <span className={`font-medium ${getStatusColor(update.status)}`}>{update.status}</span>
+        {progress && ` · ${progress}`}
+      </>
+    ),
+    meta: (
+      <span className="flex items-center gap-3">
+        {score > 0 && (
+          <span className="flex items-center gap-1 font-semibold text-default-highlight">
+            <FaStar size={12} className="text-default-highlight" /> {score}
+          </span>
+        )}
+        {format(new Date(update.date), "MMM d")}
+      </span>
+    ),
+  }
+}
+
 function DefaultUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga }): React.ReactElement {
+  const bar = useAnimations() ? " weeb-bar" : ""
   const isAnime = "episodes_total" in update
   const title = update.title
   const imgSrc = update.image
@@ -50,35 +102,55 @@ function DefaultUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga
   const date = format(new Date(update.date), "MMM d, h:mm a")
   const score = update.score ?? 0
 
+  const planned = status.startsWith("Plan to")
+  // "? / ?" said nothing: without a total it is where the person is, without either only the status.
+  const progress = progressLabel(update)
+  const share = status === "Completed" ? 100 : total > 0 ? Math.min(100, (current / total) * 100) : null
+
   return (
-    <div className="grid grid-cols-[75px_1fr] gap-2 min-h-[75px]">
-      <div className="image-square-container-75">
-        <ImageComponent url64={imgSrc} alt={title} className="image-square" width={75} height={75} />
+    <div className="flex w-full gap-3" style={{ height: UPDATE_HEIGHT }}>
+      {/* The covers are portraits: a square cut their titles and faces. */}
+      <div className="flex-shrink-0 overflow-hidden rounded-md" style={{ width: 52, height: UPDATE_HEIGHT }}>
+        <ImageComponent url64={imgSrc} alt={title} className="w-full h-full object-cover" width={52} height={75} />
       </div>
-      <div className="flex flex-col justify-between w-full min-w-0">
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          {/* 18px, not `leading-none`: truncate clips at the line's box, which cut the tails of g and y. */}
-          <h3
-            className="text-sm font-semibold truncate text-default-text flex-1"
-            style={{ lineHeight: "18px", margin: "-2px 0" }}
-          >
+      <div className="flex flex-col justify-center flex-1 min-w-0">
+        <div className="flex items-baseline gap-3" style={{ lineHeight: "22px" }}>
+          <h3 className="flex-1 font-semibold truncate text-default-text" style={{ fontSize: 15 }}>
             {title}
           </h3>
-          <span className="flex items-center gap-1 text-sm text-default-highlight flex-shrink-0">
-            {score === 0 || !score ? "-" : score} <FaStar size={14} className="text-default-highlight" />
-          </span>
-        </div>
-
-        <PercentageBar current={current} total={total} status={status} />
-
-        <div className="flex justify-between items-center gap-2">
-          <div className="flex items-baseline gap-2 text-sm text-default-text min-w-0">
-            <span className={getStatusColor(status)}>{status}</span>
-            <span className="text-default-muted">
-              {current === 0 || !current ? "?" : current} / {total === 0 || !total ? "?" : total}
+          {score > 0 && (
+            <span
+              className="flex items-center gap-1 font-semibold text-default-highlight flex-shrink-0"
+              style={{ fontSize: 14 }}
+            >
+              <FaStar size={12} className="text-default-highlight" /> {score}
             </span>
-          </div>
-          <span className="text-xs text-default-muted flex-shrink-0">{date}</span>
+          )}
+        </div>
+        <span
+          className={`block w-full overflow-hidden rounded-full ${getStatusColor(status)}`}
+          style={{ height: 6, margin: "7px 0 6px", background: "color-mix(in srgb, currentColor 22%, transparent)" }}
+        >
+          {!planned && (
+            <span
+              className={`block h-full rounded-full${bar}`}
+              style={
+                share === null
+                  ? { background: "linear-gradient(to right, currentColor, transparent)" }
+                  : { width: `${share}%`, background: "currentColor" }
+              }
+            />
+          )}
+        </span>
+        <div
+          className="flex justify-between items-baseline gap-3 whitespace-nowrap"
+          style={{ fontSize: 13, lineHeight: "18px" }}
+        >
+          <span className="truncate text-default-muted">
+            <span className={`font-medium ${getStatusColor(status)}`}>{status}</span>
+            {progress && ` · ${progress}`}
+          </span>
+          <span className="text-default-muted flex-shrink-0">{date}</span>
         </div>
       </div>
     </div>
@@ -148,6 +220,24 @@ function TerminalUpdate({
   )
 }
 
+/** The same update on one line: the title, then the status and where the person is. */
+function TerminalCompactUpdate({ update }: { update: LastUpdatesAnime | LastUpdatesManga }): React.ReactElement {
+  const isAnime = "episodes_total" in update
+  const total = isAnime ? update.episodes_total : update.chapters_total
+  const current = (isAnime ? update.episodes_seen : update.chapters_read) ?? 0
+  return (
+    <div className="flex gap-2" style={TERMINAL_LINE}>
+      <span className="text-terminal-warning truncate flex-1 min-w-0 font-bold">* {update.title}</span>
+      <span className={`text-mal-${update.status.toLowerCase().split(" ").join("-")} whitespace-nowrap flex-shrink-0`}>
+        {update.status}
+      </span>
+      <span className="text-terminal-muted whitespace-nowrap flex-shrink-0">
+        {current}/{total || "?"}
+      </span>
+    </div>
+  )
+}
+
 export function LastUpdates({ data, config, style, hideTerminalEmojis = false }: LastUpdatesProps): React.ReactElement {
   const animations = useAnimations()
   if (!data) {
@@ -178,7 +268,10 @@ export function LastUpdates({ data, config, style, hideTerminalEmojis = false }:
   if (maxItems && allUpdates.length > maxItems) {
     allUpdates = allUpdates.slice(0, maxItems)
   }
+  // Nothing to list: no title either, as calculateHeight counts it.
+  if (allUpdates.length === 0) return <></>
   const cascade = animations ? itemCascade(allUpdates.length) : null
+  const compact = config.last_activity_list_style === "compact"
 
   return (
     <section id="mal-last-updates">
@@ -186,11 +279,17 @@ export function LastUpdates({ data, config, style, hideTerminalEmojis = false }:
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaList />} />}
-            <div className="flex flex-col gap-1">
-              {allUpdates.map((update, index) => (
-                <DefaultUpdate key={index} update={update} />
-              ))}
-            </div>
+            {compact ? (
+              <div style={{ marginTop: 4 }}>
+                <MediaRows cover="portrait" rows={allUpdates.map(compactUpdate)} />
+              </div>
+            ) : (
+              <div className="flex flex-col" style={{ gap: UPDATE_GAP, marginTop: 4 }}>
+                {allUpdates.map((update, index) => (
+                  <DefaultUpdate key={index} update={update} />
+                ))}
+              </div>
+            )}
           </>
         }
         terminalComponent={
@@ -202,10 +301,17 @@ export function LastUpdates({ data, config, style, hideTerminalEmojis = false }:
                 limit: maxItems,
               })}
             />
-            <div className={withCascade("flex flex-col gap-2", cascade)} style={cascade?.style}>
-              {allUpdates.map((update, index) => (
-                <TerminalUpdate key={index} update={update} hideTerminalEmojis={hideTerminalEmojis} />
-              ))}
+            <div
+              className={withCascade(`flex flex-col ${compact ? "gap-1" : "gap-2"}`, cascade)}
+              style={cascade?.style}
+            >
+              {allUpdates.map((update, index) =>
+                compact ? (
+                  <TerminalCompactUpdate key={index} update={update} />
+                ) : (
+                  <TerminalUpdate key={index} update={update} hideTerminalEmojis={hideTerminalEmojis} />
+                )
+              )}
             </div>
           </>
         }

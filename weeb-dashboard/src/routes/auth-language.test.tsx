@@ -5,8 +5,7 @@ import i18n from "i18next"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { LocalizedClerkProvider } from "@/components/auth/LocalizedClerkProvider"
-import { PluginWorkspaceDialogs } from "@/components/wizard/PluginWorkspaceDialogs"
-import type { PluginWorkspace } from "@/components/wizard/usePluginWorkspace"
+import { UnlockKeyDialog } from "@/components/wizard/UnlockKeyDialog"
 import { SecretInput } from "@/components/wizard/SecretInput"
 import LoginPage from "./login"
 import SignupPage from "./signup"
@@ -34,7 +33,7 @@ vi.mock("@clerk/react", () => ({
   SignIn: () => null,
   SignUp: () => null,
 }))
-vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }))
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth, seemsSignedIn: () => false }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, target, children }: { href: string; target?: string; children: React.ReactNode }) => (
@@ -42,6 +41,8 @@ vi.mock("@/i18n/navigation", () => ({
       {children}
     </a>
   ),
+  usePathname: () => "/login",
+  useRouter: () => ({ push: vi.fn() }),
 }))
 
 let root: Root
@@ -79,7 +80,6 @@ const shown = () =>
 
 const secret = (props: Partial<React.ComponentProps<typeof SecretInput>>) => (
   <SecretInput
-    plugin="github"
     label="Token"
     realValue=""
     exists={false}
@@ -94,21 +94,16 @@ const secret = (props: Partial<React.ComponentProps<typeof SecretInput>>) => (
   />
 )
 const unlockDialog = (
-  <PluginWorkspaceDialogs
-    workspace={
-      {
-        enabledPlugins: [],
-        unlockDialog: { plugin: "github", key: "pat" },
-        setUnlockDialog: () => {},
-        setShowProfileModal: () => {},
-      } as unknown as PluginWorkspace
-    }
+  <UnlockKeyDialog
+    unlockDialog={{ plugin: "github", key: "pat" }}
+    setUnlockDialog={() => {}}
+    confirmUnlock={() => {}}
   />
 )
 
 describe("the visitor's language", () => {
   it.each([
-    ["sign-in", <LoginPage key="page" />, "Welcome back", "Hola de nuevo", "Bem-vindo de volta"],
+    ["sign-in", <LoginPage key="page" />, "Good to see you", "Qué bueno verte", "Que bom te ver"],
     ["sign-up", <SignupPage key="page" />, "Create your account", "Crea tu cuenta", "Crie sua conta"],
     ["the unlock dialog", unlockDialog, "Unlock this setting", "Desbloquear y cambiar", "Desbloquear e alterar"],
     ["an empty key", secret({}), "Enter Token | Save Token", "Guardar Token", "Salvar Token"],

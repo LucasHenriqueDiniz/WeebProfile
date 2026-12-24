@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="svg-main" width="415" height="628" class="half default flex flex-col relative" data-terminal-theme="default" data-default-theme="default"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink"><style>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg-main" width="415" height="482" class="half default flex flex-col relative" data-terminal-theme="default" data-default-theme="default"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink"><style>
     #svg-main {
   --default-color-surface: #ffffff;
   --default-color-background: #ffffff;
@@ -92,6 +92,12 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+}
+
+/* A plugin that wraps its sections in one of its own padded them twice: 16px from the card's
+   edge where the others have 8, and two cards one above the other did not line up. */
+#svg-main section section {
+  padding: 0;
 }
 
 /* Plugin CSS Classes - Using CSS theme variables */
@@ -340,6 +346,8 @@
 
 #svg-main .favorite-overlay-simple * {
   color: white !important;
+  /* `overflow: hidden` clips at the line's box: at 1 it cut the tails of g and y. */
+  line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -764,16 +772,8 @@
   margin-bottom: 0.25rem
 }
 
-#svg-main .mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 #svg-main .mb-2 {
   margin-bottom: 0.5rem
-}
-
-#svg-main .mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 #svg-main .mb-3 {
@@ -1054,20 +1054,8 @@
   max-height: 50px
 }
 
-#svg-main .min-h-\[120px\] {
-  min-height: 120px
-}
-
 #svg-main .min-h-\[50px\] {
   min-height: 50px
-}
-
-#svg-main .min-h-\[75px\] {
-  min-height: 75px
-}
-
-#svg-main .min-h-\[80px\] {
-  min-height: 80px
 }
 
 #svg-main .w-1 {
@@ -1166,10 +1154,6 @@
   width: 3px
 }
 
-#svg-main .w-\[50px\] {
-  width: 50px
-}
-
 #svg-main .w-auto {
   width: auto
 }
@@ -1189,6 +1173,10 @@
 
 #svg-main .min-w-0 {
   min-width: 0px
+}
+
+#svg-main .min-w-2 {
+  min-width: 0.5rem
 }
 
 #svg-main .max-w-\[300px\] {
@@ -1227,8 +1215,20 @@
   flex-shrink: 0
 }
 
+#svg-main .shrink {
+  flex-shrink: 1
+}
+
 #svg-main .shrink-0 {
   flex-shrink: 0
+}
+
+#svg-main .flex-grow {
+  flex-grow: 1
+}
+
+#svg-main .grow {
+  flex-grow: 1
 }
 
 #svg-main .scale-110 {
@@ -1297,10 +1297,6 @@
 
 #svg-main .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-#svg-main .grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 #svg-main .grid-cols-\[auto_min-content\] {
@@ -1411,10 +1407,6 @@
   gap: 1.5rem
 }
 
-#svg-main .gap-\[1px\] {
-  gap: 1px
-}
-
 #svg-main .gap-\[3px\] {
   gap: 3px
 }
@@ -1474,6 +1466,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+#svg-main .self-start {
+  align-self: flex-start
 }
 
 #svg-main .self-end {
@@ -1639,14 +1635,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-#svg-main .border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-#svg-main .border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 #svg-main .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1655,18 +1643,6 @@
 #svg-main .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-#svg-main .bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-#svg-main .bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-#svg-main .bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 #svg-main .bg-blue-50 {
@@ -1718,6 +1694,10 @@
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
 }
 
+#svg-main .fill-current {
+  fill: currentColor
+}
+
 #svg-main .fill-yellow-500 {
   fill: #eab308
 }
@@ -1762,6 +1742,16 @@
 
 #svg-main .p-6 {
   padding: 1.5rem
+}
+
+#svg-main .px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+#svg-main .px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
 }
 
 #svg-main .px-1 {
@@ -1894,6 +1884,10 @@
 
 #svg-main .pl-1 {
   padding-left: 0.25rem
+}
+
+#svg-main .pl-2 {
+  padding-left: 0.5rem
 }
 
 #svg-main .pl-3 {
@@ -2177,6 +2171,10 @@
   letter-spacing: -0.05em
 }
 
+#svg-main .tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 #svg-main .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -2310,18 +2308,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-#svg-main .text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-#svg-main .text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-#svg-main .text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 #svg-main .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -2401,6 +2387,10 @@
   --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+#svg-main .outline {
+  outline-style: solid
 }
 
 #svg-main .ring {
@@ -2511,64 +2501,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2591,6 +2525,14 @@
   grid-template-columns: repeat(5, minmax(0, 1fr))
 }
 
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
+}
+
 #svg-main.half .half\:flex-col {
   flex-direction: column
 }
@@ -2599,36 +2541,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2641,11 +2564,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2663,17 +2581,7 @@
   line-height: 1rem
 }
 
-@media (prefers-color-scheme: dark) {#svg-main .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:text-green-400 {
+@media (prefers-color-scheme: dark) {#svg-main .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))
   }
@@ -2683,4 +2591,15 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="github-code-habits"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Code Habits</h2></div></div><div class="flex flex-col gap-2"><div class="flex flex-col"><h3 class="text-sm font-semibold text-default-muted">Commit activity per hour of day</h3><div class="flex justify-between items-end h-32 gap-[1px]"><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">2</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:28.57142857142857%" title="2 commits at 0:00"></div></div><span class="text-xs text-default-muted mt-1">0</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">1</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:14.285714285714285%" title="1 commits at 1:00"></div></div><span class="text-xs text-default-muted mt-1">1</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">0</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:0%" title="0 commits at 2:00"></div></div><span class="text-xs text-default-muted mt-1">2</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">0</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:0%" title="0 commits at 3:00"></div></div><span class="text-xs text-default-muted mt-1">3</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">0</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:0%" title="0 commits at 4:00"></div></div><span class="text-xs text-default-muted mt-1">4</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">0</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:0%" title="0 commits at 5:00"></div></div><span class="text-xs text-default-muted mt-1">5</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">0</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:0%" title="0 commits at 6:00"></div></div><span class="text-xs text-default-muted mt-1">6</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">0</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:0%" title="0 commits at 7:00"></div></div><span class="text-xs text-default-muted mt-1">7</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">0</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:0%" title="0 commits at 8:00"></div></div><span class="text-xs text-default-muted mt-1">8</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">2</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:28.57142857142857%" title="2 commits at 9:00"></div></div><span class="text-xs text-default-muted mt-1">9</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">4</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:57.14285714285714%" title="4 commits at 10:00"></div></div><span class="text-xs text-default-muted mt-1">10</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">5</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:71.42857142857143%" title="5 commits at 11:00"></div></div><span class="text-xs text-default-muted mt-1">11</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">2</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:28.57142857142857%" title="2 commits at 12:00"></div></div><span class="text-xs text-default-muted mt-1">12</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">3</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:42.857142857142854%" title="3 commits at 13:00"></div></div><span class="text-xs text-default-muted mt-1">13</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">6</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:85.71428571428571%" title="6 commits at 14:00"></div></div><span class="text-xs text-default-muted mt-1">14</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">7</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:100%" title="7 commits at 15:00"></div></div><span class="text-xs text-default-muted mt-1">15</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">5</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:71.42857142857143%" title="5 commits at 16:00"></div></div><span class="text-xs text-default-muted mt-1">16</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">3</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:42.857142857142854%" title="3 commits at 17:00"></div></div><span class="text-xs text-default-muted mt-1">17</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">2</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:28.57142857142857%" title="2 commits at 18:00"></div></div><span class="text-xs text-default-muted mt-1">18</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">4</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:57.14285714285714%" title="4 commits at 19:00"></div></div><span class="text-xs text-default-muted mt-1">19</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">7</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:100%" title="7 commits at 20:00"></div></div><span class="text-xs text-default-muted mt-1">20</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">6</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:85.71428571428571%" title="6 commits at 21:00"></div></div><span class="text-xs text-default-muted mt-1">21</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">4</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:57.14285714285714%" title="4 commits at 22:00"></div></div><span class="text-xs text-default-muted mt-1">22</span></div><div class="flex flex-col items-center w-8 h-full"><div class="w-2 rounded-t-md flex items-end h-full justify-end flex-col"><span class="text-xs text-default-muted mb-1 w-full flex justify-center items-center">1</span><div class="w-full bg-default-highlight rounded-sm transition-all" style="height:14.285714285714285%" title="1 commits at 23:00"></div></div><span class="text-xs text-default-muted mt-1">23</span></div></div></div><div class="grid gap-x-2 gap-y-2 grid-cols-2"><h3 class="text-sm font-semibold text-default-muted">Commit activity per day of week</h3><h3 class="text-sm font-semibold text-default-muted">Language activity</h3><div class="flex flex-col gap-1"><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1 w-full text-center"><span>Sun</span><span>6</span></div><div class="w-full rounded-sm h-2"><div class="h-full bg-default-highlight rounded-sm transition-all" style="width:46.15384615384615%" title="6 commits on Sunday"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1 w-full text-center"><span>Mon</span><span>12</span></div><div class="w-full rounded-sm h-2"><div class="h-full bg-default-highlight rounded-sm transition-all" style="width:92.3076923076923%" title="12 commits on Monday"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1 w-full text-center"><span>Tue</span><span>11</span></div><div class="w-full rounded-sm h-2"><div class="h-full bg-default-highlight rounded-sm transition-all" style="width:84.61538461538461%" title="11 commits on Tuesday"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1 w-full text-center"><span>Wed</span><span>13</span></div><div class="w-full rounded-sm h-2"><div class="h-full bg-default-highlight rounded-sm transition-all" style="width:100%" title="13 commits on Wednesday"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1 w-full text-center"><span>Thu</span><span>10</span></div><div class="w-full rounded-sm h-2"><div class="h-full bg-default-highlight rounded-sm transition-all" style="width:76.92307692307693%" title="10 commits on Thursday"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1 w-full text-center"><span>Fri</span><span>8</span></div><div class="w-full rounded-sm h-2"><div class="h-full bg-default-highlight rounded-sm transition-all" style="width:61.53846153846154%" title="8 commits on Friday"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1 w-full text-center"><span>Sat</span><span>4</span></div><div class="w-full rounded-sm h-2"><div class="h-full bg-default-highlight rounded-sm transition-all" style="width:30.76923076923077%" title="4 commits on Saturday"></div></div></div></div><div class="flex flex-col gap-1"><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1"><span class="capitalize">TypeScript</span><span>64.1<!-- -->%</span></div><div class="w-full rounded-sm h-2"><div class="h-full rounded-sm transition-all" style="width:64.0625%;background-color:#3178c6"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1"><span class="capitalize">JavaScript</span><span>18.8<!-- -->%</span></div><div class="w-full rounded-sm h-2"><div class="h-full rounded-sm transition-all" style="width:18.75%;background-color:#f1e05a"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1"><span class="capitalize">Python</span><span>10.9<!-- -->%</span></div><div class="w-full rounded-sm h-2"><div class="h-full rounded-sm transition-all" style="width:10.9375%;background-color:#3572A5"></div></div></div><div class="flex flex-col"><div class="flex justify-between text-xs text-default-muted mb-1"><span class="capitalize">CSS</span><span>6.3<!-- -->%</span></div><div class="w-full rounded-sm h-2"><div class="h-full rounded-sm transition-all" style="width:6.25%;background-color:#563d7c"></div></div></div></div></div><div class="flex flex-col gap-2"><h3 class="text-sm font-semibold text-default-muted">Commit Statistics</h3><div class="grid grid-cols-3 gap-2"><div class="px-4 rounded-lg"><div class="text-2xl font-bold text-default-highlight text-center">86</div><div class="text-xs text-default-muted text-center">Avg. Changes per Commit</div></div><div class="px-4 rounded-lg"><div class="text-2xl font-bold text-default-highlight text-center">212</div><div class="text-xs text-default-muted text-center">Total Files Changed</div></div><div class="px-4 rounded-lg"><div class="text-2xl font-bold text-default-highlight text-center">1.2K</div><div class="text-xs text-default-muted text-center">Largest Commit (changes)</div></div></div></div><div class="text-xs text-default-muted text-end">Computed from last <!-- -->64<!-- --> commits</div></div></section></div></div></div></div></foreignObject></svg>
+</style><style>@supports (margin-trim: block) {
+  @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
+  #svg-main { container-type: inline-size; }
+  @container not (width: 415px) {
+    #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: 482px;
+      transform: scale(tan(atan2(var(--shown-width), 415px)));
+      transform-origin: 0 0;
+    }
+  }
+}</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_3_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_3_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="github-code-habits"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-solid my-1.5" style="height:28px;box-sizing:border-box;border-color:color-mix(in srgb, var(--default-color-highlight) 45%, transparent)"><div class="flex flex-shrink-0 items-center text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"></path></svg></div><div class="flex justify-between items-center gap-3 w-full min-w-0"><h2 class="text-xl text-default-highlight font-semibold truncate" style="line-height:26px">Code Habits</h2></div></div><div class="flex flex-col" style="gap:14px;margin-top:4px"><div class="flex flex-col"><h3 class="font-medium text-default-muted" style="font-size:13px;line-height:22px">Commits by hour</h3><div class="flex w-full" style="height:98px;gap:3px"><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:18px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)">0h</span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:9px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:2px;border-radius:1px;background:var(--default-color-muted);opacity:0.4"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:2px;border-radius:1px;background:var(--default-color-muted);opacity:0.4"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:2px;border-radius:1px;background:var(--default-color-muted);opacity:0.4"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:2px;border-radius:1px;background:var(--default-color-muted);opacity:0.4"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:2px;border-radius:1px;background:var(--default-color-muted);opacity:0.4"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)">6h</span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:2px;border-radius:1px;background:var(--default-color-muted);opacity:0.4"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:2px;border-radius:1px;background:var(--default-color-muted);opacity:0.4"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:18px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:37px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:46px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:18px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)">12h</span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:27px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:55px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="font-semibold whitespace-nowrap" style="font-size:12px;line-height:16px;color:var(--default-color-highlight)">7</span><span class="block w-full" style="height:64px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:1"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:46px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:27px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:18px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)">18h</span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:37px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:64px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:55px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:37px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div><div class="flex flex-col flex-1 items-center justify-end min-w-0"><span class="block w-full" style="height:9px;border-radius:3px 3px 0 0;background:var(--default-color-highlight);opacity:0.62"></span><span class="whitespace-nowrap" style="font-size:12px;line-height:18px;height:18px;color:var(--default-color-muted)"></span></div></div></div><div class="flex w-full" style="gap:24px"><div class="flex flex-col flex-1 min-w-0"><h3 class="font-medium text-default-muted" style="font-size:13px;line-height:22px">By weekday</h3><div class="flex flex-col w-full" style="gap:4px"><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:30px">Sun</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:46.15384615384615%;background:var(--default-color-highlight)"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">6</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:30px">Mon</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:92.3076923076923%;background:var(--default-color-highlight)"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">12</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:30px">Tue</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:84.61538461538461%;background:var(--default-color-highlight)"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">11</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:30px">Wed</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:100%;background:var(--default-color-highlight)"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">13</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:30px">Thu</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:76.92307692307693%;background:var(--default-color-highlight)"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">10</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:30px">Fri</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:61.53846153846154%;background:var(--default-color-highlight)"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">8</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:30px">Sat</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:30.76923076923077%;background:var(--default-color-highlight)"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">4</span></div></div></div><div class="flex flex-col flex-1 min-w-0"><h3 class="font-medium text-default-muted" style="font-size:13px;line-height:22px">Languages</h3><div class="flex flex-col w-full" style="gap:4px"><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:72px">TypeScript</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:100%;background:#3178c6"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">64%</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:72px">JavaScript</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:29.268292682926827%;background:#f1e05a"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">19%</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:72px">Python</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:17.073170731707318%;background:#3572A5"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">11%</span></div><div class="flex items-center gap-2 w-full" style="height:20px;font-size:13px;line-height:20px"><span class="truncate flex-shrink-0 text-default-text" style="width:72px">CSS</span><span class="flex-1 min-w-0" style="height:8px"><span class="block h-full rounded-sm" style="width:9.75609756097561%;background:#563d7c"></span></span><span class="text-right flex-shrink-0 font-medium text-default-muted tabular-nums" style="width:32px">6%</span></div></div></div></div><div class="grid w-full" style="grid-template-columns:repeat(3, minmax(0, 1fr));column-gap:12px;row-gap:12px"><div class="flex flex-col min-w-0"><p class="font-semibold text-default-highlight truncate tabular-nums" style="font-size:26px;line-height:32px;letter-spacing:-0.02em"><span>86</span></p><p class="flex items-center gap-1.5 text-default-muted min-w-0" style="font-size:13px;line-height:18px"><span class="truncate">avg. changes</span></p></div><div class="flex flex-col min-w-0"><p class="font-semibold text-default-highlight truncate tabular-nums" style="font-size:26px;line-height:32px;letter-spacing:-0.02em"><span>212</span></p><p class="flex items-center gap-1.5 text-default-muted min-w-0" style="font-size:13px;line-height:18px"><span class="truncate">files changed</span></p></div><div class="flex flex-col min-w-0"><p class="font-semibold text-default-highlight truncate tabular-nums" style="font-size:26px;line-height:32px;letter-spacing:-0.02em"><span>1.2K</span></p><p class="flex items-center gap-1.5 text-default-muted min-w-0" style="font-size:13px;line-height:18px"><span class="truncate">largest commit</span></p></div></div><div class="text-xs text-default-muted">From the last <!-- -->64<!-- --> commits</div></div></section></div></div></div></div></foreignObject></svg>

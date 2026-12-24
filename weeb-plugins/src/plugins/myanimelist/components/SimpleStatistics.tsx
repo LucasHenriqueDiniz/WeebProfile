@@ -1,7 +1,6 @@
 import React from "react"
-import { FaBookOpen, FaCalendar, FaStar, FaVideo } from "react-icons/fa"
 import { IoStatsChartOutline } from "react-icons/io5"
-import { Stat } from "../../../templates/Default/DefaultStatRow"
+import { BigStats } from "../../../templates/Default/BigStats"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -65,41 +64,15 @@ export function SimpleStatistics({
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<IoStatsChartOutline />} />}
-            <div className="flex flex-row mt-2 items-center h-full">
-              <ul className="flex half:flex-col gap-1 w-full">
-                <Stat
-                  key="days-wasted"
-                  title="Days Wasted"
-                  value={totalDays}
-                  strong
-                  icon={<FaCalendar className="text-default-highlight" />}
-                />
-                <Stat
-                  key="mean-score"
-                  title="Mean Score"
-                  value={totalMeanScore}
-                  strong
-                  icon={<FaStar className="text-default-highlight" />}
-                />
-              </ul>
-              <ul className="flex half:flex-col gap-1 w-full">
-                <Stat
-                  key="chapters-read"
-                  title="CH's Read"
-                  value={chaptersRead}
-                  strong
-                  icon={<FaBookOpen className="text-default-highlight" />}
-                  smallInHalf
-                />
-                <Stat
-                  key="episodes-watched"
-                  title="EP's Watched"
-                  value={episodesWatched}
-                  strong
-                  icon={<FaVideo className="text-default-highlight" />}
-                  smallInHalf
-                />
-              </ul>
+            <div style={{ marginTop: 6 }}>
+              <BigStats
+                items={[
+                  { value: totalDays, label: "days" },
+                  { value: totalMeanScore, label: "mean score" },
+                  { value: episodesWatched, label: "episodes" },
+                  { value: chaptersRead, label: "chapters" },
+                ]}
+              />
             </div>
           </>
         }

@@ -34,9 +34,7 @@ export function WebsitesList({ websites, size, showDescription }: WebsitesListPr
             height={iconSize}
           />
           <div className="flex-1 min-w-0">
-            <p className="text-sm half:text-xs font-semibold text-default-highlight truncate leading-tight">
-              {site.title}
-            </p>
+            <p className="text-sm half:text-xs font-semibold text-default-text truncate leading-tight">{site.title}</p>
             {showDescription && site.description && (
               <p className="text-[11px] half:text-[10px] text-default-muted truncate leading-tight">
                 {site.description}

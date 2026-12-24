@@ -205,6 +205,8 @@ export interface GithubData {
   sponsoringCount: number
   favoriteLicense: {
     name: string
+    /** "GPL-3.0": the name does not fit beside the other numbers. */
+    spdxId?: string
     count: number
     total: number
   }

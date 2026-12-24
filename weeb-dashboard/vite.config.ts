@@ -5,6 +5,7 @@ import path from "path"
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { writePublicPages } from "./lib/seo/public-pages"
 import { LANDING_PLUGINS } from "./lib/landing/landing-plugins"
+import { isDemoBuild, noDemo } from "./lib/demo/build"
 import { isSuspended } from "./lib/plugins/suspended"
 
 /**
@@ -39,8 +40,9 @@ function publicPages(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), publicPages()],
+export default defineConfig(({ command }) => ({
+  define: { __DEMO__: JSON.stringify(isDemoBuild(command, process.env)) },
+  plugins: [react(), publicPages(), noDemo(isDemoBuild(command, process.env))],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),
@@ -53,4 +55,4 @@ export default defineConfig({
   server: {
     port: 3000,
   },
-})
+}))

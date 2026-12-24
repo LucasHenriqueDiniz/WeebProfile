@@ -94,6 +94,12 @@
   box-sizing: border-box;
 }
 
+/* A plugin that wraps its sections in one of its own padded them twice: 16px from the card's
+   edge where the others have 8, and two cards one above the other did not line up. */
+#svg-main section section {
+  padding: 0;
+}
+
 /* Plugin CSS Classes - Using CSS theme variables */
 #svg-main .text-default-muted {
   color: var(--default-color-muted) !important;
@@ -340,6 +346,8 @@
 
 #svg-main .favorite-overlay-simple * {
   color: white !important;
+  /* `overflow: hidden` clips at the line's box: at 1 it cut the tails of g and y. */
+  line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -764,16 +772,8 @@
   margin-bottom: 0.25rem
 }
 
-#svg-main .mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 #svg-main .mb-2 {
   margin-bottom: 0.5rem
-}
-
-#svg-main .mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 #svg-main .mb-3 {
@@ -1054,20 +1054,8 @@
   max-height: 50px
 }
 
-#svg-main .min-h-\[120px\] {
-  min-height: 120px
-}
-
 #svg-main .min-h-\[50px\] {
   min-height: 50px
-}
-
-#svg-main .min-h-\[75px\] {
-  min-height: 75px
-}
-
-#svg-main .min-h-\[80px\] {
-  min-height: 80px
 }
 
 #svg-main .w-1 {
@@ -1166,10 +1154,6 @@
   width: 3px
 }
 
-#svg-main .w-\[50px\] {
-  width: 50px
-}
-
 #svg-main .w-auto {
   width: auto
 }
@@ -1189,6 +1173,10 @@
 
 #svg-main .min-w-0 {
   min-width: 0px
+}
+
+#svg-main .min-w-2 {
+  min-width: 0.5rem
 }
 
 #svg-main .max-w-\[300px\] {
@@ -1227,8 +1215,20 @@
   flex-shrink: 0
 }
 
+#svg-main .shrink {
+  flex-shrink: 1
+}
+
 #svg-main .shrink-0 {
   flex-shrink: 0
+}
+
+#svg-main .flex-grow {
+  flex-grow: 1
+}
+
+#svg-main .grow {
+  flex-grow: 1
 }
 
 #svg-main .scale-110 {
@@ -1297,10 +1297,6 @@
 
 #svg-main .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-#svg-main .grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 #svg-main .grid-cols-\[auto_min-content\] {
@@ -1411,10 +1407,6 @@
   gap: 1.5rem
 }
 
-#svg-main .gap-\[1px\] {
-  gap: 1px
-}
-
 #svg-main .gap-\[3px\] {
   gap: 3px
 }
@@ -1474,6 +1466,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+#svg-main .self-start {
+  align-self: flex-start
 }
 
 #svg-main .self-end {
@@ -1639,14 +1635,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-#svg-main .border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-#svg-main .border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 #svg-main .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1655,18 +1643,6 @@
 #svg-main .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-#svg-main .bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-#svg-main .bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-#svg-main .bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 #svg-main .bg-blue-50 {
@@ -1718,6 +1694,10 @@
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
 }
 
+#svg-main .fill-current {
+  fill: currentColor
+}
+
 #svg-main .fill-yellow-500 {
   fill: #eab308
 }
@@ -1762,6 +1742,16 @@
 
 #svg-main .p-6 {
   padding: 1.5rem
+}
+
+#svg-main .px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+#svg-main .px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
 }
 
 #svg-main .px-1 {
@@ -1894,6 +1884,10 @@
 
 #svg-main .pl-1 {
   padding-left: 0.25rem
+}
+
+#svg-main .pl-2 {
+  padding-left: 0.5rem
 }
 
 #svg-main .pl-3 {
@@ -2177,6 +2171,10 @@
   letter-spacing: -0.05em
 }
 
+#svg-main .tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 #svg-main .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -2310,18 +2308,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-#svg-main .text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-#svg-main .text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-#svg-main .text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 #svg-main .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -2401,6 +2387,10 @@
   --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+#svg-main .outline {
+  outline-style: solid
 }
 
 #svg-main .ring {
@@ -2511,64 +2501,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2591,6 +2525,14 @@
   grid-template-columns: repeat(5, minmax(0, 1fr))
 }
 
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
+}
+
 #svg-main.half .half\:flex-col {
   flex-direction: column
 }
@@ -2599,36 +2541,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2641,11 +2564,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2663,17 +2581,7 @@
   line-height: 1rem
 }
 
-@media (prefers-color-scheme: dark) {#svg-main .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:text-green-400 {
+@media (prefers-color-scheme: dark) {#svg-main .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))
   }
@@ -2683,4 +2591,15 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="chess-plugin"><section id="chess-recent-games"><div class="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M504 255.531c.253 136.64-111.18 248.372-247.82 248.468-59.015.042-113.223-20.53-155.822-54.911-11.077-8.94-11.905-25.541-1.839-35.607l11.267-11.267c8.609-8.609 22.353-9.551 31.891-1.984C173.062 425.135 212.781 440 256 440c101.705 0 184-82.311 184-184 0-101.705-82.311-184-184-184-48.814 0-93.149 18.969-126.068 49.932l50.754 50.754c10.08 10.08 2.941 27.314-11.313 27.314H24c-8.837 0-16-7.163-16-16V38.627c0-14.254 17.234-21.393 27.314-11.314l49.372 49.372C129.209 34.136 189.552 8 256 8c136.81 0 247.747 110.78 248 247.531zm-180.912 78.784l9.823-12.63c8.138-10.463 6.253-25.542-4.21-33.679L288 256.349V152c0-13.255-10.745-24-24-24h-16c-13.255 0-24 10.745-24 24v135.651l65.409 50.874c10.463 8.137 25.541 6.253 33.679-4.21z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Recent Games</h2></div></div><div class="flex flex-col w-full" style="gap:4px"><a href="https://lichess.org/AFQEZyJN" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#3fb950;color:#ffffff;font-size:0.6875rem;font-weight:700">W</span><span class="flex-1 truncate text-default-highlight" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>amazzzingbalalaika (2398)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">bullet<!-- --> · <!-- -->Nov 18, 2026</span></a><a href="https://lichess.org/3M4Rq5YT/black" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#f85149;color:#ffffff;font-size:0.6875rem;font-weight:700">L</span><span class="flex-1 truncate text-default-highlight" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>GM Zhigalko_Sergei (2903)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">blitz<!-- --> · <!-- -->Nov 18, 2026</span></a><a href="https://lichess.org/PlVtgcLv" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#8b949e;color:#ffffff;font-size:0.6875rem;font-weight:700">D</span><span class="flex-1 truncate text-default-highlight" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>chessmaster_88 (2271)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">blitz<!-- --> · <!-- -->Nov 17, 2026</span></a><a href="https://lichess.org/HqjDTU4A/black" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#3fb950;color:#ffffff;font-size:0.6875rem;font-weight:700">W</span><span class="flex-1 truncate text-default-highlight" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>knight_rider (2177)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">rapid<!-- --> · <!-- -->Nov 16, 2026</span></a><a href="https://lichess.org/Xy12Ab34" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#3fb950;color:#ffffff;font-size:0.6875rem;font-weight:700">W</span><span class="flex-1 truncate text-default-highlight" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>pawnstorm (2330)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">bullet<!-- --> · <!-- -->Nov 15, 2026</span></a></div></div></section></section></div></div></div></div></foreignObject></svg>
+</style><style>@supports (margin-trim: block) {
+  @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
+  #svg-main { container-type: inline-size; }
+  @container not (width: 415px) {
+    #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: 210px;
+      transform: scale(tan(atan2(var(--shown-width), 415px)));
+      transform-origin: 0 0;
+    }
+  }
+}</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_3_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_3_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="chess-plugin"><section id="chess-recent-games"><div class="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-solid my-1.5" style="height:28px;box-sizing:border-box;border-color:color-mix(in srgb, var(--default-color-highlight) 45%, transparent)"><div class="flex flex-shrink-0 items-center text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M504 255.531c.253 136.64-111.18 248.372-247.82 248.468-59.015.042-113.223-20.53-155.822-54.911-11.077-8.94-11.905-25.541-1.839-35.607l11.267-11.267c8.609-8.609 22.353-9.551 31.891-1.984C173.062 425.135 212.781 440 256 440c101.705 0 184-82.311 184-184 0-101.705-82.311-184-184-184-48.814 0-93.149 18.969-126.068 49.932l50.754 50.754c10.08 10.08 2.941 27.314-11.313 27.314H24c-8.837 0-16-7.163-16-16V38.627c0-14.254 17.234-21.393 27.314-11.314l49.372 49.372C129.209 34.136 189.552 8 256 8c136.81 0 247.747 110.78 248 247.531zm-180.912 78.784l9.823-12.63c8.138-10.463 6.253-25.542-4.21-33.679L288 256.349V152c0-13.255-10.745-24-24-24h-16c-13.255 0-24 10.745-24 24v135.651l65.409 50.874c10.463 8.137 25.541 6.253 33.679-4.21z"></path></svg></div><div class="flex justify-between items-center gap-3 w-full min-w-0"><h2 class="text-xl text-default-highlight font-semibold truncate" style="line-height:26px">Recent Games</h2></div></div><div class="flex flex-col w-full" style="gap:4px"><a href="https://lichess.org/AFQEZyJN" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#3fb950;color:#ffffff;font-size:0.6875rem;font-weight:700">W</span><span class="flex-1 truncate text-default-text" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>amazzzingbalalaika (2398)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">bullet<!-- --> · <!-- -->Nov 18, 2026</span></a><a href="https://lichess.org/3M4Rq5YT/black" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#f85149;color:#ffffff;font-size:0.6875rem;font-weight:700">L</span><span class="flex-1 truncate text-default-text" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>GM Zhigalko_Sergei (2903)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">blitz<!-- --> · <!-- -->Nov 18, 2026</span></a><a href="https://lichess.org/PlVtgcLv" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#8b949e;color:#ffffff;font-size:0.6875rem;font-weight:700">D</span><span class="flex-1 truncate text-default-text" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>chessmaster_88 (2271)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">blitz<!-- --> · <!-- -->Nov 17, 2026</span></a><a href="https://lichess.org/HqjDTU4A/black" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#3fb950;color:#ffffff;font-size:0.6875rem;font-weight:700">W</span><span class="flex-1 truncate text-default-text" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>knight_rider (2177)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">rapid<!-- --> · <!-- -->Nov 16, 2026</span></a><a href="https://lichess.org/Xy12Ab34" target="_top" rel="noopener noreferrer" class="flex items-center gap-2 w-full overflow-hidden" style="height:24px;line-height:24px"><span class="rounded flex-shrink-0 flex items-center justify-center" style="width:20px;height:20px;line-height:20px;background:#3fb950;color:#ffffff;font-size:0.6875rem;font-weight:700">W</span><span class="flex-1 truncate text-default-text" style="font-size:0.875rem;font-weight:500"><span class="text-default-muted font-normal">vs </span>pawnstorm (2330)</span><span class="text-default-muted whitespace-nowrap flex-shrink-0" style="font-size:0.75rem">bullet<!-- --> · <!-- -->Nov 15, 2026</span></a></div></div></section></section></div></div></div></div></foreignObject></svg>

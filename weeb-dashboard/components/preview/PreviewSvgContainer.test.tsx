@@ -5,11 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { useThemeStore } from "@/stores/theme-store"
 import { PreviewSvgContainer } from "./PreviewSvgContainer"
 
-// The theme store asks for the system's theme as it loads, and jsdom has no matchMedia.
-vi.hoisted(() => {
-  window.matchMedia = ((media: string) => ({ media, matches: false })) as unknown as typeof window.matchMedia
-})
-
 let root: Root
 let page: HTMLElement
 

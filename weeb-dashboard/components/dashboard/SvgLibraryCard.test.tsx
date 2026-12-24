@@ -12,7 +12,6 @@ function draw(fields: Partial<Svg>) {
   return renderToStaticMarkup(
     <SvgLibraryCard
       svg={svg}
-      index={0}
       imageErrored={false}
       onImageError={nothing}
       onImageLoad={nothing}

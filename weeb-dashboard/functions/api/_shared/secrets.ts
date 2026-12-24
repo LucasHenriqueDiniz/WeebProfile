@@ -1,5 +1,6 @@
 import type { getDb } from "./db"
 import { essentialConfigs } from "../../../lib/db/schema"
+import { retryFailedCards } from "./retry-failed-cards"
 import { encryptSecret } from "./secret-crypto"
 
 /**
@@ -51,6 +52,10 @@ export async function setPluginSecret(
     })
 }
 
+/**
+ * Saves the keys, and lets the cards that failed for want of one try again on the next night.
+ * If that last part fails, so does the request: saving again does both.
+ */
 export async function setEssentialConfigs(
   db: Db,
   userId: string,
@@ -58,13 +63,17 @@ export async function setEssentialConfigs(
   encryptionKey: string | undefined
 ): Promise<void> {
   const key = requireKey(encryptionKey)
+  const saved = new Set<string>()
 
   for (const [plugin, pluginConfigs] of Object.entries(configs)) {
     if (!pluginConfigs || typeof pluginConfigs !== "object") continue
     for (const [configKey, value] of Object.entries(pluginConfigs)) {
       if (value && typeof value === "string") {
         await setPluginSecret(db, userId, plugin, configKey, value, key)
+        saved.add(plugin.toLowerCase())
       }
     }
   }
+
+  if (saved.size > 0) await retryFailedCards(db, userId, saved)
 }

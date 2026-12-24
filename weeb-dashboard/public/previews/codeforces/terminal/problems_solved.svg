@@ -475,16 +475,8 @@
   margin-bottom: 0.25rem
 }
 
-#svg-main .mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 #svg-main .mb-2 {
   margin-bottom: 0.5rem
-}
-
-#svg-main .mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 #svg-main .mb-3 {
@@ -765,20 +757,8 @@
   max-height: 50px
 }
 
-#svg-main .min-h-\[120px\] {
-  min-height: 120px
-}
-
 #svg-main .min-h-\[50px\] {
   min-height: 50px
-}
-
-#svg-main .min-h-\[75px\] {
-  min-height: 75px
-}
-
-#svg-main .min-h-\[80px\] {
-  min-height: 80px
 }
 
 #svg-main .w-1 {
@@ -877,10 +857,6 @@
   width: 3px
 }
 
-#svg-main .w-\[50px\] {
-  width: 50px
-}
-
 #svg-main .w-auto {
   width: auto
 }
@@ -900,6 +876,10 @@
 
 #svg-main .min-w-0 {
   min-width: 0px
+}
+
+#svg-main .min-w-2 {
+  min-width: 0.5rem
 }
 
 #svg-main .max-w-\[300px\] {
@@ -938,8 +918,20 @@
   flex-shrink: 0
 }
 
+#svg-main .shrink {
+  flex-shrink: 1
+}
+
 #svg-main .shrink-0 {
   flex-shrink: 0
+}
+
+#svg-main .flex-grow {
+  flex-grow: 1
+}
+
+#svg-main .grow {
+  flex-grow: 1
 }
 
 #svg-main .scale-110 {
@@ -1008,10 +1000,6 @@
 
 #svg-main .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-#svg-main .grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 #svg-main .grid-cols-\[auto_min-content\] {
@@ -1122,10 +1110,6 @@
   gap: 1.5rem
 }
 
-#svg-main .gap-\[1px\] {
-  gap: 1px
-}
-
 #svg-main .gap-\[3px\] {
   gap: 3px
 }
@@ -1185,6 +1169,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+#svg-main .self-start {
+  align-self: flex-start
 }
 
 #svg-main .self-end {
@@ -1350,14 +1338,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-#svg-main .border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-#svg-main .border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 #svg-main .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1366,18 +1346,6 @@
 #svg-main .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-#svg-main .bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-#svg-main .bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-#svg-main .bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 #svg-main .bg-blue-50 {
@@ -1429,6 +1397,10 @@
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
 }
 
+#svg-main .fill-current {
+  fill: currentColor
+}
+
 #svg-main .fill-yellow-500 {
   fill: #eab308
 }
@@ -1473,6 +1445,16 @@
 
 #svg-main .p-6 {
   padding: 1.5rem
+}
+
+#svg-main .px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+#svg-main .px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
 }
 
 #svg-main .px-1 {
@@ -1605,6 +1587,10 @@
 
 #svg-main .pl-1 {
   padding-left: 0.25rem
+}
+
+#svg-main .pl-2 {
+  padding-left: 0.5rem
 }
 
 #svg-main .pl-3 {
@@ -1888,6 +1874,10 @@
   letter-spacing: -0.05em
 }
 
+#svg-main .tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 #svg-main .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -2021,18 +2011,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-#svg-main .text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-#svg-main .text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-#svg-main .text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 #svg-main .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -2112,6 +2090,10 @@
   --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+#svg-main .outline {
+  outline-style: solid
 }
 
 #svg-main .ring {
@@ -2222,64 +2204,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2302,6 +2228,14 @@
   grid-template-columns: repeat(5, minmax(0, 1fr))
 }
 
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
+}
+
 #svg-main.half .half\:flex-col {
   flex-direction: column
 }
@@ -2310,36 +2244,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2352,11 +2267,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2374,17 +2284,7 @@
   line-height: 1rem
 }
 
-@media (prefers-color-scheme: dark) {#svg-main .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:text-green-400 {
+@media (prefers-color-scheme: dark) {#svg-main .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))
   }
@@ -2394,64 +2294,75 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><section id="codeforces-plugin"><section id="codeforces-problems-solved"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run codeforces problems_solved</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Total Problems Solved</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+</style><style>@supports (margin-trim: block) {
+  @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
+  #svg-main { container-type: inline-size; }
+  @container not (width: 415px) {
+    #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: 248px;
+      transform: scale(tan(atan2(var(--shown-width), 415px)));
+      transform-origin: 0 0;
+    }
+  }
+}</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><section id="codeforces-plugin"><section id="codeforces-problems-solved"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run codeforces problems_solved</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Total Problems Solved</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">1,842</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty A</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">1,842</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty A</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">312</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty B</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">312</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty B</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">305</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty C</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">305</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty C</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">291</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty D</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">291</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty D</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">268</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty E</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">268</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty E</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">224</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty F</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">224</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty F</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">181</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty G</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">181</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty G</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">122</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty H</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">122</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty H</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">81</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty I+</span><span class="flex-1 h-px opacity-50 self-end mb-1" style="background:repeating-linear-gradient(
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">81</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-warning, #ffaa00)">Difficulty I+</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(
             to right,
             var(--terminal-color-muted) 0,
             var(--terminal-color-muted) 2px,
             transparent 2px,
             transparent 4px
-          )"></span><span class="text-terminal-muted whitespace-nowrap pr-1 flex-shrink-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">58</span></div></section></section></div></div></div></div></foreignObject></svg>
+          )"></span><span class="text-terminal-muted whitespace-nowrap truncate pr-1 min-w-0 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem">58</span></div></section></section></div></div></div></div></foreignObject></svg>

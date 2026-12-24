@@ -70,6 +70,12 @@ const DEFAULT_STYLE_CSS = `/* Default Style CSS */
   box-sizing: border-box;
 }
 
+/* A plugin that wraps its sections in one of its own padded them twice: 16px from the card's
+   edge where the others have 8, and two cards one above the other did not line up. */
+#svg-main section section {
+  padding: 0;
+}
+
 /* Plugin CSS Classes - Using CSS theme variables */
 #svg-main .text-default-muted {
   color: var(--default-color-muted) !important;

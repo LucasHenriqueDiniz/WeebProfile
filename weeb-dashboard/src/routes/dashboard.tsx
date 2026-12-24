@@ -1,7 +1,8 @@
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState"
+import { FirstCard } from "@/components/dashboard/FirstCard"
 import { SvgLibraryCard } from "@/components/dashboard/SvgLibraryCard"
-import LoadingScreen from "@/components/loading/LoadingScreen"
+import { LoadFailedCard } from "@/components/loading/LoadFailed"
+import PageWaiting from "@/components/loading/PageWaiting"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -18,7 +19,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { BUTTON_PRIMARY, BUTTON_SECONDARY_SM, CHIP, SEGMENTED, STICKER, segment } from "@/components/landing/sticker"
+import { BUTTON_SECONDARY_SM, CHIP, SEGMENTED, STICKER, segment } from "@/components/landing/sticker"
 import { useAuth } from "@/hooks/useAuth"
 import { useToast } from "@/hooks/use-toast"
 import { useCutOffCheck } from "@/hooks/useCutOffCheck"
@@ -72,7 +73,7 @@ export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const { toast } = useToast()
-  const { svgs: savedSvgs, lastFetchTime, svgsLoading, fetchSvgs, removeSvg, updateSvg } = useSvgStore()
+  const { svgs: savedSvgs, lastFetchTime, svgsLoading, svgsError, fetchSvgs, removeSvg, updateSvg } = useSvgStore()
   // The counts, the filters, the order and the cards all read the status from this list.
   const svgs = useMemo(() => savedSvgs.map((svg) => asShown(svg, lastFetchTime)), [savedSvgs, lastFetchTime])
   useCutOffCheck(user ? savedSvgs : [], lastFetchTime, () => fetchSvgs(true))
@@ -184,8 +185,17 @@ export default function DashboardPage() {
     }
   }
 
-  if (authLoading) return <LoadingScreen />
-  if (!user) return null
+  if (!user || (svgsLoading && total === 0)) return <PageWaiting />
+  // Not the first card's page: who has cards would read there that they are gone.
+  if (svgsError && total === 0) {
+    return (
+      <DashboardLayout>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <LoadFailedCard onRetry={() => void fetchSvgs(true)} />
+        </div>
+      </DashboardLayout>
+    )
+  }
 
   const ready = countOf("completed")
   const generating = countOf("generating")
@@ -198,48 +208,29 @@ export default function DashboardPage() {
     { id: "failed" as const, label: t("status.failed"), count: failed },
   ].filter((filter) => filter.id === "all" || filter.count > 0 || filter.id === statusFilter)
 
+  // How many of the plan are used, and only what is not as it should be.
   const summary = isTrulyEmpty ? undefined : (
-    <span className="flex flex-wrap items-center gap-2">
-      <span className={cn(CHIP, "font-mono")}>
-        {total} {t("total")}
-      </span>
-      {ready > 0 && (
-        <span className={CHIP}>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          {t("readyCount", { count: ready })}
-        </span>
-      )}
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span>{t("quota.label", { count: total, max: MAX_SVGS_FREE_TIER })}</span>
       {generating > 0 && (
         <span className={CHIP}>
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-500" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-500" />
           {t("generatingCount", { count: generating })}
         </span>
       )}
       {failed > 0 && (
-        <span className={cn(CHIP, "border-red-600 text-red-700 dark:border-red-400 dark:text-red-400")}>
-          <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+        <span className={cn(CHIP, "bg-destructive/10 text-destructive")}>
+          <span className="h-2 w-2 rounded-full bg-destructive" />
           {t("failedCount", { count: failed })}
         </span>
       )}
     </span>
   )
 
-  const actions = isTrulyEmpty ? undefined : (
-    <>
-      <QuotaMeter count={total} label={t("quota.label", { count: total, max: MAX_SVGS_FREE_TIER })} />
-      <Link href="/dashboard/new" className={cn(BUTTON_PRIMARY, "px-5 py-3")}>
-        <Plus className="h-4 w-4" />
-        {t("createNew")}
-      </Link>
-    </>
-  )
-
   return (
-    <DashboardLayout title={t("title")} description={summary} actions={actions} bleed={isTrulyEmpty}>
+    <DashboardLayout title={isTrulyEmpty ? undefined : t("title")} description={summary}>
       {isTrulyEmpty ? (
-        <div className="px-4 pb-6 md:px-6 lg:px-8">
-          <DashboardEmptyState />
-        </div>
+        <FirstCard />
       ) : (
         <div className="space-y-6">
           {total >= FILTERS_FROM && (
@@ -258,18 +249,18 @@ export default function DashboardPage() {
                     className={segment(statusFilter === filter.id)}
                   >
                     {filter.label}
-                    <span className="font-mono text-[11px] font-normal opacity-80">{filter.count}</span>
+                    <span className="font-mono text-[13px] font-medium opacity-80">{filter.count}</span>
                   </button>
                 ))}
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger className={BUTTON_SECONDARY_SM} aria-label={t("sortBy")}>
-                  <ArrowUpDown className="h-3.5 w-3.5" />
+                  <ArrowUpDown className="h-4 w-4" aria-hidden />
                   {t(SORT_OPTIONS.find((option) => option.id === sortBy)!.key)}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="rounded-xl border-2 border-foreground p-1.5 shadow-[4px_4px_0_0_hsl(var(--primary))]"
+                  className="rounded-xl border-2 border-foreground p-1.5 shadow-ledge-sm"
                 >
                   <DropdownMenuRadioGroup value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
                     {SORT_OPTIONS.map((option) => (
@@ -283,35 +274,51 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {/* One card per SVG, the published image at its real width (the full-width ones
-              take both columns). */}
-          <div className="grid items-start gap-7 lg:grid-cols-2">
-            {svgsLoading && total === 0
-              ? Array.from({ length: 2 }).map((_, index) => <CardSkeleton key={index} />)
-              : shown.map((svg, index) => (
-                  <SvgLibraryCard
-                    key={svg.id}
-                    svg={svg}
-                    index={index}
-                    imageErrored={imageErrors.has(svg.id)}
-                    onImageError={() => setImageErrors((prev) => new Set(prev).add(svg.id))}
-                    onImageLoad={() => forgetImageError(svg.id)}
-                    onCopyUrl={() => handleCopyUrl(svg)}
-                    onView={() => router.push(`/dashboard/${svg.id}`)}
-                    onEdit={() => router.push(`/dashboard/${svg.id}/edit`)}
-                    onForceGenerate={() => handleForceGenerate(svg)}
-                    onDelete={() => setSvgToDelete(svg.id)}
-                    isGenerating={generatingId === svg.id}
-                    isDeleting={deletingId === svg.id}
-                    t={t}
-                  />
-                ))}
+          {/* One card per SVG, all of the same size: this is the list, the real width is on the card's page. */}
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((svg) => (
+              <SvgLibraryCard
+                key={svg.id}
+                svg={svg}
+                imageErrored={imageErrors.has(svg.id)}
+                onImageError={() => setImageErrors((prev) => new Set(prev).add(svg.id))}
+                onImageLoad={() => forgetImageError(svg.id)}
+                onCopyUrl={() => handleCopyUrl(svg)}
+                onView={() => router.push(`/dashboard/${svg.id}`)}
+                onEdit={() => router.push(`/dashboard/${svg.id}/edit`)}
+                onForceGenerate={() => handleForceGenerate(svg)}
+                onDelete={() => setSvgToDelete(svg.id)}
+                isGenerating={generatingId === svg.id}
+                isDeleting={deletingId === svg.id}
+                t={t}
+              />
+            ))}
+            {/* The next one, where it will be. */}
+            {statusFilter === "all" && total > 0 && total < MAX_SVGS_FREE_TIER && (
+              <div className="flex min-h-[112px] flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed border-foreground/35 p-4 text-center transition-colors hover:border-foreground">
+                <Link
+                  href="/dashboard/new"
+                  className="flex w-full flex-1 flex-col items-center justify-end gap-3 rounded-xl p-3 text-[17px] font-extrabold"
+                >
+                  <Plus className="h-8 w-8" strokeWidth={2.5} aria-hidden />
+                  {t("createAnother")}
+                </Link>
+                <span className="flex flex-1 items-start">
+                  <Link
+                    href="/dashboard/new/repository"
+                    className="flex min-h-11 items-center text-[15px] font-bold text-link underline decoration-2 underline-offset-4"
+                  >
+                    {t("start.repository")}
+                  </Link>
+                </span>
+              </div>
+            )}
           </div>
 
           {/* A filter with no match (the library itself is not empty: that is the onboarding). */}
-          {shown.length === 0 && !svgsLoading && (
+          {shown.length === 0 && (
             <div className={cn(STICKER, "mx-auto max-w-md px-6 py-10 text-center")}>
-              <h3 className="font-heading text-xl font-extrabold">{t("noResultsFound")}</h3>
+              <h3 className="font-display text-xl">{t("noResultsFound")}</h3>
               <p className="mx-auto mb-6 mt-2 text-sm text-muted-foreground">{t("noResultsDescription")}</p>
               <Button variant="outline" onClick={() => setStatusFilter("all")}>
                 {t("clearFilter")}
@@ -345,42 +352,5 @@ export default function DashboardPage() {
         </DialogContent>
       </Dialog>
     </DashboardLayout>
-  )
-}
-
-/** The free plan's use: an ink-bordered bar and the count. */
-function QuotaMeter({ count, label }: { count: number; label: string }) {
-  const atLimit = count >= MAX_SVGS_FREE_TIER
-  return (
-    <div className="flex items-center gap-2.5" title={label}>
-      <div
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={MAX_SVGS_FREE_TIER}
-        aria-valuenow={count}
-        className="h-3 w-28 overflow-hidden rounded-full border-2 border-foreground bg-card"
-      >
-        <span
-          className={cn("block h-full", atLimit ? "bg-amber-400" : "bg-cyan-400")}
-          style={{ width: `${Math.min(100, (count / MAX_SVGS_FREE_TIER) * 100)}%` }}
-        />
-      </div>
-      <span className="font-mono text-[12px] text-muted-foreground">
-        {count}/{MAX_SVGS_FREE_TIER}
-      </span>
-    </div>
-  )
-}
-
-function CardSkeleton() {
-  return (
-    <div className={cn(STICKER, "overflow-hidden")} aria-hidden>
-      <div className="h-56 animate-pulse bg-muted/60" />
-      <div className="flex items-center gap-3 border-t-2 border-foreground px-5 py-4">
-        <div className="h-8 w-8 animate-pulse rounded-lg bg-muted" />
-        <div className="h-4 w-40 animate-pulse rounded bg-muted" />
-      </div>
-    </div>
   )
 }

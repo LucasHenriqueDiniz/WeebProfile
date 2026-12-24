@@ -55,6 +55,7 @@
           "label": "List style",
           "options": {
             "compact": "Compact (Compact list)",
+            "portraits": "Portraits (Name under the picture)",
             "simple": "Simple (Image grid)"
           }
         },
@@ -85,6 +86,14 @@
         },
         "last_activity_hide_title": {
           "label": "Hide title"
+        },
+        "last_activity_list_style": {
+          "description": "Choose the list display style",
+          "label": "List style",
+          "options": {
+            "compact": "Compact (One short row each)",
+            "full": "Full (Cover and progress bar)"
+          }
         },
         "last_activity_max": {
           "description": "Maximum number of activity items to display",
@@ -154,6 +163,7 @@
           "label": "List style",
           "options": {
             "compact": "Compact (Compact list)",
+            "portraits": "Portraits (Name under the picture)",
             "simple": "Simple (Image grid)"
           }
         },

@@ -64,7 +64,7 @@ function DefaultRows({ games }: { games: ChessGame[] }): React.ReactElement {
           >
             {RESULT_LETTER[game.result]}
           </span>
-          <span className="flex-1 truncate text-default-highlight" style={{ fontSize: "0.875rem", fontWeight: 500 }}>
+          <span className="flex-1 truncate text-default-text" style={{ fontSize: "0.875rem", fontWeight: 500 }}>
             <span className="text-default-muted font-normal">vs </span>
             {opponent(game)}
           </span>

@@ -160,6 +160,7 @@ export interface MyAnimeListConfig {
   statistics_manga_title?: string
   last_activity_title?: string
   last_activity_hide_title?: boolean
+  last_activity_list_style?: "full" | "compact"
   last_activity_max?: number
   last_activity_hide_anime?: boolean
   last_activity_hide_manga?: boolean
@@ -180,10 +181,10 @@ export interface MyAnimeListConfig {
   manga_favorites_max?: number
   people_favorites_title?: string
   people_favorites_hide_title?: boolean
-  people_favorites_list_style?: "simple" | "compact"
+  people_favorites_list_style?: "simple" | "compact" | "portraits"
   people_favorites_max?: number
   character_favorites_title?: string
   character_favorites_hide_title?: boolean
-  character_favorites_list_style?: "simple" | "compact"
+  character_favorites_list_style?: "simple" | "compact" | "portraits"
   character_favorites_max?: number
 }

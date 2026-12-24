@@ -597,6 +597,17 @@ export const PLUGINS_METADATA = {
           i18nKey: {
             label: "plugins.anilist.sections.favorites_anime.config.favorites_anime_max.label"
           }
+        },
+        {
+          key: "favorites_anime_fill_width",
+          label: "Fill the card width",
+          type: "boolean",
+          defaultValue: true,
+          description: "On a full-width card, five to nine covers grow to fill the row",
+          i18nKey: {
+            label: "plugins.anilist.sections.favorites_anime.config.favorites_anime_fill_width.label",
+            description: "plugins.anilist.sections.favorites_anime.config.favorites_anime_fill_width.description"
+          }
         }
         ]
       },
@@ -4054,7 +4065,7 @@ export const PLUGINS_METADATA = {
           label: "Display style",
           type: "select",
           defaultValue: "default",
-          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line.",
           options: [
             { value: "default", label: "Default (first one large)" },
             { value: "grid", label: "Grid" },
@@ -4152,7 +4163,7 @@ export const PLUGINS_METADATA = {
           label: "Display style",
           type: "select",
           defaultValue: "default",
-          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line.",
           options: [
             { value: "default", label: "Default (first one large)" },
             { value: "grid", label: "Grid" },
@@ -4250,7 +4261,7 @@ export const PLUGINS_METADATA = {
           label: "Display style",
           type: "select",
           defaultValue: "default",
-          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line.",
+          tooltip: "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line.",
           options: [
             { value: "default", label: "Default (first one large)" },
             { value: "grid", label: "Grid" },
@@ -4744,6 +4755,25 @@ export const PLUGINS_METADATA = {
           }
         },
         {
+          key: "last_activity_list_style",
+          label: "List style",
+          type: "select",
+          defaultValue: "full",
+          description: "Choose the list display style",
+          options: [
+            { value: "full", label: "Full (Cover and progress bar)" },
+            { value: "compact", label: "Compact (One short row each)" }
+          ],
+          i18nKey: {
+            label: "plugins.myanimelist.sections.last_activity.config.last_activity_list_style.label",
+            description: "plugins.myanimelist.sections.last_activity.config.last_activity_list_style.description",
+            options: {
+              "full": "plugins.myanimelist.sections.last_activity.config.last_activity_list_style.options.full",
+              "compact": "plugins.myanimelist.sections.last_activity.config.last_activity_list_style.options.compact"
+            }
+          }
+        },
+        {
           key: "last_activity_max",
           label: "Max items",
           type: "number",
@@ -5052,10 +5082,11 @@ export const PLUGINS_METADATA = {
           key: "character_favorites_list_style",
           label: "List style",
           type: "select",
-          defaultValue: "compact",
+          defaultValue: "simple",
           description: "Choose the list display style",
           options: [
             { value: "simple", label: "Simple (Image grid)" },
+            { value: "portraits", label: "Portraits (Name under the picture)" },
             { value: "compact", label: "Compact (Compact list)" }
           ],
           i18nKey: {
@@ -5063,6 +5094,7 @@ export const PLUGINS_METADATA = {
             description: "plugins.myanimelist.sections.character_favorites.config.character_favorites_list_style.description",
             options: {
               "simple": "plugins.myanimelist.sections.character_favorites.config.character_favorites_list_style.options.simple",
+              "portraits": "plugins.myanimelist.sections.character_favorites.config.character_favorites_list_style.options.portraits",
               "compact": "plugins.myanimelist.sections.character_favorites.config.character_favorites_list_style.options.compact"
             }
           }
@@ -5123,10 +5155,11 @@ export const PLUGINS_METADATA = {
           key: "people_favorites_list_style",
           label: "List style",
           type: "select",
-          defaultValue: "compact",
+          defaultValue: "simple",
           description: "Choose the list display style",
           options: [
             { value: "simple", label: "Simple (Image grid)" },
+            { value: "portraits", label: "Portraits (Name under the picture)" },
             { value: "compact", label: "Compact (Compact list)" }
           ],
           i18nKey: {
@@ -5134,6 +5167,7 @@ export const PLUGINS_METADATA = {
             description: "plugins.myanimelist.sections.people_favorites.config.people_favorites_list_style.description",
             options: {
               "simple": "plugins.myanimelist.sections.people_favorites.config.people_favorites_list_style.options.simple",
+              "portraits": "plugins.myanimelist.sections.people_favorites.config.people_favorites_list_style.options.portraits",
               "compact": "plugins.myanimelist.sections.people_favorites.config.people_favorites_list_style.options.compact"
             }
           }

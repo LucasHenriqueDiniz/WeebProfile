@@ -190,8 +190,21 @@ describe("MyAnimeList favorite details", () => {
     const { requested } = edge()
     await fetchFavorites(
       profile(),
-      config({ anime_favorites_list_style: "simple", manga_favorites_list_style: "compact" })
+      config({ anime_favorites_list_style: "simple", manga_favorites_list_style: "simple" })
     )
+    expect(requested).toEqual([])
+  })
+
+  // Its rows have the score and the number of chapters; the terminal's have only the name
+  it("asks for the pages of a compact list, except in the terminal", async () => {
+    const compact = { anime_favorites_list_style: "simple", manga_favorites_list_style: "compact" } as const
+    const { requested } = edge()
+    const { full } = await fetchFavorites(profile(), config(compact))
+    expect(requested).toEqual(["/v1/manga/14893"])
+    expect(full.manga[0]).toMatchObject({ score: 8.92, chapters: 107 })
+
+    requested.length = 0
+    await fetchFavorites(profile(), { ...config(compact), style: "terminal" } as never)
     expect(requested).toEqual([])
   })
 
@@ -268,7 +281,7 @@ describe("MyAnimeList favorite images", () => {
       config({ sections: ["character_favorites"] })
     )
     expect(embedImageOrNull).toHaveBeenLastCalledWith(
-      "https://cdn.myanimelist.net/r/150x240/images/characters/11/514086.jpg",
+      "https://cdn.myanimelist.net/r/300x480/images/characters/11/514086.jpg",
       expect.anything()
     )
     expect(basic.characters[0]).toEqual({ mal_id: 12064, name: "Aisaka, Taiga", image: EMBEDDED })

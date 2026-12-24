@@ -1,15 +1,13 @@
 import React from "react"
 import { FaFrown, FaHeart } from "react-icons/fa"
-import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalGrid } from "../../../templates/Terminal/TerminalGrid"
-import { useItemCascade, withCascade } from "../../../templates/animations"
 import type { GridItemProps } from "../../../templates/types"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
-import { ImageComponent } from "../../../utils/image"
 import type { GithubConfig, GithubData } from "../types"
+import { More, peopleColumns, PersonRow, Rows } from "./rows"
 
 interface SponsorshipsProps {
   data: GithubData["sponsorships"]
@@ -18,9 +16,15 @@ interface SponsorshipsProps {
   size: "half" | "full"
 }
 
-const DefaultSponsorships = ({ data, max }: { data: GithubData["sponsorships"]; max: number }) => {
-  // The items and the "+N more" line after them.
-  const cascade = useItemCascade(data ? Math.min(data.nodes.length, max) + (data.totalCount > max ? 1 : 0) : 0)
+const DefaultSponsorships = ({
+  data,
+  max,
+  size,
+}: {
+  data: GithubData["sponsorships"]
+  max: number
+  size: "half" | "full"
+}) => {
   if (!data || data.nodes.length === 0) {
     return (
       <div className="flex items-center gap-2 text-default-muted text-sm py-4">
@@ -30,39 +34,20 @@ const DefaultSponsorships = ({ data, max }: { data: GithubData["sponsorships"]; 
     )
   }
 
-  const sponsorships = data.nodes.slice(0, max)
-
   return (
-    <div className={withCascade("flex flex-col gap-2", cascade)} style={cascade?.style}>
-      {sponsorships.map((sponsorship, index) => (
-        <div
-          key={index}
-          className="flex items-center gap-3 p-3 rounded-lg border border-default-border hover:bg-default-hover transition-colors"
-        >
-          <ImageComponent
-            url64={sponsorship.sponsorable.avatarUrl}
-            alt={sponsorship.sponsorable.login}
-            width={40}
-            height={40}
-            className="w-10 h-10 rounded-full"
+    <div style={{ marginTop: 4 }}>
+      <Rows columns={peopleColumns(size)}>
+        {data.nodes.slice(0, max).map((sponsorship, index) => (
+          <PersonRow
+            key={index}
+            avatarUrl={sponsorship.sponsorable.avatarUrl}
+            login={sponsorship.sponsorable.login}
+            name={sponsorship.sponsorable.name}
+            detail={sponsorship.tier && `$${sponsorship.tier.monthlyPriceInDollars} a month`}
           />
-          {/* One line each: the row is a fixed 64px. */}
-          <div className="flex-1 min-w-0">
-            <div className="font-semibold text-sm text-default-text truncate">
-              {sponsorship.sponsorable.name || sponsorship.sponsorable.login}
-            </div>
-            {sponsorship.tier && (
-              <div className="text-xs text-default-muted truncate">
-                {sponsorship.tier.name} • $<AnimatedNumber value={sponsorship.tier.monthlyPriceInDollars} />
-                /month
-              </div>
-            )}
-          </div>
-        </div>
-      ))}
-      {data.totalCount > max && (
-        <div className="mt-2 text-center text-sm text-default-muted">+{data.totalCount - max} more sponsorships</div>
-      )}
+        ))}
+      </Rows>
+      {data.totalCount > max && <More>+{data.totalCount - max} more</More>}
     </div>
   )
 }
@@ -89,7 +74,7 @@ export function GithubSponsorships({ data, config, style, size }: SponsorshipsPr
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaHeart />} />}
-            <DefaultSponsorships data={data} max={max} />
+            <DefaultSponsorships data={data} max={max} size={size} />
           </>
         }
         terminalComponent={

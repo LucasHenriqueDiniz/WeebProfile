@@ -2,12 +2,12 @@
 
 import React from "react"
 import { useWizardStore } from "@/stores/wizard-store"
-import { PreviewRenderer } from "@/components/preview/PreviewRenderer"
-import { ColorVariantsPreview } from "@/components/preview/ColorVariantsPreview"
+import { EditorPreview } from "@/components/preview/EditorPreview"
 import { debugPreview } from "@/lib/debug"
 import { useShallow } from "zustand/react/shallow"
 
-export function LivePreview() {
+/** `page`: the GitHub page behind the card. A card in "auto" changes with it. */
+export function LivePreview({ page }: { page: "light" | "dark" }) {
   // Use useShallow to prevent unnecessary re-renders
   const {
     plugins,
@@ -129,48 +129,24 @@ export function LivePreview() {
   return (
     <div className="flex flex-col items-center justify-start" style={{ width: `${previewWidth}px` }}>
       <div className="flex-shrink-0 w-full" style={{ width: `${previewWidth}px` }}>
-        <ColorVariantsPreview colorMode={colorMode}>
-          {(variant) => (
-            <PreviewRenderer
-              key={variant ?? "fixed"}
-              plugins={debouncedPlugins}
-              pluginsOrder={pluginsOrder}
-              style={style}
-              size={size}
-              theme={theme}
-              hideTerminalEmojis={hideTerminalEmojis}
-              hideTerminalHeader={hideTerminalHeader}
-              fontFamily={fontFamily}
-              terminalHeaderText={terminalHeaderText}
-              customCss={customCss}
-              customThemeColors={theme === "custom" ? customThemeColors : undefined}
-              colorMode={colorMode}
-              colorVariant={variant}
-              animations={animations}
-              animationsReplayKey={animationsReplayKey}
-            />
-          )}
-        </ColorVariantsPreview>
+        <EditorPreview
+          plugins={debouncedPlugins}
+          pluginsOrder={pluginsOrder}
+          style={style}
+          size={size}
+          theme={theme}
+          hideTerminalEmojis={hideTerminalEmojis}
+          hideTerminalHeader={hideTerminalHeader}
+          fontFamily={fontFamily}
+          terminalHeaderText={terminalHeaderText}
+          customCss={customCss}
+          customThemeColors={theme === "custom" ? customThemeColors : undefined}
+          colorMode={colorMode}
+          colorVariant={page}
+          animations={animations}
+          animationsReplayKey={animationsReplayKey}
+        />
       </div>
-      <style>{`
-        /* Custom scrollbar styles for container */
-        .overflow-y-auto::-webkit-scrollbar {
-          width: 12px;
-          height: 12px;
-        }
-        .overflow-y-auto::-webkit-scrollbar-track {
-          background: hsl(var(--muted));
-          border-radius: 6px;
-        }
-        .overflow-y-auto::-webkit-scrollbar-thumb {
-          background: hsl(var(--muted-foreground) / 0.3);
-          border-radius: 6px;
-          border: 2px solid hsl(var(--muted));
-        }
-        .overflow-y-auto::-webkit-scrollbar-thumb:hover {
-          background: hsl(var(--muted-foreground) / 0.5);
-        }
-      `}</style>
     </div>
   )
 }

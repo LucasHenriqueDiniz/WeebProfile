@@ -1,13 +1,13 @@
 "use client"
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
-import { useTranslations } from "@/i18n/use-translations"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { PreviewSvgContainer } from "./PreviewSvgContainer"
 import { PluginErrorBoundary } from "./PluginErrorBoundary"
+import { PreviewWaiting } from "./PreviewWaiting"
 
 interface PluginConfig {
   enabled: boolean
@@ -97,7 +97,6 @@ export function PreviewRenderer({
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
   const { data, loading } = useMockPluginData({ plugins })
-  const t = useTranslations("wizard.preview")
 
   // Calcular largura: usar propWidth se fornecido, senão baseado no size
   const width = propWidth ?? (size === "half" ? 415 : 830)
@@ -155,7 +154,7 @@ export function PreviewRenderer({
   }, [preparedPluginsConfig])
 
   // Renderizar plugins dinamicamente
-  const { components: renderedPlugins, animationStep } = useMemo(() => {
+  const drawing = useMemo(() => {
     // Pegar TODOS os plugins habilitados (não apenas os que estão em pluginsOrder)
     const allEnabledPlugins = Object.keys(preparedPluginsConfig).filter(
       (name) => preparedPluginsConfig[name]?.enabled && preparedPluginsConfig[name]?.sections?.length > 0
@@ -272,19 +271,17 @@ export function PreviewRenderer({
     return { components, animationStep: animate ? timeline.step : undefined }
   }, [pluginsOrder, data, activePluginsMap, preparedPluginsConfig, disableFadeIn, sectionTransition, animate, style])
 
-  if (loading) {
-    return (
-      <div
-        className="flex flex-col items-center justify-center gap-3"
-        style={{ width: `${width}px`, minHeight: "200px" }}
-      >
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-        <div className="text-sm text-muted-foreground">{t("loading")}</div>
-      </div>
-    )
-  }
+  // While the sample data of a change is read the card stays as it was, or it would blink on
+  // every key typed in an option.
+  const lastDrawing = useRef<typeof drawing | null>(null)
+  useEffect(() => {
+    if (!loading) lastDrawing.current = drawing
+  }, [loading, drawing])
+  const { components: renderedPlugins, animationStep } = loading ? (lastDrawing.current ?? drawing) : drawing
 
-  if (renderedPlugins.length === 0 && !loading) {
+  if (loading && !lastDrawing.current?.components.length) return <PreviewWaiting width={width} />
+
+  if (renderedPlugins.length === 0) {
     // Se não está carregando e não renderizou nada, pode ser que:
     // 1. Plugins não têm dados mock carregados
     // 2. Plugins não foram encontrados

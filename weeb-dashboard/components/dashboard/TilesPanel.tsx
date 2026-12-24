@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import { CheckCircle2, Copy, MousePointerClick } from "lucide-react"
+import { Check, Copy, MousePointerClick } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { PanelCard } from "@/components/dashboard/PanelCard"
+import { PanelCard, Snippet } from "@/components/dashboard/PanelCard"
 import { useTranslations } from "@/i18n/use-translations"
 import { useToast } from "@/hooks/use-toast"
 import { svgApi } from "@/lib/api"
@@ -76,22 +76,15 @@ function SnippetPanel({ kind, snippet, count }: { kind: "tiles" | "badges"; snip
       icon={MousePointerClick}
       title={t("title")}
       action={
-        <Button
-          variant={copied ? "default" : "outline"}
-          size="sm"
-          onClick={copy}
-          className="h-7 gap-1.5 px-2.5 text-xs"
-        >
-          {copied ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        <Button variant="outline" size="sm" onClick={copy}>
+          {copied ? <Check strokeWidth={3} /> : <Copy />}
           {copied ? t("copied") : t("copy")}
         </Button>
       }
     >
-      <p className="mb-2 text-xs text-muted-foreground">{t("description")}</p>
-      <p className="mb-3 text-xs text-muted-foreground">{t("note")}</p>
-      <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg border-2 border-foreground/30 bg-muted/50 p-3 font-mono text-xs">
-        <code className="text-foreground">{snippet}</code>
-      </pre>
+      <p className="mb-2 text-[14px] leading-snug text-muted-foreground">{t("description")}</p>
+      <p className="mb-3 text-[14px] leading-snug text-muted-foreground">{t("note")}</p>
+      <Snippet>{snippet}</Snippet>
     </PanelCard>
   )
 }

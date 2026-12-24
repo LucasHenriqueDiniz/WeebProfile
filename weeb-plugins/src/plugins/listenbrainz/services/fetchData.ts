@@ -120,10 +120,8 @@ function recentListens(playing: Listen[], listens: Listen[]): LastFmData["recent
  * ones it draws. The styles are the ones of TopItems.
  */
 function onlyDrawnCovers<T extends { image?: string | null }>(items: T[], style: unknown, size: unknown): T[] {
-  let drawn = DEFAULT_GRID_ITEMS[size === "full" ? "full" : "half"]
-  if (style === "list") drawn = items.length
-  // Whole rows of four; with fewer items the section is drawn in the default style.
-  if (style === "grid" && items.length >= 4) drawn = items.length - (items.length % 4)
+  if (style === "list" || style === "grid") return items
+  const drawn = DEFAULT_GRID_ITEMS[size === "full" ? "full" : "half"]
   return items.map((item, index) => (index < drawn ? item : { ...item, image: null }))
 }
 

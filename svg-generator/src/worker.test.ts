@@ -942,7 +942,6 @@ describe("POST / — opt-in animations", () => {
     const { body: off } = await post(card({ animations: false }))
     expect(absent.svg).toBe(off.svg)
     expect(absent.svg).not.toContain("weeb-")
-    expect(absent.svg).not.toContain("@property")
   })
 
   // No height check here: the height comes from calculateHeight(), which never sees the

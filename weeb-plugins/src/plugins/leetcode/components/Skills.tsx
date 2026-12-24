@@ -9,7 +9,7 @@ import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { LeetCodeConfig, LeetCodeData } from "../types"
-import { CountBars } from "./CountBars"
+import { CountBars } from "../../../templates/CountBars"
 import { hiddenTitle, shownSkills } from "./shown"
 
 interface SkillsProps {

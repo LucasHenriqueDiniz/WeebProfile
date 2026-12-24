@@ -8,6 +8,9 @@ import React from "react"
 import type { Plugin } from "../shared/types/plugin"
 import type { PluginConfig, PluginData } from "../../types/index"
 import type { EssentialPluginConfig } from "../shared/types/base"
+import { statPairsHeight } from "../../templates/Default/StatPairs"
+import { ACTIVITY_ITEMS, statColumns } from "./components/Activity"
+import { REPOSITORIES_ITEMS } from "./components/Repositories"
 import { GITHUB_TOKEN_REQUIRED } from "../shared/github-token"
 import type { GithubConfig, GithubData } from "./types"
 import { RenderGithub } from "./components/RenderGithub"
@@ -113,11 +116,15 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
           h += profileHeight(gh, size, isTerminal)
           break
         case "repositories":
-          // The title, then the stats grid
-          h += isTerminal ? 212 : 132 - (cfg.repositories_hide_title ? DEFAULT_TITLE_HEIGHT : 0)
+          h += isTerminal
+            ? 212
+            : (cfg.repositories_hide_title ? 0 : DEFAULT_TITLE_HEIGHT) +
+              statPairsHeight(REPOSITORIES_ITEMS, statColumns(size))
           break
         case "activity":
-          h += isTerminal ? 232 : 156 - (cfg.activity_hide_title ? DEFAULT_TITLE_HEIGHT : 0)
+          h += isTerminal
+            ? 232
+            : (cfg.activity_hide_title ? 0 : DEFAULT_TITLE_HEIGHT) + statPairsHeight(ACTIVITY_ITEMS, statColumns(size))
           break
         case "followup":
           h += followupHeight(cfg, gh, size, isTerminal)
@@ -169,16 +176,16 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
           h += peopleHeight(cfg, gh, size, isTerminal)
           break
         case "starred_repositories":
-          h += starredRepositoriesHeight(cfg, gh, isTerminal)
+          h += starredRepositoriesHeight(cfg, gh, size, isTerminal)
           break
         case "gists":
-          h += gistsHeight(cfg, gh, isTerminal)
+          h += gistsHeight(cfg, gh, size, isTerminal)
           break
         case "top_repositories":
-          h += topRepositoriesHeight(cfg, gh, isTerminal)
+          h += topRepositoriesHeight(cfg, gh, size, isTerminal)
           break
         case "featured_repositories":
-          h += featuredRepositoriesHeight(cfg, gh, isTerminal)
+          h += featuredRepositoriesHeight(cfg, gh, size, isTerminal)
           break
         case "recent_activity":
           h += recentActivityHeight(cfg, gh, size, isTerminal)
@@ -190,10 +197,10 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
           h += repositoryContributorsHeight(cfg, gh, size, isTerminal)
           break
         case "sponsors":
-          h += sponsorsHeight(cfg, gh, isTerminal)
+          h += sponsorsHeight(cfg, gh, size, isTerminal)
           break
         case "sponsorships":
-          h += sponsorshipsHeight(cfg, gh, isTerminal)
+          h += sponsorshipsHeight(cfg, gh, size, isTerminal)
           break
         case "star_lists":
           h += starListsHeight(cfg, gh, size, isTerminal)

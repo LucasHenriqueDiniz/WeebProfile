@@ -66,7 +66,7 @@
             "grid": "Grid",
             "list": "List"
           },
-          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line."
+          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line."
         },
         "top_albums_title": {
           "defaultValue": "Top Albums",
@@ -107,7 +107,7 @@
             "grid": "Grid",
             "list": "List"
           },
-          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line."
+          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line."
         },
         "top_artists_title": {
           "defaultValue": "Top Music Artists",
@@ -148,7 +148,7 @@
             "grid": "Grid",
             "list": "List"
           },
-          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line."
+          "tooltip": "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line."
         },
         "top_tracks_title": {
           "defaultValue": "Top Music Tracks",

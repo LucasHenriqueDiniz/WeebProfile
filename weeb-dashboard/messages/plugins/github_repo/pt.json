@@ -1,6 +1,6 @@
 {
   "description": "Exiba um card com estatísticas de um único repositório do GitHub",
-  "displayName": "Repository",
+  "displayName": "Repositório",
   "essentialConfig": {
     "pat": {
       "description": "Reaproveita o mesmo token configurado no plugin GitHub, se você já tiver um. Repositório público não precisa de escopo. A seção Tráfego precisa de permissão de push no repositório e do escopo 'repo'.",

@@ -38,17 +38,59 @@ function GridItem({ image, title, value, subtitle, index }: GridItemProps & { in
           height={index === 0 ? 200 : 100}
         />
       </div>
-      <div className={`favorite-overlay ${index === 0 ? "p-2" : "p-1"}`}>
+      {/* A gradient, not a gray band: the cover shows down to its edge and the text still reads. */}
+      <div
+        className="favorite-overlay"
+        style={{
+          alignItems: "flex-end",
+          minHeight: 0,
+          padding: index === 0 ? "32px 10px 8px" : "18px 7px 5px",
+          background: "linear-gradient(to top, rgba(0,0,0,.86), rgba(0,0,0,.62) 55%, rgba(0,0,0,0))",
+        }}
+      >
         {/* min-w-0: without it a long title sets the width, and the image's edge cuts it with no "…". */}
-        <div className={`flex flex-col min-w-0 ${index === 0 ? "gap-1" : "gap-0.5"}`}>
-          <p className={`font-semibold text-default truncate line-clamp-1 ${index === 0 ? "text-xs" : "text-[10px]"}`}>
+        <div className="flex flex-col min-w-0">
+          <p
+            className="font-semibold truncate"
+            style={index === 0 ? { fontSize: 15, lineHeight: "20px" } : { fontSize: 11, lineHeight: "15px" }}
+          >
             {title}
           </p>
-          {subtitle && (
-            <p className={`text-default line-clamp-1 ${index === 0 ? "text-xs" : "text-[10px]"}`}>{subtitle}</p>
-          )}
-          <p className={`text-default line-clamp-1 ${index === 0 ? "text-xs" : "text-[10px]"}`}>{value}</p>
+          {/* A small cover has room for two lines: the artist says more than the plays. */}
+          {(index === 0 ? [subtitle, value] : [subtitle ?? value]).filter(Boolean).map((line, i) => (
+            <p
+              key={i}
+              className="truncate"
+              style={index === 0 ? { fontSize: 13, lineHeight: "18px" } : { fontSize: 11, lineHeight: "15px" }}
+            >
+              {line}
+            </p>
+          ))}
         </div>
+      </div>
+    </div>
+  )
+}
+
+/** Beside the big cover in a full card: the cover, and its text next to it instead of over it. */
+function WideItem({ image, title, value, subtitle }: GridItemProps): React.ReactElement {
+  return (
+    <div className="flex items-center gap-3 min-w-0" style={{ height: DEFAULT_GRID_CELL }}>
+      <div className="flex-shrink-0 image-square-container-100">
+        <ImageComponent url64={image} alt={title} className="image-square" width={100} height={100} />
+      </div>
+      <div className="flex flex-col min-w-0">
+        <p className="font-semibold text-default-text truncate" style={{ fontSize: 15, lineHeight: "22px" }}>
+          {title}
+        </p>
+        {subtitle && (
+          <p className="text-default-muted truncate" style={{ fontSize: 13, lineHeight: "20px" }}>
+            {subtitle}
+          </p>
+        )}
+        <p className="text-default-muted truncate" style={{ fontSize: 13, lineHeight: "20px" }}>
+          {value}
+        </p>
       </div>
     </div>
   )
@@ -63,6 +105,30 @@ export function DefaultGrid({ data, size = "full" }: DefaultGridProps): React.Re
   const limitedData = data.slice(0, DEFAULT_GRID_ITEMS[size])
 
   const cascade = useItemCascade(limitedData.length)
+  // Up to five in a full card left its right half empty: they take all of it.
+  if (size === "full" && limitedData.length <= 5) {
+    const [first, ...rest] = limitedData
+    return (
+      <div
+        className={withCascade("grid w-full", cascade)}
+        style={{
+          gridTemplateColumns: `${DEFAULT_GRID_HEIGHT}px minmax(0, 1fr) minmax(0, 1fr)`,
+          columnGap: 20,
+          rowGap: DEFAULT_GRID_GAP,
+          ...cascade?.style,
+        }}
+      >
+        {first && (
+          <div style={{ gridRow: "1 / span 2" }}>
+            <GridItem index={0} {...first} />
+          </div>
+        )}
+        {rest.map((item, index) => (
+          <WideItem key={`grid-item-${index}`} {...item} />
+        ))}
+      </div>
+    )
+  }
   return (
     <div className={withCascade("grid grid-cols-8 gap-1 half:grid-cols-4 grid-rows-2", cascade)} style={cascade?.style}>
       {limitedData.map((item, index) => (

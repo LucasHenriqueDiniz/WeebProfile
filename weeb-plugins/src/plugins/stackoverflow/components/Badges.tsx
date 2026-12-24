@@ -3,10 +3,10 @@
  */
 
 import React from "react"
-import { FaMedal } from "react-icons/fa"
+import { FaCircle } from "react-icons/fa"
 import { IoStatsChartOutline } from "react-icons/io5"
-import { AnimatedNumber } from "../../../templates/AnimatedNumber"
-import { CascadeGroup, useItemCascade, withCascade } from "../../../templates/animations"
+import { CascadeGroup } from "../../../templates/animations"
+import { BigStats } from "../../../templates/Default/BigStats"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -14,6 +14,9 @@ import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWi
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { StackOverflowConfig } from "../types"
+
+/** Stack Overflow marks each class with a dot of its metal. */
+const medal = (color: string) => <FaCircle size={10} style={{ color }} />
 
 interface BadgesProps {
   badges: { gold: number; silver: number; bronze: number }
@@ -27,8 +30,6 @@ export function Badges({ badges, config, style = "default", size = "half" }: Bad
   const title = config.nonEssential?.badges_title || "Stack Overflow Badges"
 
   const totalBadges = badges.gold + badges.silver + badges.bronze
-  // Gold, silver and bronze.
-  const cascade = useItemCascade(3)
 
   return (
     <section id="stackoverflow-badges">
@@ -37,43 +38,14 @@ export function Badges({ badges, config, style = "default", size = "half" }: Bad
         defaultComponent={
           <div className="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5">
             {!hideTitle && <DefaultTitle title={title} icon={<IoStatsChartOutline />} />}
-            <div className="flex flex-col gap-2 w-full">
-              <div className="flex items-center gap-2">
-                <p className="text-sm text-default-muted">Total:</p>
-                <p className="text-lg font-semibold text-default-highlight">
-                  <AnimatedNumber value={abbreviateNumber(totalBadges)} />
-                </p>
-              </div>
-              <div className={withCascade("flex gap-4 half:gap-3 items-center w-full", cascade)} style={cascade?.style}>
-                <div className="flex items-center gap-1.5 flex-1">
-                  <FaMedal className="text-yellow-500 flex-shrink-0" />
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs text-default-muted">Gold:</p>
-                    <p className="text-sm font-semibold text-default-highlight">
-                      <AnimatedNumber value={abbreviateNumber(badges.gold)} />
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 flex-1">
-                  <FaMedal className="text-gray-300 flex-shrink-0" />
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs text-default-muted">Silver:</p>
-                    <p className="text-sm font-semibold text-default-highlight">
-                      <AnimatedNumber value={abbreviateNumber(badges.silver)} />
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 flex-1">
-                  <FaMedal className="text-orange-500 flex-shrink-0" />
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs text-default-muted">Bronze:</p>
-                    <p className="text-sm font-semibold text-default-highlight">
-                      <AnimatedNumber value={abbreviateNumber(badges.bronze)} />
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <BigStats
+              items={[
+                { value: abbreviateNumber(totalBadges), label: "Badges" },
+                { value: abbreviateNumber(badges.gold), label: "Gold", icon: medal("#d9a400") },
+                { value: abbreviateNumber(badges.silver), label: "Silver", icon: medal("#9aa4ae") },
+                { value: abbreviateNumber(badges.bronze), label: "Bronze", icon: medal("#c67f45") },
+              ].map((item, index) => (index > 0 ? { ...item, color: "var(--default-color-default)" } : item))}
+            />
           </div>
         }
         terminalComponent={

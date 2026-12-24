@@ -24,6 +24,8 @@ interface KnownError {
   phrase: RegExp
   key: string
   needsEdit?: true
+  /** The account's key the platform refused. */
+  field?: string
 }
 
 const BLOCKED_FAVORITES: KnownError = {
@@ -34,10 +36,10 @@ const BLOCKED_FAVORITES: KnownError = {
 }
 
 const TRANSLATED: KnownError[] = [
-  { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro" },
-  { plugins: ["github"], phrase: /401 Bad credentials/, key: "githubToken" },
+  { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro", field: "apiKey" },
+  { plugins: ["github"], phrase: /401 Bad credentials/, key: "githubToken", field: "pat" },
   // It reads the GitHub plugin's token, unless the account still has one saved for it alone.
-  { plugins: ["github_repo"], phrase: /401 Bad credentials/, key: "githubRepoToken" },
+  { plugins: ["github_repo"], phrase: /401 Bad credentials/, key: "githubRepoToken", field: "pat" },
   { plugins: ["github"], phrase: /only lists who starred a repository/, key: "githubStargazers", needsEdit: true },
   // Before the general refusal, and only while MyAnimeList blocks them for good.
   ...(SECTION_NOTICES.myanimelist ? [BLOCKED_FAVORITES] : []),
@@ -78,6 +80,24 @@ const known = ({ plugin, message }: GenerationErrorLine) =>
 /** Whether only an edit gets the card going again, so "try again" would be bad advice. */
 export function generationErrorNeedsEdit(raw: string): boolean {
   return generationErrorLines(raw).some((line) => known(line)?.needsEdit)
+}
+
+export interface RefusedKey {
+  plugin: string
+  field: string
+  /** What to say next to the field: where to write the key needs no telling there. */
+  textKey: string
+}
+
+/** The key to replace, when that is what gets the card going again. */
+export function refusedKey(raw: string | null | undefined): RefusedKey | null {
+  for (const line of generationErrorLines(raw ?? "")) {
+    const error = known(line)
+    if (!line.plugin || !error?.field) continue
+    const textKey = error.phrase.source.startsWith("401") ? "wizard.editor.keyRefused" : `generationErrors.${error.key}`
+    return { plugin: line.plugin, field: error.field, textKey }
+  }
+  return null
 }
 
 /**

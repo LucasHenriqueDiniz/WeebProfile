@@ -9,6 +9,9 @@ import type { Plugin } from "../shared/types/plugin"
 import type { PluginConfig, PluginData } from "../../types/index"
 import type { EssentialPluginConfig } from "../shared/types/base"
 import type { SteamConfig, SteamData } from "./types"
+import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
+import { gameRowsHeight } from "./components/GameRows"
+import { FEATURED_HEIGHT, PROFILE_HEIGHT } from "./components/Statistics"
 import { RenderSteam } from "./components/RenderSteam"
 import { fetchSteamData } from "./services/fetchData"
 import { hidesTotalPlaytime } from "./format-playtime"
@@ -48,7 +51,6 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
     const ne = (config as SteamConfig).nonEssential || {}
     const steamData = data as SteamData
     const isTerminal = (config as { style?: string }).style === "terminal"
-    const itemH = size === "half" ? 70 : 80
     const gapH = size === "half" ? 10 : 12
 
     // TerminalGrid: TerminalCommand + grid header + n rows. The `.terminal-body` around the
@@ -61,7 +63,7 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
     // as the list (up to 202px of blank space), and a hidden title kept its gap (10/12px).
     const gamesH = (games: Array<{ header_image?: string }>, hideTitle?: boolean, display?: string): number => {
       const titleH = hideTitle ? 0 : 40 + gapH
-      if (display !== "compact") return titleH + games.length * itemH + (games.length - 1) * gapH
+      if (display !== "compact") return titleH + gameRowsHeight(games.length)
       // Grid of 3 (half) or 4 columns; each cell a 16:9 cover, `gap-1.5`/`gap-2`, then the
       // name (11/12px leading-tight, mb-1) and the playtime (10/11px at the 1.6 line-height).
       const columns = size === "half" ? 3 : 4
@@ -91,22 +93,12 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
         } else {
           const showFeatured = ne.statistics_show_featured !== false
           const hasProfile = !!steamData.playerSummary
-          // The profile row is as tall as its name and status (text-base/text-lg plus a
-          // text-xs line), taller than the 40/48px avatar; the two stat cards are 96/100px.
-          // Counted as the avatar and 102px until 11/2026, with the featured game making up
-          // the difference: hiding it left 4px of blank space in half, and a hidden title
-          // kept its gap (10/12px).
-          const profileH = size === "half" ? 42 : 50
-          const cardsH = size === "half" ? 96 : 100
-          // The featured game: the most played of the last two weeks, over its cover (102/120px)
-          // or, without one, beside its icon (106/120px). Without the "Total played" line both
-          // stop at the 100px minimum in half.
-          const featured = [...(steamData.games ?? [])]
-            .filter((g) => (g.playtime_2weeks || 0) > 0)
-            .sort((a, b) => (b.playtime_2weeks || 0) - (a.playtime_2weeks || 0))[0]
-          const featuredHalfH = !showTotal ? 100 : featured?.header_image ? 102 : 106
-          const featuredH = showFeatured && featured ? (size === "full" ? 120 : featuredHalfH) : 0
-          const blocks = [...(hasProfile ? [profileH] : []), cardsH, ...(featuredH > 0 ? [featuredH] : [])]
+          const featured = (steamData.games ?? []).some((g) => (g.playtime_2weeks || 0) > 0)
+          const blocks = [
+            ...(hasProfile ? [PROFILE_HEIGHT] : []),
+            BIG_STATS_HEIGHT,
+            ...(showFeatured && featured ? [FEATURED_HEIGHT[size === "full" ? "full" : "half"]] : []),
+          ]
           const titleH = ne.statistics_hide_title ? 0 : 40 + gapH
           h += titleH + blocks.reduce((sum, b) => sum + b, 0) + (blocks.length - 1) * gapH
         }

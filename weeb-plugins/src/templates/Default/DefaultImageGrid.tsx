@@ -28,16 +28,10 @@ interface DefaultImageGridProps {
 }
 
 export function DefaultImageGrid({ data }: DefaultImageGridProps): React.ReactElement {
-  // Limitar a múltiplos de 4
-  let limitedData = data
-  if (data.length % 4 !== 0) {
-    limitedData = data.slice(0, Math.floor(data.length / 4) * 4)
-  }
-
-  const cascade = useItemCascade(limitedData.length)
+  const cascade = useItemCascade(data.length)
   return (
     <div className={withCascade("grid grid-cols-8 gap-1 half:grid-cols-4", cascade)} style={cascade?.style}>
-      {limitedData.map((item, index) => (
+      {data.map((item, index) => (
         <GridItem key={`image-grid-item-${index}`} {...item} />
       ))}
     </div>

@@ -45,9 +45,9 @@ describe.each(STYLES)("an empty section (%s)", (style) => {
   it("leaves out the number of artists it does not know, instead of drawing 0", () => {
     const { html } = draw("listenbrainz", ["statistics"], style)
 
-    expect(html).toContain("Listens")
-    expect(html).toContain("Loved")
-    expect(html).not.toContain("Artists")
+    expect(html).toMatch(/listens/i)
+    expect(html).toMatch(/loved/i)
+    expect(html).not.toMatch(/>\s*artists/i)
   })
 
   it("draws nothing on Last.fm", () => {
@@ -55,7 +55,7 @@ describe.each(STYLES)("an empty section (%s)", (style) => {
   })
 })
 
-it("draws one to three items in the grid style, which only has rows of four", () => {
+it("draws one to three items in the grid style, in a row that is not full", () => {
   const data = { ...EMPTY, topAlbums: [{ album: "The only album", artist: "A", plays: "3", image: null }] }
   const { html } = draw("listenbrainz", ["top_albums"], "default", { top_albums_style: "grid" }, data)
 

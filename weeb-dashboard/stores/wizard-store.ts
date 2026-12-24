@@ -7,6 +7,7 @@ const getPluginMetadata = (name: string) => (PLUGINS_METADATA as Record<string, 
 const getEnabledPlugins = (config?: any) => Object.keys(config || {}).filter((name) => config?.[name]?.enabled)
 import { applyPluginDefaults } from "@/lib/config/plugin-defaults"
 import { accountKeys } from "@/lib/plugins/required-fields"
+import { starterSections } from "@/lib/plugins/starter"
 import { templateLayout, templateUiLayout } from "@/lib/templates/template-layout"
 import { PREVIEW_PLUGINS, previewToTemplate, type PreviewRequest } from "@/lib/preview/public-preview"
 
@@ -97,6 +98,10 @@ export interface WizardState {
   validateStep: (step: number) => boolean
   loadFromTemplate: (template: any) => void
   loadFromPreview: (request: PreviewRequest) => void
+  /** A new card with these plugins on it, each with its starter sections. */
+  startWith: (plugins: string[]) => void
+  /** The card as it was left without being saved (lib/unsaved.ts), over the one loaded. */
+  resume: (card: Partial<WizardState>) => void
 }
 
 /**
@@ -594,6 +599,20 @@ export const useWizardStore = create<WizardState>()(
         if (PREVIEW_PLUGINS[request.plugin].field === "username") {
           get().setPluginRequiredField(request.plugin, "username", request.username)
         }
+      },
+
+      startWith: (names) => {
+        get().reset()
+        const plugins = { ...get().plugins }
+        for (const name of names) {
+          plugins[name] = applyPluginDefaults(name, { enabled: true, sections: starterSections(name) })
+        }
+        set({ plugins, pluginsOrder: [...names] })
+      },
+
+      resume: (card) => {
+        set({ ...card, plugins: { ...generateInitialPluginsForEdit(), ...card.plugins } })
+        get().validateStep(1)
       },
     }),
     {

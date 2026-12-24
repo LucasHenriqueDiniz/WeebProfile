@@ -1,8 +1,7 @@
 {
   "dashboard": {
     "clearFilter": "Limpiar Filtro",
-    "copyMarkdown": "Copiar Markdown",
-    "createFirst": "Crea Tu Primer SVG",
+    "copyMarkdown": "Copiar el código",
     "createNew": "Crear Nuevo",
     "delete": "Eliminar",
     "deleteDialog": {
@@ -20,8 +19,6 @@
     "newestFirst": "Más Reciente",
     "noResultsDescription": "Intenta ajustar tus criterios de filtro",
     "noResultsFound": "No se encontraron resultados",
-    "noSvgsDescription": "Crea tu primer SVG de WeebProfile para mostrar tus estadísticas de GitHub",
-    "noSvgsYet": "Aún no hay SVGs",
     "oldestFirst": "Más Antiguo",
     "plugins": "Plugins",
     "ready": "Listo",
@@ -47,51 +44,28 @@
       "markdownCopiedDescription": "Pégalo en tu README.md de GitHub.",
       "svgDeleted": "SVG eliminado"
     },
-    "total": "total",
     "updated": "Actualizado",
     "view": "Ver",
     "quota": {
       "title": "Plan gratis",
       "label": "{{count}} de {{max}} SVGs usados"
     },
-    "newPage": {
-      "title": "Crear nuevo",
-      "subtitle": "¿Qué tipo de tarjeta quieres?",
-      "profileTitle": "Perfil",
-      "profileDesc": "Una tarjeta completa de stats personales combinando plugins de código, anime, música y juegos.",
-      "repoTitle": "Repositorio",
-      "repoDesc": "Una tarjeta independiente para un repositorio de GitHub — banner, stats, curva de estrellas.",
-      "cta": "Empezar"
-    },
-    "readyCount_one": "{{count}} listo",
-    "readyCount_other": "{{count}} listos",
     "generatingCount_one": "{{count}} generando",
     "generatingCount_other": "{{count}} generando",
-    "emptyState": {
-      "badge": "Nuevo por aquí",
-      "title": "Tu primera tarjeta de perfil empieza aquí",
-      "description": "Conecta GitHub, anime, música, juegos y más, y obtén un SVG dinámico para la parte superior de tu README que se actualiza solo.",
-      "steps": {
-        "signIn": {
-          "title": "Inicia sesión",
-          "description": "GitHub, Google o correo. Tarda 10 segundos."
-        },
-        "plugins": {
-          "title": "Elige plugins",
-          "description": "GitHub, anime, música, juegos y más de una docena de fuentes."
-        },
-        "readme": {
-          "title": "Pégalo en tu README",
-          "description": "Copia el markdown listo para la parte superior de tu perfil."
-        }
-      },
-      "cta": "Crear mi primer SVG",
-      "freeTier": "Gratis hasta {{max}} SVGs"
-    },
     "moreActions": "Más acciones",
     "filterAll": "Todos",
     "failedCount_one": "{{count}} con error",
-    "failedCount_other": "{{count}} con error"
+    "failedCount_other": "{{count}} con error",
+    "changeKey": "Cambiar la clave",
+    "start": {
+      "title": "Tu primera tarjeta empieza aquí",
+      "subtitle": "Elige lo que usas, mira la tarjeta lista y pégala en tu README.",
+      "create": "Crear mi primera tarjeta",
+      "template": "Empezar desde una plantilla",
+      "repository": "Hacer una tarjeta de repositorio"
+    },
+    "createAnother": "Crear otra tarjeta",
+    "copyShort": "Copiar código"
   },
   "header": {
     "language": "Idioma",
@@ -108,19 +82,19 @@
     "closeMenu": "Cerrar menú"
   },
   "auth": {
-    "back": "Volver",
-    "anime": "Anime y manga",
-    "music": "Música",
+    "picked": "{{platforms}} ya va en tu card.",
     "error": "Error: {{error}}",
     "login": {
-      "title": "Hola de nuevo",
-      "subtitle": "Entra para administrar tus tarjetas y mantener tu perfil de GitHub al día.",
+      "title": "Qué bueno verte",
+      "subtitle": "Tus cards están en el panel.",
+      "says": "¡Te extrañé!",
       "noAccount": "¿No tienes cuenta?",
       "create": "Crear cuenta"
     },
     "signup": {
       "title": "Crea tu cuenta",
-      "subtitle": "Crea tarjetas con tus estadísticas de código, anime y música en pocos minutos, gratis.",
+      "subtitle": "Es gratis y sin tarjeta. Después montas tu card en el panel.",
+      "says": "¡Primero la cuenta, luego el card!",
       "hasAccount": "¿Ya tienes cuenta?",
       "signIn": "Entrar"
     },
@@ -382,9 +356,9 @@
   },
   "settings": {
     "account": {
-      "dangerZone": "Zona de Peligro",
-      "dangerZoneDescription": "Acciones irreversibles y destructivas",
-      "deleteAccount": "Eliminar Cuenta",
+      "dangerZone": "Eliminar la cuenta",
+      "dangerZoneDescription": "Borra tus SVGs, claves y plantillas. Las imágenes de tu README dejan de cargar, y no se puede deshacer.",
+      "deleteAccount": "Eliminar cuenta",
       "deleteDialog": {
         "title": "¿Eliminar tu cuenta?",
         "description": "Esto elimina para siempre:",
@@ -402,17 +376,11 @@
         "deleting": "Eliminando…",
         "error": "No se pudo eliminar tu cuenta. Inténtalo de nuevo: lo ya eliminado no vuelve, y el nuevo intento elimina el resto."
       },
-      "description": "Administra la configuración de tu cuenta",
-      "title": "Cuenta",
       "apiKeys": {
-        "title": "Claves de API y tokens",
-        "description": "Lo que guardaste para que los plugins busquen tus datos. El valor nunca sale del servidor: aquí solo aparece si cada clave existe y cuándo se guardó.",
         "loading": "Cargando tus claves…",
         "loadFailed": "No se pudieron cargar tus claves. Recarga la página.",
         "savedAgo": "Guardada {{when}}",
         "notConfigured": "Sin configurar",
-        "usedBy_one": "usada por {{count}} SVG",
-        "usedBy_other": "usada por {{count}} SVGs",
         "unused": "ningún SVG la usa",
         "sharedWith": "también sirve para {{plugins}}",
         "remove": "Quitar",
@@ -426,7 +394,6 @@
         "removed": "{{key}} de {{plugin}} quitada",
         "removeFailed": "No se pudo quitar la clave. Inténtalo de nuevo."
       },
-      "planTitle": "Plan",
       "planManage": "Ver mis SVGs",
       "planFull": "Usaste todos los SVGs del plan gratis. Elimina uno para crear otro."
     },
@@ -436,26 +403,29 @@
         "dark": "Oscuro",
         "light": "Claro",
         "system": "Sistema"
-      }
+      },
+      "title": "Idioma y tema"
     },
-    "description": "Administra la configuración y preferencias de tu cuenta",
     "profile": {
-      "description": "Tu nombre, foto y correo vienen de la cuenta con la que entraste.",
-      "email": "Correo electrónico",
-      "emailCannotChange": "El correo electrónico no se puede cambiar",
-      "title": "Perfil"
+      "description": "Tu nombre, foto y correo vienen de la cuenta con la que entraste."
     },
-    "title": "Configuración"
+    "title": "Configuración",
+    "platforms": {
+      "title": "Plataformas y claves",
+      "description": "De dónde salen los datos de tus tarjetas. El valor de una clave nunca sale del servidor.",
+      "onCards_one": "en {{count}} SVG",
+      "onCards_other": "en {{count}} SVGs",
+      "empty": "Las plataformas de tus tarjetas aparecen aquí.",
+      "others": "También piden clave, cuando las uses: {{plugins}}."
+    }
   },
   "sidebar": {
-    "collapse": "Contraer",
     "createNew": "Crear Nuevo",
     "mySvgs": "Mis SVGs",
     "navigation": "Navegación",
     "settings": "Configuración",
     "svgsUsed": "SVGs usados",
-    "user": "Usuario",
-    "expand": "Expandir"
+    "user": "Usuario"
   },
   "generationErrors": {
     "emptyCard": "La tarjeta salió vacía: ninguna de las secciones tenía algo que mostrar.",
@@ -471,13 +441,13 @@
   "view": {
     "backToDashboard": "Volver al Dashboard",
     "completed": "Listo",
-    "cooldownWarning": "Cooldown activo: espera {{minutes}} minuto(s) antes de generar de nuevo. Usa \"Regenerar\" para omitir.",
     "created": "Creado",
     "error": "Error",
     "failure": {
       "oldImage": "Tu README sigue mostrando la última versión que funcionó.",
       "stopped": "Esta tarjeta no se está actualizando",
-      "stoppedSince": "Esta tarjeta no se actualiza desde el {{date}}"
+      "stoppedSince": "Esta tarjeta no se actualiza desde el {{date}}",
+      "changeKey": "Cambiar la clave"
     },
     "generating": "Generando",
     "info": {
@@ -497,7 +467,10 @@
       "toastCopied": "¡Copiado!",
       "toastCopiedDescription": "Código markdown copiado al portapapeles",
       "toastError": "Error",
-      "toastErrorDescription": "No se pudo copiar el código"
+      "toastErrorDescription": "No se pudo copiar el código",
+      "pasteTitle": "Pégala en tu README",
+      "pasteHint": "Copia el código y pégalo al principio de tu README.md en GitHub. Se actualiza sola.",
+      "copyCode": "Copiar el código"
     },
     "notFound": {
       "description": "Esta imagen no existe o no tienes permiso para verla",
@@ -545,43 +518,24 @@
     },
     "footer": {
       "createSvg": "Crear SVG",
-      "enablePlugin": "Habilita al menos un plugin",
-      "finish": "Finalizar",
       "generating": "Generando...",
-      "incompleteConfig": "Configuración incompleta",
-      "saveSvg": "Guardar SVG",
-      "missingConfigs": {
-        "fillRequired": "Completa los campos obligatorios para continuar",
-        "more": "más...",
-        "plural": "configuraciones faltantes",
-        "singular": "configuración faltante",
-        "title": "Configuraciones faltantes:"
-      }
+      "saveSvg": "Guardar SVG"
     },
     "resumeDialog": {
       "continue": "Continuar",
       "description": "Detectamos que tienes una configuración guardada en progreso. ¿Deseas continuar donde lo dejaste o empezar de cero?",
       "startFresh": "Empezar de cero",
-      "title": "¿Continuar configuración anterior?"
-    },
-    "sidebar": {
-      "basic": "Básico",
-      "createNewImage": "Crear Nueva Imagen",
-      "createdImages": "Imágenes Creadas",
-      "dashboard": "Dashboard",
-      "loading": "Cargando...",
-      "navigation": "Navegación",
-      "noImagesCreated": "No hay imágenes creadas",
-      "plugins": "Plugins",
-      "preview": "Vista previa",
-      "step": "Paso",
-      "style": "Estilo",
-      "wizardSteps": "Pasos del Wizard"
-    },
-    "tabs": {
-      "plugins": "Plugins",
-      "style": "Estilo",
-      "order": "Orden"
+      "title": "¿Continuar configuración anterior?",
+      "saved": {
+        "title": "¿Continuar donde lo dejaste?",
+        "description": "Saliste de este card sin guardar lo que cambiaste. Los cambios quedaron en este navegador.",
+        "discard": "Descartar cambios"
+      },
+      "kept": {
+        "title": "Tus cambios quedaron guardados aquí",
+        "saved": "Saliste sin guardar. Abre el card de nuevo para continuar donde lo dejaste.",
+        "new": "Saliste sin guardar. Empieza un card nuevo para continuar donde lo dejaste."
+      }
     },
     "shell": {
       "newSvg": "Nuevo SVG",
@@ -589,24 +543,17 @@
       "halfWidth": "Media anchura",
       "fullWidth": "Anchura completa",
       "emptyTitle": "Tu SVG aparecerá aquí",
-      "configure": "Configurar",
-      "activePlugins_one": "{{count}} plugin activo",
-      "activePlugins_other": "{{count}} plugins activos",
-      "pendingConfigs_one": "{{count}} configuración pendiente",
-      "pendingConfigs_other": "{{count}} configuraciones pendientes",
-      "startFromTemplate": "O empieza por un template"
+      "configure": "Configurar"
     },
     "style": {
       "title": "Estilo",
-      "size": "Tamaño",
+      "size": "Ancho",
       "theme": "Tema",
       "colorMode": "Claro / oscuro",
       "colorModeDescription": "Auto sigue el tema de la página que muestra la tarjeta: claro en el tema claro de GitHub, oscuro en el tema oscuro. En Safari y en iPhone y iPad la tarjeta puede quedarse en la versión clara.",
       "colorModeFixed": "Fijo",
       "colorModeAuto": "Auto",
       "colorModeCustomNote": "En modo oscuro la tarjeta mantiene tu color de resaltado; superficies y textos usan la paleta oscura.",
-      "previewLight": "Claro",
-      "previewDark": "Oscuro",
       "customColors": "Colores Personalizados",
       "customCss": "CSS Personalizado",
       "customCssDescription": "CSS adicional aplicado sobre el tema seleccionado.",
@@ -617,7 +564,6 @@
       "hideHeader": "Ocultar Encabezado",
       "hideHeaderDescription": "Eliminar la barra de encabezado de la terminal",
       "font": "Fuente",
-      "fontDescription": "Fuente utilizada en la tarjeta",
       "terminalHeaderText": "Texto del Encabezado de la Terminal",
       "terminalHeaderTextDescription": "Título personalizado para la barra de encabezado de la terminal",
       "animations": "Animaciones",
@@ -627,18 +573,15 @@
       "options": {
         "default": "predeterminado",
         "terminal": "terminal",
-        "halfWidth": "Media Anchura",
-        "fullWidth": "Anchura Completa"
+        "halfWidth": "medio",
+        "fullWidth": "completo"
       },
       "customCssShow": "Mostrar CSS personalizado",
-      "customCssHide": "Ocultar CSS personalizado"
+      "customCssHide": "Ocultar CSS personalizado",
+      "sizeDescription": "Dos tarjetas de medio ancho caben lado a lado en el README."
     },
     "plugins": {
-      "activePlugins": "Plugins activos:",
       "searchPlaceholder": "Buscar plugins...",
-      "onlyEnabled": "Solo habilitados",
-      "active": "Activo",
-      "inactive": "Inactivo",
       "categories": {
         "all": "Todos",
         "coding": "Programación",
@@ -658,66 +601,32 @@
         "required": "es obligatorio",
         "fillAllDescription": "Por favor, completa todos los campos obligatorios"
       },
-      "availableSections": "Secciones disponibles",
-      "selectAll": "Seleccionar todas",
-      "deselectAll": "Deseleccionar todas",
-      "selectAllSections": "Seleccionar todas las secciones",
-      "deselectAllSections": "Deseleccionar todas las secciones",
-      "noSections": "Sin secciones",
       "missing": "faltante",
       "selectOption": "Selecciona una opción",
-      "configMissing_one": "Falta {{count}} configuración",
-      "configMissing_other": "Faltan {{count}} configuraciones",
       "configured": "Configurado",
       "usernameLabel": "Usuario en {{plugin}}",
       "usernamePlaceholder": "tu-usuario",
       "fieldPlaceholder": "Completa {{field}}",
-      "hasConfigurations": "⚙️ Tiene configuraciones disponibles",
-      "preview": "vista previa",
-      "selectSection": "Seleccionar sección",
-      "deselectSection": "Deseleccionar sección",
-      "enablePluginToPreview": "Habilita al menos un plugin y selecciona secciones para ver la vista previa",
-      "clearSearch": "Limpiar búsqueda",
-      "selectTitle": "Selecciona un plugin",
-      "selectHint": "Elige un plugin en la fila de arriba para configurar sus campos y secciones.",
-      "essentialConfigs": "Configuración obligatoria",
-      "enablePlugin": "Activar {{plugin}}",
-      "disablePlugin": "Desactivar {{plugin}}",
-      "previewUnavailable": "Vista previa no disponible"
+      "preview": "vista previa"
     },
     "repository": {
       "label": "Repositorio",
       "placeholder": "dueño/repositorio o https://github.com/dueño/repositorio",
       "invalid": "Usa el formato dueño/repositorio o la URL completa de github.com",
       "template": "Visual",
-      "templateHint": "Elige un visual para el repositorio: aquí es uno solo, no una pila de secciones como en la tarjeta de perfil.",
-      "defaults": "Usando la configuración predeterminada.",
+      "templateHint": "Elige uno. Se puede cambiar después.",
       "on": "Sí",
       "off": "No",
       "select": "Seleccionar {{name}}",
-      "previewAlt": "Vista previa de {{name}}",
       "missing": "Escribe un repositorio (owner/repo) antes de continuar.",
-      "missingToken": "Antes de continuar, guarda un token de GitHub en el campo debajo del repositorio."
-    },
-    "order": {
-      "tab": "Orden",
-      "title": "Orden de las tarjetas",
-      "description": "Arrastra desde el asa (o usa las flechas) para cambiar el orden en que aparecen las tarjetas en tu SVG.",
-      "dragHandle": "Arrastra para reordenar",
-      "moveUp": "Mover arriba",
-      "moveDown": "Mover abajo",
-      "cardSingular": "tarjeta",
-      "cardPlural": "tarjetas",
-      "emptyTitle": "Aún no hay tarjetas para ordenar",
-      "emptyDescription": "Activa un plugin y selecciona al menos una sección para organizar el orden de las tarjetas."
+      "missingToken": "Antes de continuar, guarda un token de GitHub en el campo debajo del repositorio.",
+      "options": "Ajustar {{name}}"
     },
     "saveToast": {
       "incompleteTitle": "Configuración incompleta",
       "incompleteDescription": "Completa todos los campos obligatorios de los plugins habilitados.",
       "invalidTitle": "Nada que generar",
       "invalidDescription": "Habilita al menos un plugin con al menos una sección.",
-      "generatingTitle": "Generando imagen...",
-      "generatingDescription": "Espera mientras generamos tu SVG.",
       "doneTitle": "¡Listo!",
       "createdDescription": "Tu SVG se creó y se generó.",
       "updatedDescription": "Tu SVG se actualizó y se generó.",
@@ -747,16 +656,17 @@
     "sectionConfig": {
       "open": "Configurar sección",
       "title": "Ajustes: {{section}}",
-      "live": "Los cambios aparecen en la vista previa en tiempo real.",
-      "helpLink": "Haz clic en el enlace de al lado para abrir la ayuda.",
-      "helpLinkMore": "Haz clic en el enlace de al lado para saber más.",
       "openHelp": "Abrir enlace de ayuda",
       "on": "Activado",
       "off": "Desactivado",
       "addItem": "Añadir {{item}}",
       "arrayPlaceholder": "Escribe un valor y pulsa Enter",
       "arrayEmpty": "Ningún elemento todavía. Escribe un valor y pulsa Enter o haz clic en +.",
-      "removeValue": "Quitar {{item}}"
+      "removeValue": "Quitar {{item}}",
+      "titleGroup": "Título",
+      "help": "Ayuda sobre {{option}}",
+      "range": "{{min}} a {{max}}",
+      "arrayAdd": "Añadir a la lista"
     },
     "objectArray": {
       "add": "Añadir elemento",
@@ -786,38 +696,87 @@
       "savedTitle": "Configuración guardada",
       "savedDescription": "{{field}} se actualizó.",
       "errorTitle": "No se pudo guardar",
-      "errorDescription": "La configuración no se guardó. Inténtalo de nuevo."
-    },
-    "profile": {
-      "title": "Configurar perfil",
-      "description": "Escribe las claves y los tokens de los plugins que activaste. Todas tus imágenes los usan.",
-      "username": "Nombre de usuario",
-      "usernamePlaceholder": "tu-usuario",
-      "keysTitle": "Claves y tokens de los plugins",
-      "connected": "Conectado",
-      "notConnected": "No conectado",
-      "howToGet": "¿Cómo se obtiene?",
-      "changePlaceholder": "Escribe para cambiarlo (el valor actual queda oculto)",
-      "fieldPlaceholder": "tu-{{field}}",
-      "alreadySet": "Ya hay un valor guardado. Escribe uno nuevo para reemplazarlo.",
-      "requiredHint": "Los campos marcados con {mark} son obligatorios para los plugins que activaste",
-      "mark": "*",
-      "cancel": "Cancelar",
-      "save": "Guardar",
-      "saving": "Guardando...",
-      "loadErrorTitle": "Error",
-      "loadError": "No se pudo cargar el perfil",
-      "updatedTitle": "Perfil actualizado",
-      "updatedDescription": "Tu configuración se guardó.",
-      "saveErrorTitle": "No se pudo guardar",
-      "saveError": "No se pudo guardar el perfil",
-      "checkConnection": "{{error}}. Revisa tu conexión e inténtalo de nuevo."
+      "errorDescription": "La configuración no se guardó. Inténtalo de nuevo.",
+      "getOne": "Conseguir una"
     },
     "preview": {
       "loading": "Cargando vista previa...",
       "pluginFailed": "No se pudo dibujar el plugin {{plugin}}",
       "unknownError": "Error desconocido",
       "retry": "Intentar de nuevo"
+    },
+    "editor": {
+      "tabs": {
+        "add": "Añadir",
+        "onCard": "En la tarjeta",
+        "style": "Estilo"
+      },
+      "search": "Buscar plataformas y secciones",
+      "searchPlaceholder": "Buscar en {{plugins}} plataformas y {{sections}} secciones",
+      "searchClear": "Borrar búsqueda",
+      "searchEmpty": "Nada encontrado para “{{query}}”.",
+      "categories": "Categorías",
+      "all": "Todas",
+      "platforms": "Plataformas",
+      "sections_one": "{{count}} sección",
+      "sections_other": "{{count}} secciones",
+      "more_one": "Mostrar {{count}} más",
+      "more_other": "Mostrar {{count}} más",
+      "sectionCount_one": "{{count}} sección",
+      "sectionCount_other": "{{count}} secciones",
+      "rowOnCard": "{{count}} de {{total}} en la tarjeta",
+      "rowMissing": "Falta algo aquí",
+      "needs": {
+        "nothing": "no pide nada",
+        "user": "pide tu usuario",
+        "key": "pide una clave",
+        "both": "pide usuario y clave",
+        "ready": "clave guardada"
+      },
+      "backToAll": "Todas las plataformas",
+      "account": "Tu cuenta",
+      "accountOn": "Tu cuenta en {{plugin}}",
+      "accountMissing": "falta",
+      "accountEdit": "Cambiar",
+      "keySaved_one": "clave guardada",
+      "keySaved_other": "{{count}} claves guardadas",
+      "fieldNeeded": "Hace falta para guardar la tarjeta.",
+      "sectionsTitle": "Secciones",
+      "onCardOf": "{{count}} de {{total}} en la tarjeta",
+      "addAll": "Añadir todas",
+      "removeAll": "Quitar todas",
+      "removePlugin": "Quitar {{plugin}} de la tarjeta",
+      "addSection": "Añadir {{name}}",
+      "removeSection": "Quitar {{name}}",
+      "adjust": "Ajustar",
+      "adjustSection": "Ajustar {{name}}",
+      "noOptions": "Esta sección no tiene nada que ajustar.",
+      "done": "Listo",
+      "removeFromCard": "Quitar de la tarjeta",
+      "addToCard": "Añadir a la tarjeta",
+      "empty": "Todavía vacía. Elige una plataforma y añade la primera sección.",
+      "emptyAdd": "Añadir algo",
+      "fromTemplate": "Empezar con una plantilla",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "missing_one": "Falta {{count}}",
+      "missing_other": "Faltan {{count}}",
+      "missingTitle": "Falta para guardar",
+      "preview": "Vista previa de la tarjeta",
+      "sample": "datos de ejemplo",
+      "page": {
+        "label": "Página de GitHub",
+        "light": "GitHub en tema claro",
+        "dark": "GitHub en tema oscuro"
+      },
+      "expand": "Abrir la vista previa a pantalla completa",
+      "collapse": "Cerrar la pantalla completa",
+      "show": "Mostrar la vista previa",
+      "hide": "Ocultar la vista previa",
+      "stageEmpty": "Tu tarjeta aparece aquí",
+      "stageEmptyHint": "Añade una sección y aparece al momento.",
+      "keyRefused": "Esta clave fue rechazada: venció o fue revocada. Crea otra y guárdala aquí.",
+      "repositoryCard": "Hacer una tarjeta de repositorio"
     }
   },
   "templatesPage": {
@@ -903,51 +862,74 @@
       "repos": "Repositorios",
       "styles": "Estilos",
       "signIn": "Entrar",
-      "cta": "Crear mi SVG"
+      "cta": "Crear cuenta"
     },
     "hero": {
       "badge": "{{plugins}} plugins · {{sections}}+ secciones · perfil y repositorio",
       "title": "Tu README,",
       "titleHighlight": "vivo",
-      "subtitle": "Código, anime, música, juegos y repositorios en tarjetas SVG que se actualizan solas. Una línea de markdown y listo.",
-      "ctaPrimary": "Crear mi SVG gratis",
+      "subtitle": "Arma en el panel una tarjeta con tu código, anime, música y juegos. Vive en el README de tu GitHub y se actualiza sola.",
+      "ctaPrimary": "Crear cuenta gratis",
       "ctaSecondary": "Ver todas las secciones",
       "check1": "{{max}} SVGs en el plan gratis",
       "check2": "Sin GitHub Action, sin YAML",
       "check3": "Inicia sesión con GitHub",
-      "stepShow": "1 · Mostrar",
-      "stepStyle": "2 · Estilo",
-      "stepYours": "3 · El tuyo",
-      "showLegend": "Qué mostrar",
-      "styleGroup": "Estilo de la tarjeta",
-      "submit": "Ver mi tarjeta",
-      "example": "ejemplo",
       "soraAlt": "Sora, la mascota de WeebProfile",
       "sora": {
-        "idle": "Elige qué mostrar y dime tu usuario.",
         "loading": "Armando la tuya, un segundo…",
-        "ready": "¡Listo, {{username}}! Es tuya de verdad."
+        "ready": "¡Mira la tuya, {{username}}!"
+      },
+      "ctaUser": "Crear mi SVG",
+      "ctaNote": "Es gratis. Toma unos minutos.",
+      "film": {
+        "label": "Cómo funciona, en tres pasos",
+        "steps": {
+          "1": "Crea tu cuenta",
+          "2": "Arma en el panel",
+          "3": "Pega en tu README"
+        },
+        "says": {
+          "account": "Primero, crea tu cuenta.",
+          "pick": "Elige lo que usas.",
+          "draws": "La tarjeta se arma al instante.",
+          "save": "¿Quedó bien? Guárdala.",
+          "saved": "¡Guardada! Ahora tiene su línea.",
+          "paste": "La línea va en tu README.",
+          "done": "¡Listo! Y se actualiza sola."
+        },
+        "over": "Crea tu cuenta y empieza con {{platform}}.",
+        "overUser": "Empieza una tarjeta con {{platform}}.",
+        "startWith": "Crear la cuenta y empezar con {{platform}}",
+        "search": "Buscar plataformas",
+        "more": "+{{count}} plugins",
+        "moreLabel": "Ver todos los plugins",
+        "saved": "Tarjeta guardada. Esta es su línea:",
+        "alt": "Mi tarjeta",
+        "fresh": "se actualiza sola",
+        "you": "tú",
+        "replay": "Ver de nuevo",
+        "pause": "Pausar",
+        "play": "Continuar",
+        "account": {
+          "title": "Crea tu cuenta",
+          "github": "Continuar con GitHub",
+          "others": "o con Google o correo"
+        }
+      },
+      "sample": {
+        "title": "¿Curiosidad? Mira una muestra con tus datos",
+        "submit": "Ver mi tarjeta",
+        "platform": "Plataforma",
+        "tag": "Muestra",
+        "close": "Cerrar la muestra",
+        "next": "Crea la cuenta para usarla en tu README.",
+        "create": "Crear cuenta con esta tarjeta"
       }
     },
     "preview": {
-      "kicker": "PRUÉBALO",
-      "title": "Mira tu propia tarjeta, con tus datos reales",
-      "subtitle": "Sin crear cuenta. Escribe un usuario y ve la tarjeta que pondrías en tu perfil de GitHub.",
-      "platform": "Plataforma",
       "usernameLabel": "Tu usuario de {{platform}}",
       "steamLabel": "URL de tu perfil de Steam o SteamID64",
-      "submit": "Ver mi tarjeta",
-      "style": "Estilo",
-      "styles": {
-        "default": "Predeterminado",
-        "terminal": "Terminal"
-      },
-      "empty": "Tu tarjeta aparece aquí, construida desde tu perfil público.",
-      "loading": "Construyendo tu tarjeta",
       "alt": "Tarjeta de {{platform}} de {{username}}",
-      "save": "Guardar en mi perfil",
-      "saveHint": "Cuenta gratis. El asistente se abre con esta misma tarjeta.",
-      "saveHintSignedIn": "El asistente se abre con esta misma tarjeta.",
       "errors": {
         "invalid": "Eso no parece un usuario válido.",
         "notFound": "No hay ninguna cuenta de {{platform}} con ese nombre.",
@@ -958,11 +940,7 @@
         "generic": "No se pudo construir la tarjeta. Inténtalo de nuevo en un momento."
       }
     },
-    "platforms": {
-      "label": "OBTIENE DATOS DE"
-    },
     "how": {
-      "kicker": "CÓMO FUNCIONA",
       "title": "De cero al README listo en",
       "titleHighlight": "4 pasos",
       "subtitle": "Lo configuras una vez. Después la tarjeta se actualiza sola.",
@@ -990,7 +968,6 @@
       ]
     },
     "plugins": {
-      "kicker": "PLUGINS",
       "title": "Conecta las plataformas que te definen",
       "subtitle": "Cada plugin trae un conjunto de secciones listas. Activa tantos como quieras en la misma tarjeta.",
       "gallery": "Ver la galería completa",
@@ -1035,31 +1012,31 @@
     "templates": {
       "kicker": "PLANTILLAS",
       "title": "Sin tiempo para empezar de cero",
-      "subtitle": "Combinaciones listas de plugins, secciones y tema. Elige una y ajústala después.",
+      "subtitle": "Cada paquete trae plugins, secciones y tema que combinan. Abre uno y ajústalo después.",
       "explore": "Explorar todas las plantillas",
-      "popular": "POPULAR"
+      "stickers_one": "{{count}} cromo",
+      "stickers_other": "{{count}} cromos",
+      "style": {
+        "default": "estilo predeterminado",
+        "terminal": "estilo terminal"
+      },
+      "open": "Usar este paquete"
     },
     "repos": {
-      "kicker": "NO SOLO TU PERFIL",
       "title": "Tarjetas para tus repositorios también",
       "subtitle": "En modo {mode} eliges un solo visual — banner, contadores, curva de estrellas o stack — y lo pegas en el README del proyecto. Cada visual tiene sus propias opciones de tamaño y detalle.",
-      "mode": "Repositorio",
       "banner": "Banner",
       "stats": "Contadores",
       "starGrowth": "Curva de estrellas",
       "languages": "Lenguajes",
       "topics": "Temas",
-      "updated": "actualizado hace 2h"
+      "mode": "Repositorio"
     },
     "styles": {
-      "kicker": "ESTILOS",
       "title": "El mismo contenido, la piel que quieras",
       "subtitle": "El estilo cambia con un clic y no pierde ninguna configuración — las secciones y los datos siguen iguales.",
-      "defaultTag": "PREDETERMINADO",
       "graphic": "gráfico",
       "mono": "monoespaciado",
-      "soon": "próximamente",
-      "pluggable": "plugable",
       "soonTitle": "Nuevos estilos en camino",
       "soonBody": "Los estilos son plugables: el mismo contenido, otra piel. Sugiere el próximo en un issue.",
       "check1": "9 temas de color + CSS propio",
@@ -1067,13 +1044,12 @@
       "check3": "Opciones por sección: orden, cantidad, detalle"
     },
     "features": {
-      "kicker": "POR QUÉ ASÍ",
-      "title": "En tu README, solo",
+      "title": "Todo se arma en el panel. En tu README va solo",
       "titleHighlight": "una línea",
       "items": [
         {
           "title": "Sin GitHub Action",
-          "body": "Ningún workflow, ningún YAML, ningún gist que configurar. Nosotros alojamos el SVG."
+          "body": "Sin workflow, YAML ni gist. Guardas la tarjeta en el panel y te da esta línea."
         },
         {
           "title": "Se actualiza solo",
@@ -1101,8 +1077,8 @@
     "cta": {
       "title": "¿Listo para elevar tu",
       "titleHighlight": "perfil",
-      "subtitle": "Primera tarjeta en menos de 2 minutos. {{max}} SVGs en el plan gratis, sin tarjeta.",
-      "primary": "Crear mi SVG gratis",
+      "subtitle": "Crea tu cuenta, arma la tarjeta en el panel y pégala en tu README. {{max}} SVGs en el plan gratis, sin tarjeta de crédito.",
+      "primary": "Crear cuenta gratis",
       "secondary": "Ver en GitHub"
     },
     "footer": {
@@ -1124,7 +1100,6 @@
       "sections": "secciones",
       "viewTerminal": "terminal",
       "viewDefault": "default",
-      "backHome": "Volver al inicio",
       "cta": "Crear mi SVG",
       "index": "Ir a un plugin",
       "search": {
@@ -1148,7 +1123,12 @@
         "list": "una lista que tú completas",
         "text": "tu texto",
         "image": "sube o enlaza"
-      }
+      },
+      "style": "Estilo de las tarjetas",
+      "all": "{{count}} plugins",
+      "createWith": "Crear tarjeta con {{plugin}}",
+      "next": "Siguiente: {{plugin}}",
+      "backHome": "Volver al inicio"
     }
   },
   "embed": {
@@ -1202,7 +1182,7 @@
   },
   "templateDescriptions": {
     "24631805e9b581180f00b670638a0fe3": "Perfil de desarrollador con la actividad, el calendario y los repositorios destacados de GitHub.",
-    "eac59bb5481ce60dc57bf2090ef24c3b": "Combina estadísticas de anime de MyAnimeList con las canciones más escuchadas en Last.fm (necesita una cuenta Last.fm Pro, que es de pago).",
+    "eac59bb5481ce60dc57bf2090ef24c3b": "Combina estadísticas de anime de MyAnimeList con las canciones más escuchadas en ListenBrainz.",
     "d7ed90cfffbbd466cec24ff05ba3abb9": "Estadísticas de Steam y desafíos completados en Codewars."
   },
   "pluginStatus": {
@@ -1224,10 +1204,23 @@
   "notFoundPage": {
     "title": "Página no encontrada",
     "description": "Esta dirección no lleva a ninguna parte en WeebProfile. El enlace puede ser antiguo o estar mal escrito.",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "plugins": "Ver los plugins"
+  },
+  "githubPreview": {
+    "open": "Vista en GitHub",
+    "openHint": "Abre una vista previa de tu GitHub con esta tarjeta",
+    "title": "Vista previa: solo tú la ves.",
+    "sample": "La tarjeta usa datos de ejemplo hasta que la guardes.",
+    "saved": "Nada de esta página está publicado en GitHub.",
+    "screen": "Tamaño de pantalla",
+    "computer": "Computadora",
+    "phone": "Celular",
+    "close": "Cerrar la vista previa",
+    "nothing": "Esta tarjeta aún no tiene imagen."
   },
   "legal": {
-    "backHome": "Volver al inicio",
+    "index": "Partes de esta página",
     "updatedAt": "Última actualización: {{date}}",
     "contact": "Contacto",
     "contactText": "Las dudas y los pedidos van a la página del proyecto en GitHub. Es pública: no publiques ahí claves ni datos personales.",

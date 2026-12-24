@@ -48,7 +48,7 @@ export async function normalizeSteamSecret(
   const chave = "steamId" in steam ? "steamId" : "steamid" in steam ? "steamid" : null
   const bruto: unknown = chave ? steam[chave] : undefined
 
-  // Só age sobre string não vazia. O ProfileConfigModal reenvia o objeto de presença,
+  // Só age sobre string não vazia. Um cliente pode reenviar o objeto de presença,
   // que traz booleans -- e o setEssentialConfigs sempre ignorou tudo que não é
   // string. Rejeitar aqui transformaria em erro um caso que antes era inofensivo.
   if (!chave || typeof bruto !== "string" || !bruto.trim()) return { configs }

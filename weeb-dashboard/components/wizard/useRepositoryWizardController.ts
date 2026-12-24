@@ -2,9 +2,11 @@ import { useRouter } from "@/src/compat/next-navigation"
 import { useMemo, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { useRepositoryWizardStore } from "@/stores/repository-wizard-store"
+import { useSvgStore } from "@/stores/svg-store"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { ApiException, svgApi } from "@/lib/api"
 import { buildStyleUiConfig } from "@/lib/config/svg-config-helpers"
+import { cardSaved, NEW_REPOSITORY } from "@/lib/unsaved"
 import { useTranslations } from "@/i18n/use-translations"
 
 interface UseRepositoryWizardControllerProps {
@@ -120,7 +122,8 @@ export function useRepositoryWizardController({
       const data = isEditMode && editSvgId ? await svgApi.update(editSvgId, svgData) : await svgApi.create(svgData)
       const svgId = data.svg.id
 
-      toast({ title: t("generatingTitle"), description: t("generatingDescription") })
+      useSvgStore.getState().savedSvg(svgId)
+      cardSaved(isEditMode && editSvgId ? editSvgId : NEW_REPOSITORY)
 
       try {
         const generateData = await svgApi.generate(svgId)

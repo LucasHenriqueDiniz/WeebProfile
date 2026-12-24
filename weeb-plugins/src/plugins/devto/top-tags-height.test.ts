@@ -22,14 +22,14 @@ function height(tags: DevToTag[], size: "half" | "full", extra: Record<string, u
 }
 
 describe("devto top_tags height", () => {
-  // Expected values are what Chrome drew for the same data (Playwright, 18/11/2026).
+  // Expected values are what Chrome drew for the same data (Playwright, 23/12/2026).
   it("counts the rows the chips wrap to, by their width", () => {
-    expect(height(BEN, "half")).toBe(134) // 3 rows
+    expect(height(BEN, "half")).toBe(104) // 2 rows
     expect(height(BEN, "full")).toBe(76) // 1 row
   })
 
   it("leaves the title and its gap out when the title is hidden", () => {
-    expect(height(BEN, "half", { top_tags_hide_title: true })).toBe(84)
+    expect(height(BEN, "half", { top_tags_hide_title: true })).toBe(54)
     expect(height(BEN, "full", { top_tags_hide_title: "true" })).toBe(24)
   })
 

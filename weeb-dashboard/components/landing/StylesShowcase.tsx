@@ -1,10 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { BarChart3, BookOpen, Check, SquareTerminal, Sparkles } from "lucide-react"
+import { BarChart3, Check, SquareTerminal, Sparkles } from "lucide-react"
 import { useTranslations } from "@/i18n/use-translations"
 import { cn } from "@/lib/utils"
 import { SectionHeading } from "./SectionHeading"
+import { SEGMENTED, segment } from "./sticker"
 
 type StyleId = "default" | "terminal"
 
@@ -23,19 +24,13 @@ export function StylesShowcase() {
   ]
 
   return (
-    <section id="styles">
-      <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <section id="styles" className="scroll-mt-16">
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 md:py-24">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
           <div>
-            <SectionHeading
-              align="left"
-              kicker={t("kicker")}
-              tone="violet"
-              title={t("title")}
-              subtitle={t("subtitle")}
-            />
+            <SectionHeading title={t("title")} subtitle={t("subtitle")} />
 
-            <div className="mt-7 inline-flex rounded-xl border-2 border-foreground bg-card p-1" role="group">
+            <div className={cn(SEGMENTED, "mt-6")} role="group" aria-label={t("title")}>
               {options.map((option) => {
                 const Icon = option.icon
                 const isActive = active === option.id
@@ -45,27 +40,17 @@ export function StylesShowcase() {
                     key={option.id}
                     aria-pressed={isActive}
                     onClick={() => setActive(option.id)}
-                    className={cn(
-                      "flex items-center gap-2 rounded-lg px-4 py-2.5 font-mono text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isActive ? "bg-cyan-400 text-slate-950" : "text-muted-foreground hover:text-foreground"
-                    )}
+                    className={segment(isActive)}
                   >
                     <Icon className="h-4 w-4" />
                     {option.label}
-                    <span
-                      className={cn(
-                        "hidden text-[10px] font-normal sm:inline",
-                        isActive ? "text-slate-800" : "text-muted-foreground"
-                      )}
-                    >
-                      {option.note}
-                    </span>
+                    <span className="hidden text-[13px] font-medium opacity-80 sm:inline">{option.note}</span>
                   </button>
                 )
               })}
             </div>
 
-            <div className="mt-6 flex flex-col gap-2.5 text-[14px] text-muted-foreground">
+            <div className="mt-6 flex flex-col gap-2.5 text-[16px]">
               {[t("check1"), t("check2"), t("check3")].map((text) => (
                 <span key={text} className="flex items-center gap-2">
                   <Check className="h-4 w-4 flex-shrink-0 text-foreground" strokeWidth={3} />
@@ -74,24 +59,21 @@ export function StylesShowcase() {
               ))}
             </div>
 
-            <div className="mt-6 flex items-start gap-2.5 rounded-xl border-2 border-dashed border-foreground/50 px-4 py-3">
+            <div className="mt-6 flex items-start gap-2.5 rounded-2xl border-2 border-dashed border-foreground/50 px-4 py-3">
               <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-foreground" />
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-foreground">{t("soonTitle")}.</span> {t("soonBody")}
+              <p className="text-[14px] leading-relaxed text-muted-foreground">
+                <span className="font-bold text-foreground">{t("soonTitle")}.</span> {t("soonBody")}
               </p>
             </div>
           </div>
 
           <div
             aria-hidden
-            className="mx-auto w-full max-w-[460px] -rotate-1 overflow-hidden rounded-2xl border-2 border-foreground bg-background shadow-[10px_10px_0_0_hsl(var(--primary))]"
+            className="mx-auto w-full max-w-[460px] overflow-hidden rounded-[20px] border-2 border-foreground bg-paper shadow-ledge"
           >
-            <div className="flex items-center gap-2 border-b-2 border-foreground bg-card px-4 py-2.5 font-mono text-xs font-semibold text-foreground">
-              <BookOpen className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-2 border-b-2 border-foreground bg-card px-4 py-2.5 font-mono text-[14px] font-medium text-foreground">
               README.md
-              <span className="ml-auto rounded-full border-2 border-foreground/70 px-2 py-px text-[10.5px]">
-                {active}
-              </span>
+              <span className="ml-auto rounded-full bg-muted px-2.5 text-[13px]">{active}</span>
             </div>
             <div className="grid p-2">
               {options.map((option) => (
@@ -101,7 +83,7 @@ export function StylesShowcase() {
                   alt=""
                   loading="lazy"
                   className={cn(
-                    "col-start-1 row-start-1 w-full self-start transition-opacity duration-500",
+                    "col-start-1 row-start-1 max-w-full self-start justify-self-center transition-opacity duration-500",
                     active === option.id ? "opacity-100" : "pointer-events-none opacity-0"
                   )}
                 />

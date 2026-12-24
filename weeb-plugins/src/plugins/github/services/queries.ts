@@ -199,6 +199,7 @@ query userRepositories($login: String!, $privacy: RepositoryPrivacy, $after: Str
         }
         licenseInfo {
           name
+          spdxId
         }
       }
     }

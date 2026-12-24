@@ -1,13 +1,15 @@
 import React from "react"
-import { FaBookOpen, FaClock, FaPlay, FaStar } from "react-icons/fa"
+import { FaBookOpen, FaPlay } from "react-icons/fa"
 import { IoStatsChartOutline } from "react-icons/io5"
+import { BigStats, BIG_STATS_HEIGHT } from "../../../templates/Default/BigStats"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
-import { StatisticRow } from "../../../templates/Default/DefaultStatRow"
+import { StatPairs, statPairsHeight } from "../../../templates/Default/StatPairs"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
+import { formatNumber } from "../../shared/utils/formatting"
 import type { AniListConfig, AniListStatistics } from "../types"
 
 interface StatisticsProps {
@@ -23,6 +25,13 @@ const formatScore = (score: number) => (score > 0 ? `${score.toFixed(1)}/100` : 
 /** minutesWatched vira dias, que é como o próprio AniList apresenta. */
 const formatDays = (minutes: number) => `${(minutes / 1440).toFixed(1)}d`
 
+/** Default style: the big number, a gap and the three lines under it. */
+const STATISTICS_GAP = 8
+export const STATISTICS_HEIGHT = BIG_STATS_HEIGHT + STATISTICS_GAP + statPairsHeight(3, 1)
+
+/** "78.4" beside "Mean score" needs no "/100" on a card that is all AniList. */
+const shortScore = (score: number) => (score > 0 ? score.toFixed(1) : "—")
+
 export function Statistics({
   statistics,
   config,
@@ -36,18 +45,31 @@ export function Statistics({
   const hideTitle = config.statistics_hide_title === true || config.statistics_hide_title === "true"
   const title = config.statistics_title || "AniList Statistics"
 
-  const animeRows = [
-    { icon: <FaPlay />, title: "anime", value: abbreviateNumber(statistics.animeCount) },
-    { icon: <FaPlay />, title: "episodes", value: abbreviateNumber(statistics.episodesWatched) },
-    { icon: <FaClock />, title: "watched", value: formatDays(statistics.minutesWatched) },
-    { icon: <FaStar />, title: "mean score", value: formatScore(statistics.animeMeanScore) },
-  ]
-
-  const mangaRows = [
-    { icon: <FaBookOpen />, title: "manga", value: abbreviateNumber(statistics.mangaCount) },
-    { icon: <FaBookOpen />, title: "chapters", value: abbreviateNumber(statistics.chaptersRead) },
-    { icon: <FaBookOpen />, title: "volumes", value: abbreviateNumber(statistics.volumesRead) },
-    { icon: <FaStar />, title: "mean score", value: formatScore(statistics.mangaMeanScore) },
+  const blocks = [
+    ...(showAnime
+      ? [
+          {
+            total: { value: formatNumber(statistics.animeCount), label: "anime", icon: <FaPlay /> },
+            pairs: [
+              { label: "Episodes", value: formatNumber(statistics.episodesWatched) },
+              { label: "Days watched", value: formatDays(statistics.minutesWatched).replace("d", "") },
+              { label: "Mean score", value: shortScore(statistics.animeMeanScore) },
+            ],
+          },
+        ]
+      : []),
+    ...(showManga
+      ? [
+          {
+            total: { value: formatNumber(statistics.mangaCount), label: "manga", icon: <FaBookOpen /> },
+            pairs: [
+              { label: "Chapters", value: formatNumber(statistics.chaptersRead) },
+              { label: "Volumes", value: formatNumber(statistics.volumesRead) },
+              { label: "Mean score", value: shortScore(statistics.mangaMeanScore) },
+            ],
+          },
+        ]
+      : []),
   ]
 
   return (
@@ -57,10 +79,14 @@ export function Statistics({
         defaultComponent={
           <div className="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5">
             {!hideTitle && <DefaultTitle title={title} icon={<IoStatsChartOutline />} />}
-            {/* Lado a lado no full, empilhado no half: 415px não comporta duas colunas legíveis. */}
-            <div className={`flex w-full gap-4 ${size === "half" ? "flex-col" : "flex-row"}`}>
-              {showAnime && <StatisticRow rows={animeRows} />}
-              {showManga && <StatisticRow rows={mangaRows} />}
+            {/* Two columns at both sizes: the count of each kind, then what makes it up. */}
+            <div className="flex w-full" style={{ gap: size === "half" ? 28 : 48 }}>
+              {blocks.map(({ total, pairs }) => (
+                <div key={total.label} className="flex flex-col flex-1 min-w-0" style={{ gap: STATISTICS_GAP }}>
+                  <BigStats items={[total]} />
+                  <StatPairs items={pairs} columns={1} />
+                </div>
+              ))}
             </div>
           </div>
         }

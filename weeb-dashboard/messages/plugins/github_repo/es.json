@@ -1,6 +1,6 @@
 {
   "description": "Muestra una tarjeta con estadísticas de un único repositorio de GitHub",
-  "displayName": "Repository",
+  "displayName": "Repositorio",
   "essentialConfig": {
     "pat": {
       "description": "Reutiliza el mismo token configurado en el plugin GitHub, si ya tienes uno. Un repositorio público no necesita scopes. La sección Tráfico necesita permiso de push en el repositorio y el scope 'repo'.",

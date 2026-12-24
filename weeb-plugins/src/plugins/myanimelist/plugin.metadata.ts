@@ -75,6 +75,17 @@ export const myanimelistPluginMetadata = {
           defaultValue: "Last Activity",
         },
         {
+          key: "last_activity_list_style",
+          label: "List style",
+          type: "select" as const,
+          defaultValue: "full",
+          options: [
+            { value: "full", label: "Full (Cover and progress bar)" },
+            { value: "compact", label: "Compact (One short row each)" },
+          ],
+          description: "Choose the list display style",
+        },
+        {
           key: "last_activity_max",
           label: "Max items",
           type: "number" as const,
@@ -271,13 +282,12 @@ export const myanimelistPluginMetadata = {
           key: "character_favorites_list_style",
           label: "List style",
           type: "select" as const,
-          // "compact", não "simple": é o fallback real em RenderMyAnimeList.tsx e em
-          // calculateHeight. Enquanto isto dizia "simple", o diálogo abria marcando
-          // "Simple (Image grid)" e o card renderizava lista compacta -- o seletor
-          // mentia sobre o que estava em vigor.
-          defaultValue: "compact",
+          // The same fallback as RenderMyAnimeList.tsx and calculateHeight: with another value
+          // here, the dialog marks a style the card is not drawing.
+          defaultValue: "simple",
           options: [
             { value: "simple", label: "Simple (Image grid)" },
+            { value: "portraits", label: "Portraits (Name under the picture)" },
             { value: "compact", label: "Compact (Compact list)" },
           ],
           description: "Choose the list display style",
@@ -320,10 +330,11 @@ export const myanimelistPluginMetadata = {
           key: "people_favorites_list_style",
           label: "List style",
           type: "select" as const,
-          // Mesmo caso de character_favorites: o fallback real é "compact".
-          defaultValue: "compact",
+          // As in character_favorites: the fallback of the renderer and of calculateHeight.
+          defaultValue: "simple",
           options: [
             { value: "simple", label: "Simple (Image grid)" },
+            { value: "portraits", label: "Portraits (Name under the picture)" },
             { value: "compact", label: "Compact (Compact list)" },
           ],
           description: "Choose the list display style",

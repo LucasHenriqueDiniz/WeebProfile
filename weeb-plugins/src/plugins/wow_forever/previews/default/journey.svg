@@ -94,6 +94,12 @@
   box-sizing: border-box;
 }
 
+/* A plugin that wraps its sections in one of its own padded them twice: 16px from the card's
+   edge where the others have 8, and two cards one above the other did not line up. */
+#svg-main section section {
+  padding: 0;
+}
+
 /* Plugin CSS Classes - Using CSS theme variables */
 #svg-main .text-default-muted {
   color: var(--default-color-muted) !important;
@@ -340,6 +346,8 @@
 
 #svg-main .favorite-overlay-simple * {
   color: white !important;
+  /* `overflow: hidden` clips at the line's box: at 1 it cut the tails of g and y. */
+  line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -764,16 +772,8 @@
   margin-bottom: 0.25rem
 }
 
-#svg-main .mb-1\.5 {
-  margin-bottom: 0.375rem
-}
-
 #svg-main .mb-2 {
   margin-bottom: 0.5rem
-}
-
-#svg-main .mb-2\.5 {
-  margin-bottom: 0.625rem
 }
 
 #svg-main .mb-3 {
@@ -1054,20 +1054,8 @@
   max-height: 50px
 }
 
-#svg-main .min-h-\[120px\] {
-  min-height: 120px
-}
-
 #svg-main .min-h-\[50px\] {
   min-height: 50px
-}
-
-#svg-main .min-h-\[75px\] {
-  min-height: 75px
-}
-
-#svg-main .min-h-\[80px\] {
-  min-height: 80px
 }
 
 #svg-main .w-1 {
@@ -1166,10 +1154,6 @@
   width: 3px
 }
 
-#svg-main .w-\[50px\] {
-  width: 50px
-}
-
 #svg-main .w-auto {
   width: auto
 }
@@ -1189,6 +1173,10 @@
 
 #svg-main .min-w-0 {
   min-width: 0px
+}
+
+#svg-main .min-w-2 {
+  min-width: 0.5rem
 }
 
 #svg-main .max-w-\[300px\] {
@@ -1227,8 +1215,20 @@
   flex-shrink: 0
 }
 
+#svg-main .shrink {
+  flex-shrink: 1
+}
+
 #svg-main .shrink-0 {
   flex-shrink: 0
+}
+
+#svg-main .flex-grow {
+  flex-grow: 1
+}
+
+#svg-main .grow {
+  flex-grow: 1
 }
 
 #svg-main .scale-110 {
@@ -1297,10 +1297,6 @@
 
 #svg-main .grid-cols-\[30px_min-content_1fr\] {
   grid-template-columns: 30px min-content 1fr
-}
-
-#svg-main .grid-cols-\[75px_1fr\] {
-  grid-template-columns: 75px 1fr
 }
 
 #svg-main .grid-cols-\[auto_min-content\] {
@@ -1411,10 +1407,6 @@
   gap: 1.5rem
 }
 
-#svg-main .gap-\[1px\] {
-  gap: 1px
-}
-
 #svg-main .gap-\[3px\] {
   gap: 3px
 }
@@ -1474,6 +1466,10 @@
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+}
+
+#svg-main .self-start {
+  align-self: flex-start
 }
 
 #svg-main .self-end {
@@ -1639,14 +1635,6 @@
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1))
 }
 
-#svg-main .border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3)
-}
-
-#svg-main .border-white\/50 {
-  border-color: rgb(255 255 255 / 0.5)
-}
-
 #svg-main .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
@@ -1655,18 +1643,6 @@
 #svg-main .bg-black {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1))
-}
-
-#svg-main .bg-black\/20 {
-  background-color: rgb(0 0 0 / 0.2)
-}
-
-#svg-main .bg-black\/40 {
-  background-color: rgb(0 0 0 / 0.4)
-}
-
-#svg-main .bg-black\/70 {
-  background-color: rgb(0 0 0 / 0.7)
 }
 
 #svg-main .bg-blue-50 {
@@ -1718,6 +1694,10 @@
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
 }
 
+#svg-main .fill-current {
+  fill: currentColor
+}
+
 #svg-main .fill-yellow-500 {
   fill: #eab308
 }
@@ -1762,6 +1742,16 @@
 
 #svg-main .p-6 {
   padding: 1.5rem
+}
+
+#svg-main .px-0 {
+  padding-left: 0px;
+  padding-right: 0px
+}
+
+#svg-main .px-0\.5 {
+  padding-left: 0.125rem;
+  padding-right: 0.125rem
 }
 
 #svg-main .px-1 {
@@ -1894,6 +1884,10 @@
 
 #svg-main .pl-1 {
   padding-left: 0.25rem
+}
+
+#svg-main .pl-2 {
+  padding-left: 0.5rem
 }
 
 #svg-main .pl-3 {
@@ -2177,6 +2171,10 @@
   letter-spacing: -0.05em
 }
 
+#svg-main .tracking-\[0\.06em\] {
+  letter-spacing: 0.06em
+}
+
 #svg-main .tracking-\[0\.14em\] {
   letter-spacing: 0.14em
 }
@@ -2310,18 +2308,6 @@
   color: rgb(255 255 255 / 0.5)
 }
 
-#svg-main .text-white\/60 {
-  color: rgb(255 255 255 / 0.6)
-}
-
-#svg-main .text-white\/80 {
-  color: rgb(255 255 255 / 0.8)
-}
-
-#svg-main .text-white\/90 {
-  color: rgb(255 255 255 / 0.9)
-}
-
 #svg-main .text-yellow-500 {
   --tw-text-opacity: 1;
   color: rgb(234 179 8 / var(--tw-text-opacity, 1))
@@ -2401,6 +2387,10 @@
   --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+#svg-main .outline {
+  outline-style: solid
 }
 
 #svg-main .ring {
@@ -2511,64 +2501,8 @@
   display: none
 }
 
-#svg-main.half .half\:h-10 {
-  height: 2.5rem
-}
-
-#svg-main.half .half\:h-12 {
-  height: 3rem
-}
-
-#svg-main.half .half\:h-14 {
-  height: 3.5rem
-}
-
-#svg-main.half .half\:h-16 {
-  height: 4rem
-}
-
-#svg-main.half .half\:h-5 {
-  height: 1.25rem
-}
-
-#svg-main.half .half\:h-6 {
-  height: 1.5rem
-}
-
 #svg-main.half .half\:h-\[56px\] {
   height: 56px
-}
-
-#svg-main.half .half\:min-h-\[100px\] {
-  min-height: 100px
-}
-
-#svg-main.half .half\:min-h-\[70px\] {
-  min-height: 70px
-}
-
-#svg-main.half .half\:w-10 {
-  width: 2.5rem
-}
-
-#svg-main.half .half\:w-12 {
-  width: 3rem
-}
-
-#svg-main.half .half\:w-14 {
-  width: 3.5rem
-}
-
-#svg-main.half .half\:w-16 {
-  width: 4rem
-}
-
-#svg-main.half .half\:w-5 {
-  width: 1.25rem
-}
-
-#svg-main.half .half\:w-6 {
-  width: 1.5rem
 }
 
 #svg-main.half .half\:grid-cols-10 {
@@ -2591,6 +2525,14 @@
   grid-template-columns: repeat(5, minmax(0, 1fr))
 }
 
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_124px\] {
+  grid-template-columns: minmax(0,1fr) 72px 124px
+}
+
+#svg-main.half .half\:grid-cols-\[minmax\(0\2c 1fr\)_72px_84px\] {
+  grid-template-columns: minmax(0,1fr) 72px 84px
+}
+
 #svg-main.half .half\:flex-col {
   flex-direction: column
 }
@@ -2599,36 +2541,17 @@
   gap: 0.375rem
 }
 
-#svg-main.half .half\:gap-2 {
-  gap: 0.5rem
-}
-
 #svg-main.half .half\:gap-2\.5 {
   gap: 0.625rem
 }
 
-#svg-main.half .half\:gap-3 {
-  gap: 0.75rem
-}
-
-#svg-main.half .half\:px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
+#svg-main.half .half\:gap-4 {
+  gap: 1rem
 }
 
 #svg-main.half .half\:py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-#svg-main.half .half\:py-2\.5 {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem
-}
-
-#svg-main.half .half\:py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
 }
 
 #svg-main.half .half\:text-\[10px\] {
@@ -2641,11 +2564,6 @@
 
 #svg-main.half .half\:text-\[13px\] {
   font-size: 13px
-}
-
-#svg-main.half .half\:text-base {
-  font-size: 1rem;
-  line-height: 1.5rem
 }
 
 #svg-main.half .half\:text-lg {
@@ -2663,17 +2581,7 @@
   line-height: 1rem
 }
 
-@media (prefers-color-scheme: dark) {#svg-main .dark\:bg-green-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(5 46 22 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:bg-red-950 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-  }
-
-  .dark\:text-green-400 {
+@media (prefers-color-scheme: dark) {#svg-main .dark\:text-green-400 {
     --tw-text-opacity: 1;
     color: rgb(74 222 128 / var(--tw-text-opacity, 1))
   }
@@ -2683,4 +2591,15 @@
     color: rgb(248 113 113 / var(--tw-text-opacity, 1))
   }
 }
-</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_2_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_2_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="wow-forever-journey" style="padding:0px 8px 8px"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-default-highlight border-solid pb-0.5 my-1.5"><div class="text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M103.432 17.844c-1.118.005-2.234.032-3.348.08-2.547.11-5.083.334-7.604.678-20.167 2.747-39.158 13.667-52.324 33.67-24.613 37.4 2.194 98.025 56.625 98.025.536 0 1.058-.012 1.583-.022v.704h60.565c-10.758 31.994-30.298 66.596-52.448 101.43-2.162 3.4-4.254 6.878-6.29 10.406l34.878 35.733-56.263 9.423c-32.728 85.966-27.42 182.074 48.277 182.074v-.002l9.31.066c23.83-.57 46.732-4.298 61.325-12.887 4.174-2.458 7.63-5.237 10.467-8.42h-32.446c-20.33 5.95-40.8-6.94-47.396-25.922-8.956-25.77 7.52-52.36 31.867-60.452 5.803-1.93 11.723-2.834 17.565-2.834v-.406h178.33c-.57-44.403 16.35-90.125 49.184-126 23.955-26.176 42.03-60.624 51.3-94.846l-41.225-24.932 38.272-6.906-43.37-25.807h-.005l.002-.002.002.002 52.127-8.85c-5.232-39.134-28.84-68.113-77.37-68.113C341.14 32.26 222.11 35.29 149.34 28.496c-14.888-6.763-30.547-10.723-45.908-10.652zm.464 18.703c13.137.043 27.407 3.804 41.247 10.63l.033-.07c4.667 4.735 8.542 9.737 11.68 14.985H82.92l10.574 14.78c10.608 14.83 19.803 31.99 21.09 42.024.643 5.017-.11 7.167-1.814 8.836-1.705 1.67-6.228 3.875-15.99 3.875-40.587 0-56.878-44.952-41.012-69.06C66.238 46.64 79.582 39.22 95.002 37.12c2.89-.395 5.863-.583 8.894-.573zM118.5 80.78h46.28c4.275 15.734 3.656 33.07-.544 51.51H131.52c1.9-5.027 2.268-10.574 1.6-15.77-1.527-11.913-7.405-24.065-14.62-35.74zm101.553 317.095c6.44 6.84 11.192 15.31 13.37 24.914 3.797 16.736 3.092 31.208-1.767 43.204-4.526 11.175-12.576 19.79-22.29 26h237.19c14.448 0 24.887-5.678 32.2-14.318 7.312-8.64 11.2-20.514 10.705-32.352-.186-4.473-.978-8.913-2.407-13.18l-69.91-8.205 42.017-20.528c-8.32-3.442-18.64-5.537-31.375-5.537H220.053zm-42.668.506c-1.152-.003-2.306.048-3.457.153-2.633.242-5.256.775-7.824 1.63-15.11 5.02-25.338 21.54-20.11 36.583 3.673 10.57 15.347 17.71 25.654 13.938l1.555-.57h43.354c.946-6.36.754-13.882-1.358-23.192-3.71-16.358-20.543-28.483-37.815-28.54z"></path></svg></div><div class="flex justify-between w-full"><h2 class="text-xl text-default-highlight font-semibold leading-none">Journey</h2></div></div><div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;height:104px"><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Kills</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">3,415</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Deaths</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">43</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Quests</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">342</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Dungeons</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">8</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Killing blows</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">1,424</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Flight paths</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">51</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Hearthstones</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">33</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Duels won</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">1</div></div></div></section></div></div></div></div></foreignObject></svg>
+</style><style>@supports (margin-trim: block) {
+  @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
+  #svg-main { container-type: inline-size; }
+  @container not (width: 415px) {
+    #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: 176px;
+      transform: scale(tan(atan2(var(--shown-width), 415px)));
+      transform-origin: 0 0;
+    }
+  }
+}</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_3_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_3_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="wow-forever-journey" style="padding:0px 8px 8px"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-solid my-1.5" style="height:28px;box-sizing:border-box;border-color:color-mix(in srgb, var(--default-color-highlight) 45%, transparent)"><div class="flex flex-shrink-0 items-center text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M103.432 17.844c-1.118.005-2.234.032-3.348.08-2.547.11-5.083.334-7.604.678-20.167 2.747-39.158 13.667-52.324 33.67-24.613 37.4 2.194 98.025 56.625 98.025.536 0 1.058-.012 1.583-.022v.704h60.565c-10.758 31.994-30.298 66.596-52.448 101.43-2.162 3.4-4.254 6.878-6.29 10.406l34.878 35.733-56.263 9.423c-32.728 85.966-27.42 182.074 48.277 182.074v-.002l9.31.066c23.83-.57 46.732-4.298 61.325-12.887 4.174-2.458 7.63-5.237 10.467-8.42h-32.446c-20.33 5.95-40.8-6.94-47.396-25.922-8.956-25.77 7.52-52.36 31.867-60.452 5.803-1.93 11.723-2.834 17.565-2.834v-.406h178.33c-.57-44.403 16.35-90.125 49.184-126 23.955-26.176 42.03-60.624 51.3-94.846l-41.225-24.932 38.272-6.906-43.37-25.807h-.005l.002-.002.002.002 52.127-8.85c-5.232-39.134-28.84-68.113-77.37-68.113C341.14 32.26 222.11 35.29 149.34 28.496c-14.888-6.763-30.547-10.723-45.908-10.652zm.464 18.703c13.137.043 27.407 3.804 41.247 10.63l.033-.07c4.667 4.735 8.542 9.737 11.68 14.985H82.92l10.574 14.78c10.608 14.83 19.803 31.99 21.09 42.024.643 5.017-.11 7.167-1.814 8.836-1.705 1.67-6.228 3.875-15.99 3.875-40.587 0-56.878-44.952-41.012-69.06C66.238 46.64 79.582 39.22 95.002 37.12c2.89-.395 5.863-.583 8.894-.573zM118.5 80.78h46.28c4.275 15.734 3.656 33.07-.544 51.51H131.52c1.9-5.027 2.268-10.574 1.6-15.77-1.527-11.913-7.405-24.065-14.62-35.74zm101.553 317.095c6.44 6.84 11.192 15.31 13.37 24.914 3.797 16.736 3.092 31.208-1.767 43.204-4.526 11.175-12.576 19.79-22.29 26h237.19c14.448 0 24.887-5.678 32.2-14.318 7.312-8.64 11.2-20.514 10.705-32.352-.186-4.473-.978-8.913-2.407-13.18l-69.91-8.205 42.017-20.528c-8.32-3.442-18.64-5.537-31.375-5.537H220.053zm-42.668.506c-1.152-.003-2.306.048-3.457.153-2.633.242-5.256.775-7.824 1.63-15.11 5.02-25.338 21.54-20.11 36.583 3.673 10.57 15.347 17.71 25.654 13.938l1.555-.57h43.354c.946-6.36.754-13.882-1.358-23.192-3.71-16.358-20.543-28.483-37.815-28.54z"></path></svg></div><div class="flex justify-between items-center gap-3 w-full min-w-0"><h2 class="text-xl text-default-highlight font-semibold truncate" style="line-height:26px">Journey</h2></div></div><div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;height:104px"><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Kills</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">3,415</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Deaths</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">43</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Quests</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">342</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Dungeons</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">8</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Killing blows</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">1,424</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Flight paths</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">51</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Hearthstones</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">33</div></div><div style="min-width:0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, var(--default-color-muted) 12%, transparent)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px;font-size:10.5px;color:var(--default-color-muted)">Duels won</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:16px;font-weight:700;color:var(--default-color-default);font-variant-numeric:tabular-nums">1</div></div></div></section></div></div></div></div></foreignObject></svg>

@@ -10,11 +10,11 @@ const developerShowcase = {
   },
 }
 const animeAndMusic = {
-  platforms: ["myanimelist", "lastfm"],
-  pluginsOrder: "myanimelist,lastfm",
+  platforms: ["myanimelist", "listenbrainz"],
+  pluginsOrder: "myanimelist,listenbrainz",
   pluginsConfig: {
     myanimelist: { enabled: true, sections: ["statistics"], sectionConfigs: {} },
-    lastfm: { enabled: true, sections: ["top_tracks"], sectionConfigs: {} },
+    listenbrainz: { enabled: true, sections: ["top_tracks"], sectionConfigs: {} },
   },
 }
 const gamerStats = {
@@ -33,7 +33,7 @@ describe("templatePlugins", () => {
     ])
     expect(templatePlugins(animeAndMusic)).toEqual([
       { id: "myanimelist", sections: ["statistics"] },
-      { id: "lastfm", sections: ["top_tracks"] },
+      { id: "listenbrainz", sections: ["top_tracks"] },
     ])
     expect(templatePlugins(gamerStats).map((p) => p.id)).toEqual(["steam", "codewars"])
   })

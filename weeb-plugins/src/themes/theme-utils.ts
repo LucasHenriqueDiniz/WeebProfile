@@ -8,10 +8,10 @@
 import {
   customThemeBase,
   defaultDarkThemes,
-  defaultLightText,
   defaultLightThemes,
   defaultThemes,
   fixedDarkPageText,
+  lightSurfaceText,
   terminalLightThemes,
   terminalThemes,
   type ThemeVariables,
@@ -58,9 +58,10 @@ const resolveDefaultThemeName = (theme: string): string => DEFAULT_THEME_NAMES[t
  * Adds the text colors for a block that paints the theme's surface behind it
  * (`.default-on-surface`, in styles/default/styles.css).
  *
- * In fixed mode the card's text is a compromise between GitHub's two pages, but a surface is
- * opaque and light whatever the page: there the text of the light variant reads better. In
- * every other palette the surface goes with the text it already has.
+ * The base text of a fixed card, and the text of the light variant of auto, may land on either
+ * of GitHub's pages, but the surface drawn with them is opaque and light: there it can be
+ * darker. On a dark page a fixed card changes both (`getDarkPageText`). In every other palette
+ * the surface goes with the text it already has.
  */
 const withSurfaceText = (variables: ThemeVariables, text: Record<string, string> = variables): ThemeVariables => ({
   ...variables,
@@ -111,16 +112,29 @@ export const getDefaultThemeVariables = (
     themeVariables["--default-color-highlight"] = primaryColor
   }
 
-  return withSurfaceText(themeVariables, mappedTheme === "custom" ? themeVariables : defaultLightText)
+  return withSurfaceText(themeVariables, mappedTheme === "custom" ? themeVariables : lightSurfaceText)
 }
 
 /**
- * What a fixed card of the default style changes on a dark page: its text, and nothing else.
+ * What a fixed card of the default style changes on a dark page: its text, and the surfaces a
+ * card draws under it. Left white, a GitHub repository card was a white block on a dark README.
  * Empty for a custom theme: its author picked colors by looking at one palette, and the ones
  * left alone go with those.
  */
-export const getDarkPageText = (theme: string): Record<string, string> =>
-  resolveDefaultThemeName(theme) === "custom" ? {} : fixedDarkPageText
+export const getDarkPageText = (theme: string): Record<string, string> => {
+  const name = resolveDefaultThemeName(theme)
+  if (name === "custom") return {}
+  const dark = withSurfaceText(defaultDarkThemes[name] ?? (defaultDarkThemes["default"] as ThemeVariables))
+  const surfaces = Object.entries(dark).filter(([key]) => /surface|background/.test(key))
+  return {
+    ...fixedDarkPageText,
+    ...Object.fromEntries(surfaces),
+    // Stronger than the text on the page itself: these are titles and numbers on their own card.
+    "--default-surface-text": "#dfe5ec",
+    "--default-surface-muted": "#9aa4af",
+    "--default-surface-muted-light": "#8b949e",
+  }
+}
 
 /**
  * Color mode of a card. "fixed" is one palette for every page: the default style is made to
@@ -160,7 +174,8 @@ export const getThemeVariantVariables = (
   const name = resolveDefaultThemeName(theme)
   if (variant === "light") {
     if (name === "custom") return getDefaultThemeVariables(theme, customColors)
-    return withSurfaceText(defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables))
+    const light = defaultLightThemes[name] ?? (defaultLightThemes["default"] as ThemeVariables)
+    return withSurfaceText(light, lightSurfaceText)
   }
 
   const dark: ThemeVariables = {

@@ -16,6 +16,8 @@ import { useAuth } from "@/hooks/useAuth"
 import { WIZARD_UI_STATE_KEY } from "@/hooks/useWizardUIState"
 import { useTranslations } from "@/i18n/use-translations"
 import { accountApi } from "@/lib/api/client"
+import { REPOSITORY_DRAFT_KEY } from "@/lib/preview/repository-draft"
+import { UNSAVED_KEY } from "@/lib/unsaved"
 import { forgetEmbedPrefs } from "@/lib/utils/embed-prefs"
 import { useSvgStore } from "@/stores/svg-store"
 import { useWizardStore } from "@/stores/wizard-store"
@@ -47,6 +49,8 @@ function forgetAccountInThisBrowser(userId: string | undefined) {
   useSvgStore.persist.clearStorage()
   try {
     localStorage.removeItem(WIZARD_UI_STATE_KEY)
+    localStorage.removeItem(REPOSITORY_DRAFT_KEY)
+    localStorage.removeItem(UNSAVED_KEY)
   } catch {
     // Storage blocked: there is nothing stored to forget.
   }
@@ -100,9 +104,7 @@ export function DeleteAccountDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="destructive" size="sm">
-          {t("deleteAccount")}
-        </Button>
+        <Button variant="destructive">{t("deleteAccount")}</Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>

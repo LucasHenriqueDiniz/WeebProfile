@@ -5,11 +5,11 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalGrid } from "../../../templates/Terminal/TerminalGrid"
-import { useItemCascade, withCascade } from "../../../templates/animations"
 import type { GridItemProps } from "../../../templates/types"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
-import { ImageComponent } from "../../../utils/image"
+import { abbreviateNumber } from "../../../utils/number"
 import type { GithubConfig, GithubData } from "../types"
+import { peopleColumns, PersonRow, Rows } from "./rows"
 
 interface RepositoryContributorsProps {
   data: GithubData["repositoryContributors"]
@@ -18,38 +18,36 @@ interface RepositoryContributorsProps {
   size: "half" | "full"
 }
 
-const DefaultRepositoryContributors = ({ data, max }: { data: GithubData["repositoryContributors"]; max: number }) => {
-  const cascade = useItemCascade(Math.min(data?.length ?? 0, max))
+const DefaultRepositoryContributors = ({
+  data,
+  max,
+  size,
+}: {
+  data: GithubData["repositoryContributors"]
+  max: number
+  size: "half" | "full"
+}) => {
   if (!data || data.length === 0) {
     return <div className="text-default-muted text-sm">No contributors found</div>
   }
-
-  const contributors = data.slice(0, max)
-
   return (
-    <div className={withCascade("grid grid-cols-3 half:grid-cols-2 gap-3", cascade)} style={cascade?.style}>
-      {contributors.map((contributor, index) => (
-        <div
-          key={index}
-          className="flex items-center gap-2 p-2 rounded-lg border border-default-border hover:bg-default-hover transition-colors"
-        >
-          <ImageComponent
-            url64={contributor.avatarUrl}
-            alt={contributor.login}
-            width={32}
-            height={32}
-            className="w-8 h-8 rounded-full"
+    <div style={{ marginTop: 4 }}>
+      <Rows columns={peopleColumns(size)}>
+        {data.slice(0, max).map((contributor, index) => (
+          <PersonRow
+            key={index}
+            avatarUrl={contributor.avatarUrl}
+            login={contributor.login}
+            name={contributor.name}
+            detail={
+              <>
+                <AnimatedNumber value={abbreviateNumber(contributor.contributions)} />{" "}
+                {contributor.contributions === 1 ? "commit" : "commits"}
+              </>
+            }
           />
-          <div className="flex-1 min-w-0">
-            <div className="font-semibold text-sm text-default-text truncate">
-              {contributor.name || contributor.login}
-            </div>
-            <div className="text-xs text-default-muted">
-              <AnimatedNumber value={contributor.contributions} /> contributions
-            </div>
-          </div>
-        </div>
-      ))}
+        ))}
+      </Rows>
     </div>
   )
 }
@@ -82,7 +80,7 @@ export function GithubRepositoryContributors({
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaCodeBranch />} />}
-            <DefaultRepositoryContributors data={data} max={max} />
+            <DefaultRepositoryContributors data={data} max={max} size={size} />
           </>
         }
         terminalComponent={

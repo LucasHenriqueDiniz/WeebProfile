@@ -1,232 +1,159 @@
-# Migração do Clerk para instância de produção
+# Login de produção: o que é, o que falta e como trocar
 
-Escrito em 15/08/2026, depois de o login em produção falhar de forma reproduzível.
-Ver a task "Clerk em instância de DEV em produção" no Todoist.
+Atualizado em 24/12/2026. As partes 1 a 5 são para o Lucas; a 6 é para quem mexe no código.
 
-Revisado em 13/11/2026: o checklist não trocava a chave que o **frontend** usa
-(`VITE_CLERK_PUBLISHABLE_KEY`), o remapeamento esquecia `templates` e `template_likes`,
-e a autenticação do dashboard mudou (PRs #11 e #12), o que muda o sintoma de uma
-virada malfeita — ver o passo 7.
-
-## Por que
-
-`weebprofile-dashboard.pages.dev` roda hoje uma instância **de desenvolvimento** do
-Clerk (`pk_test_...`, frontend API `related-cub-30.clerk.accounts.dev`). Confirmado
-em runtime: `instanceEnvironmentType === "development"`, e o próprio Clerk avisa no
-console que chaves de dev "should not be used when deploying your application to
-production".
-
-Instância de dev depende de cookie **cross-site** para `clerk.accounts.dev`. A partir
-de um domínio `.pages.dev` isso é cookie de terceiro. O Brave bloqueia por padrão, e o
-resultado é: o OAuth do GitHub completa, os cookies chegam ao domínio, e mesmo assim
-`Clerk.session` fica `null` e a aplicação devolve para `/login`. Em `localhost` funciona
-porque lá é same-site.
-
-Não está provado que quebra em todo navegador — em Chrome padrão provavelmente entra,
-e existem 2 perfis no banco. Mas o mesmo bloqueio atinge Safari (ITP) e o Chrome
-conforme cookies de terceiros forem eliminados. Instância de produção usa subdomínio
-próprio (`clerk.seudominio.com`), o que torna o cookie **first-party** e remove a
-dependência inteira.
+**Em uma frase:** o site usa a versão de testes do serviço de login, que alguns navegadores bloqueiam, e falta ligar a versão de verdade no endereço `weebprofile.lucashdo.com`.
 
 ---
 
-## Bloqueios — ler antes de começar
+## 1. O que é cada coisa
 
-### 1. Exige domínio próprio. `pages.dev` não serve.
+- **Clerk** é o serviço que cuida do login: a tela de entrar, a senha, o botão do GitHub e o do Google. Ele guarda **quem é a pessoa**.
+- **D1** é o banco de dados do site, na Cloudflare. Ele guarda **o que é da pessoa**: cards, chaves e modelos. Cada linha tem o número que o Clerk deu ao dono.
+- O Clerk dá a cada projeto dois ambientes separados, um **de testes** e um **de produção**. O WeebProfile está no de testes desde o começo.
 
-Instância de produção do Clerk pede registros DNS (CNAME `clerk.<domínio>`), e não há
-como adicionar DNS em `pages.dev`. É preciso um domínio que você controle.
+**Por que o de testes falha.** Ele guarda a sessão num endereço do Clerk, e não no nosso. O navegador vê um site gravando cookie de outro, que é o que propaganda faz, e pode bloquear. O Brave bloqueia: a pessoa entra com o GitHub e volta para a tela de login. O Safari pode fazer o mesmo.
 
-Você já tem `lucashdo.com` (é o domínio declarado na chave da Steam Web API). Um
-subdomínio como `weebprofile.lucashdo.com` resolve.
+**Por que muda o endereço.** O de produção guarda a sessão num endereço nosso, e para isso precisa de um domínio em que a gente mande. Em `pages.dev`, que é da Cloudflare, não dá. `lucashdo.com` já é seu e já está na Cloudflare.
 
-Propagação de DNS pode levar até 48h.
+**Custo:** zero. O plano grátis do Clerk aceita domínio próprio e 50 mil pessoas por mês ([preços](https://clerk.com/pricing)).
 
-### 2. Exige credenciais OAuth próprias para GitHub e Google.
+## 2. Como fica para cada pessoa
 
-Em dev o Clerk empresta credenciais compartilhadas — é por isso que a tela de
-consentimento do GitHub diz **"Authorize Clerk Development & Staging Instances"** e
-redireciona para `clerk.shared.lcl.dev`, um domínio comum a todas as instâncias dev.
+Em 24/12/2026 são **9 contas, 18 cards e 11 chaves**.
 
-Em produção isso não existe. É preciso criar:
+| O quê                         | Depois da troca                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Cards nos READMEs**         | Nada muda. O endereço antigo continua respondendo as imagens, para sempre                        |
+| **Site no endereço antigo**   | Abre e leva sozinho para a mesma página no novo                                                  |
+| **Quem já tem conta**         | Sai do login uma vez. Entra com o mesmo GitHub, Google ou e-mail e acha os mesmos cards e chaves |
+| **Quem usava e-mail e senha** | Digita o mesmo e-mail e cria outra senha. O Clerk não deixa copiar a antiga                      |
+| **Atualização de toda noite** | Continua igual, mesmo para quem não voltar a entrar                                              |
 
-- um **GitHub OAuth App** (Settings → Developer settings → OAuth Apps)
-- um **Google OAuth client** (Google Cloud Console → Credentials)
+**Como o site sabe quem é quem.** No ambiente de produção todo mundo ganha um número novo. Na primeira entrada, o site procura no ambiente antigo a mesma conta do GitHub ou do Google, ou o mesmo e-mail, sempre já confirmado dos dois lados. Achou, passa tudo para o número novo de uma vez. Se o Clerk não responder na hora, nada se move e a pessoa tenta de novo.
 
-e colar client id/secret de cada um no Clerk. A callback URL de cada um sai do painel
-do Clerk depois que o domínio estiver configurado.
+## 3. O que só você faz (uns 25 minutos, em qualquer dia antes da troca)
 
-### 3. As instâncias são separadas. Os usuários **não** migram.
+Nada disto muda o site. **Nunca cole uma chave em conversa, issue ou PR:** elas vão direto de uma tela para a outra.
 
-Este é o item que morde de verdade, e não é óbvio.
+### Passo 1. Ligar o endereço novo (2 min)
 
-`profiles.user_id`, `svgs.user_id` e `plugin_secrets.user_id` guardam o **ID do Clerk**
-como texto. Uma instância nova emite IDs novos. Então, no primeiro login na instância de
-produção, você volta como usuário inédito — e os dados atuais ficam órfãos:
+1. Abra [Cloudflare → weebprofile-dashboard → Custom domains](https://dash.cloudflare.com/?to=/:account/pages/view/weebprofile-dashboard/domains).
+2. **Set up a custom domain**, digite `weebprofile.lucashdo.com`, **Continue**, **Activate domain**.
+3. Em alguns minutos, <https://weebprofile.lucashdo.com> abre o site.
 
-| tabela              | linhas em 15/08 | o que acontece                                                  |
-| ------------------- | --------------- | --------------------------------------------------------------- |
-| `profiles`          | 2               | órfãos, ninguém mais loga como esses IDs                        |
-| `svgs`              | 3               | órfãos — e as URLs públicas deles já estão em READMEs           |
-| `plugin_secrets`    | 0               | nada a perder                                                   |
-| `templates`         | —               | o dono deixa de ver e editar os próprios templates              |
-| `template_likes`    | —               | os likes antigos deixam de aparecer como "curtido"              |
-| `generation_starts` | —               | irrelevante: só guarda a última regeração manual (piso de 20 s) |
+### Passo 2. Criar o ambiente de produção no Clerk (3 min)
 
-Os números são de agosto. Para ver os de hoje, por dono (só leitura):
+1. Abra o [Clerk](https://dashboard.clerk.com) e entre no projeto **WeebProfile**.
+2. No topo, clique em **Development → Create production instance**.
+3. Escolha **clonar** as configurações do ambiente de testes.
+4. No domínio, digite `weebprofile.lucashdo.com`. Se perguntar entre **Primary** e **Secondary application**, escolha **Secondary**: assim o login fica só no WeebProfile e não toca no resto de `lucashdo.com`.
+
+### Passo 3. Os cinco registros do domínio (6 min)
+
+Abra lado a lado [Clerk → Domains](https://dashboard.clerk.com/~/domains) e [Cloudflare → DNS de lucashdo.com](https://dash.cloudflare.com/?to=/:account/lucashdo.com/dns/records). Para cada linha: **Add record**, tipo **CNAME**, o nome da tabela, o destino que o Clerk mostra, e a nuvem **cinza** (_DNS only_). Com a nuvem laranja o Clerk não aceita.
+
+| Nome (na Cloudflare)          | Destino        |
+| ----------------------------- | -------------- |
+| `clerk.weebprofile`           | copie do Clerk |
+| `accounts.weebprofile`        | copie do Clerk |
+| `clkmail.weebprofile`         | copie do Clerk |
+| `clk._domainkey.weebprofile`  | copie do Clerk |
+| `clk2._domainkey.weebprofile` | copie do Clerk |
+
+De volta ao Clerk, clique em **Verify** até as cinco ficarem verdes e, quando aparecer, em **Deploy certificates**. Costuma levar minutos; o limite é 48 horas.
+
+### Passo 4. O botão do GitHub (5 min)
+
+1. Abra [GitHub → novo OAuth App](https://github.com/settings/applications/new) e preencha:
+   - **Application name:** `WeebProfile`
+   - **Homepage URL:** `https://weebprofile.lucashdo.com`
+   - **Redirect URI** (ou _Authorization callback URL_): `https://clerk.weebprofile.lucashdo.com/v1/oauth_callback`
+2. **Register application** e depois **Generate a new client secret**. Deixe a aba aberta.
+3. Em outra aba, no Clerk em **Production**, abra [SSO connections](https://dashboard.clerk.com/~/user-authentication/sso-connections) → **Add connection → For all users → GitHub**.
+4. Ligue **Enable for sign-up and sign-in** e **Use custom credentials**. Confira se o endereço de retorno que ele mostra é o mesmo do item 1; se não for, vale o do Clerk.
+5. Copie **Client ID** e **Client secret** do GitHub para o Clerk. **Save**.
+
+### Passo 5. O botão do Google (7 min)
+
+1. Abra o [Google Cloud → Google Auth Platform](https://console.cloud.google.com/auth/overview). Escolha um projeto ou crie o `WeebProfile`. Se for a primeira vez, ele pede nome do app, seu e-mail e o público: **External**. Os termos do Google são você quem aceita.
+2. Em [Clients](https://console.cloud.google.com/auth/clients) → **Create client**, tipo **Web application**:
+   - **Authorized JavaScript origins:** `https://weebprofile.lucashdo.com`
+   - **Authorized redirect URIs:** `https://clerk.weebprofile.lucashdo.com/v1/oauth_callback`
+3. Em [Audience](https://console.cloud.google.com/auth/audience), clique em **Publish app**. Sem isso só entra quem estiver numa lista de teste.
+4. No Clerk em **Production**, [SSO connections](https://dashboard.clerk.com/~/user-authentication/sso-connections) → **Add connection → For all users → Google**, com as mesmas duas opções do GitHub ligadas. Copie **Client ID** e **Client secret**. **Save**.
+
+### Passo 6. A chave do servidor (2 min)
+
+1. No Clerk em **Production**, abra [API keys](https://dashboard.clerk.com/~/api-keys) e copie a **Secret key**, que começa com `sk_live_`.
+2. Abra [Cloudflare → weebprofile-dashboard → Settings → Variables and Secrets](https://dash.cloudflare.com/?to=/:account/pages/view/weebprofile-dashboard/settings/environment-variables), ambiente **Production**.
+3. **Add**, tipo **Secret**, nome `CLERK_LIVE_SECRET_KEY`, cole e salve. **Não mexa** na `CLERK_SECRET_KEY`, que já está lá: é por ela que o site acha as contas antigas.
+
+### Passo 7. Dizer "pode trocar"
+
+O resto é nosso.
+
+## 4. O dia da troca
+
+**Sugestão: segunda, 28/12/2026, de manhã**, com os passos 1 a 6 feitos no fim de semana. Longe da meia-noite, quando os cards são refeitos, e com você por perto para entrar pelo Brave.
+
+| Ordem | O quê                                                                         | Quem   | Tempo     |
+| ----- | ----------------------------------------------------------------------------- | ------ | --------- |
+| 1     | Conferir domínio, certificado, GitHub, Google e o nome da chave na Cloudflare | agente | 5 min     |
+| 2     | Criar no banco a tabela vazia que anota quem mudou de número                  | agente | 1 min     |
+| 3     | Mesclar o PR da troca. A Cloudflare monta e publica                           | agente | 2 a 7 min |
+| 4     | Entrar pelo Brave e conferir seus cards e chaves                              | Lucas  | 3 min     |
+| 5     | Conferir as contagens, um card de README e o registro de erros                | agente | 10 min    |
+
+**Fora do ar: nada.** O site antigo responde até o novo entrar no lugar dele, e os cards não passam pelo login. O que as pessoas sentem é ter de entrar de novo uma vez.
+
+## 5. Como voltar
+
+1. **O site, 1 minuto:** [Cloudflare → weebprofile-dashboard → Deployments](https://dash.cloudflare.com/?to=/:account/pages/view/weebprofile-dashboard), na versão de antes da troca, **⋯ → Rollback**. O login volta a ser o de testes, no endereço antigo. Depois, um agente reverte o PR.
+2. **Os donos dos cards, 1 minuto, um agente:** quem já tinha entrado volta para o número antigo com um comando pronto (parte 6). O que a pessoa fez depois da troca vai junto.
+3. **O que não volta sozinho:** quem criou conta **pela primeira vez** depois da troca não consegue entrar enquanto o site estiver na versão antiga. Os cards dessa pessoa continuam no ar e guardados.
+
+Os passos 1 a 6 não precisam ser desfeitos: ficam prontos para a próxima tentativa.
+
+---
+
+## 6. Detalhe técnico
+
+Tudo o que muda está no PR da troca, que só entra com o "pode trocar".
+
+**A virada é uma linha:** `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` no `[vars]` do `weeb-dashboard/wrangler.toml`, de `pk_test_` para `pk_live_`. A chave pública é o endereço da instância em base64 (`clerk.weebprofile.lucashdo.com$`), então ela já está no PR; confira com a do painel do Clerk antes de mesclar. O resto do código decide por ela:
+
+- **Dois segredos, dois nomes:** com a `pk_live_`, as Functions usam `CLERK_LIVE_SECRET_KEY`; com a `pk_test_`, `CLERK_SECRET_KEY`. Por isso a chave nova pode ser cadastrada dias antes, e o Rollback não pede troca de segredo.
+- **O build** passa a ler a chave só do `wrangler.toml` quando roda na Cloudflare. A `VITE_CLERK_PUBLISHABLE_KEY` cadastrada em produção, com a `pk_test_`, deixa de valer e pode ser apagada depois.
+- **Contas:** `functions/api/_shared/old-account.ts`, chamado na primeira requisição logada de quem ainda não tem linha em `profiles`. Compara conta do GitHub ou do Google e e-mail verificados nas duas instâncias, move `svgs`, `plugin_secrets`, `templates`, `template_likes` e `profiles` numa transação e anota em `account_moves`. O `id` do card não muda, e a cifra das chaves não depende do dono.
+- **Sessão só do site:** `authorizedParties` com o endereço novo, como o Clerk recomenda para produção.
+- **Endereço antigo:** um script no `index.html` leva as páginas para o novo. `/svg/*` e `/api/*` são Functions, não páginas, e seguem respondendo em `pages.dev`. O cron continua chamando por lá.
+
+**Conferir antes de mesclar, sem ver segredo nenhum:**
 
 ```bash
-cd weeb-dashboard && pnpm exec wrangler d1 execute weebprofile-db --remote --command "
-SELECT user_id,
-  (SELECT COUNT(*) FROM svgs s WHERE s.user_id = p.user_id) AS svgs,
-  (SELECT COUNT(*) FROM plugin_secrets k WHERE k.user_id = p.user_id) AS secrets,
-  (SELECT COUNT(*) FROM templates t WHERE t.user_id = p.user_id) AS templates,
-  (SELECT COUNT(*) FROM template_likes l WHERE l.user_id = p.user_id) AS likes
-FROM profiles p"
+# Instância de produção no ar, com GitHub e Google ligados
+curl -s "https://clerk.weebprofile.lucashdo.com/v1/environment?_clerk_js_version=5" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['display_config']['instance_environment_type'], [k for k,v in d['user_settings']['social'].items() if v['enabled']])"
+# Os dois segredos cadastrados (só os nomes)
+cd weeb-dashboard && pnpm exec wrangler pages secret list --project-name weebprofile-dashboard
+# A tabela nova, antes do merge
+pnpm exec wrangler d1 migrations apply weebprofile-db --remote
 ```
 
-Os SVGs continuam sendo **servidos** (o `GET /api/svg/[id]` lê do R2 e não exige sessão),
-então nada quebra para quem já colou o markdown. Mas você perde a capacidade de editá-los
-pelo dashboard, e o cron continua regenerando SVGs de um dono que não existe mais.
-
-**Remapeamento** (fazer depois do primeiro login na instância nova, e não antes):
-
-```sql
--- 1. Descobrir o ID novo: entrar uma vez no dashboard já em produção e rodar
-SELECT user_id, created_at FROM profiles ORDER BY created_at DESC LIMIT 5;
-
--- 2. Apontar os dados antigos para ele. Substituir os dois valores.
---    Rodar logo depois do primeiro login, ANTES de configurar qualquer coisa na conta
---    nova: plugin_secrets é UNIQUE por (user_id, plugin, key) e template_likes por
---    (user_id, template_id), então um segredo ou like já criado com o ID novo faz o
---    UPDATE falhar por conflito.
-UPDATE svgs            SET user_id = '<ID_NOVO>' WHERE user_id = '<ID_ANTIGO>';
-UPDATE plugin_secrets  SET user_id = '<ID_NOVO>' WHERE user_id = '<ID_ANTIGO>';
-UPDATE templates       SET user_id = '<ID_NOVO>' WHERE user_id = '<ID_ANTIGO>';
-UPDATE template_likes  SET user_id = '<ID_NOVO>' WHERE user_id = '<ID_ANTIGO>';
-DELETE FROM generation_starts WHERE user_id = '<ID_ANTIGO>';
-
--- 3. O profile antigo vira duplicata: apagar o antigo, não o novo.
---    (profiles.user_id é UNIQUE, então não dá para só dar UPDATE.)
-DELETE FROM profiles WHERE user_id = '<ID_ANTIGO>';
-```
-
-Salvar os passos 2 e 3 num arquivo e rodar de uma vez, conferindo antes e depois com a
-consulta de contagem acima:
+**Contagem, antes e depois** (só leitura; os totais têm que ser iguais):
 
 ```bash
-cd weeb-dashboard && pnpm exec wrangler d1 execute weebprofile-db --remote --file remap.sql
+pnpm exec wrangler d1 execute weebprofile-db --remote --command "SELECT (SELECT COUNT(*) FROM profiles) contas, (SELECT COUNT(*) FROM svgs) cards, (SELECT COUNT(*) FROM plugin_secrets) chaves"
 ```
 
-Testado num D1 local em 13/11/2026: moveu SVGs, segredos, templates e likes para o ID
-novo e apagou o perfil antigo. Com um like já feito pela conta nova no mesmo template, o
-arquivo falhou com `UNIQUE constraint failed: template_likes.user_id,
-template_likes.template_id` e **nada** mudou (localmente o `--file` foi tudo ou nada; não
-achei isso garantido para o `--remote` na doc, por isso a contagem antes e depois). Se
-acontecer: apagar a linha duplicada da conta nova e rodar de novo.
+**Se der errado:** login que funciona com toda chamada da API em 401 é frontend e backend em instâncias diferentes. 500 em tudo é `CLERK_LIVE_SECRET_KEY` faltando ou errada; o motivo fica no `error_log` (`pnpm --filter weeb-dashboard logs:errors`).
 
-Com 2 perfis e 3 SVGs isso é trivial. Fica caro se esperarmos crescer.
+**Voltar os donos**, depois do Rollback e nunca antes, porque a versão nova moveria tudo de novo:
 
----
+```bash
+pnpm exec wrangler d1 execute weebprofile-db --remote --file scripts/sql/undo-login-move.sql
+```
 
-## Passo a passo
+**Prévias e dev local** continuam na instância de testes, que funciona em qualquer endereço. Ela não pode ser apagada enquanto houver conta antiga que não voltou: é nela que o site procura quem a pessoa era.
 
-Ordem importa: os passos 1–4 podem rodar com produção intacta. Só o passo 6 troca o
-ambiente de fato.
-
-1. **Registrar o domínio no Cloudflare Pages.** Custom domain em
-   `weebprofile-dashboard` → `weebprofile.lucashdo.com` (ou o que escolher).
-   Verificar que o site responde no domínio novo antes de mexer no Clerk.
-
-2. **Criar a instância de produção no Clerk.** Painel do Clerk → alternar para
-   Production. Dá para clonar as configurações de dev, mas **conexões SSO, integrações
-   e Paths não vêm junto** — refazer à mão.
-
-3. **DNS.** Adicionar os CNAMEs que o painel do Clerk listar (Domains). Esperar
-   propagar. Confirmar no próprio painel que os registros aparecem como verificados.
-
-4. **OAuth próprio.** Criar o GitHub OAuth App e o Google OAuth client (ver bloqueio 2)
-   e cadastrar as credenciais no Clerk. A tela de consentimento deve passar a dizer o
-   nome da **sua** aplicação, não "Clerk Development & Staging Instances" — esse é o
-   sinal de que deu certo.
-
-5. **Chaves de produção no Pages.** São duas, e as duas ficam fora do repo, no ambiente
-   de produção do projeto `weebprofile-dashboard`:
-
-   ```bash
-   cd weeb-dashboard
-   pnpm exec wrangler pages secret put CLERK_SECRET_KEY            # sk_live_...
-   pnpm exec wrangler pages secret put VITE_CLERK_PUBLISHABLE_KEY  # pk_live_...
-   ```
-
-   A `VITE_CLERK_PUBLISHABLE_KEY` é a que o **frontend** usa: o Vite a embute no build
-   (`src/main.tsx`). Hoje ela está lá como secret, com a `pk_test_`. Se só a do
-   `wrangler.toml` mudar, o navegador continua pegando token da instância de dev.
-
-6. **Trocar a chave pública no `wrangler.toml`.** Ver o checklist de código abaixo.
-   Deploy. Esta é a virada.
-
-7. **Verificar.** Entrar em produção, num navegador com bloqueio de cookies de terceiros
-   ligado (Brave serve — foi onde falhou). `window.Clerk.session` precisa existir, e uma
-   chamada logada (abrir o dashboard) precisa responder 200.
-
-   Se o login funciona mas **toda** chamada da API volta 401, frontend e backend estão
-   em instâncias diferentes: o token foi emitido por uma e validado com as chaves da
-   outra (`jwk-kid-mismatch`). Conferir que `VITE_CLERK_PUBLISHABLE_KEY`,
-   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` e `CLERK_SECRET_KEY` são todas da instância de
-   produção. Se em vez disso aparecer 500, o motivo está no `error_log`
-   (`pnpm --filter weeb-dashboard logs:errors`): a autenticação não engole mais erro de
-   configuração do Clerk.
-
-8. **Remapear os dados** com o SQL do bloqueio 3.
-
-9. **Enfim testar o Steam** — era o que estava bloqueado por tudo isso.
-
----
-
-## Checklist de código
-
-O `wrangler.toml` do dashboard usa `[vars]` (topo) para **produção** e `[env.preview]`
-para preview. Hoje os dois têm a mesma `pk_test_` literal.
-
-- [ ] `weeb-dashboard/wrangler.toml:40` — `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` → `pk_live_...`
-- [ ] `weeb-dashboard/wrangler.toml:45` — `[env.preview]` **continua** com `pk_test_`
-- [ ] Pages, produção: `CLERK_SECRET_KEY` → `sk_live_` (passo 5)
-- [ ] Pages, produção: `VITE_CLERK_PUBLISHABLE_KEY` → `pk_live_` (passo 5) — fora do repo, fácil de esquecer
-- [ ] Pages, preview: `VITE_CLERK_PUBLISHABLE_KEY` → `pk_test_` (ver "Preview" abaixo)
-
-Se o domínio mudar junto, estes apontam para `pages.dev` e ficam obsoletos:
-
-- [ ] `svg-generator/wrangler.toml:81` — `DASHBOARD_URL`
-- [ ] `README.md:19` e `docs/plugins.md:8`
-- [ ] `scripts/generate-plugins-doc.ts` (o link do dashboard no texto gerado) — regenera `docs/plugins.md`, mudar aqui também
-- [ ] `weeb-plugins/src/utils/user-agent.ts` — User-Agent
-- [ ] `weeb-dashboard/public/robots.txt` e `weeb-dashboard/public/sitemap.xml` — URLs absolutas
-- [ ] `weeb-dashboard/index.html` — `og:image`
-
-### Preview
-
-Sem `VITE_CLERK_PUBLISHABLE_KEY` no ambiente, o build usa a chave do `[vars]` do
-`wrangler.toml` (`vite.config.ts`, desde 16/11/2026), e isso vale para o preview (cada
-PR). Depois da virada o `[vars]` tem a `pk_live_`, que só aceita o domínio de produção,
-enquanto as Functions do preview seguem na `pk_test_`: o login do preview para. Para ele
-continuar, cadastrar `VITE_CLERK_PUBLISHABLE_KEY` com a `pk_test_` no ambiente de preview.
-
-O preview também usa o **mesmo D1 de produção**: um PR com bug de escrita mexe em dados
-reais. Isso não muda com esta migração.
-
-Não precisa mexer: `weeb-dashboard/lib/return-to.ts` compara **origin** em vez de
-prefixo, então acompanha o domínio novo sozinho. Já tem teste.
-
----
-
-## Rollback
-
-Reverter o `wrangler.toml` para `pk_test_`, refazer os dois `wrangler pages secret put`
-do passo 5 (`CLERK_SECRET_KEY` e `VITE_CLERK_PUBLISHABLE_KEY`) com as chaves de dev, e
-deployar. A instância de dev continua existindo —
-criar a de produção não a destrói.
-
-Se o remapeamento de `user_id` já tiver rodado, ele precisa ser desfeito na mão (trocar
-os dois valores do `UPDATE`). Por isso o remapeamento é o **último** passo: até ele, o
-rollback é só configuração.
+**Depois da troca, sem pressa:** pôr o endereço novo no Search Console, apagar a `VITE_CLERK_PUBLISHABLE_KEY` de produção e testar um card da Steam com conta de verdade.

@@ -20,6 +20,8 @@ export interface CloudflareEnv {
   // to plain text. Kept as a plain string so a missing binding is a type error at
   // the call site instead of an optional nobody checks.
   SECRETS_ENCRYPTION_KEY: string
+  /** Only in previews, while they sign in with production's Clerk (wrangler.toml, [env.preview.vars]). */
+  KEEP_LOGIN_ON_DELETE?: string
 }
 
 // Cache the Clerk client at module scope so its JWKS cache survives across

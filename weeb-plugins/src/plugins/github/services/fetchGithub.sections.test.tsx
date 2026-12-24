@@ -32,16 +32,17 @@ const UNDRAWN_CONNECTIONS = /\b(issues|pullRequests|releases|deployments|environ
 interface Repo {
   stars: number
   license: string | null
+  spdxId?: string
 }
 
-const repository = ({ stars, license }: Repo) => ({
+const repository = ({ stars, license, spdxId }: Repo) => ({
   stargazerCount: stars,
   // The old query asked for the count this way
   stargazers: { totalCount: stars },
   forkCount: 2,
   watchers: { totalCount: 1 },
   packages: { totalCount: 0 },
-  licenseInfo: license ? { name: license } : null,
+  licenseInfo: license ? { name: license, spdxId } : null,
 })
 
 const ACTIVITY = {
@@ -184,7 +185,7 @@ describe("github activity with real data", () => {
     fakeGithub([])
     const data = await fetchCard(["activity"])
     expect(data.activity).toMatchObject({ totalCommitContributions: 1621, issueComments: 43, organizations: 5 })
-    expect(drawn(["activity"], data, "default")).toContain("1.6K Total Commits 261 PRs Created")
+    expect(drawn(["activity"], data, "default")).toContain("Commits 1.6K Pull requests 261 Reviews 7")
     expect(drawn(["activity"], data, "terminal")).toContain("Commits 1.6K PRs Created 261")
   })
 })
@@ -195,7 +196,7 @@ describe("github repositories with real data", () => {
     fakeGithub(repos(9, (i) => (i < 6 ? "GNU General Public License v2.0" : null)))
     const data = await fetchCard(["repositories"])
     expect(drawn(["repositories"], data, "default")).toContain(
-      "9 Repositories 45 Total Stars 18 Total Forks 9 Total Watchers 0 Total Packages 3 Sponsoring 743 MB Disk Usage GNU General Public License v2.0 (6)"
+      "9 Repositories Stars 45 Forks 18 Watchers 9 Packages 0 Sponsoring 3 Disk usage 743 MB License GNU General Public License v2.0 (6)"
     )
     expect(drawn(["repositories"], data, "terminal")).toContain("Repositories 9 repos Stars 45")
   })
@@ -208,8 +209,19 @@ describe("github repositories with real data", () => {
     expect(data.repositories.totalCount).toBe(258)
     expect(data.repositories.nodes).toHaveLength(258)
     // 1 + 2 + ... + 258 stars
-    expect(drawn(["repositories"], data, "default")).toContain("258 Repositories 33.4K Total Stars 516 Total Forks")
+    expect(drawn(["repositories"], data, "default")).toContain("258 Repositories Stars 33.4K Forks 516")
     expect(data.favoriteLicense).toEqual({ name: "MIT License", count: 193, total: 258 })
+  })
+
+  // The name of the GPL is wider than its column: the card lost the version and the count
+  it.each([
+    [{ stars: 1, license: "GNU General Public License v3.0", spdxId: "GPL-3.0" }, "GPL-3.0 (1)"],
+    [{ stars: 1, license: "Other", spdxId: "NOASSERTION" }, "Other (1)"],
+    [{ stars: 1, license: null }, "None"],
+  ])("names the license by its short name: %j", async (repo, label) => {
+    fakeGithub([repo])
+    const data = await fetchCard(["repositories"])
+    expect(drawn(["repositories"], data, "default")).toContain(`License ${label} `)
   })
 
   it("stops after five pages, keeping the count of all of them", async () => {
@@ -248,8 +260,9 @@ describe("github star_lists with real data", () => {
     ])
     expect(JSON.stringify(data.starLists)).not.toMatch(/secret-repo|Drafts|draft/)
     const html = drawn(["star_lists"], data, "default")
-    expect(html).toContain("Command line tooling Small tools someone/a")
-    expect(html).toContain("+3 more repositories Fonts someone/x")
+    // Five of the eight are drawn, and the title says how many there are
+    expect(html).toContain("Command line tooling 8 repositories Small tools someone/ a")
+    expect(html).toContain("someone/ e 1.2K Fonts 2 repositories someone/ x")
     expect(drawn(["star_lists"], data, "terminal")).toContain("Command line tooling Small tools 8 repos Fonts 2 repos")
   })
 

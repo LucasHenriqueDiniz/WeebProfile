@@ -6,6 +6,7 @@
 
 import React from "react"
 import { PluginStyles } from "@weeb/weeb-plugins/templates"
+import { safariScalingCss } from "./safari-scaling.js"
 
 interface SvgContainerProps {
   width: number
@@ -69,6 +70,7 @@ export function createSvgContainer(props: SvgContainerProps): React.ReactElement
         >
           {/* CSS inside foreignObject for better compatibility with SVG viewers */}
           {cssDefs}
+          <style>{safariScalingCss(width, height)}</style>
           <PluginStyles
             style={style}
             terminalTheme={terminalTheme}

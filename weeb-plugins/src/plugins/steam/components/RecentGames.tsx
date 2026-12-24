@@ -9,18 +9,14 @@ import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { SteamData, SteamNonEssentialConfig } from "../types"
 import { ExternalLink } from "../../../utils/external-link"
 import { steamStoreUrl } from "../services/store-url"
-import { formatPlaytime } from "../format-playtime"
+import { formatHours, formatPlaytime } from "../format-playtime"
+import { GameRows } from "./GameRows"
 
 interface RecentGamesProps {
   data: SteamData
   config: SteamNonEssentialConfig
   style?: "default" | "terminal"
   size?: "half" | "full"
-}
-
-// Ver TopGames: a miniatura quadrada usa o ícone; a capa larga fica no fundo.
-function getSteamIconUrl(game: { icon_image?: string; header_image?: string }): string | null {
-  return game.icon_image || game.header_image || null
 }
 
 export function RecentGames({ data, config, style = "default", size = "half" }: RecentGamesProps): React.ReactElement {
@@ -85,58 +81,16 @@ export function RecentGames({ data, config, style = "default", size = "half" }: 
                 ))}
               </div>
             ) : (
-              <div className={withCascade("flex flex-col gap-3 half:gap-2.5", cascade)} style={cascade?.style}>
-                {recentGames.map((game) => {
-                  const gameIconUrl = getSteamIconUrl(game)
-
-                  return (
-                    <ExternalLink
-                      key={game.appid}
-                      href={steamStoreUrl(game.appid)}
-                      className="block relative overflow-hidden rounded-xl border border-default-border/50 min-h-[80px] half:min-h-[70px] group hover:border-default-highlight/50 transition-all"
-                    >
-                      {/* Background com blur */}
-                      {game.header_image && (
-                        <div
-                          className="absolute inset-0"
-                          style={{
-                            backgroundImage: `url(${game.header_image})`,
-                            backgroundSize: "cover",
-                            backgroundPosition: "center",
-                            filter: "blur(2px)",
-                          }}
-                        />
-                      )}
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            "linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.9))",
-                        }}
-                      />
-
-                      {/* Conteúdo */}
-                      <div className="relative flex items-center gap-3 px-4 py-3 half:px-3 half:py-2.5 h-full">
-                        {gameIconUrl && (
-                          <div className="relative w-14 h-14 half:w-12 half:h-12 flex-shrink-0 overflow-hidden rounded-lg border-2 border-white/50 bg-black/40 shadow-xl p-1">
-                            <img
-                              src={gameIconUrl}
-                              alt={`${game.name} icon`}
-                              className="w-full h-full object-cover rounded"
-                            />
-                          </div>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm half:text-xs font-bold text-white truncate mb-1">{game.name}</p>
-                          <p className="text-xs half:text-[11px] text-white font-semibold">
-                            {formatPlaytime(game.playtime_2weeks || 0)} in last 2 weeks
-                          </p>
-                        </div>
-                      </div>
-                    </ExternalLink>
-                  )
-                })}
-              </div>
+              <GameRows
+                games={recentGames.map((game) => ({
+                  appid: game.appid,
+                  name: game.name,
+                  cover: game.header_image,
+                  icon: game.icon_image,
+                  minutes: game.playtime_2weeks || 0,
+                  detail: game.playtime_forever > 0 ? `${formatHours(game.playtime_forever)} in total` : null,
+                }))}
+              />
             )}
           </div>
         }

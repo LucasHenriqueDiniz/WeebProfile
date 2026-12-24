@@ -4,7 +4,7 @@ import { FaCode, FaComment, FaExclamationCircle, FaHistory } from "react-icons/f
 import { GoCodeReview } from "react-icons/go"
 import { HiUsers } from "react-icons/hi"
 import { RiGitPullRequestLine, RiGitRepositoryLine } from "react-icons/ri"
-import { StatisticRow } from "../../../templates/Default/DefaultStatRow"
+import { StatPairs } from "../../../templates/Default/StatPairs"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
@@ -20,64 +20,60 @@ interface ActivityProps {
   size: "half" | "full"
 }
 
-const DefaultActivity = ({ data }: { data: GithubData["activity"] }) => {
-  const leftColumnRows = [
+/** Numbers side by side: two columns in half, three in full. */
+export const statColumns = (size: "half" | "full"): number => (size === "full" ? 3 : 2)
+export const ACTIVITY_ITEMS = 9
+
+const DefaultActivity = ({ data, size }: { data: GithubData["activity"]; size: "half" | "full" }) => {
+  const items = [
     {
-      icon: <FaCode className="text-default-muted" />,
-      title: "Total Commits",
+      icon: <FaCode className="fill-current" />,
+      label: "Commits",
       value: abbreviateNumber(data.totalCommitContributions),
     },
     {
-      icon: <RiGitPullRequestLine className="text-default-muted" />,
-      title: "PRs Created",
+      icon: <RiGitPullRequestLine className="fill-current" />,
+      label: "Pull requests",
       value: abbreviateNumber(data.totalPullRequestContributions),
     },
     {
-      icon: <GoCodeReview className="text-default-muted" />,
-      title: "PR Reviews",
+      icon: <GoCodeReview className="fill-current" />,
+      label: "Reviews",
       value: abbreviateNumber(data.totalPullRequestReviewContributions),
     },
     {
-      icon: <FaExclamationCircle className="text-default-muted" />,
-      title: "Issues Created",
+      icon: <FaExclamationCircle className="fill-current" />,
+      label: "Issues",
       value: abbreviateNumber(data.totalIssueContributions),
     },
     {
-      icon: <FaComment className="text-default-muted" />,
-      title: "Issues Comments",
+      icon: <FaComment className="fill-current" />,
+      label: "Comments",
       value: abbreviateNumber(data.issueComments),
     },
-  ]
-
-  const rightColumnRows = [
     {
-      icon: <RiGitRepositoryLine className="text-default-muted" />,
-      title: "Organizations",
+      icon: <RiGitRepositoryLine className="fill-current" />,
+      label: "Organizations",
       value: abbreviateNumber(data.organizations),
     },
     {
-      icon: <HiUsers className="text-default-muted" />,
-      title: "Following",
+      icon: <HiUsers className="fill-current" />,
+      label: "Following",
       value: abbreviateNumber(data.following),
     },
     {
-      icon: <AiOutlineStar className="text-default-muted" />,
-      title: "Starred",
+      icon: <AiOutlineStar className="fill-current" />,
+      label: "Starred",
       value: abbreviateNumber(data.starredRepositories),
     },
     {
-      icon: <AiOutlineEye className="text-default-muted" />,
-      title: "Watching",
+      icon: <AiOutlineEye className="fill-current" />,
+      label: "Watching",
       value: abbreviateNumber(data.watching),
     },
   ]
 
-  return (
-    <div className="w-full flex gap-2 p-0 m-0">
-      <StatisticRow rows={leftColumnRows} />
-      <StatisticRow rows={rightColumnRows} />
-    </div>
-  )
+  return <StatPairs items={items} columns={statColumns(size)} />
 }
 
 const TerminalActivity = ({ data }: { data: GithubData["activity"] }) => {
@@ -134,7 +130,7 @@ export function GithubActivity({ data, config, style, size }: ActivityProps): Re
         defaultComponent={
           <>
             {!hideTitle && <DefaultTitle title={title} icon={<FaHistory />} />}
-            <DefaultActivity data={data} />
+            <DefaultActivity data={data} size={size} />
           </>
         }
         terminalComponent={

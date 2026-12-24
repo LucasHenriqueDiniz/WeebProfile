@@ -20,6 +20,10 @@
     },
     "favorites_anime": {
       "config": {
+        "favorites_anime_fill_width": {
+          "description": "En la tarjeta de ancho completo, de cinco a nueve portadas crecen hasta llenar la fila",
+          "label": "Llenar el ancho de la tarjeta"
+        },
         "favorites_anime_hide_title": {
           "label": "Ocultar título"
         },

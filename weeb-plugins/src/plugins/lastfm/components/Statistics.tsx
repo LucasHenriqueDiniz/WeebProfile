@@ -1,11 +1,11 @@
 import React from "react"
 import { IoStatsChartOutline } from "react-icons/io5"
-import { AnimatedNumber } from "../../../templates/AnimatedNumber"
+import { BigStats } from "../../../templates/Default/BigStats"
+import { MediaRows } from "../../../templates/Default/MediaRows"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
-import { ImageComponent } from "../../../utils/image"
 import { abbreviateNumber } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { LASTFM_SOURCE, type MusicSource, shownTotals } from "../source"
@@ -23,54 +23,8 @@ interface StatisticsProps {
   source?: MusicSource
 }
 
-const COLUMNS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" }
-
-const DefaultFeaturedTrack = ({ track }: { track: { track: string; artist: string; image?: string | null } }) => (
-  <div className="flex flex-col rounded-xl border border-default-muted/30 bg-default-surface/60 px-4 py-3 half:px-3 half:py-2.5">
-    <div className="flex items-center justify-between mb-2">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-default-muted">Top Track</p>
-    </div>
-
-    <div className="flex items-center gap-3 half:gap-2.5 min-w-0">
-      {track.image ? (
-        <div className="h-[50px] w-[50px] flex-shrink-0 overflow-hidden rounded-lg border border-default-muted/40">
-          <ImageComponent
-            url64={track.image}
-            alt={track.track}
-            className="w-full h-full object-cover"
-            width={50}
-            height={50}
-          />
-        </div>
-      ) : (
-        <div className="h-[50px] w-[50px] flex-shrink-0 rounded-lg border border-default-muted/40 flex items-center justify-center">
-          <span className="text-xl">🎵</span>
-        </div>
-      )}
-
-      <div className="flex flex-col min-w-0">
-        <p className="truncate text-base half:text-sm font-bold text-default-text leading-tight" title={track.track}>
-          {track.track}
-        </p>
-        <p className="truncate text-sm half:text-xs text-default-muted font-medium" title={track.artist}>
-          {track.artist}
-        </p>
-      </div>
-    </div>
-  </div>
-)
-
-const DefaultStatistic = ({ title, value }: { title: string; value: string }) => (
-  <div className="flex flex-col items-center rounded-xl border border-default-muted/30 bg-default-surface/60 px-4 py-3 half:px-3 half:py-2.5">
-    <p className="text-[10px] font-bold uppercase tracking-wider text-default-muted mb-1.5 whitespace-nowrap">
-      {title}
-    </p>
-
-    <p className="text-xl half:text-lg font-black text-default-text tabular-nums tracking-tight whitespace-nowrap">
-      <AnimatedNumber value={abbreviateNumber(value)} />
-    </p>
-  </div>
-)
+/** The "Top track" line over the track. */
+export const FEATURED_LABEL_HEIGHT = 24
 
 const TerminalFeaturedTrack = ({ track }: { track: { track: string; artist: string } }): React.ReactElement => {
   return (
@@ -109,18 +63,28 @@ export function Statistics({
               <DefaultTitle title={config?.statistics_title || "Music Statistics"} icon={<IoStatsChartOutline />} />
             )}
 
-            {/* Layout mais bonito e estável */}
-            <div className="flex flex-col gap-3 half:gap-2.5">
-              <div className={`grid ${COLUMNS[totals.length]} gap-3 half:gap-2.5`}>
-                {totals.map(({ title, key }) => (
-                  <DefaultStatistic key={key} title={title} value={String(statistics[key] || "0")} />
-                ))}
+            <BigStats
+              items={totals.map(({ title, key }) => ({
+                value: abbreviateNumber(String(statistics[key] || "0")),
+                label: title.toLowerCase(),
+              }))}
+            />
+            {!config?.statistics_hide_featured_track && data?.featuredTrack && (
+              <div className="flex flex-col w-full">
+                <p className="text-default-muted" style={{ fontSize: 13, lineHeight: `${FEATURED_LABEL_HEIGHT}px` }}>
+                  Top track
+                </p>
+                <MediaRows
+                  rows={[
+                    {
+                      image: data.featuredTrack.image,
+                      title: data.featuredTrack.track,
+                      subtitle: data.featuredTrack.artist,
+                    },
+                  ]}
+                />
               </div>
-
-              {!config?.statistics_hide_featured_track && data?.featuredTrack && (
-                <DefaultFeaturedTrack track={data.featuredTrack} />
-              )}
-            </div>
+            )}
           </div>
         }
         terminalComponent={

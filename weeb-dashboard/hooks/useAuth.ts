@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useUser, useClerk } from "@clerk/react"
+import { DEMO_USER, demoState } from "@/lib/demo/session"
 
 /**
  * Quanto esperar o Clerk carregar antes de desistir.
@@ -17,27 +18,33 @@ import { useUser, useClerk } from "@clerk/react"
  */
 const AUTH_LOAD_TIMEOUT_MS = 8000
 
+/** Desde quando se espera. Uma só para o site: a página que monta depois não recomeça a contar. */
+let waitingSince: number | null = null
+
 function useLoadTimeout(isLoaded: boolean): boolean {
-  const [timedOut, setTimedOut] = useState(false)
+  const left = () => AUTH_LOAD_TIMEOUT_MS - (Date.now() - (waitingSince ??= Date.now()))
+  const [timedOut, setTimedOut] = useState(() => !isLoaded && left() <= 0)
 
   useEffect(() => {
-    if (isLoaded) return
-    const id = setTimeout(() => setTimedOut(true), AUTH_LOAD_TIMEOUT_MS)
+    if (isLoaded) {
+      waitingSince = null
+      return
+    }
+    const id = setTimeout(() => setTimedOut(true), Math.max(0, left()))
     return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded])
 
   return timedOut && !isLoaded
 }
 
-// DEV-ONLY preview bypass: ?mock=empty or ?mock=full lets us inspect authenticated
-// screens without a real session. import.meta.env.DEV is statically replaced by Vite,
-// so this whole branch (and the mock data below) is dead-code-eliminated from the
-// production bundle - it cannot run outside `pnpm dev`.
-// TEMP: remove once the redesign is approved.
-function getMockFlag(): string | null {
-  if (!import.meta.env.DEV) return null
-  if (typeof window === "undefined") return null
-  return new URLSearchParams(window.location.search).get("mock")
+/**
+ * Whether the browser was signed in the last time, before Clerk answers: its cookie has the time
+ * of the session, or 0. Only for what the page draws meanwhile, such as which button the bar has;
+ * it proves nothing about who is there.
+ */
+export function seemsSignedIn(cookies = document.cookie): boolean {
+  return /(?:^|;\s*)__client_uat(?:_[\w-]+)?=[1-9]/.test(cookies)
 }
 
 interface AuthUser {
@@ -56,34 +63,18 @@ interface AuthUser {
   }
 }
 
-const MOCK_USER: AuthUser = {
-  id: "dev-mock-user",
-  email: "sora@weebprofile.dev",
-  user_metadata: {
-    user_name: "sora-dev",
-    github_login: "sora-dev",
-    preferred_username: "sora-dev",
-    login: "sora-dev",
-    full_name: "Sora Dev",
-    avatar_url: null,
-    picture: null,
-    name: "Sora Dev",
-  },
-}
-
 export function useAuth() {
   const { user, isLoaded } = useUser()
   const { signOut } = useClerk()
   // Antes de qualquer early return: hook não pode ficar atrás de condicional.
   const authUnavailable = useLoadTimeout(isLoaded)
 
-  const mockFlag = getMockFlag()
-  if (mockFlag) {
+  if (__DEMO__ && demoState()) {
     return {
-      user: MOCK_USER,
+      user: DEMO_USER as AuthUser,
       loading: false,
       authUnavailable: false,
-      signOut: () => signOut(),
+      signOut: async () => void window.location.assign("/?demo=off"),
     }
   }
 

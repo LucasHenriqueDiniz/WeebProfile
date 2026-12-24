@@ -19,7 +19,7 @@ const STYLE_OPTIONS = [
   { value: "list", label: "List" },
 ]
 const STYLE_TOOLTIP =
-  "Default shows the first one large and the others small, Grid shows them all the same size in whole rows of four, and List shows one per line."
+  "Default shows the first one large and the others small, Grid shows them all the same size, and List shows one per line."
 
 export const listenbrainzPluginMetadata = {
   displayName: "ListenBrainz",

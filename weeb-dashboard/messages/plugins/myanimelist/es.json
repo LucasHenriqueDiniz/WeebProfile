@@ -55,6 +55,7 @@
           "label": "Estilo de lista",
           "options": {
             "compact": "Compacto (Lista compacta)",
+            "portraits": "Retratos (Nombre debajo de la foto)",
             "simple": "Simple (Cuadrícula de imágenes)"
           }
         },
@@ -85,6 +86,14 @@
         },
         "last_activity_hide_title": {
           "label": "Ocultar título"
+        },
+        "last_activity_list_style": {
+          "description": "Elige el estilo de visualización de la lista",
+          "label": "Estilo de lista",
+          "options": {
+            "compact": "Compacto (Una fila corta cada uno)",
+            "full": "Completo (Portada y barra de progreso)"
+          }
         },
         "last_activity_max": {
           "description": "Número máximo de elementos de actividad a mostrar",
@@ -154,6 +163,7 @@
           "label": "Estilo de lista",
           "options": {
             "compact": "Compacto (Lista compacta)",
+            "portraits": "Retratos (Nombre debajo de la foto)",
             "simple": "Simple (Cuadrícula de imágenes)"
           }
         },
