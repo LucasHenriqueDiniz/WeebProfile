@@ -9,7 +9,7 @@ import {
 import LoadFailed from "@/components/loading/LoadFailed"
 import PageWaiting from "@/components/loading/PageWaiting"
 import { useLandingAddress } from "@/hooks/useLandingAddress"
-import { usePageLoader } from "@/lib/loading/page-loader"
+import { outOfSight, usePageLoader } from "@/lib/loading/page-loader"
 import { cardListPage, cardPage, publicPage, signedInPage, templatePage, templatesPage } from "@/lib/loading/ready"
 import { openEditor } from "@/lib/templates/template-route"
 
@@ -218,6 +218,17 @@ export const router = createRouter({
   defaultNotFoundComponent: NotFoundPage,
   scrollRestoration: true,
 })
+
+// The next page may be ready while the loading screen is still coming in over the one before.
+const change = router.startViewTransition
+router.startViewTransition = (commit) => {
+  const load = router.latestLoadPromise
+  outOfSight(() => {
+    // Another address was asked for meanwhile, and it brings its own page.
+    if (router.latestLoadPromise && router.latestLoadPromise !== load) return
+    router.startTransition(() => change(commit))
+  })
+}
 
 declare module "@tanstack/react-router" {
   interface Register {

@@ -17,7 +17,7 @@ function keptAnswer<T>(path: string): T | null {
 async function read<T>(path: string): Promise<T> {
   const answer = keptAnswer<T>(path)
   if (answer) return answer
-  const res = await fetch(path)
+  const res = await fetch(path, { signal: AbortSignal.timeout?.(20_000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const data = (await res.json()) as T
   kept.set(path, { at: Date.now(), data })

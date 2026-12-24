@@ -12,6 +12,8 @@ import { create } from "zustand"
 export const DELAY_MS = 200
 /** The same when nothing of the page before is left on screen: an empty page is worse than a wait. */
 export const BARE_DELAY_MS = 90
+/** How long it takes to come in over the page before. The same as in globals.css. */
+export const ENTER_MS = 180
 /** Once in, it stays at least this long. */
 export const MIN_MS = 450
 /** How long nothing has to be awaited for the page to be ready: the code, the texts and the data end one after the other. */
@@ -52,6 +54,8 @@ export const usePageLoader = create<PageLoaderState>()(() => IDLE)
 const waits = new Set<Wait>()
 let armedAt = 0
 let shownAt = 0
+/** When the page before is out of sight, or null while the screen is not in. */
+let coveredAt: number | null = null
 let comeIn: ReturnType<typeof setTimeout> | undefined
 let goOut: ReturnType<typeof setTimeout> | undefined
 let slow: ReturnType<typeof setTimeout> | undefined
@@ -64,6 +68,7 @@ function show() {
     shownAt = Date.now()
     slow = setTimeout(() => usePageLoader.setState({ slow: true }), SLOW_MS)
   }
+  coveredAt ??= Date.now() + ENTER_MS
   usePageLoader.setState({ phase: "shown" })
 }
 
@@ -76,6 +81,7 @@ function arm() {
 function end() {
   clearTimeout(comeIn)
   clearTimeout(slow)
+  coveredAt = null
   usePageLoader.setState(IDLE)
 }
 
@@ -84,6 +90,7 @@ function settle() {
   goOut = setTimeout(
     () => {
       clearTimeout(slow)
+      coveredAt = null
       usePageLoader.setState({ phase: "leaving", slow: false })
       goOut = setTimeout(end, LEAVE_MS)
     },
@@ -110,4 +117,14 @@ export function startWaiting(wait: Wait = {}): () => void {
     clearTimeout(goOut)
     goOut = setTimeout(settle, SETTLE_MS)
   }
+}
+
+/**
+ * Runs `change` when it is not seen: at once with no screen in, and otherwise when the screen has
+ * finished coming in. A page that changes under a screen still half clear is a flash.
+ */
+export function outOfSight(change: () => void) {
+  const left = coveredAt === null ? 0 : coveredAt - Date.now()
+  if (left > 0) setTimeout(change, left)
+  else change()
 }

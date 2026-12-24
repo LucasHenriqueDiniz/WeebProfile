@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react"
 import { useRouterState } from "@tanstack/react-router"
 import { RotateCw } from "lucide-react"
 import { BUTTON_SECONDARY_SM, STICKER } from "@/components/landing/sticker"
-import { startWaiting, usePageLoader } from "@/lib/loading/page-loader"
+import { ENTER_MS, startWaiting, usePageLoader } from "@/lib/loading/page-loader"
 import { barOf, barsKept, shapeOf, type Bar } from "@/lib/loading/shape"
 import { cn } from "@/lib/utils"
 import type { router as siteRouter } from "@/src/router"
@@ -15,7 +15,7 @@ function Sora({ className }: { className?: string }) {
   return (
     <picture>
       <source srcSet="/sora/sora-playing-still.webp" media="(prefers-reduced-motion: reduce)" />
-      <img src="/sora/sora-playing.webp" alt="" width={240} height={229} className={className} />
+      <img src="/sora/sora-playing.webp" alt="" width={200} height={191} className={className} />
     </picture>
   )
 }
@@ -34,10 +34,12 @@ export function PageLoader({ router }: { router: typeof siteRouter }) {
   const knowsCards = useSvgStore((state) => state.lastFetchTime !== null)
   const moving = to !== from
 
-  useLayoutEffect(() => {
-    // What index.html drew before any script ran. This screen has the same bars from here on.
-    document.getElementById("boot")?.remove()
-  }, [])
+  useEffect(() => {
+    // The bars index.html drew before any script ran stay until this screen covers them, or the page is there.
+    if (phase === "armed" || (phase === "idle" && from === undefined)) return
+    const id = setTimeout(() => document.getElementById("boot")?.remove(), phase === "shown" ? ENTER_MS : 0)
+    return () => clearTimeout(id)
+  }, [phase, from])
   useLayoutEffect(() => (moving ? startWaiting({ bare: from === undefined }) : undefined), [moving, to, from])
 
   // Saving a card ends on its page, and until then the address is still the editor's.

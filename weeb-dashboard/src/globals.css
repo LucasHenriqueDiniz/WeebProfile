@@ -398,7 +398,7 @@ input[type="color"]::-moz-color-swatch {
 }
 
 /* The loading screen (components/loading/PageLoader): in over the page before, out from over the
-   page that arrived. The way out is LEAVE_MS in lib/loading/page-loader.ts. */
+   page that arrived. The times are ENTER_MS and LEAVE_MS in lib/loading/page-loader.ts. */
 .page-loader {
   transition: opacity 180ms ease-out;
 }
@@ -441,8 +441,8 @@ input[type="color"]::-moz-color-swatch {
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 160ms;
-  animation-timing-function: ease-out;
+  animation-duration: 180ms;
+  animation-timing-function: ease-in-out;
 }
 
 /* The body of /plugins and /templates for who runs no script (lib/seo/public-pages.ts). */

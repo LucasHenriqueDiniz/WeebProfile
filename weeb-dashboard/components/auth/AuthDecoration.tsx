@@ -105,26 +105,3 @@ export function AuthNotice({ children }: { children: ReactNode }) {
     </div>
   )
 }
-
-/** The form before Clerk draws it, as tall as it: the card does not grow when it comes. */
-export function AuthFormShape({ fields = 1 }: { fields?: number }) {
-  const bar = "rounded-xl bg-foreground/10"
-  return (
-    <div aria-hidden className="animate-pulse space-y-3">
-      <div className={cn(bar, "h-12")} />
-      <div className={cn(bar, "h-12")} />
-      <div className="flex h-9 items-center gap-3">
-        <div className="h-0.5 flex-1 bg-border" />
-        <div className="h-3 w-6 rounded bg-foreground/10" />
-        <div className="h-0.5 flex-1 bg-border" />
-      </div>
-      {Array.from({ length: fields }, (_, index) => (
-        <div key={index} className="space-y-2">
-          <div className="h-4 w-20 rounded bg-foreground/10" />
-          <div className={cn(bar, "h-12")} />
-        </div>
-      ))}
-      <div className={cn(bar, "!mt-5 h-12")} />
-    </div>
-  )
-}

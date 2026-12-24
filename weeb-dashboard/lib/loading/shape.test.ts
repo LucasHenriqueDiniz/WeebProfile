@@ -9,17 +9,17 @@ describe("the shape of the page that is coming", () => {
     ["/templates/abc", "template"],
     ["/login", "sign-in"],
     ["/login/sso-callback", "sign-in"],
-    ["/signup", "sign-in"],
+    ["/signup", "sign-up"],
     ["/dashboard", "cards"],
     ["/dashboard/settings", "settings"],
     ["/dashboard/preview", "github"],
-    ["/dashboard/new", "editor"],
-    ["/dashboard/new/profile", "editor"],
-    ["/dashboard/new/repository", "editor"],
+    ["/dashboard/new", "new-card"],
+    ["/dashboard/new/profile", "new-card"],
+    ["/dashboard/new/repository", "new-card"],
     ["/dashboard/3f2a", "card"],
     ["/dashboard/3f2a/edit", "editor"],
     ["/terms", "text"],
-    ["/nothing/here", "text"],
+    ["/nothing/here", "lost"],
   ])("%s is %s", (pathname, shape) => {
     expect(shapeOf(pathname)).toBe(shape)
   })

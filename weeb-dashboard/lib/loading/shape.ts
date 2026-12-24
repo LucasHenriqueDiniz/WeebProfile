@@ -6,13 +6,16 @@ export type Shape =
   | "templates"
   | "template"
   | "sign-in"
+  | "sign-up"
   | "cards"
   | "first-card"
   | "card"
   | "settings"
   | "editor"
+  | "new-card"
   | "github"
   | "text"
+  | "lost"
 
 export function shapeOf(pathname: string, hasCards = true): Shape {
   const [first = "", second, third] = pathname.split("/").filter(Boolean)
@@ -24,15 +27,20 @@ export function shapeOf(pathname: string, hasCards = true): Shape {
     case "templates":
       return second ? "template" : "templates"
     case "login":
-    case "signup":
       return "sign-in"
+    case "signup":
+      return "sign-up"
     case "dashboard":
       if (!second) return hasCards ? "cards" : "first-card"
-      if (second === "new" || third === "edit") return "editor"
+      if (second === "new") return "new-card"
+      if (third === "edit") return "editor"
       if (second === "settings") return "settings"
       return second === "preview" ? "github" : "card"
-    default:
+    case "terms":
+    case "privacy":
       return "text"
+    default:
+      return "lost"
   }
 }
 
@@ -46,6 +54,7 @@ export function barOf(shape: Shape): Bar {
     case "settings":
       return "panel"
     case "editor":
+    case "new-card":
       return "editor"
     case "github":
       return "none"

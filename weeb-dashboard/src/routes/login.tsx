@@ -5,7 +5,8 @@ import { useAuth } from "@/hooks/useAuth"
 import { SignIn, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
 import PageWaiting from "@/components/loading/PageWaiting"
-import { AuthDecoration, AuthFormShape, AuthNotice } from "@/components/auth/AuthDecoration"
+import { AuthDecoration, AuthNotice } from "@/components/auth/AuthDecoration"
+import { AuthFormShape } from "@/components/auth/AuthFormShape"
 import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
 import { useTranslations } from "@/i18n/use-translations"
@@ -69,12 +70,12 @@ export default function LoginPage() {
 
       {/* The form as tall as it will be: until Clerk is there and then until it has drawn. */}
       <ClerkLoading>
-        <AuthFormShape />
+        <AuthFormShape className="animate-pulse" />
       </ClerkLoading>
 
       <ClerkLoaded>
         <SignIn
-          fallback={<AuthFormShape />}
+          fallback={<AuthFormShape className="animate-pulse" />}
           routing="path"
           path="/login"
           signUpUrl={withReturnTo("/signup", returnTo)}

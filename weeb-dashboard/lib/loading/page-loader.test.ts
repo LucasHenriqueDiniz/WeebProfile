@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { DELAY_MS, LEAVE_MS, MIN_MS, SETTLE_MS, SLOW_MS, startWaiting, usePageLoader } from "./page-loader"
+import {
+  DELAY_MS,
+  ENTER_MS,
+  LEAVE_MS,
+  MIN_MS,
+  outOfSight,
+  SETTLE_MS,
+  SLOW_MS,
+  startWaiting,
+  usePageLoader,
+} from "./page-loader"
 
 const phase = () => usePageLoader.getState().phase
 
@@ -40,6 +50,22 @@ describe("the screen between pages", () => {
     expect(phase()).toBe("leaving")
     vi.advanceTimersByTime(LEAVE_MS)
     expect(phase()).toBe("idle")
+  })
+
+  it("lets the page change only when it is covered, or when there is nothing over it", () => {
+    const change = vi.fn()
+    const done = startWaiting()
+    outOfSight(change)
+    expect(change).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(DELAY_MS + 20)
+    outOfSight(change)
+    vi.advanceTimersByTime(ENTER_MS - 40)
+    expect(change).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(40)
+    expect(change).toHaveBeenCalledTimes(2)
+    outOfSight(change)
+    expect(change).toHaveBeenCalledTimes(3)
+    done()
   })
 
   it("is one screen for waits that follow each other: the code, then the data", () => {
