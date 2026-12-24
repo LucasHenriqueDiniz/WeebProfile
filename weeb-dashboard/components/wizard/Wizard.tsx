@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useCardTitle } from "@/lib/plugins/card-title"
 import { useTranslations } from "@/i18n/use-translations"
 import { selectPluginsWithSections } from "@/stores/wizard-selectors"
@@ -46,6 +46,8 @@ export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = 
   const onCard = selectPluginsWithSections({ plugins, pluginsOrder })
   const sections = onCard.flatMap((plugin) => plugins[plugin]!.sections.map((section) => ({ plugin, section })))
   const { selectedPlugin, selectedSection } = view
+  // Over once another key is saved, for the plugin's page opened again too.
+  const [refusal, setRefusal] = useState(openAt?.problem)
 
   useEffect(() => {
     if (!openAt) return
@@ -97,9 +99,13 @@ export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = 
                   secretsPresence={workspace.secretsPresence}
                   missingConfigs={workspace.missingConfigs}
                   fieldFocus={workspace.fieldFocus}
-                  problem={openAt?.plugin === selectedPlugin ? openAt.problem : undefined}
+                  problem={openAt?.plugin === selectedPlugin ? refusal : undefined}
                   onEssentialConfigChange={workspace.handleEssentialConfigChange}
-                  onEssentialConfigSave={workspace.handleEssentialConfigSave}
+                  onEssentialConfigSave={async (plugin, key, value) => {
+                    const saved = await workspace.handleEssentialConfigSave(plugin, key, value)
+                    if (saved && plugin === openAt?.plugin) setRefusal(undefined)
+                    return saved
+                  }}
                   onUnlockConfig={workspace.handleUnlockConfig}
                   onSetPluginRequiredField={workspace.setPluginRequiredField}
                   onToggleSection={workspace.toggleSection}

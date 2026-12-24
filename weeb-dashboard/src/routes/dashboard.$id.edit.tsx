@@ -69,7 +69,10 @@ export default function EditSvgPage() {
     if (!svgId || requestedIdRef.current === svgId) return
     requestedIdRef.current = svgId
     setEntityType(null)
-    loadSvg()
+    loadSvg().catch((error) => {
+      console.error("Error loading SVG:", error)
+      setFailed(true)
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, svgId])
 

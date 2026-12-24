@@ -61,7 +61,7 @@ export function PluginAccount({
   secretsPresence,
   missingConfigs,
   fieldFocus,
-  problem: refused,
+  problem,
   onEssentialConfigChange,
   onEssentialConfigSave,
   onUnlockConfig,
@@ -83,9 +83,6 @@ export function PluginAccount({
   const complete =
     publicFields.every((field) => textOf(field).trim()) &&
     keys.every((key) => presence?.[key.key]?.exists || textOf(key.key).trim())
-
-  const [solved, setSolved] = useState(false)
-  const problem = solved ? null : refused
 
   // Decided once per visit: folding while the person types the last field would take it away.
   const [folded, setFolded] = useState(complete && !problem)
@@ -243,7 +240,7 @@ export function PluginAccount({
                 updatedAt={saved?.updatedAt}
                 onChange={(next) => onEssentialConfigChange(id, key.key, next)}
                 onSave={async () => {
-                  if (value.trim() && (await onEssentialConfigSave(id, key.key, value))) setSolved(true)
+                  if (value.trim()) await onEssentialConfigSave(id, key.key, value)
                 }}
                 onUnlock={() => onUnlockConfig(id, key.key)}
                 unlocked={unlockedConfigs.has(name)}
