@@ -11,6 +11,7 @@ import { AuthSignal } from "@/components/auth/AuthSignal"
 import { DemoTag } from "@/components/demo/DemoTag"
 import { PageLoader } from "@/components/loading/PageLoader"
 import { startWaiting } from "@/lib/loading/page-loader"
+import { hasPartOnTheWay } from "@/lib/loading/parts"
 import "@/src/globals.css"
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string
@@ -35,6 +36,10 @@ const RECARGA_POR_CHUNK = "weeb:ultima-recarga-chunk"
 const INTERVALO_MINIMO_MS = 10_000
 
 window.addEventListener("vite:preloadError", (event) => {
+  // Uma parte da página que já está em uso avisa no lugar dela: recarregar apagaria o que
+  // a pessoa mudou no card e ainda não salvou.
+  if (hasPartOnTheWay()) return
+
   // Janela de tempo em vez de "uma vez por sessão": se a recarga não resolveu, o
   // problema é outro e insistir viraria um laço que esconde o erro de verdade. Mas
   // uma falha nova, minutos depois, ainda merece a sua recarga.

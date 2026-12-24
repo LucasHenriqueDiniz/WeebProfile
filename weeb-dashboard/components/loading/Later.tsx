@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "react"
+import { partOnTheWay } from "@/lib/loading/parts"
 import { cn } from "@/lib/utils"
 import { loadingText } from "./loading-text"
 
@@ -7,8 +8,8 @@ import { loadingText } from "./loading-text"
  * It is drawn inside a `Later`.
  */
 export function alongside<Props>(code: Promise<ComponentType<Props>>) {
-  // A failure is told where the component would be.
-  code.catch(() => undefined)
+  // Its failure is told where the component would be, and nothing else happens.
+  partOnTheWay(code)
   return lazy(() => code.then((component) => ({ default: component as ComponentType<any> }))) as ComponentType<Props>
 }
 
