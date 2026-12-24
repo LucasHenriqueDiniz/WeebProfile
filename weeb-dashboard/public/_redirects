@@ -1,1 +1,11 @@
-/*  /index.html  200
+# The addresses the app draws itself get index.html. Any other one without a file of its own answers
+# 404, with 404.html (lib/seo/public-pages.ts): a page that does not exist, or a script of an older
+# version, no longer comes back as if it were the home. A new route in src/router.tsx needs its line
+# here, and public-pages.test.ts fails without it.
+/login / 200
+/login/* / 200
+/signup / 200
+/signup/* / 200
+/dashboard / 200
+/dashboard/* / 200
+/templates/:id / 200

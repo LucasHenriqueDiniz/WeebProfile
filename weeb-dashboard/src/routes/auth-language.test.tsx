@@ -40,7 +40,11 @@ vi.mock("@clerk/react", () => ({
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth, seemsSignedIn: () => false }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+  Link: ({ href, target, children }: { href: string; target?: string; children: React.ReactNode }) => (
+    <a href={href} target={target}>
+      {children}
+    </a>
+  ),
   usePathname: () => "/login",
   useRouter: () => ({ push: vi.fn() }),
 }))
@@ -138,6 +142,16 @@ describe("the visitor's language", () => {
     await show(element)
     expect(shown()).toContain(title)
     expect(shown()).toContain("ad blocker")
+  })
+
+  it.each([
+    ["sign-in", <LoginPage key="page" />],
+    ["sign-up", <SignupPage key="page" />],
+  ])("links the terms and the privacy policy from %s", async (_, element) => {
+    await show(element)
+    // In a new tab: going there in this one would empty the form.
+    expect(page.querySelector('a[href="/terms"][target="_blank"]')?.textContent).toBe("terms of service")
+    expect(page.querySelector('a[href="/privacy"][target="_blank"]')?.textContent).toBe("privacy policy")
   })
 
   it("gives Clerk's own forms the same language", async () => {
