@@ -156,7 +156,7 @@ export function CardWall({ start, className }: { start: boolean; className?: str
           onClick={() => setPaused((kept.paused = !paused))}
           aria-label={control}
           title={control}
-          className="absolute inset-0 z-10 flex items-end p-2.5 motion-reduce:hidden lg:inset-auto lg:bottom-5 lg:left-5 lg:p-0"
+          className="absolute inset-0 z-10 flex items-start justify-end p-2 motion-reduce:hidden lg:inset-auto lg:bottom-5 lg:left-5 lg:p-0"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-foreground bg-card transition-colors hover:bg-accent lg:h-11 lg:w-11 lg:rounded-xl lg:shadow-ledge-sm">
             <Control className="h-4 w-4 lg:h-[18px] lg:w-[18px]" aria-hidden />

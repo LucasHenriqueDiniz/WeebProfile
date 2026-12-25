@@ -451,7 +451,7 @@ const WALL_SHAPE = [
 function SignIn({ isNew }: { isNew: boolean }) {
   return (
     <div className="desk h-full lg:flex">
-      <div className="flex h-[140px] gap-[18px] overflow-hidden border-b-2 border-foreground px-4 pt-4 lg:h-full lg:min-w-0 lg:flex-1 lg:flex-row-reverse lg:border-b-0 lg:pt-6">
+      <div className="flex h-[154px] gap-[18px] overflow-hidden border-b-2 border-foreground px-4 pt-4 lg:h-full lg:min-w-0 lg:flex-1 lg:flex-row-reverse lg:border-b-0 lg:pt-6">
         {WALL_SHAPE.map((column, index) => (
           <div key={index} className="flex w-[216px] flex-none flex-col gap-[18px] lg:w-[318px]">
             {column.map((card, place) => (

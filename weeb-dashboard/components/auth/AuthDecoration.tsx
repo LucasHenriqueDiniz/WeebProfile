@@ -78,10 +78,11 @@ export function AuthDecoration({ title, subtitle, says, way, returnTo = null, ch
       <Header account={false} />
       <CardWall
         start={drawn}
-        className="relative h-[140px] border-b-2 border-foreground lg:fixed lg:bottom-0 lg:left-0 lg:right-[500px] lg:top-16 lg:h-auto lg:border-b-0 xl:right-[540px]"
+        className="relative h-[154px] border-b-2 border-foreground lg:fixed lg:bottom-0 lg:left-0 lg:right-[500px] lg:top-16 lg:h-auto lg:border-b-0 xl:right-[540px]"
       />
       <main className="relative mx-auto -mt-4 w-full max-w-[496px] px-3 pb-10 lg:mx-0 lg:ml-auto lg:mt-0 lg:flex lg:min-h-[calc(100dvh-64px)] lg:max-w-none lg:w-[500px] lg:flex-col lg:justify-center lg:py-2.5 lg:pl-5 lg:pr-8 xl:w-[540px] xl:pr-14">
-        <div className="pointer-events-none absolute -top-[58px] right-5 lg:pointer-events-auto lg:static lg:flex lg:h-[84px] lg:items-end lg:justify-end lg:gap-3">
+        {/* On a phone she looks out between two cards of the strip, which always stop at the same places. */}
+        <div className="pointer-events-none absolute -top-[56px] left-[calc(205px-(100vw-min(100vw,496px))/2)] sm:left-[calc(439px-(100vw-min(100vw,496px))/2)] lg:pointer-events-auto lg:static lg:flex lg:h-[84px] lg:items-end lg:justify-end lg:gap-3">
           {says && (
             <p className="show-pop mb-6 hidden rounded-2xl rounded-br-sm border-2 border-foreground bg-card px-4 py-2 text-[16px] font-bold leading-snug shadow-ledge-sm lg:block">
               {says}
@@ -93,7 +94,7 @@ export function AuthDecoration({ title, subtitle, says, way, returnTo = null, ch
             width={384}
             height={382}
             fetchPriority="high"
-            className="hero-bob h-auto w-[78px] flex-none lg:-mb-6 lg:mr-3 lg:w-[112px]"
+            className="hero-bob h-auto w-[72px] flex-none lg:-mb-6 lg:mr-3 lg:w-[112px]"
           />
         </div>
 

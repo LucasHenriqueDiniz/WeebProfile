@@ -52,16 +52,32 @@ const appearance = {
     socialButtonsProviderIcon__github: "bg-white dark:bg-[#14142b]",
     dividerLine: "h-0.5 bg-border",
     dividerText: "px-3 text-[14px] font-bold text-muted-foreground",
+    // What is wrong with a field goes under it, in a line that is always there: Clerk opens the
+    // room for it when it comes, and the button moved away from under the pointer.
+    formField: "!-mb-7 [&>div:last-child]:!min-h-[34px]",
     formFieldLabel: "text-[15px] font-bold text-foreground",
+    formFieldErrorText: "!text-[14px] font-bold !text-destructive",
+    formFieldSuccessText: "!text-[14px] font-bold !text-foreground",
+    formFieldWarningText: "!text-[14px] font-bold !text-foreground",
+    formFieldInfoText: "!text-[14px] !text-muted-foreground",
+    otpCodeFieldErrorText: "!text-[14px] font-bold !text-destructive",
+    // What is wrong with the whole form goes under its button, for the same reason.
+    alert:
+      "order-last !rounded-xl !border-2 !border-solid !border-destructive !bg-destructive/10 px-4 py-3 !shadow-none",
+    alertText: "!text-[15px] font-bold !text-foreground",
+    alertIcon: "!text-destructive",
     formFieldInput: `min-h-12 px-4 text-[16px] placeholder:text-muted-foreground ${FIELD}`,
     formButtonPrimary:
       "min-h-12 !rounded-2xl !border-2 !border-solid !border-foreground !bg-primary !bg-none text-[16px] font-extrabold !text-primary-foreground !shadow-ledge-sm transition-[transform,box-shadow] after:!hidden hover:translate-y-0.5 hover:!shadow-ledge-press active:translate-y-[3px] active:!shadow-none",
-    identityPreviewText: "text-foreground",
+    identityPreview: "!m-0 !justify-start !p-0",
+    identityPreviewText: "text-[16px] font-bold text-foreground",
     identityPreviewEditButton: LINK,
     formResendCodeLink: LINK,
     otpCodeFieldInput: FIELD,
     formFieldAction: LINK,
+    alternativeMethods: "gap-3",
     alternativeMethodsBlockButton: BLOCK_BUTTON,
+    alternativeMethodsBlockButtonText: "text-[16px] font-bold",
     footerActionLink: LINK,
     backLink: LINK,
   },

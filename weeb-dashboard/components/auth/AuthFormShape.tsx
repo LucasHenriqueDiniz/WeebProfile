@@ -15,7 +15,7 @@ export function AuthFormShape({ fields = 1, className }: { fields?: number; clas
         <div className="h-3 w-6 rounded bg-foreground/10" />
         <div className="h-0.5 flex-1 bg-border" />
       </div>
-      <div className="space-y-6">
+      <div className="space-y-8">
         {Array.from({ length: fields }, (_, index) => (
           <div key={index}>
             <div className="mb-3 h-[17px] w-20 rounded bg-foreground/10" />
@@ -23,7 +23,7 @@ export function AuthFormShape({ fields = 1, className }: { fields?: number; clas
           </div>
         ))}
       </div>
-      <div className={cn(BAR, "mt-8 h-12")} />
+      <div className={cn(BAR, "mt-[38px] h-12")} />
     </div>
   )
 }
