@@ -1,7 +1,9 @@
+import type { AuthStep } from "@/lib/auth/step"
+
 /**
- * Clerk's forms in the look of the site (BRAND.md): ink outlines, a pink button to go on. The
- * colours are the tokens of src/globals.css, so they follow the theme. The `!`: Clerk's own styles
- * come later in the page, and draw the outlines as shadows.
+ * Clerk's forms in the look of the site (BRAND.md): ink outlines, GitHub in ink as on the home, a
+ * pink button to go on. The colours are the tokens of src/globals.css, so they follow the theme. The
+ * `!`: Clerk's own styles come later in the page, and draw the outlines as shadows.
  */
 const FOCUS = "focus:!outline focus:!outline-[3px] focus:!outline-offset-2 focus:!outline-ring"
 const FIELD = `!rounded-xl !border-2 !border-solid !border-foreground bg-card text-foreground !shadow-none ${FOCUS}`
@@ -9,7 +11,7 @@ const LINK = "font-bold text-link underline decoration-2 underline-offset-4 hove
 const BLOCK_BUTTON =
   "min-h-12 !rounded-xl !border-2 !border-solid !border-foreground bg-card text-[16px] font-bold text-foreground !shadow-none transition-colors hover:bg-accent"
 
-export const clerkAppearance = {
+const appearance = {
   variables: {
     colorPrimary: "hsl(var(--primary))",
     colorBackground: "transparent",
@@ -30,23 +32,24 @@ export const clerkAppearance = {
     // panel around the whole form. Both must be neutralized. It also ships its own width
     // (400px), wider than the panel on a phone and narrower on a tablet.
     cardBox: "w-full max-w-full shadow-none bg-transparent border-0 rounded-none overflow-visible",
-    card: "bg-transparent shadow-none p-0 w-full gap-4",
+    card: "bg-transparent shadow-none p-0 w-full gap-5",
     main: "w-full",
-    headerTitle: "hidden",
-    headerSubtitle: "hidden",
     // Clerk's own footer ("Secured by Clerk" / dev-mode notice) ships a dot-grid
-    // background-image of its own - hide it entirely (our own "Não tem conta?" /
-    // "Já tem conta?" links live outside this component).
+    // background-image of its own - hide it entirely (the two tabs over the form lead from
+    // one way in to the other).
     footer: "hidden",
-    socialButtons: "gap-3",
+    // One over the other, with their whole names: the first is how most people come in.
+    socialButtons: "!grid !grid-cols-1 gap-3",
     socialButtonsBlockButton: BLOCK_BUTTON,
     socialButtonsBlockButtonText: "text-foreground text-[16px] font-bold",
     // Ícones monocromáticos (GitHub) o Clerk desenha como máscara CSS, e aí o
     // background-color É a tinta -- o default dele é rgb(33,33,38), quase invisível
     // no tema escuro. Só o variante __github: o do Google é background-image colorido
     // e ganharia um bloco sólido atrás.
-    socialButtonsProviderIcon__github: "bg-foreground",
-    dividerRow: "my-1",
+    socialButtonsBlockButton__github:
+      "!border-transparent !bg-[#14142b] hover:!bg-[#2b2b4d] dark:!bg-white dark:hover:!bg-cyan-100",
+    socialButtonsBlockButtonText__github: "!text-white dark:!text-[#14142b]",
+    socialButtonsProviderIcon__github: "bg-white dark:bg-[#14142b]",
     dividerLine: "h-0.5 bg-border",
     dividerText: "px-3 text-[14px] font-bold text-muted-foreground",
     formFieldLabel: "text-[15px] font-bold text-foreground",
@@ -59,5 +62,26 @@ export const clerkAppearance = {
     otpCodeFieldInput: FIELD,
     formFieldAction: LINK,
     alternativeMethodsBlockButton: BLOCK_BUTTON,
+    footerActionLink: LINK,
+    backLink: LINK,
   },
-} as const
+}
+
+/**
+ * On the steps that only Clerk can name (a code sent by e-mail, a new password) its own title takes
+ * the place of the page's, in the same type.
+ */
+export function clerkAppearance(step: AuthStep, theme: "light" | "dark") {
+  const own = step === "inside"
+  return {
+    ...appearance,
+    // Clerk's check that this is a person, as wide as the form and in the site's theme.
+    captcha: { theme, size: "flexible" as const },
+    elements: {
+      ...appearance.elements,
+      header: own ? "!items-start !text-left gap-1.5" : "hidden",
+      headerTitle: "!font-display !text-[28px] !leading-[1.12] !font-normal text-foreground md:!text-[32px]",
+      headerSubtitle: "!text-[16px] !leading-normal text-muted-foreground",
+    },
+  }
+}

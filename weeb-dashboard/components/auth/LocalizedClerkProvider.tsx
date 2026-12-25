@@ -10,6 +10,8 @@ import type { Locale } from "@/i18n/config"
  */
 const withOwnTexts = (texts: typeof enUS, throwawayEmail: string, choosePassword?: string): typeof enUS => ({
   ...texts,
+  // With two of them Clerk puts only the name on each. They have a line of their own here.
+  socialButtonsBlockButtonManyInView: texts.socialButtonsBlockButton,
   ...(choosePassword && { formFieldInputPlaceholder__signUpPassword: choosePassword }),
   unstable__errors: { ...texts.unstable__errors, not_allowed_access: throwawayEmail },
 })

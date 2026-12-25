@@ -37,6 +37,8 @@ vi.mock("@clerk/react", () => ({
   SignIn: () => null,
   SignUp: () => null,
 }))
+// Cards that move, and nothing to read.
+vi.mock("@/components/auth/CardWall", () => ({ CardWall: () => null }))
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth, seemsSignedIn: () => false }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({

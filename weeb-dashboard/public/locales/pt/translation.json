@@ -88,16 +88,16 @@
     "login": {
       "title": "Que bom te ver",
       "subtitle": "Seus cards estão no painel.",
-      "says": "Senti sua falta!",
-      "noAccount": "Não tem conta?",
-      "create": "Criar conta"
+      "says": "Senti sua falta!"
     },
     "signup": {
       "title": "Crie sua conta",
-      "subtitle": "É grátis e sem cartão. Depois você monta o seu card no painel.",
-      "says": "Primeiro a conta, depois o card!",
-      "hasAccount": "Já tem conta?",
-      "signIn": "Entrar"
+      "subtitle": "Grátis e sem cartão. Depois você monta o card.",
+      "says": "Primeiro a conta, depois o card!"
+    },
+    "back": {
+      "title": "Quase lá",
+      "subtitle": "Conferindo a sua conta. Se aparecer “Confirme que é humano”, é só marcar a caixa."
     },
     "unavailable": {
       "login": "Login indisponível",

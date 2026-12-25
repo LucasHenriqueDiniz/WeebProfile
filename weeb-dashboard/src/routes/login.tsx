@@ -4,19 +4,23 @@ import { useRouter } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { cameFromOldAddress } from "@/lib/auth/moved"
 import { SignIn, ClerkLoaded, ClerkLoading } from "@clerk/react"
-import { Link } from "@/i18n/navigation"
+import { usePathname } from "@/i18n/navigation"
 import PageWaiting from "@/components/loading/PageWaiting"
 import { AuthDecoration, AuthNotice } from "@/components/auth/AuthDecoration"
 import { AuthFormShape } from "@/components/auth/AuthFormShape"
 import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
 import { useTranslations } from "@/i18n/use-translations"
+import { authStep } from "@/lib/auth/step"
+import { useThemeStore } from "@/stores/theme-store"
 
 export default function LoginPage() {
   const [authError, setAuthError] = useState<{ code: string; description: string | null } | null>(null)
   const router = useRouter()
   const t = useTranslations("auth")
   const { user, loading: authLoading, authUnavailable } = useAuth()
+  const step = authStep(usePathname())
+  const theme = useThemeStore((state) => state.resolvedTheme)
   // Where the visitor was headed, e.g. the wizard with the card they previewed on the
   // landing page. Validated as same-origin; null means the usual /dashboard.
   const [returnTo] = useState(() => readReturnTo(window.location))
@@ -61,9 +65,18 @@ export default function LoginPage() {
     return <PageWaiting />
   }
 
+  // Clerk's steps after the first one say what they are themselves.
+  const own = ({ start: "login", create: "signup", back: "back", inside: undefined } as const)[step]
+
   return (
-    <AuthDecoration title={t("login.title")} subtitle={t("login.subtitle")} says={t("login.says")} returnTo={returnTo}>
-      {cameFromOldAddress() && (
+    <AuthDecoration
+      title={own && t(`${own}.title`)}
+      subtitle={own && t(`${own}.subtitle`)}
+      says={t(step === "create" ? "signup.says" : "login.says")}
+      way={step === "create" ? "signup" : "login"}
+      returnTo={returnTo}
+    >
+      {step === "start" && cameFromOldAddress() && (
         <div className="mb-4">
           <AuthNotice>{t("moved")}</AuthNotice>
         </div>
@@ -76,34 +89,23 @@ export default function LoginPage() {
 
       {/* The form as tall as it will be: until Clerk is there and then until it has drawn. */}
       <ClerkLoading>
-        <AuthFormShape className="animate-pulse" />
+        <AuthFormShape fields={step === "create" ? 2 : 1} className="animate-pulse" />
       </ClerkLoading>
 
       <ClerkLoaded>
         <SignIn
-          fallback={<AuthFormShape className="animate-pulse" />}
+          fallback={<AuthFormShape fields={step === "create" ? 2 : 1} className="animate-pulse" />}
           routing="path"
           path="/login"
           // An e-mail without an account goes on to create it: who had one before production's own login has to.
           withSignUp
           signUpUrl={withReturnTo("/signup", returnTo)}
-          appearance={clerkAppearance}
+          appearance={clerkAppearance(step, theme)}
           fallbackRedirectUrl="/dashboard"
           forceRedirectUrl={returnTo}
           signUpForceRedirectUrl={returnTo}
         />
       </ClerkLoaded>
-
-      {/* Switch to Signup */}
-      <p className="mt-6 text-center text-[15px]">
-        {t("login.noAccount")}{" "}
-        <Link
-          href={withReturnTo("/signup", returnTo)}
-          className="font-bold text-link underline decoration-2 underline-offset-4"
-        >
-          {t("login.create")}
-        </Link>
-      </p>
     </AuthDecoration>
   )
 }

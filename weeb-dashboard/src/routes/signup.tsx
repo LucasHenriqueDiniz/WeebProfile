@@ -4,18 +4,22 @@ import { useRouter } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { cameFromOldAddress } from "@/lib/auth/moved"
 import { SignUp, ClerkLoaded, ClerkLoading } from "@clerk/react"
-import { Link } from "@/i18n/navigation"
+import { usePathname } from "@/i18n/navigation"
 import PageWaiting from "@/components/loading/PageWaiting"
 import { AuthDecoration, AuthNotice } from "@/components/auth/AuthDecoration"
 import { AuthFormShape } from "@/components/auth/AuthFormShape"
 import { AuthUnavailable } from "@/components/auth/AuthUnavailable"
 import { clerkAppearance } from "@/components/auth/clerk-appearance"
 import { useTranslations } from "@/i18n/use-translations"
+import { authStep } from "@/lib/auth/step"
+import { useThemeStore } from "@/stores/theme-store"
 
 export default function SignupPage() {
   const router = useRouter()
   const t = useTranslations("auth")
   const { user, loading: authLoading, authUnavailable } = useAuth()
+  const step = authStep(usePathname())
+  const theme = useThemeStore((state) => state.resolvedTheme)
   // Same as the login page: where to go once the account exists.
   const [returnTo] = useState(() => readReturnTo(window.location))
 
@@ -45,15 +49,18 @@ export default function SignupPage() {
     return <PageWaiting />
   }
 
+  // Clerk's steps after the first one say what they are themselves.
+  const own = ({ start: "signup", create: "signup", back: "back", inside: undefined } as const)[step]
+
   return (
     <AuthDecoration
-      title={t("signup.title")}
-      subtitle={t("signup.subtitle")}
+      title={own && t(`${own}.title`)}
+      subtitle={own && t(`${own}.subtitle`)}
       says={t("signup.says")}
-      steps
+      way="signup"
       returnTo={returnTo}
     >
-      {cameFromOldAddress() && (
+      {step === "start" && cameFromOldAddress() && (
         <div className="mb-4">
           <AuthNotice>{t("moved")}</AuthNotice>
         </div>
@@ -70,23 +77,12 @@ export default function SignupPage() {
           routing="path"
           path="/signup"
           signInUrl={withReturnTo("/login", returnTo)}
-          appearance={clerkAppearance}
+          appearance={clerkAppearance(step, theme)}
           fallbackRedirectUrl="/dashboard"
           forceRedirectUrl={returnTo}
           signInForceRedirectUrl={returnTo}
         />
       </ClerkLoaded>
-
-      {/* Switch to Login */}
-      <p className="mt-6 text-center text-[15px]">
-        {t("signup.hasAccount")}{" "}
-        <Link
-          href={withReturnTo("/login", returnTo)}
-          className="font-bold text-link underline decoration-2 underline-offset-4"
-        >
-          {t("signup.signIn")}
-        </Link>
-      </p>
     </AuthDecoration>
   )
 }

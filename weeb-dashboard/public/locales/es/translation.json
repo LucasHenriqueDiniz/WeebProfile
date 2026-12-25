@@ -88,16 +88,16 @@
     "login": {
       "title": "Qué bueno verte",
       "subtitle": "Tus cards están en el panel.",
-      "says": "¡Te extrañé!",
-      "noAccount": "¿No tienes cuenta?",
-      "create": "Crear cuenta"
+      "says": "¡Te extrañé!"
     },
     "signup": {
       "title": "Crea tu cuenta",
-      "subtitle": "Es gratis y sin tarjeta. Después montas tu card en el panel.",
-      "says": "¡Primero la cuenta, luego el card!",
-      "hasAccount": "¿Ya tienes cuenta?",
-      "signIn": "Entrar"
+      "subtitle": "Gratis y sin tarjeta. Luego montas tu card.",
+      "says": "¡Primero la cuenta, luego el card!"
+    },
+    "back": {
+      "title": "Ya casi está",
+      "subtitle": "Comprobando tu cuenta. Si aparece una casilla para confirmar que eres humano, márcala."
     },
     "unavailable": {
       "login": "Inicio de sesión no disponible",

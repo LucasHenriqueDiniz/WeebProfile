@@ -38,6 +38,7 @@ The classes are in `components/landing/sticker.ts`, the colours in `src/globals.
 
 - 150ms for a press, 300ms at most for something that arrives. Only `transform` and `opacity`.
 - All of it stops with `prefers-reduced-motion` (`src/globals.css`).
+- What moves by itself for more than 5 seconds has a button to pause it: the film of the home, the wall of the sign-in page.
 
 ## Waiting
 
@@ -46,6 +47,12 @@ The classes are in `components/landing/sticker.ts`, the colours in `src/globals.
 - The bar on top is the same height and in the same place on the site and on the panel. It does not move.
 - From 8 seconds on it says so and offers to try again. A page that did not arrive says that too, and never loads for ever.
 - A page that changes its frame changes its shape in `components/loading/PageShape`.
+
+## Signing in
+
+- The wall of cards (`components/auth/CardWall`) shows what the plugins draw, one card landing at a time. It comes after the form, and stands still while someone types.
+- The tabs over the form are the two ways in. GitHub is first and in ink, as on the home.
+- The page says what the first step is and what coming back from GitHub or Google is. The steps between are Clerk's, and its own title says them, in our type (`lib/auth/step`).
 
 ## Sora
 
