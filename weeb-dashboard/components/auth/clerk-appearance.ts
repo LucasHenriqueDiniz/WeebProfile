@@ -33,8 +33,8 @@ const appearance = {
     // (400px), wider than the panel on a phone and narrower on a tablet.
     cardBox: "w-full max-w-full shadow-none bg-transparent border-0 rounded-none overflow-visible",
     // What is wrong with the whole form goes under its button, so that nothing moves: the first
-    // place in the card is where Clerk puts it, inside a box without a name.
-    card: "bg-transparent shadow-none p-0 w-full gap-5 [&_div:has(>.cl-alert)]:order-last",
+    // place in the card is where Clerk puts it, inside a box that opens.
+    card: "bg-transparent shadow-none p-0 w-full gap-5 [&>.cl-collapsible:has(.cl-alert)]:order-last",
     main: "w-full",
     // Clerk's own footer ("Secured by Clerk" / dev-mode notice) ships a dot-grid
     // background-image of its own - hide it entirely (the two tabs over the form lead from
@@ -75,7 +75,9 @@ const appearance = {
     formResendCodeLink: LINK,
     // The line for what is wrong is always there, as under the other fields.
     otpCodeField: "!w-full [&>div:not(:first-child)]:!min-h-[32px] [&>div:not(:first-child)]:!w-full",
-    otpCodeFieldInput: `!h-12 !w-[42px] !text-[20px] font-bold ${FIELD}`,
+    otpCodeFieldInputContainer: "!flex !w-full !justify-center",
+    otpCodeFieldInputs: "!min-h-12",
+    otpCodeFieldInput: `!min-h-12 !w-[42px] !text-[20px] font-bold ${FIELD}`,
     formFieldAction: LINK,
     alternativeMethods: "gap-3",
     alternativeMethodsBlockButton: BLOCK_BUTTON,
