@@ -14,6 +14,6 @@
 # their HTML (lib/seo/public-pages.ts); these two get the HTML every route of the app gets, so it
 # goes in a header.
 /
-  Link: <https://weebprofile-dashboard.pages.dev/>; rel="canonical"
+  Link: <https://weebprofile.lucashdo.com/>; rel="canonical"
 /templates/:id
-  Link: <https://weebprofile-dashboard.pages.dev/templates/:id>; rel="canonical"
+  Link: <https://weebprofile.lucashdo.com/templates/:id>; rel="canonical"

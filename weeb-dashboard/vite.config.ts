@@ -5,25 +5,20 @@ import path from "path"
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { writePublicPages } from "./lib/seo/public-pages"
 import { LANDING_PLUGINS } from "./lib/landing/landing-plugins"
+import { publishableKeyFrom } from "./lib/auth/publishable-key"
 import { isDemoBuild, noDemo } from "./lib/demo/build"
 import { isSuspended } from "./lib/plugins/suspended"
 
 /**
- * The Clerk publishable key the Functions read, from [vars] in wrangler.toml. It is
- * public by design (it ships in the bundle) and already committed there.
- *
- * The SPA needs it at build time as VITE_CLERK_PUBLISHABLE_KEY, and that variable only
- * existed in the Pages production environment: every preview deploy built without
- * it and showed "auth not configured" on /login, so no PR could be tested signed in.
- * A VITE_CLERK_PUBLISHABLE_KEY in the environment still wins.
+ * The SPA needs the publishable key at build time. On Cloudflare it always comes from wrangler.toml,
+ * which is what the Functions read: the variable that used to be set in the Pages settings could
+ * leave the two on different instances, and then nobody signs in. Elsewhere the environment wins.
  */
-function publishableKeyFromWranglerToml(): string | undefined {
-  const toml = readFileSync(path.resolve(__dirname, "wrangler.toml"), "utf-8")
-  const vars = toml.split(/^\[vars\]$/m)[1]?.split(/^\[/m)[0] ?? ""
-  return vars.match(/^NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY\s*=\s*"(pk_[^"]+)"/m)?.[1]
+function setPublishableKey(production: boolean) {
+  const key = publishableKeyFrom(readFileSync(path.resolve(__dirname, "wrangler.toml"), "utf-8"), production)
+  if (key && (process.env.CF_PAGES || !process.env.VITE_CLERK_PUBLISHABLE_KEY))
+    process.env.VITE_CLERK_PUBLISHABLE_KEY = key
 }
-
-process.env.VITE_CLERK_PUBLISHABLE_KEY ||= publishableKeyFromWranglerToml()
 
 /** The public pages as HTML files of their own, once index.html is written. */
 function publicPages(): Plugin {
@@ -40,19 +35,24 @@ function publicPages(): Plugin {
   }
 }
 
-export default defineConfig(({ command }) => ({
-  define: { __DEMO__: JSON.stringify(isDemoBuild(command, process.env)) },
-  plugins: [react(), publicPages(), noDemo(isDemoBuild(command, process.env))],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "."),
+export default defineConfig(({ command }) => {
+  // A preview deploy or local dev: with the demonstration and the test login.
+  const demo = isDemoBuild(command, process.env)
+  setPublishableKey(!demo)
+  return {
+    define: { __DEMO__: JSON.stringify(demo) },
+    plugins: [react(), publicPages(), noDemo(demo)],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "."),
+      },
     },
-  },
-  build: {
-    outDir: "dist",
-    sourcemap: false,
-  },
-  server: {
-    port: 3000,
-  },
-}))
+    build: {
+      outDir: "dist",
+      sourcemap: false,
+    },
+    server: {
+      port: 3000,
+    },
+  }
+})

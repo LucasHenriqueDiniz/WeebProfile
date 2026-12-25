@@ -19,7 +19,7 @@ describe("public pages", () => {
 
   it("gives each page its own title, description, address and heading", () => {
     const html = pages.map((page) => renderPublicPage(template, page))
-    expect(html[0]).toContain(`<link rel="canonical" href="https://weebprofile-dashboard.pages.dev/plugins" />`)
+    expect(html[0]).toContain(`<link rel="canonical" href="https://weebprofile.lucashdo.com/plugins" />`)
     expect(html[0]).toContain(`<title>${copy.landing.pluginsPage.seoTitle} · WeebProfile</title>`)
     expect(html[1]).toContain(`${copy.templatesPage.title}</h1>`)
     expect(html[0]!.match(/<title>[^<]*/)![0]).not.toBe(html[1]!.match(/<title>[^<]*/)![0])

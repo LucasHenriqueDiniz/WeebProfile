@@ -10,9 +10,9 @@ import { SitePage } from "./SitePage"
  * What the router shows for an address no route matches. It used to be the router's
  * own bare "Not Found", with no header and no way back.
  *
- * An address that does not exist answers 404 (public/_redirects), but under /dashboard and
- * /templates the server cannot tell. The robots meta, present only while this page is on
- * screen, keeps those out of the index.
+ * An address that does not exist answers 404 (public/_redirects), except under /dashboard, /login
+ * and /signup, where every address gets index.html. The robots meta, present only while this page is
+ * on screen, keeps those out of the index.
  */
 export default function NotFoundPage() {
   const t = useTranslations("notFoundPage")

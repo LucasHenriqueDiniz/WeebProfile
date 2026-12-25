@@ -5,7 +5,7 @@
 Todos os plugins do WeebProfile e as seções disponíveis para cada um, nos estilos `default` e `terminal`.
 Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 105 seções ao todo.
 
-Pra usar de verdade, acesse o [dashboard](https://weebprofile-dashboard.pages.dev), escolha as seções que quiser e cole o markdown gerado no seu README.
+Pra usar de verdade, acesse o [dashboard](https://weebprofile.lucashdo.com), escolha as seções que quiser e cole o markdown gerado no seu README.
 
 ## Plugins
 

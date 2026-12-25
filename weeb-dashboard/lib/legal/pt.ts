@@ -71,6 +71,7 @@ export const pt: LegalTexts = {
             "Nomes de usuário, IDs, chaves e tokens dos serviços que você conecta. As chaves e os tokens ficam cifrados, e o site nunca mostra de novo.",
             "Seus cards: opções, textos, links, as imagens que você envia, as datas e o último erro.",
             "Os templates que você salva e os que você curte.",
+            "Se a sua conta é de antes da troca do acesso, em dezembro de 2026: o número que ela tinha e o dia em que passou para o novo. Seu acesso antigo também continua na Clerk. Os dois são apagados quando você exclui a conta.",
             "A hora em que você gerou um card manualmente pela última vez, para limitar a frequência.",
             "Erros do servidor: o endereço que foi pedido e a mensagem de erro. Apagados depois de 30 dias.",
             "Um registro técnico de cada card gerado: um código calculado a partir da sua conta, os sites fotografados e as mensagens de erro dos serviços, que podem citar seu nome de usuário. Apagado depois de 7 dias.",

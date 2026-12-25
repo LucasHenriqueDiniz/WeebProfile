@@ -11,13 +11,13 @@ const okEnv = () => ({
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: `pk_test_${btoa("clerk.test$")}`,
 })
 
-/** Clerk's signing keys, for a secret key and for an instance: "right" is of clerk.test, "live" of the next login. */
+/** Clerk's signing keys, for a secret key and for an instance: "test" is of the old login, "live" of production's own. */
 const signingKeys = async (url: string, init?: RequestInit) => {
   const asked = `${url} ${JSON.stringify(init?.headers ?? "")}`
   return Response.json({
     keys: [
       {
-        kid: /sk_test_right|clerk\.test/.test(asked)
+        kid: /sk_test_right|clerk\.test|accounts\.dev/.test(asked)
           ? "ins_test"
           : /sk_live_right|weebprofile/.test(asked)
             ? "ins_live"
@@ -46,19 +46,33 @@ describe("GET /api/health", () => {
     expect(body.checks.r2.status).toBe("ok")
     expect(body.checks.generator.status).toBe("ok")
     expect(body.checks.login.status).toBe("ok")
-    expect(body).not.toHaveProperty("nextLogin")
+    expect(body.checks).not.toHaveProperty("oldLogin")
   })
 
-  it("says whether the key of the next login is right, and stays healthy when it is not", async () => {
-    const right = (await (await call({ ...okEnv(), CLERK_LIVE_SECRET_KEY: "sk_live_right" })).json()) as any
-    expect(right.nextLogin.status).toBe("ok")
+  it("asks for both keys once production has its own login, and is unhealthy without either", async () => {
+    const own = {
+      ...okEnv(),
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: `pk_live_${btoa("clerk.weebprofile.test$")}`,
+      CLERK_LIVE_SECRET_KEY: "sk_live_right",
+    }
+    const right = (await (await call(own)).json()) as any
+    expect(right).toMatchObject({ status: "ok", checks: { login: { status: "ok" }, oldLogin: { status: "ok" } } })
 
-    const response = await call({ ...okEnv(), CLERK_LIVE_SECRET_KEY: "sk_test_right" })
-    expect(response.status).toBe(200)
-    const wrong = await response.text()
-    // Only that: anybody can ask.
-    expect(JSON.parse(wrong).nextLogin).toEqual({ status: "error" })
-    expect(wrong).not.toContain("sk_")
+    for (const [name, wrong] of [
+      ["login", { CLERK_LIVE_SECRET_KEY: "sk_test_right" }],
+      ["login", { CLERK_LIVE_SECRET_KEY: undefined }],
+      ["oldLogin", { CLERK_SECRET_KEY: "sk_live_right" }],
+    ] as const) {
+      const response = await call({ ...own, ...wrong })
+      expect(response.status).toBe(503)
+      const said = await response.text()
+      // Only that: anybody can ask.
+      expect(JSON.parse(said).checks[name]).toEqual({ status: "error" })
+      expect(said).not.toContain("sk_")
+    }
+
+    const { CLERK_SECRET_KEY: _retired, ...withoutOld } = own
+    expect(((await (await call(withoutOld)).json()) as any).checks).not.toHaveProperty("oldLogin")
   })
 
   // 503 is the contract: an uptime monitor pages on the status code, not on a

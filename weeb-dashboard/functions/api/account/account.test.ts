@@ -26,7 +26,8 @@ describe("DELETE /api/account on a real D1 and R2", { timeout: 30_000 }, () => {
 
   beforeAll(async () => {
     proxy = await getPlatformProxy<CloudflareEnv>({ configPath: "wrangler.toml", persist: false })
-    env = proxy.env
+    // Which login production uses is read from wrangler.toml; its key is not there.
+    env = { ...proxy.env, CLERK_LIVE_SECRET_KEY: "sk_live_fake" }
     const dir = path.join(__dirname, "../../../drizzle")
     for (const file of readdirSync(dir)
       .filter((f) => f.endsWith(".sql"))

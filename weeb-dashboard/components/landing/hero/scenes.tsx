@@ -19,7 +19,7 @@ import type { Film } from "./useFilm"
 /** The plugins listed in the small editor: those with a drawn example, the film's first. */
 const LISTED: readonly LiveCardId[] = ["github", "myanimelist", "duolingo", "listenbrainz", "steam", "chess"]
 const TOTAL = Object.keys(PLUGINS_METADATA).length
-const LINE = "https://weebprofile-dashboard.pages.dev/svg/sora.svg"
+const LINE = "https://weebprofile.lucashdo.com/svg/sora.svg"
 
 /** One place of the film. The others stay laid out underneath, so nothing jumps when it changes. */
 function Place({ on, className, children }: { on: boolean; className?: string; children: ReactNode }) {

@@ -1,5 +1,6 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "./_shared/auth"
+import { clerkSecretKey, hasOwnLogin } from "./_shared/clerk"
 import { checkLoginKey, instanceHost, loginKeyState } from "./_shared/login-check"
 
 /**
@@ -20,8 +21,8 @@ import { checkLoginKey, instanceHost, loginKeyState } from "./_shared/login-chec
  * a secret.
  */
 
-/** Production's own login, not in use yet (docs/clerk-production-migration.md). */
-const NEXT_LOGIN = "clerk.weebprofile.lucashdo.com"
+/** Where production's accounts were until it had its own login, and are looked for (old-account.ts). */
+const OLD_LOGIN = "related-cub-30.clerk.accounts.dev"
 
 type CheckState = "ok" | "error"
 
@@ -49,7 +50,7 @@ async function timed(fn: () => Promise<unknown>): Promise<Check> {
 
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env }) => {
   const { origin } = new URL(request.url)
-  const [d1, r2, generator, login, nextLogin] = await Promise.all([
+  const [d1, r2, generator, login, oldLogin] = await Promise.all([
     timed(async () => {
       if (!env.DB) throw new Error("DB binding missing")
       // Reads the sqlite catalogue rather than a table, so this keeps working if
@@ -73,21 +74,21 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
       if (!response.ok) throw new Error(`generator responded ${response.status}`)
     }),
 
-    loginKeyState("login", origin, async () =>
-      checkLoginKey(env.CLERK_SECRET_KEY, instanceHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY))
+    loginKeyState(hasOwnLogin(env) ? "own-login" : "login", origin, async () =>
+      checkLoginKey(clerkSecretKey(env), instanceHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY))
     ),
 
-    env.CLERK_LIVE_SECRET_KEY
-      ? loginKeyState("nextLogin", origin, () => checkLoginKey(env.CLERK_LIVE_SECRET_KEY, NEXT_LOGIN))
+    // Without it, who had an account before cannot come in for the first time. Gone once it is retired.
+    hasOwnLogin(env) && env.CLERK_SECRET_KEY
+      ? loginKeyState("old-login", origin, () => checkLoginKey(env.CLERK_SECRET_KEY, OLD_LOGIN))
       : null,
   ])
 
-  const checks = { d1, r2, generator, login }
+  const checks = { d1, r2, generator, login, ...(oldLogin && { oldLogin }) }
   const healthy = Object.values(checks).every((check) => check.status === "ok")
 
   return Response.json(
-    // Nobody signs in with the next one yet, so it does not make the site unhealthy.
-    { status: healthy ? "ok" : "degraded", checks, ...(nextLogin && { nextLogin }) },
+    { status: healthy ? "ok" : "degraded", checks },
     {
       status: healthy ? 200 : 503,
       // A cached health check reports the past. Never cache it.

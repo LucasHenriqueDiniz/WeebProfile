@@ -9,4 +9,4 @@ Disallow: /login
 Disallow: /signup
 Disallow: /api/
 
-Sitemap: https://weebprofile-dashboard.pages.dev/sitemap.xml
+Sitemap: https://weebprofile.lucashdo.com/sitemap.xml

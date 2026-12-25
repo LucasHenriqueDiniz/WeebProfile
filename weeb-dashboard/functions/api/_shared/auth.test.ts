@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { SITE_ORIGIN } from "../../../lib/site"
 import type { CloudflareEnv } from "./auth"
 
 /**
@@ -235,5 +236,52 @@ describe("getAuthUserId: a request with no session never reaches Clerk", () => {
   ])("returns null with %s, even with Clerk unconfigured", async (_, headers) => {
     expect(await getAuthUserId(request(headers as Record<string, string>), unconfigured)).toBeNull()
     expect(fetched).toEqual([])
+  })
+})
+
+describe("getAuthUserId: with production's own login", () => {
+  const known = { prepare: () => ({ bind: () => ({ first: async () => ({ 1: 1 }) }) }) }
+  const live = {
+    CLERK_SECRET_KEY: "sk_test_fake",
+    CLERK_LIVE_SECRET_KEY: "sk_live_fake",
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_live_" + btoa("clerk.weebprofile.test$"),
+    DB: known,
+  } as unknown as CloudflareEnv
+  const claims = { iss: "https://clerk.weebprofile.test", azp: SITE_ORIGIN }
+
+  it("takes a session of the site, and of no other address under the same domain", async () => {
+    const key = await signingKey("kid-live")
+    jwks = () => Response.json({ keys: [key.jwk] })
+
+    expect(await getAuthUserId(bearer(await sessionToken(key, claims)), live)).toBe("user_123")
+    const elsewhere = { ...claims, azp: "https://other.lucashdo.com" }
+    expect(await getAuthUserId(bearer(await sessionToken(key, elsewhere)), live)).toBeNull()
+  })
+
+  // From 24 December 2026 until the switch, the new address signed people in with the test instance.
+  it("treats who still has the cookies or the token of the old login as signed out", async () => {
+    const [own, old] = [await signingKey("kid-live-3"), await signingKey("kid-test")]
+    jwks = () => Response.json({ keys: [own.jwk] })
+    const token = await sessionToken(old, { iss: "https://example.clerk.accounts.dev", azp: SITE_ORIGIN })
+    const cookies = ["__session", "__session_OldOne"].map((name) => `${name}=${token}`)
+    const left = [...cookies, "__client_uat=1766600000", "__client_uat_OldOne=1766600000", "__clerk_db_jwt=dvb_x"]
+
+    expect(await getAuthUserId(request({ Cookie: left.join("; ") }), live)).toBeNull()
+    expect(await getAuthUserId(bearer(token), live)).toBeNull()
+    // And the way back: a session of production's own login, on the version of before.
+    // Its key is another one: Clerk's cache, which is per process, already has the one above.
+    const unseen = await signingKey("kid-live-4")
+    jwks = () => Response.json({ keys: [old.jwk] })
+    expect(await getAuthUserId(bearer(await sessionToken(unseen, claims)), env)).toBeNull()
+  })
+
+  it("says that the key is missing instead of falling back to the other instance", async () => {
+    const key = await signingKey("kid-live-2")
+    const token = await sessionToken(key, claims)
+    await expect(getAuthUserId(bearer(token), { ...live, CLERK_LIVE_SECRET_KEY: undefined })).rejects.toThrow(
+      "CLERK_LIVE_SECRET_KEY is not configured"
+    )
+    // Who is not signed in does not need it.
+    expect(await getAuthUserId(request(), { ...live, CLERK_LIVE_SECRET_KEY: undefined })).toBeNull()
   })
 })

@@ -84,6 +84,7 @@
   "auth": {
     "picked": "{{platforms}} já vai no seu card.",
     "error": "Erro: {{error}}",
+    "moved": "O WeebProfile mudou de endereço. Entre de novo com o mesmo GitHub, Google ou e-mail: seus cards e chaves continuam aqui. Se você usava senha, crie outra com o mesmo e-mail.",
     "login": {
       "title": "Que bom te ver",
       "subtitle": "Seus cards estão no painel.",

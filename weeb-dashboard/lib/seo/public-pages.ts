@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { en as legal } from "../legal/en"
 import { LEGAL_UPDATED_AT, type LegalText } from "../legal/types"
+import { SITE_ORIGIN } from "../site"
 
 /**
  * The public pages besides the home, each written to `dist` as its own HTML file.
@@ -16,7 +17,6 @@ import { LEGAL_UPDATED_AT, type LegalText } from "../legal/types"
  * page. The home stays out: its file is also the one `/dashboard` and the rest of the app get.
  */
 
-const ORIGIN = "https://weebprofile-dashboard.pages.dev"
 const SITE_NAME = "WeebProfile"
 const CONTACT_URL = "https://github.com/LucasHenriqueDiniz/WeebProfile/issues"
 
@@ -91,7 +91,7 @@ function replaceOnce(html: string, pattern: RegExp, replacement: string): string
 export function renderPublicPage(template: string, page: PublicPage): string {
   const title = escaped(`${page.title} · ${SITE_NAME}`)
   const description = escaped(page.description)
-  const url = `${ORIGIN}${page.route}`
+  const url = `${SITE_ORIGIN}${page.route}`
   const items = page.items
     .map(
       ({ name, description: text }) => `<li><strong>${escaped(name)}</strong>${text ? `: ${escaped(text)}` : ""}</li>`

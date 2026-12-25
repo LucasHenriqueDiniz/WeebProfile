@@ -43,6 +43,13 @@
       "when": 1794786227604,
       "tag": "0005_preview_hits",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798119976941,
+      "tag": "0006_account_moves",
+      "breakpoints": true
     }
   ]
 }

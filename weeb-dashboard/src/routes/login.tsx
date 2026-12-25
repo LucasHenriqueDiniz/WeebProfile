@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { forgetReturnTo, readReturnTo, withReturnTo } from "@/lib/return-to"
 import { useRouter } from "@/src/compat/next-navigation"
 import { useAuth } from "@/hooks/useAuth"
+import { cameFromOldAddress } from "@/lib/auth/moved"
 import { SignIn, ClerkLoaded, ClerkLoading } from "@clerk/react"
 import { Link } from "@/i18n/navigation"
 import PageWaiting from "@/components/loading/PageWaiting"
@@ -62,6 +63,11 @@ export default function LoginPage() {
 
   return (
     <AuthDecoration title={t("login.title")} subtitle={t("login.subtitle")} says={t("login.says")} returnTo={returnTo}>
+      {cameFromOldAddress() && (
+        <div className="mb-4">
+          <AuthNotice>{t("moved")}</AuthNotice>
+        </div>
+      )}
       {authError && (
         <div className="mb-4">
           <AuthNotice>{authError.description || t("error", { error: authError.code })}</AuthNotice>
@@ -78,6 +84,8 @@ export default function LoginPage() {
           fallback={<AuthFormShape className="animate-pulse" />}
           routing="path"
           path="/login"
+          // An e-mail without an account goes on to create it: who had one before production's own login has to.
+          withSignUp
           signUpUrl={withReturnTo("/signup", returnTo)}
           appearance={clerkAppearance}
           fallbackRedirectUrl="/dashboard"
