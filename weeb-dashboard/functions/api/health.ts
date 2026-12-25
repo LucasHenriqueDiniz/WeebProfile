@@ -1,5 +1,6 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "./_shared/auth"
+import { checkLoginKey, instanceHost } from "./_shared/login-check"
 
 /**
  * GET /api/health - liveness of the dashboard and everything it needs to generate.
@@ -15,8 +16,12 @@ import type { CloudflareEnv } from "./_shared/auth"
  *
  * Unauthenticated on purpose (a check nobody can reach is not a check), so every
  * probe is deliberately cheap: one indexed count, one miss lookup, one fixed-string
- * fetch. Nothing here generates an SVG or reads a secret.
+ * fetch, and two public lists of Clerk's, kept for a minute. Nothing here generates an SVG or says
+ * a secret.
  */
+
+/** Production's own login, not in use yet (docs/clerk-production-migration.md). */
+const NEXT_LOGIN = "clerk.weebprofile.lucashdo.com"
 
 type CheckState = "ok" | "error"
 
@@ -43,7 +48,7 @@ async function timed(fn: () => Promise<unknown>): Promise<Check> {
 }
 
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env }) => {
-  const [d1, r2, generator] = await Promise.all([
+  const [d1, r2, generator, login, nextLogin] = await Promise.all([
     timed(async () => {
       if (!env.DB) throw new Error("DB binding missing")
       // Reads the sqlite catalogue rather than a table, so this keeps working if
@@ -66,13 +71,18 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env }) => {
       const response = await env.SVG_GENERATOR.fetch("https://svg-generator/test")
       if (!response.ok) throw new Error(`generator responded ${response.status}`)
     }),
+
+    timed(async () => checkLoginKey(env.CLERK_SECRET_KEY, instanceHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY))),
+
+    env.CLERK_LIVE_SECRET_KEY ? timed(async () => checkLoginKey(env.CLERK_LIVE_SECRET_KEY, NEXT_LOGIN)) : null,
   ])
 
-  const checks = { d1, r2, generator }
+  const checks = { d1, r2, generator, login }
   const healthy = Object.values(checks).every((check) => check.status === "ok")
 
   return Response.json(
-    { status: healthy ? "ok" : "degraded", checks },
+    // Nobody signs in with the next one yet, so it does not make the site unhealthy.
+    { status: healthy ? "ok" : "degraded", checks, ...(nextLogin && { nextLogin }) },
     {
       status: healthy ? 200 : 503,
       // A cached health check reports the past. Never cache it.

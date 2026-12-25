@@ -7,6 +7,8 @@ export interface CloudflareEnv {
   DB: D1Database
   SVGS_BUCKET: R2Bucket
   CLERK_SECRET_KEY: string
+  /** Of production's own instance, set before it is used (docs/clerk-production-migration.md). */
+  CLERK_LIVE_SECRET_KEY?: string
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: string
   R2_PUBLIC_URL: string
   // Service binding to the svg-generator Worker. Preferred over SVG_GENERATOR_URL:
