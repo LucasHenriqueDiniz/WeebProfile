@@ -6,13 +6,13 @@
  * deploy, so this is how to see, from inside the site, that the one just set is right. Both sides
  * publish the instance's signing keys: Clerk's API for the secret key, and the instance itself.
  *
- * Its errors reach an unauthenticated caller (GET /api/health): fixed texts and a status, never what
- * a failed request says, which can quote the header it could not send.
+ * Anybody can ask (GET /api/health), so the answer is only "ok" or "error". The reason goes to the
+ * live log, as a fixed text: what a failed request says can quote the header it could not send.
  */
 
 const CLERK_API = "https://api.clerk.com/v1/jwks"
-/** One answer a minute per isolate: anybody can call the health check, and Clerk limits its API. */
-const KEEP_MS = 60_000
+/** One answer a minute, per isolate and per data center: Clerk limits its API. */
+const KEEP_SECONDS = 60
 const TIMEOUT_MS = 5_000
 
 const checked = new Map<string, { at: number; result: Promise<void> }>()
@@ -28,10 +28,36 @@ export function checkLoginKey(secretKey: string | undefined, host: string, now =
   if (!secretKey) return Promise.reject(new Error("secret key missing"))
   const id = `${host} ${secretKey}`
   const kept = checked.get(id)
-  if (kept && now - kept.at < KEEP_MS) return kept.result
+  if (kept && now - kept.at < KEEP_SECONDS * 1000) return kept.result
   const result = compareSigningKeys(secretKey, host)
   checked.set(id, { at: now, result })
   return result
+}
+
+export type LoginKeyState = "ok" | "error"
+
+/** `ask` answers for the key kept under `name`; the site's origin is where Cloudflare's cache keeps it. */
+export async function loginKeyState(
+  name: string,
+  origin: string,
+  ask: () => Promise<void>
+): Promise<{ status: LoginKeyState }> {
+  const cache = typeof caches === "undefined" ? undefined : (caches as unknown as { default: Cache }).default
+  const cacheKey = `${origin}/__login-check/${name}`
+  const kept = await (await cache?.match(cacheKey).catch(() => undefined))?.text()
+  if (kept === "ok" || kept === "error") return { status: kept }
+
+  let status: LoginKeyState = "ok"
+  try {
+    await ask()
+  } catch (error) {
+    status = "error"
+    console.error(`Login key check failed (${name}):`, error instanceof Error ? error.message : "unknown")
+  }
+  await cache
+    ?.put(cacheKey, new Response(status, { headers: { "Cache-Control": `max-age=${KEEP_SECONDS}` } }))
+    .catch(() => {})
+  return { status }
 }
 
 async function compareSigningKeys(secretKey: string, host: string): Promise<void> {

@@ -1,6 +1,6 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "./_shared/auth"
-import { checkLoginKey, instanceHost } from "./_shared/login-check"
+import { checkLoginKey, instanceHost, loginKeyState } from "./_shared/login-check"
 
 /**
  * GET /api/health - liveness of the dashboard and everything it needs to generate.
@@ -47,7 +47,8 @@ async function timed(fn: () => Promise<unknown>): Promise<Check> {
   }
 }
 
-export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env }) => {
+export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env }) => {
+  const { origin } = new URL(request.url)
   const [d1, r2, generator, login, nextLogin] = await Promise.all([
     timed(async () => {
       if (!env.DB) throw new Error("DB binding missing")
@@ -72,9 +73,13 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env }) => {
       if (!response.ok) throw new Error(`generator responded ${response.status}`)
     }),
 
-    timed(async () => checkLoginKey(env.CLERK_SECRET_KEY, instanceHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY))),
+    loginKeyState("login", origin, async () =>
+      checkLoginKey(env.CLERK_SECRET_KEY, instanceHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY))
+    ),
 
-    env.CLERK_LIVE_SECRET_KEY ? timed(async () => checkLoginKey(env.CLERK_LIVE_SECRET_KEY, NEXT_LOGIN)) : null,
+    env.CLERK_LIVE_SECRET_KEY
+      ? loginKeyState("nextLogin", origin, () => checkLoginKey(env.CLERK_LIVE_SECRET_KEY, NEXT_LOGIN))
+      : null,
   ])
 
   const checks = { d1, r2, generator, login }

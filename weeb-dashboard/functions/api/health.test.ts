@@ -30,7 +30,10 @@ beforeEach(() => void vi.stubGlobal("fetch", signingKeys))
 afterEach(() => vi.unstubAllGlobals())
 
 const call = async (env: unknown): Promise<Response> =>
-  (onRequestGet as unknown as (ctx: { env: unknown }) => Promise<Response>)({ env })
+  (onRequestGet as unknown as (ctx: { request: Request; env: unknown }) => Promise<Response>)({
+    request: new Request("https://site.test/api/health"),
+    env,
+  })
 
 describe("GET /api/health", () => {
   it("reports ok with 200 when every dependency answers", async () => {
@@ -53,10 +56,8 @@ describe("GET /api/health", () => {
     const response = await call({ ...okEnv(), CLERK_LIVE_SECRET_KEY: "sk_test_right" })
     expect(response.status).toBe(200)
     const wrong = await response.text()
-    expect(JSON.parse(wrong).nextLogin).toMatchObject({
-      status: "error",
-      reason: "the secret key is of another instance",
-    })
+    // Only that: anybody can ask.
+    expect(JSON.parse(wrong).nextLogin).toEqual({ status: "error" })
     expect(wrong).not.toContain("sk_")
   })
 
@@ -127,11 +128,12 @@ describe("GET /api/health", () => {
     expect(body.checks.r2.status).toBe("error")
   })
 
-  it("times each check", async () => {
-    const body = (await (await call(okEnv())).json()) as any
-    for (const check of Object.values(body.checks) as any[]) {
+  it("times each check, and says no more than ok of the login's", async () => {
+    const { login, ...timed } = ((await (await call(okEnv())).json()) as any).checks
+    for (const check of Object.values(timed) as any[]) {
       expect(typeof check.ms).toBe("number")
     }
+    expect(login).toEqual({ status: "ok" })
   })
 })
 

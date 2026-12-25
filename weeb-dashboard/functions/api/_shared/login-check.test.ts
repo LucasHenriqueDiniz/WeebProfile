@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { checkLoginKey, instanceHost } from "./login-check"
+import { checkLoginKey, instanceHost, loginKeyState } from "./login-check"
 
 const HOST = "clerk.site.test"
 const jwks = (...kids: string[]) => Response.json({ keys: kids.map((kid) => ({ kid })) })
@@ -59,6 +59,33 @@ describe("checkLoginKey", () => {
     expect(calls).toHaveBeenCalledTimes(2)
     await checkLoginKey("sk_kept", HOST, start + 61_000)
     expect(calls).toHaveBeenCalledTimes(4)
+  })
+})
+
+describe("loginKeyState", () => {
+  it("answers only ok or error, and keeps it for a minute in Cloudflare's cache", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    const kept = new Map<string, Response>()
+    const cache = {
+      match: async (key: string) => kept.get(key)?.clone(),
+      put: async (key: string, response: Response) => void kept.set(key, response),
+    }
+    vi.stubGlobal("caches", { default: cache })
+    const ask = vi.fn(async () => Promise.reject(new Error("Clerk answered 401 for the secret key")))
+
+    expect(await loginKeyState("login", "https://site.test", ask)).toEqual({ status: "error" })
+    expect(await loginKeyState("login", "https://site.test", ask)).toEqual({ status: "error" })
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(log).toHaveBeenCalledTimes(1)
+    expect(kept.get("https://site.test/__login-check/login")!.headers.get("Cache-Control")).toBe("max-age=60")
+    expect(await loginKeyState("nextLogin", "https://site.test", async () => {})).toEqual({ status: "ok" })
+    log.mockRestore()
+  })
+
+  it("still answers when the cache does not", async () => {
+    const broken = () => Promise.reject(new Error("no cache"))
+    vi.stubGlobal("caches", { default: { match: broken, put: broken } })
+    expect(await loginKeyState("login", "https://site.test", async () => {})).toEqual({ status: "ok" })
   })
 })
 
