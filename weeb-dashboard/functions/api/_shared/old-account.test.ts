@@ -300,9 +300,10 @@ describe("an account from before production's own login", { timeout: 30_000 }, (
     expect(await rows("SELECT * FROM account_moves")).toEqual([])
   })
 
-  it("is deleted on both sides when the person deletes their account", async () => {
-    await leave("old_a")
-    clerk.old = [person("old_a", { github: "77" })]
+  it("is deleted on both sides when the person deletes their account, with what two of them could not join", async () => {
+    await leave("old_a", { key: "last" })
+    await leave("old_b", { key: "first" })
+    clerk.old = [person("old_a", { github: "77" }), person("old_b", { github: "77" })]
     clerk.live.set("new_a", person("new_a", { github: "77" }))
     vi.doMock("./auth", async (importOriginal) => ({
       ...(await importOriginal<typeof import("./auth")>()),
@@ -315,7 +316,7 @@ describe("an account from before production's own login", { timeout: 30_000 }, (
     const request = new Request("http://local/api/account", { method: "DELETE" })
     expect((await onRequestDelete({ request, env } as never)).status).toBe(200)
     vi.doUnmock("./auth")
-    expect(clerk.deleted).toEqual(["sk_test_x:old_a", "sk_live_x:new_a"])
+    expect(clerk.deleted).toEqual(["sk_test_x:old_a", "sk_test_x:old_b", "sk_live_x:new_a"])
     expect(await everything()).toEqual({ profiles: [], svgs: [], keys: [], templates: [], likes: [] })
     expect(await rows("SELECT * FROM account_moves")).toEqual([])
   })

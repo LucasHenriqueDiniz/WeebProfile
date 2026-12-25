@@ -258,6 +258,23 @@ describe("getAuthUserId: with production's own login", () => {
     expect(await getAuthUserId(bearer(await sessionToken(key, elsewhere)), live)).toBeNull()
   })
 
+  // From 24 December 2026 until the switch, the new address signed people in with the test instance.
+  it("treats who still has the cookies or the token of the old login as signed out", async () => {
+    const [own, old] = [await signingKey("kid-live-3"), await signingKey("kid-test")]
+    jwks = () => Response.json({ keys: [own.jwk] })
+    const token = await sessionToken(old, { iss: "https://example.clerk.accounts.dev", azp: SITE_ORIGIN })
+    const cookies = ["__session", "__session_OldOne"].map((name) => `${name}=${token}`)
+    const left = [...cookies, "__client_uat=1766600000", "__client_uat_OldOne=1766600000", "__clerk_db_jwt=dvb_x"]
+
+    expect(await getAuthUserId(request({ Cookie: left.join("; ") }), live)).toBeNull()
+    expect(await getAuthUserId(bearer(token), live)).toBeNull()
+    // And the way back: a session of production's own login, on the version of before.
+    // Its key is another one: Clerk's cache, which is per process, already has the one above.
+    const unseen = await signingKey("kid-live-4")
+    jwks = () => Response.json({ keys: [old.jwk] })
+    expect(await getAuthUserId(bearer(await sessionToken(unseen, claims)), env)).toBeNull()
+  })
+
   it("says that the key is missing instead of falling back to the other instance", async () => {
     const key = await signingKey("kid-live-2")
     const token = await sessionToken(key, claims)
