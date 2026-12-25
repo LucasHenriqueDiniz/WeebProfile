@@ -1,5 +1,7 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "./_shared/auth"
+import { clerkSecretKey, hasOwnLogin } from "./_shared/clerk"
+import { checkLoginKey, instanceHost, loginKeyState } from "./_shared/login-check"
 
 /**
  * GET /api/health - liveness of the dashboard and everything it needs to generate.
@@ -15,8 +17,12 @@ import type { CloudflareEnv } from "./_shared/auth"
  *
  * Unauthenticated on purpose (a check nobody can reach is not a check), so every
  * probe is deliberately cheap: one indexed count, one miss lookup, one fixed-string
- * fetch. Nothing here generates an SVG or reads a secret.
+ * fetch, and two public lists of Clerk's, kept for a minute. Nothing here generates an SVG or says
+ * a secret.
  */
+
+/** Where production's accounts were until it had its own login, and are looked for (old-account.ts). */
+const OLD_LOGIN = "related-cub-30.clerk.accounts.dev"
 
 type CheckState = "ok" | "error"
 
@@ -42,8 +48,9 @@ async function timed(fn: () => Promise<unknown>): Promise<Check> {
   }
 }
 
-export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env }) => {
-  const [d1, r2, generator] = await Promise.all([
+export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env }) => {
+  const { origin } = new URL(request.url)
+  const [d1, r2, generator, login, oldLogin] = await Promise.all([
     timed(async () => {
       if (!env.DB) throw new Error("DB binding missing")
       // Reads the sqlite catalogue rather than a table, so this keeps working if
@@ -66,9 +73,18 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env }) => {
       const response = await env.SVG_GENERATOR.fetch("https://svg-generator/test")
       if (!response.ok) throw new Error(`generator responded ${response.status}`)
     }),
+
+    loginKeyState(hasOwnLogin(env) ? "own-login" : "login", origin, async () =>
+      checkLoginKey(clerkSecretKey(env), instanceHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY))
+    ),
+
+    // Without it, who had an account before cannot come in for the first time. Gone once it is retired.
+    hasOwnLogin(env) && env.CLERK_SECRET_KEY
+      ? loginKeyState("old-login", origin, () => checkLoginKey(env.CLERK_SECRET_KEY, OLD_LOGIN))
+      : null,
   ])
 
-  const checks = { d1, r2, generator }
+  const checks = { d1, r2, generator, login, ...(oldLogin && { oldLogin }) }
   const healthy = Object.values(checks).every((check) => check.status === "ok")
 
   return Response.json(

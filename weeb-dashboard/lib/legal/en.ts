@@ -71,7 +71,7 @@ export const en: LegalTexts = {
             "Usernames, IDs, keys and tokens of the services you connect. Keys and tokens are kept encrypted, and the site never shows them again.",
             "Your cards: options, texts, links, the images you upload, the dates and the last error.",
             "The templates you save and the ones you like.",
-            "If your account is from before December 28, 2026: the number it had and the day it moved to the new sign-in. Your old sign-in also stays at Clerk. Both go when you delete the account.",
+            "If your account is from before the sign-in changed, in December 2026: the number it had and the day it moved to the new one. Your old sign-in also stays at Clerk. Both go when you delete the account.",
             "The time you last generated a card by hand, to limit how often it can be done.",
             "Server errors: the address that was requested and the error message. Deleted after 30 days.",
             "A technical record of each card made: a code calculated from your account, the websites photographed and the services' error messages, which can quote your username. Deleted after 7 days.",

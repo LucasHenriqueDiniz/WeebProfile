@@ -71,7 +71,7 @@ export const es: LegalTexts = {
             "Nombres de usuario, ID, claves y tokens de los servicios que conectas. Las claves y los tokens se guardan cifrados, y el sitio nunca los vuelve a mostrar.",
             "Tus tarjetas: opciones, textos, enlaces, las imágenes que subes, las fechas y el último error.",
             "Las plantillas que guardas y las que te gustan.",
-            "Si tu cuenta es anterior al 28 de diciembre de 2026: el número que tenía y el día en que pasó al nuevo acceso. Tu acceso antiguo también sigue en Clerk. Las dos cosas se borran cuando eliminas la cuenta.",
+            "Si tu cuenta es anterior al cambio de acceso, en diciembre de 2026: el número que tenía y el día en que pasó al nuevo. Tu acceso antiguo también sigue en Clerk. Las dos cosas se borran cuando eliminas la cuenta.",
             "La hora en que generaste una tarjeta a mano por última vez, para limitar la frecuencia.",
             "Errores del servidor: la dirección que se pidió y el mensaje de error. Se borran después de 30 días.",
             "Un registro técnico de cada tarjeta generada: un código calculado a partir de tu cuenta, los sitios fotografiados y los mensajes de error de los servicios, que pueden citar tu nombre de usuario. Se borra después de 7 días.",
