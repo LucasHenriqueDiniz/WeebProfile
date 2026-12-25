@@ -18,7 +18,8 @@ async function read<T>(path: string): Promise<T> {
   const answer = keptAnswer<T>(path)
   if (answer) return answer
   const res = await fetch(path, { signal: AbortSignal.timeout?.(20_000) })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  // The status goes with it, as in ApiError: "there is none" is not "it did not answer".
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status })
   const data = (await res.json()) as T
   kept.set(path, { at: Date.now(), data })
   return data

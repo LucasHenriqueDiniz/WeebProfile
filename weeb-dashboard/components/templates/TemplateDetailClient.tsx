@@ -8,6 +8,7 @@ import PageWaiting from "@/components/loading/PageWaiting"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useAuth } from "@/hooks/useAuth"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle"
+import { useNoIndex } from "@/hooks/useNoIndex"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { templateApi } from "@/lib/api"
@@ -73,8 +74,9 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   // Moving from one template to another, the previous one is not this page's.
   const template = loaded?.id === templateId ? loaded : null
   useDocumentTitle(template?.name)
-  // Which fetch last settled, so "not found" waits for the one that matters.
-  const [settled, setSettled] = useState<string | null>(null)
+  // Which fetch last settled, so "not found" waits for the one that matters, and whether the API
+  // said that there is no such template.
+  const [settled, setSettled] = useState<{ request: string; gone: boolean } | null>(null)
   const [shareCopied, setShareCopied] = useState(false)
 
   const userId = user?.id
@@ -84,12 +86,13 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
     const fetchTemplate = userId ? templateApi.get(templateId) : fetchPublicTemplate(templateId)
     fetchTemplate
       .then((data) => {
-        if (!cancelled) setTemplate(toLoaded(data.template))
+        if (cancelled) return
+        setTemplate(toLoaded(data.template))
+        setSettled({ request, gone: false })
       })
       // A failure keeps a template already on screen; with none, it is "not found".
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setSettled(request)
+      .catch((error: { status?: number }) => {
+        if (!cancelled) setSettled({ request, gone: error.status === 404 })
       })
     return () => {
       cancelled = true
@@ -99,7 +102,10 @@ export function TemplateDetailClient({ templateId }: { templateId: string }) {
   // "Not found" only once Clerk has answered and the fetch for that answer has
   // settled. The owner of a private template reloading the page got a 401 from the
   // anonymous fetch and saw "not found" until the signed-in one came back.
-  const loading = !template && (authLoading || settled !== request)
+  const loading = !template && (authLoading || settled?.request !== request)
+  // Every address of a template answers 200, so a search engine kept the ones that do not exist. An
+  // API that is down says nothing about the template: that page stays where it was.
+  useNoIndex(!template && !loading && !!settled?.gone)
 
   const handleLike = async () => {
     if (!template) return
