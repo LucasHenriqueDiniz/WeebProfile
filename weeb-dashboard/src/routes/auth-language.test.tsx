@@ -37,6 +37,8 @@ vi.mock("@clerk/react", () => ({
   SignIn: () => null,
   SignUp: () => null,
 }))
+// Cards that move, and nothing to read.
+vi.mock("@/components/auth/CardWall", () => ({ CardWall: () => null }))
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth, seemsSignedIn: () => false }))
 vi.mock("@/src/compat/next-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/i18n/navigation", () => ({
@@ -167,5 +169,24 @@ describe("the visitor's language", () => {
     expect(localizations.at(-1)?.unstable__errors.not_allowed_access).toMatch(/e-mail temporário/)
     // The rest of the package's messages stay.
     expect(localizations.at(-1)?.unstable__errors.form_password_validation_failed).toBe("Senha incorreta")
+  })
+
+  it.each(["en", "es", "pt"])("says what went wrong in one line, in %s", async (language) => {
+    await speak(language)
+    await show(<LocalizedClerkProvider publishableKey="pk_test">{null}</LocalizedClerkProvider>)
+    const errors = localizations.at(-1)!.unstable__errors
+    for (const code of [
+      "form_identifier_not_found",
+      "form_password_incorrect",
+      "form_code_incorrect",
+      // Not in the package in any language: Clerk's own English was what everyone read.
+      "verification_expired",
+      "verification_failed",
+      "too_many_requests",
+    ]) {
+      expect(errors[code], code).toBeTruthy()
+      // What fits under a field on a phone, which is the room the form keeps (clerk-appearance.ts).
+      expect(errors[code]!.length, code).toBeLessThanOrEqual(42)
+    }
   })
 })

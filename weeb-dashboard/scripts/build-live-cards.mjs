@@ -1,6 +1,7 @@
 /**
- * The cards the home's hero draws piece by piece (lib/landing/live-cards.json), from the
- * plugins' own examples in public/previews. An <img> cannot be animated inside, and each
+ * The cards the home's hero draws piece by piece (lib/landing/live-cards.json) and the ones that
+ * join them on the wall of the sign-in page (lib/landing/wall-cards.json), from the plugins' own
+ * examples in public/previews. An <img> cannot be animated inside, and each
  * example carries the font (44 KB) and the CSS of every plugin: here the markup comes out
  * alone, with the rules it uses and its pictures at the size they are shown.
  *
@@ -18,7 +19,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const require = createRequire(import.meta.url)
 const sharp = createRequire(createRequire(require.resolve("wrangler")).resolve("miniflare"))("sharp")
 
-const CARDS = {
+const HERO = {
   github: "isocalendar",
   listenbrainz: "top_albums",
   steam: "statistics",
@@ -28,6 +29,16 @@ const CARDS = {
   codeforces: "problems_solved",
   codewars: "rank_honor",
   devto: "top_tags",
+}
+const WALL = {
+  "16personalities": "personality",
+  github_repo: "banner_centered_gradient",
+  lastfm: "top_artists",
+  leetcode: "solved",
+  lyfta: "statistics",
+  stackoverflow: "tags_expertise",
+  wakatime: "languages",
+  wow_forever: "character",
 }
 /** Widest side of each picture: twice what it takes on screen. */
 const PICTURE = 300
@@ -88,63 +99,76 @@ function usedCss(css, document) {
     .trim()
 }
 
-const cards = {}
-for (const [plugin, section] of Object.entries(CARDS)) {
-  const svg = readFileSync(path.join(root, `public/previews/${plugin}/default/${section}.svg`), "utf8")
-  if (plugin === "github") {
-    for (const [face] of svg.matchAll(FONT)) {
-      const weight = face.match(/font-weight:\s*(\d+)/)[1]
-      writeFileSync(
-        path.join(root, `public/fonts/poppins-${weight}.woff2`),
-        Buffer.from(face.match(/base64,([^)"']+)/)[1], "base64")
-      )
+async function build(sections, file) {
+  const cards = {}
+  for (const [plugin, section] of Object.entries(sections)) {
+    const svg = readFileSync(path.join(root, `public/previews/${plugin}/default/${section}.svg`), "utf8")
+    if (plugin === "github") {
+      for (const [face] of svg.matchAll(FONT)) {
+        const weight = face.match(/font-weight:\s*(\d+)/)[1]
+        writeFileSync(
+          path.join(root, `public/fonts/poppins-${weight}.woff2`),
+          Buffer.from(face.match(/base64,([^)"']+)/)[1], "base64")
+        )
+      }
     }
-  }
-  const [, width, height] = svg.match(/width="(\d+)" height="(\d+)"/)
-  const inner = svg.replace(/^<svg[^>]*><foreignObject[^>]*>/, "").replace(/<\/foreignObject><\/svg>\s*$/, "")
-  const { document } = new JSDOM(`<body><div id="svg-main" class="half default">${inner}</div></body>`).window
-  const css = [...document.querySelectorAll("style")].map((style) => style.textContent.replace(FONT, "")).join("\n")
-  document.querySelectorAll("style, title").forEach((element) => element.remove())
+    const [, width, height] = svg.match(/width="(\d+)" height="(\d+)"/)
+    const inner = svg.replace(/^<svg[^>]*><foreignObject[^>]*>/, "").replace(/<\/foreignObject><\/svg>\s*$/, "")
+    const { document } = new JSDOM(`<body><div id="svg-main" class="half default">${inner}</div></body>`).window
+    const css = [...document.querySelectorAll("style")].map((style) => style.textContent.replace(FONT, "")).join("\n")
+    document.querySelectorAll("style, title").forEach((element) => element.remove())
 
-  for (const image of document.querySelectorAll("img")) {
-    image.removeAttribute("data-name")
-    image.alt = ""
-    if (
-      /avatar/.test(image.outerHTML) ||
-      (plugin === "steam" && image.clientWidth === 0 && image.style.width === "40px")
-    ) {
-      const sora = await sharp(path.join(root, "public/sora/sora-head.webp"))
-        .resize(96, 96, { fit: "contain", background: "#67e8f9" })
-        .flatten({ background: "#67e8f9" })
-        .webp({ quality: 80 })
-        .toBuffer()
-      image.src = `data:image/webp;base64,${sora.toString("base64")}`
-      continue
+    for (const image of document.querySelectorAll("img")) {
+      image.removeAttribute("data-name")
+      image.alt = ""
+      if (
+        /avatar/.test(image.outerHTML) ||
+        (plugin === "steam" && image.clientWidth === 0 && image.style.width === "40px")
+      ) {
+        const sora = await sharp(path.join(root, "public/sora/sora-head.webp"))
+          .resize(96, 96, { fit: "contain", background: "#67e8f9" })
+          .flatten({ background: "#67e8f9" })
+          .webp({ quality: 80 })
+          .toBuffer()
+        image.src = `data:image/webp;base64,${sora.toString("base64")}`
+        continue
+      }
+      if (image.src.startsWith("data:"))
+        image.src = await picture(image.src, Number(image.width) >= 200 || plugin === "steam" ? PICTURE : SMALL_PICTURE)
     }
-    if (image.src.startsWith("data:"))
-      image.src = await picture(image.src, Number(image.width) >= 200 || plugin === "steam" ? PICTURE : SMALL_PICTURE)
-  }
-  for (const element of document.querySelectorAll("[style*='base64']")) {
-    const source = element.getAttribute("style").match(/data:[^"')]+/)[0]
-    element.setAttribute("style", element.getAttribute("style").replace(source, await picture(source, SMALL_PICTURE)))
-  }
-  // A year of days is 371 pieces to move one by one: by week it is 53.
-  if (plugin === "github") {
-    const days = [...document.querySelectorAll("g > g")]
-    for (let i = 0; i < days.length; i += 7) {
-      const week = document.createElementNS("http://www.w3.org/2000/svg", "g")
-      week.setAttribute("data-week", "")
-      days[i].before(week)
-      week.append(...days.slice(i, i + 7))
+    for (const element of document.querySelectorAll("[style*='base64']")) {
+      const source = element.getAttribute("style").match(/data:[^"')]+/)[0]
+      element.setAttribute("style", element.getAttribute("style").replace(source, await picture(source, SMALL_PICTURE)))
     }
+    // A year of days is 371 pieces to move one by one: by week it is 53.
+    if (plugin === "github") {
+      const days = [...document.querySelectorAll("g > g")]
+      for (let i = 0; i < days.length; i += 7) {
+        const week = document.createElementNS("http://www.w3.org/2000/svg", "g")
+        week.setAttribute("data-week", "")
+        days[i].before(week)
+        week.append(...days.slice(i, i + 7))
+      }
+    }
+    const main = document.querySelector("#svg-main")
+    cards[plugin] = {
+      width: Number(width),
+      height: Number(height),
+      css: usedCss(css, document),
+      html: main.outerHTML.replace(/<!--.*?-->/g, "").replace(/\s+/g, " "),
+    }
+    console.log(
+      plugin,
+      section,
+      `${width}x${height}`,
+      "css",
+      cards[plugin].css.length,
+      "html",
+      cards[plugin].html.length
+    )
   }
-  const main = document.querySelector("#svg-main")
-  cards[plugin] = {
-    width: Number(width),
-    height: Number(height),
-    css: usedCss(css, document),
-    html: main.outerHTML.replace(/<!--.*?-->/g, "").replace(/\s+/g, " "),
-  }
-  console.log(plugin, section, `${width}x${height}`, "css", cards[plugin].css.length, "html", cards[plugin].html.length)
+  writeFileSync(path.join(root, "lib/landing", file), `${JSON.stringify(cards)}\n`)
 }
-writeFileSync(path.join(root, "lib/landing/live-cards.json"), `${JSON.stringify(cards)}\n`)
+
+await build(HERO, "live-cards.json")
+await build(WALL, "wall-cards.json")

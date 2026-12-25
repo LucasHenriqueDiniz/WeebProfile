@@ -441,33 +441,47 @@ function Editor({ isNew }: { isNew: boolean }) {
   )
 }
 
+/** The colours the wall of cards opens with, a column at a time from the form out. */
+const WALL_SHAPE = [
+  ["h-[272px] bg-violet-300", "h-[190px] bg-cyan-300", "h-[216px] bg-sky-300", "h-[158px] bg-emerald-300"],
+  ["h-[238px] bg-violet-300", "h-[226px] bg-orange-300", "h-[254px] bg-pink-300"],
+  ["h-[157px] bg-lime-300", "h-[258px] bg-emerald-300", "h-[190px] bg-amber-300", "h-[254px] bg-pink-300"],
+]
+
 function SignIn({ isNew }: { isNew: boolean }) {
   return (
-    <div className="desk h-full">
-      <div className="mx-auto grid h-full w-full max-w-[1000px] content-center items-center justify-items-center gap-x-14 px-4 pb-12 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_440px]">
-        <div className="hidden w-full max-w-[440px] lg:block">
-          <div
-            className={cn(
-              "relative ml-6 h-[47px] rounded-2xl rounded-bl-sm border-2 border-foreground bg-card",
-              isNew ? "w-[300px]" : "w-[166px]"
-            )}
-          />
-          <div className={cn("mx-auto rounded-full bg-foreground/10", isNew ? "my-4 h-52 w-52" : "my-7 h-64 w-64")} />
-          {isNew && (
-            <div className={cn(STICKER, "grid h-[84px] grid-cols-3 divide-x-2 divide-foreground overflow-hidden")}>
-              {["bg-cyan-300", "", ""].map((tone, index) => (
-                <div key={index} className={cn("flex items-center justify-center", tone)}>
-                  <div className={cn(B, "h-4 w-3/5")} />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className={cn(STICKER, "w-full max-w-[440px] p-5 sm:p-8")}>
-          <Words widths={["w-3/4"]} line="h-[31px] md:h-9" bar="h-7" />
-          <Words widths={isNew ? ["w-full", "w-1/2"] : ["w-4/5"]} line="h-[26px]" className="mt-2" />
-          <AuthFormShape fields={isNew ? 2 : 1} className="mt-[39px]" />
-          <Words widths={["mx-auto w-1/2"]} line="h-[23px]" className="mt-6" />
+    <div className="desk h-full lg:flex">
+      <div className="flex h-[154px] gap-[18px] overflow-hidden border-b-2 border-foreground px-4 pt-4 lg:h-full lg:min-w-0 lg:flex-1 lg:flex-row-reverse lg:border-b-0 lg:pt-6">
+        {WALL_SHAPE.map((column, index) => (
+          <div key={index} className="flex w-[216px] flex-none flex-col gap-[18px] lg:w-[318px]">
+            {column.map((card, place) => (
+              <div
+                key={card}
+                className={cn(
+                  "flex-none rounded-[20px] border-2 border-foreground p-1.5 pt-10",
+                  card,
+                  place > 0 && "max-lg:hidden"
+                )}
+              >
+                <div className="h-full rounded-[13px] bg-paper" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="relative mx-auto -mt-4 w-full max-w-[496px] px-3 lg:mx-0 lg:mt-0 lg:flex lg:w-[500px] lg:max-w-none lg:flex-none lg:flex-col lg:justify-center lg:py-2.5 lg:pl-5 lg:pr-8 xl:w-[540px] xl:pr-14">
+        <div className="hidden h-[84px] flex-none lg:block" />
+        <div className={cn(STICKER, "overflow-hidden")}>
+          <div className="grid h-[54px] grid-cols-2 divide-x-2 divide-foreground border-b-2 border-foreground">
+            <div className={isNew ? "" : "bg-cyan-300"} />
+            <div className={isNew ? "bg-cyan-300" : ""} />
+          </div>
+          <div className="p-4 pt-5 sm:p-7 sm:pt-6">
+            <Words widths={["w-3/4"]} line="h-[31px] md:h-9" bar="h-7" />
+            <Words widths={["w-4/5"]} line="h-6" className="mt-1.5" />
+            <AuthFormShape fields={isNew ? 2 : 1} className="mt-5" />
+            <Words widths={["w-full", "w-3/4"]} line="h-[23px]" className="mt-5" />
+          </div>
         </div>
       </div>
     </div>

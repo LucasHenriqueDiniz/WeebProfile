@@ -88,16 +88,16 @@
     "login": {
       "title": "Good to see you",
       "subtitle": "Your cards are in the dashboard.",
-      "says": "I missed you!",
-      "noAccount": "No account yet?",
-      "create": "Create one"
+      "says": "I missed you!"
     },
     "signup": {
       "title": "Create your account",
-      "subtitle": "Free, no credit card. Then you build your card in the dashboard.",
-      "says": "First the account, then the card!",
-      "hasAccount": "Already have an account?",
-      "signIn": "Sign in"
+      "subtitle": "Free, no credit card.",
+      "says": "First the account, then the card!"
+    },
+    "back": {
+      "title": "Almost there",
+      "subtitle": "Checking your account. If a box asks whether you are human, just tick it."
     },
     "unavailable": {
       "login": "Sign-in unavailable",

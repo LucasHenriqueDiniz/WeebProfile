@@ -26,6 +26,7 @@ export function LiveCard({ card, draw = false }: { card: LiveCardData; draw?: bo
     <FitWidth width={card.width}>
       <div
         ref={host}
+        data-live-card
         // Links of the example, and nothing to read: the button it belongs to has the name.
         inert
         aria-hidden
