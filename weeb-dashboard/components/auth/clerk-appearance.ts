@@ -32,7 +32,9 @@ const appearance = {
     // panel around the whole form. Both must be neutralized. It also ships its own width
     // (400px), wider than the panel on a phone and narrower on a tablet.
     cardBox: "w-full max-w-full shadow-none bg-transparent border-0 rounded-none overflow-visible",
-    card: "bg-transparent shadow-none p-0 w-full gap-5",
+    // What is wrong with the whole form goes under its button, so that nothing moves: the first
+    // place in the card is where Clerk puts it, inside a box without a name.
+    card: "bg-transparent shadow-none p-0 w-full gap-5 [&_div:has(>.cl-alert)]:order-last",
     main: "w-full",
     // Clerk's own footer ("Secured by Clerk" / dev-mode notice) ships a dot-grid
     // background-image of its own - hide it entirely (the two tabs over the form lead from
@@ -61,9 +63,7 @@ const appearance = {
     formFieldWarningText: "!text-[14px] font-bold !text-foreground",
     formFieldInfoText: "!text-[14px] !text-muted-foreground",
     otpCodeFieldErrorText: "!text-[14px] font-bold !text-destructive",
-    // What is wrong with the whole form goes under its button, for the same reason.
-    alert:
-      "order-last !rounded-xl !border-2 !border-solid !border-destructive !bg-destructive/10 px-4 py-3 !shadow-none",
+    alert: "!rounded-xl !border-2 !border-solid !border-destructive !bg-destructive/10 px-4 py-3 !shadow-none",
     alertText: "!text-[15px] font-bold !text-foreground",
     alertIcon: "!text-destructive",
     formFieldInput: `min-h-12 px-4 text-[16px] placeholder:text-muted-foreground ${FIELD}`,
@@ -73,7 +73,9 @@ const appearance = {
     identityPreviewText: "text-[16px] font-bold text-foreground",
     identityPreviewEditButton: LINK,
     formResendCodeLink: LINK,
-    otpCodeFieldInput: FIELD,
+    // The line for what is wrong is always there, as under the other fields.
+    otpCodeField: "!w-full [&>div:not(:first-child)]:!min-h-[32px] [&>div:not(:first-child)]:!w-full",
+    otpCodeFieldInput: `!h-12 !w-[42px] !text-[20px] font-bold ${FIELD}`,
     formFieldAction: LINK,
     alternativeMethods: "gap-3",
     alternativeMethodsBlockButton: BLOCK_BUTTON,
