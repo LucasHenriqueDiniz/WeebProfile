@@ -6211,7 +6211,7 @@ export const PLUGINS_METADATA = {
       ],
       "websites_items": [
         {
-          "url": "https://weebprofile.pages.dev"
+          "url": "https://weebprofile.lucashdo.com"
         },
         {
           "url": "https://github.com",

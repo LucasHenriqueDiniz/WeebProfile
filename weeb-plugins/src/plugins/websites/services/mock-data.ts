@@ -38,8 +38,8 @@ function mockFavicon(color: string, initial: string): string {
 
 const MOCK_WEBSITES: WebsiteEntry[] = [
   {
-    url: "https://weebprofile.pages.dev",
-    domain: "weebprofile.pages.dev",
+    url: "https://weebprofile.lucashdo.com",
+    domain: "weebprofile.lucashdo.com",
     title: "WeebProfile",
     description: "Generate beautiful SVG cards for your GitHub profile",
     thumbnail: mockThumbnail("#7c3aed", "#db2777", "W"),

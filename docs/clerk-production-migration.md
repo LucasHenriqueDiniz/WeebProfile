@@ -49,6 +49,7 @@ Longe da meia-noite, quando os cards são refeitos, e com o Lucas por perto para
 | 3     | Mesclar o PR da troca. A Cloudflare monta e publica                                            | agente | 2 a 7 min |
 | 4     | Entrar em `weebprofile.lucashdo.com` do jeito de sempre e ver se os cards e as chaves aparecem | Lucas  | 3 min     |
 | 5     | Conferir as contagens, um card de README e o registro de erros                                 | agente | 5 min     |
+| 6     | Avisar a conversa do homelab para a vigia olhar também `https://weebprofile.lucashdo.com`      | agente | 1 min     |
 
 **Fora do ar: nada.** O site antigo responde até o novo entrar no lugar dele, e os cards não passam pelo login. O que as pessoas sentem é ter de entrar de novo uma vez.
 

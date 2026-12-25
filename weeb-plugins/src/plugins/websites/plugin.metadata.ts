@@ -141,7 +141,7 @@ export const websitesPluginMetadata = {
   exampleConfig: {
     enabled: true,
     sections: ["websites"],
-    websites_items: [{ url: "https://weebprofile.pages.dev" }, { url: "https://github.com", title: "GitHub" }],
+    websites_items: [{ url: "https://weebprofile.lucashdo.com" }, { url: "https://github.com", title: "GitHub" }],
     websites_variant: "grid",
   },
 }
