@@ -168,17 +168,17 @@ export function CardWall({ start, className }: { start: boolean; className?: str
 }
 
 /** An example with the name of its plugin, on the colour of its category. */
-function WallCard({
+export function WallCard({
   id,
   size,
   card,
-  arriving,
+  arriving = false,
 }: {
   id: OnWall
   size: number
   card?: LiveCardData
   /** The frame was there before its example. */
-  arriving: boolean
+  arriving?: boolean
 }) {
   const Icon = getPluginIcon(id)
   return (
