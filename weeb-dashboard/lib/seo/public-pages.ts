@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { en as legal } from "../legal/en"
 import { LEGAL_UPDATED_AT, type LegalText } from "../legal/types"
-import { SITE_ORIGIN } from "../site"
+import { escaped, replaceOnce, SITE_NAME, withHead } from "./head"
 
 /**
  * The public pages besides the home, each written to `dist` as its own HTML file.
@@ -17,7 +17,6 @@ import { SITE_ORIGIN } from "../site"
  * page. The home stays out: its file is also the one `/dashboard` and the rest of the app get.
  */
 
-const SITE_NAME = "WeebProfile"
 const CONTACT_URL = "https://github.com/LucasHenriqueDiniz/WeebProfile/issues"
 
 /** The parts of `public/locales/en/translation.json` the pages print. */
@@ -75,23 +74,7 @@ export function publicPagesOf(copy: Copy, pluginNames: Readonly<Record<string, s
   ]
 }
 
-const ENTITIES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }
-
-function escaped(text: string): string {
-  return text.replace(/[&<>"]/g, (character) => ENTITIES[character]!)
-}
-
-/** Replaces what must be in the template exactly once, so that a change to index.html cannot drop a tag in silence. */
-function replaceOnce(html: string, pattern: RegExp, replacement: string): string {
-  const found = html.match(new RegExp(pattern.source, `${pattern.flags}g`))?.length ?? 0
-  if (found !== 1) throw new Error(`index.html: expected one ${pattern.source}, found ${found}`)
-  return html.replace(pattern, () => replacement)
-}
-
 export function renderPublicPage(template: string, page: PublicPage): string {
-  const title = escaped(`${page.title} · ${SITE_NAME}`)
-  const description = escaped(page.description)
-  const url = `${SITE_ORIGIN}${page.route}`
   const items = page.items
     .map(
       ({ name, description: text }) => `<li><strong>${escaped(name)}</strong>${text ? `: ${escaped(text)}` : ""}</li>`
@@ -118,27 +101,7 @@ export function renderPublicPage(template: string, page: PublicPage): string {
     "</main>",
   ].join("")
 
-  let html = replaceOnce(
-    template,
-    /<title>[^<]*<\/title>/,
-    `<title>${title}</title>\n    <link rel="canonical" href="${url}" />`
-  )
-  html = replaceOnce(
-    html,
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-    `<meta name="description" content="${description}" />`
-  )
-  html = replaceOnce(
-    html,
-    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
-    `<meta property="og:title" content="${title}" />\n    <meta property="og:url" content="${url}" />`
-  )
-  html = replaceOnce(
-    html,
-    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-    `<meta property="og:description" content="${description}" />`
-  )
-  return replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${body}</div>`)
+  return replaceOnce(withHead(template, page), /<div id="root"><\/div>/, `<div id="root">${body}</div>`)
 }
 
 /**

@@ -10,6 +10,15 @@ const template = readFileSync(path.join(root, "index.html"), "utf-8")
 const copy = JSON.parse(readFileSync(path.join(root, "public/locales/en/translation.json"), "utf-8"))
 const pages = publicPagesOf(copy, { myanimelist: "MyAnimeList", steam: 'Steam <"&">' })
 
+/** The size a JPEG has in its frame header. */
+function jpegSize(file: Buffer) {
+  for (let at = 2; at < file.length; at += 2 + file.readUInt16BE(at + 2)) {
+    const marker = file[at + 1]!
+    if (marker >= 0xc0 && marker <= 0xc2) return { width: file.readUInt16BE(at + 7), height: file.readUInt16BE(at + 5) }
+  }
+  return null
+}
+
 describe("public pages", () => {
   it("covers every address of the sitemap but the home", () => {
     const sitemap = readFileSync(path.join(root, "public/sitemap.xml"), "utf-8")
@@ -74,6 +83,23 @@ describe("public pages", () => {
     const html = renderNotFound(template)
     expect(html).toContain("<title>Page not found · WeebProfile</title>")
     expect(html).not.toContain('rel="canonical"')
+  })
+
+  it("shows a picture the size it says, on every page", () => {
+    for (const html of [template, ...pages.map((page) => renderPublicPage(template, page))]) {
+      const image = html.match(
+        /property="og:image" content="https:\/\/weebprofile\.lucashdo\.com(\/share\/[^"]+)"/
+      )![1]!
+      const file = readFileSync(path.join(root, "public", image))
+      expect(jpegSize(file)).toEqual({
+        width: Number(html.match(/property="og:image:width" content="(\d+)"/)![1]),
+        height: Number(html.match(/property="og:image:height" content="(\d+)"/)![1]),
+      })
+      // WhatsApp shows none over 600 KB.
+      expect(file.length).toBeLessThan(600_000)
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />')
+      expect(html).toMatch(/property="og:image:alt"\s+content="[^"]{20,}"/)
+    }
   })
 
   it("keeps the title index.html has as the app's own", () => {
