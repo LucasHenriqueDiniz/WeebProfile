@@ -6,6 +6,7 @@ import { getDb } from "../../api/_shared/db"
 import { MAX_TILES, getTileFromR2, getTilesManifestFromR2 } from "../../api/_shared/storage"
 import { SVG_EDGE_CACHE_SECONDS, edgeCache, svgEdgeCacheKey, svgHeaders } from "../../api/svg/[id]"
 import { svgs } from "../../../lib/db/schema"
+import type { TileVariant } from "../../../lib/utils/tiles"
 
 /**
  * What a tile index with nothing stored answers: a transparent strip one pixel tall.
@@ -33,12 +34,11 @@ async function emptyTileFor(env: CloudflareEnv, id: string): Promise<string> {
   return manifest[manifest.length - 1]?.layout === "inline" ? EMPTY_INLINE_TILE_SVG : EMPTY_TILE_SVG
 }
 
-/** "0.svg" .. "11.svg", as the snippet writes them. */
-function tileIndex(raw: unknown): number | null {
-  const match = /^(\d{1,2})\.svg$/.exec(String(raw))
-  if (!match) return null
-  const index = Number(match[1])
-  return index < MAX_TILES ? index : null
+/** "0.svg", "11.svg" or "3-narrow-dark.svg", as the snippets write them. */
+function tileOf(raw: unknown): { index: number; variant?: TileVariant } | null {
+  const match = /^(\d{1,2})(?:-(narrow|dark|narrow-dark))?\.svg$/.exec(String(raw))
+  if (!match || Number(match[1]) >= MAX_TILES) return null
+  return { index: Number(match[1]), variant: match[2] as TileVariant | undefined }
 }
 
 /**
@@ -49,8 +49,8 @@ function tileIndex(raw: unknown): number | null {
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, request, waitUntil }) => {
   try {
     const id = String(params.id)
-    const index = tileIndex(params.tile)
-    if (index === null) return Response.json({ error: "Tile not found" }, { status: 404 })
+    const asked = tileOf(params.tile)
+    if (asked === null) return Response.json({ error: "Tile not found" }, { status: 404 })
 
     const startedAt = Date.now()
     const [svg] = await getDb(env)
@@ -66,7 +66,11 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, 
     const cache = edgeCache()
     const cacheKey =
       cache && svg.lastGeneratedAt
-        ? svgEdgeCacheKey(new URL(request.url).origin, `${id}/tiles/${index}`, svg.lastGeneratedAt)
+        ? svgEdgeCacheKey(
+            new URL(request.url).origin,
+            `${id}/tiles/${asked.index}${asked.variant ? `-${asked.variant}` : ""}`,
+            svg.lastGeneratedAt
+          )
         : null
     if (cache && cacheKey) {
       const cached = await cache.match(cacheKey)
@@ -74,7 +78,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, 
     }
 
     const r2StartedAt = Date.now()
-    const tile = await getTileFromR2(env, id, index)
+    const tile = await getTileFromR2(env, id, asked.index, asked.variant)
     const timing = `db;dur=${dbMs}, r2;dur=${Date.now() - r2StartedAt}`
 
     // Not cached at the edge: the place may get a site again at the next generation,

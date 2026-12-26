@@ -1002,6 +1002,7 @@
         "16personalities": "Your personality type as a badge.",
         "github_repo": "Banner, counters, star curve, languages and topics.",
         "websites": "Your own websites, with a thumbnail of each page.",
+        "scene": "Your name, your GitHub year and your projects, drawn as a beach.",
         "anilist": "Anime and manga stats, favorites and what you're watching.",
         "devto": "Your profile, recent articles and the tags you use most.",
         "about": "A neofetch-style intro and link badges, from what you type in.",
@@ -1142,6 +1143,16 @@
       "copied": "Copied!",
       "toastCopied": "Copied!",
       "toastCopiedDescription": "Snippet with {{count}} cards copied",
+      "toastError": "Could not copy the snippet"
+    },
+    "scene": {
+      "title": "The beach in your README",
+      "description": "The scene in pieces that join into one picture, with each sign inside the link to its project. A visitor opens a project with one click, on a computer or a phone, by day or by night.",
+      "note": "The links and the rows are written into your README. After adding, removing or reordering projects, copy this again. Names, pictures and numbers update by themselves.",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "toastCopied": "Copied!",
+      "toastCopiedDescription": "Snippet with {{count}} pieces copied",
       "toastError": "Could not copy the snippet"
     },
     "tiles": {

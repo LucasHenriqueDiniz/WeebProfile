@@ -211,7 +211,7 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
     expect(await (await getTile(id, "3.svg")).text()).toContain('width="270" height="1"')
   })
 
-  it.each(["20.svg", "100.svg", "-1.svg", "a.svg", "1.png", "1"])("answers 404 for the tile %j", async (file) => {
+  it.each(["30.svg", "100.svg", "-1.svg", "a.svg", "1.png", "1"])("answers 404 for the tile %j", async (file) => {
     const id = await seedSvg(`user_bad_${file.replace(/\W/g, "_")}`)
     expect((await getTile(id, file)).status).toBe(404)
   })
@@ -269,9 +269,47 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
     expect(await stored(id)).toEqual(["0", "1", "manifest"])
   })
 
+  const piece = (n: number, variants: GeneratedTile["variants"]): GeneratedTile => ({
+    ...tile(n),
+    layout: "row",
+    columns: 2,
+    variants,
+  })
+  const everyDrawing = { narrow: "<svg>narrow</svg>", dark: "<svg>dark</svg>", "narrow-dark": "<svg>narrow dark</svg>" }
+
+  it("stores and serves each drawing of a scene's pieces, and says which exist", async () => {
+    const id = await seedSvg("user_scene")
+    await generate("user_scene", id, [piece(0, everyDrawing)])
+
+    expect(await (await getTile(id, "0-dark.svg")).text()).toBe("<svg>dark</svg>")
+    expect(await (await getTile(id, "0-narrow-dark.svg")).text()).toBe("<svg>narrow dark</svg>")
+    expect((await getTile(id, "0-other.svg")).status).toBe(404)
+    expect(await (await getManifest("user_scene", id)).json()).toEqual({
+      tiles: [
+        {
+          href: "https://site0.example/",
+          title: "Site 0",
+          layout: "row",
+          columns: 2,
+          variants: ["narrow", "dark", "narrow-dark"],
+        },
+      ],
+    })
+  })
+
+  it("answers the day to a README that still asks for a night the scene no longer has", async () => {
+    const id = await seedSvg("user_always_day")
+    await generate("user_always_day", id, [piece(0, everyDrawing)])
+
+    await generate("user_always_day", id, [piece(0, { narrow: "<svg>new narrow</svg>" })])
+
+    expect(await (await getTile(id, "0-narrow-dark.svg")).text()).toBe("<svg>new narrow</svg>")
+    expect(await (await getTile(id, "0-dark.svg")).text()).toBe(piece(0, {}).svg)
+  })
+
   it("takes the tiles down with the card", async () => {
     const id = await seedSvg("user_delete")
-    await generate("user_delete", id, tiles(2))
+    await generate("user_delete", id, [...tiles(2), piece(2, everyDrawing)])
 
     auth.userId = "user_delete"
     const { onRequestDelete } = await import("./[id]")
@@ -300,15 +338,16 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
     expect((await getManifest("user_someone_else", id)).status).toBe(404)
   })
 
-  // Every tile a card can draw has a place: the websites' sites and the About plugin's
-  // link badges, the two plugins with tiles.
-  it("has a place for every site and every link badge a card can have", () => {
-    const maxItems = (plugin: "websites" | "about", key: string) => {
+  // Every tile a card can draw has a place: the websites' sites, the About plugin's link
+  // badges and the scene's signs, with its top and its end.
+  it("has a place for every site, link badge and piece of a scene a card can have", () => {
+    const maxItems = (plugin: "websites" | "about" | "scene", key: string) => {
       const sections = PLUGINS_METADATA[plugin].sections as ReadonlyArray<{
         configOptions: ReadonlyArray<{ key: string; maxItems?: number }>
       }>
       return sections.flatMap((section) => section.configOptions).find((option) => option.key === key)!.maxItems!
     }
-    expect(maxItems("websites", "websites_items") + maxItems("about", "links_items")).toBe(MAX_TILES)
+    const signs = maxItems("scene", "scene_items")
+    expect(maxItems("websites", "websites_items") + maxItems("about", "links_items") + signs + 2).toBe(MAX_TILES)
   })
 })

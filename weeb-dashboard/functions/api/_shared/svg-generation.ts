@@ -179,6 +179,11 @@ export function tilesFromResult(result: { tiles?: unknown }): GeneratedTile[] | 
     typeof tile.svg === "string" &&
     typeof tile.width === "number" &&
     typeof tile.height === "number" &&
-    (tile.layout === undefined || tile.layout === "grid" || tile.layout === "inline")
+    (tile.layout === undefined || tile.layout === "grid" || tile.layout === "inline" || tile.layout === "row") &&
+    (tile.columns === undefined || typeof tile.columns === "number") &&
+    (tile.variants === undefined ||
+      (tile.variants !== null &&
+        typeof tile.variants === "object" &&
+        Object.values(tile.variants).every((svg) => typeof svg === "string")))
   return result.tiles.every(isTile) ? result.tiles : undefined
 }

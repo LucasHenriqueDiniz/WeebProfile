@@ -3,6 +3,7 @@ import {
   generateBadgesMarkdown,
   generateMarkdown,
   generateMarkdownForMultipleHalf,
+  generateSceneMarkdown,
   generateTilesMarkdown,
   linkableUrl,
 } from "./markdown"
@@ -189,5 +190,37 @@ describe("linkableUrl", () => {
     expect(linkableUrl("mailto:someone@example.com?subject=hi")).toBeNull()
     expect(linkableUrl("mailto:a@b.co;c@d.co")).toBeNull()
     expect(linkableUrl("mailto:someone")).toBeNull()
+  })
+})
+
+describe("generateSceneMarkdown", () => {
+  const piece = { href: "https://a.dev/", title: "A", src: `${url}/1.svg`, columns: 3 }
+
+  it("lets the reader's screen and theme pick the drawing, the narrow night first", () => {
+    const snippet = generateSceneMarkdown([
+      { ...piece, dark: "https://x/1-dark.svg", narrow: "https://x/1-narrow.svg", narrowDark: "https://x/1-nd.svg" },
+    ])
+    expect([...snippet.matchAll(/media="([^"]+)" srcset="([^"]+)"/g)].map((m) => [m[1], m[2]])).toEqual([
+      ["(max-width: 600px) and (prefers-color-scheme: dark)", "https://x/1-nd.svg"],
+      ["(max-width: 600px)", "https://x/1-narrow.svg"],
+      ["(prefers-color-scheme: dark)", "https://x/1-dark.svg"],
+    ])
+    expect(snippet).toContain('width="33.33%"')
+  })
+
+  it("joins the pieces with nothing between them, and never fills more than the row", () => {
+    const snippet = generateSceneMarkdown([piece, piece, piece])
+    expect(snippet).not.toMatch(/>\s+</)
+    const widths = [...snippet.matchAll(/width="([\d.]+)%"/g)].map((m) => Number(m[1]))
+    expect(widths.reduce((sum, width) => sum + width, 0)).toBeLessThanOrEqual(100)
+  })
+
+  it("draws a piece without a link, or with one that is not safe, as a picture only", () => {
+    const snippet = generateSceneMarkdown([
+      { ...piece, href: "", columns: 1 },
+      { ...piece, href: "javascript:alert(1)", columns: 1 },
+    ])
+    expect(snippet).not.toContain("<a ")
+    expect(snippet.match(/<img/g)).toHaveLength(2)
   })
 })

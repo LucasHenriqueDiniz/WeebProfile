@@ -1,0 +1,99 @@
+{
+  "description": "Uma praia com o seu nome, o seu ano no GitHub virando mar e uma placa para cada projeto",
+  "displayName": "Praia",
+  "essentialConfig": {
+    "pat": {
+      "description": "Um token clássico sem nenhum escopo basta: o card só lê dados públicos.",
+      "label": "Token Clássico GitHub",
+      "placeholder": "ghp_..."
+    }
+  },
+  "sections": {
+    "scene_languages": {
+      "config": {
+        "scene_languages_max": {
+          "label": "Pranchas"
+        }
+      },
+      "description": "Uma prancha para cada linguagem que você mais usa: quanto mais alta, mais código",
+      "name": "Linguagens"
+    },
+    "scene_projects": {
+      "config": {
+        "scene_items": {
+          "description": "Só a URL é obrigatória. O resto é lido da página.",
+          "items": {
+            "description": {
+              "description": "Poucas palavras: a placa tem uma linha para isso",
+              "label": "Frase",
+              "placeholder": "Divida contas com amigos"
+            },
+            "image": {
+              "description": "Envie um PNG, JPEG ou WebP, ou cole um endereço https://. Usada quando a foto é 'Minha própria imagem'.",
+              "label": "Imagem própria"
+            },
+            "image_source": {
+              "description": "A captura tem 1200x630, sai sem banner de cookies nem anúncios e é refeita uma vez por semana. Se falhar, usa a imagem de prévia.",
+              "label": "Foto",
+              "options": {
+                "auto": "A imagem de prévia da página (Open Graph)",
+                "custom": "Minha própria imagem (envie uma ou cole uma URL)",
+                "screenshot": "Uma captura da página"
+              }
+            },
+            "title": {
+              "label": "Nome",
+              "placeholder": "Meu app"
+            },
+            "url": {
+              "description": "Precisa ser um endereço https://",
+              "label": "URL",
+              "placeholder": "https://meu-app.dev"
+            }
+          },
+          "label": "Projetos",
+          "tooltip": "No seu README, cada placa pode ser uma imagem própria, que abre o projeto com um clique."
+        }
+      },
+      "description": "Uma placa na areia para cada projeto, com a página, o nome e uma frase",
+      "name": "Projetos"
+    },
+    "scene_top": {
+      "config": {
+        "scene_animate": {
+          "label": "Mar e bichos em movimento",
+          "tooltip": "Quem pede menos movimento no sistema sempre vê tudo parado."
+        },
+        "scene_link": {
+          "description": "Para onde vai o clique no céu, no seu README.",
+          "label": "Link",
+          "placeholder": "https://meu-portfolio.dev"
+        },
+        "scene_text": {
+          "description": "Uma ou duas linhas curtas sobre você, abaixo do nome.",
+          "label": "Frase",
+          "placeholder": "Faço sites e jogos pequenos."
+        },
+        "scene_time": {
+          "label": "Hora do dia",
+          "options": {
+            "auto": "Dia na página clara, noite na escura",
+            "day": "Sempre dia",
+            "night": "Sempre noite"
+          }
+        },
+        "scene_title": {
+          "description": "A linha grande no céu. Vazio usa seu usuário do GitHub.",
+          "label": "Nome",
+          "placeholder": "Oi, eu sou a Ana"
+        },
+        "scene_year_text": {
+          "defaultValue": "contribuições no último ano",
+          "label": "Texto ao lado do número"
+        }
+      },
+      "description": "Seu nome e uma frase no céu, sobre um mar com uma onda por semana do seu ano no GitHub",
+      "name": "Céu e mar"
+    }
+  }
+}
