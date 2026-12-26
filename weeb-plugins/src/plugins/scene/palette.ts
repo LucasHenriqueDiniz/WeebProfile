@@ -70,6 +70,6 @@ const MOTION = `@media (prefers-reduced-motion:no-preference){
 }`
 
 export function sceneCss(time: SceneTime, animate: boolean): string {
-  const hour = time === "auto" ? `${HOURS.day}@media (prefers-color-scheme:dark){${HOURS.night}}` : HOURS[time]
+  const hour = time === "auto" ? `${HOURS.day}@media (prefers-color-scheme: dark){${HOURS.night}}` : HOURS[time]
   return animate ? hour + MOTION : hour
 }

@@ -1,6 +1,6 @@
 import React, { useId } from "react"
 import type { WebsiteEntry } from "../../websites/types"
-import { fit, wrap } from "../lettering"
+import { fit, fitLines } from "../lettering"
 import { paint } from "../palette"
 import { Art } from "./Art"
 import { Lettering } from "./Lettering"
@@ -39,8 +39,7 @@ export function Sign({ site, index, size }: { site: WebsiteEntry; index: number;
   const ground = height - 14
   const inner = board - 16
   const hasPicture = site.thumbnail !== null && site.thumbnail !== site.favicon
-  const names = compact ? wrap("title", 33, site.title, inner, 2) : []
-  const longest = names.length > 0 ? Math.min(...names.map((line) => fit("title", 33, 18, line, inner).size)) : 0
+  const names = compact ? fitLines("title", 33, 17, site.title, inner, 2) : { size: 0, lines: [] }
   const name = fit("title", 21, 15, site.title, inner - 2)
   const sentence = fit("body", 13.5, 12, site.description ?? "", inner - 2)
 
@@ -92,17 +91,17 @@ export function Sign({ site, index, size }: { site: WebsiteEntry; index: number;
             )}
           </g>
           {compact ? (
-            names.map((line, i) => (
+            names.lines.map((line, i) => (
               <Lettering
                 key={i}
                 font="title"
-                size={longest}
+                size={names.size}
                 x={width / 2}
-                y={picture + (names.length === 1 ? 66 : 48 + i * 32)}
+                y={picture + (names.lines.length === 1 ? 66 : 48 + i * 32)}
                 color={NAME}
                 centered
               >
-                {fit("title", longest, longest, line, inner).text}
+                {line}
               </Lettering>
             ))
           ) : (

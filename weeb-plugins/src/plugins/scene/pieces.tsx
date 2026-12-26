@@ -5,13 +5,13 @@
  */
 
 import React from "react"
-import { safeHref } from "../../utils/external-link"
+import { safeHref, withDefaultScheme } from "../../utils/external-link"
 import type { PluginTile } from "../shared/types/plugin"
 import { Shore, shoreSize } from "./components/Shore"
 import { Sign, signSize } from "./components/Sign"
 import { SkyAndSea, sceneTitle, skyAndSeaSize, type SceneShape } from "./components/SkyAndSea"
 import { paint, sceneCss } from "./palette"
-import { outline, type Corners } from "./shapes"
+import { BLEED, outline, type Corners } from "./shapes"
 import type { SceneConfig, SceneData, SceneTime } from "./types"
 
 interface Piece {
@@ -24,8 +24,13 @@ interface Piece {
   row: number
   width: number
   height: number
+  /** Where its sand starts: at the top, but for the sky. */
+  ground: number
   element: React.ReactElement
 }
+
+/** A sixth surfboard leaves no room for the names on a narrow beach. */
+const MOST_BOARDS = { wide: 6, narrow: 5 }
 
 const WIDTH = { wide: 846, narrow: 420 }
 
@@ -48,17 +53,19 @@ function scenePieces(config: SceneConfig, data: SceneData, shape: SceneShape, ph
   if (sections.includes("scene_top")) {
     const total = data.weeks?.reduce((sum, count) => sum + count, 0)
     const text = config.scene_text?.trim()
+    const link = config.scene_link?.trim()
     const year =
       total === undefined
         ? null
         : `${total.toLocaleString("en-US")} ${config.scene_year_text ?? "contributions in the last year"}`
     pieces.push({
       title: [sceneTitle(config, data), text?.replace(/\.$/, ""), year].filter(Boolean).join(". "),
-      href: safeHref(config.scene_link) ?? "",
+      href: link ? (safeHref(withDefaultScheme(link)) ?? "") : "",
       columns: 1,
       column: 0,
       row: row++,
       ...sizeOf(skyAndSeaSize(shape)),
+      ground: skyAndSeaSize(shape).height - 20,
       element: <SkyAndSea config={config} data={data} shape={shape} />,
     })
   }
@@ -77,6 +84,7 @@ function scenePieces(config: SceneConfig, data: SceneData, shape: SceneShape, ph
           row,
           width: size.width,
           height: size.height,
+          ground: 0,
           element: <Sign site={site} index={index} size={size} />,
         })
         index++
@@ -86,7 +94,7 @@ function scenePieces(config: SceneConfig, data: SceneData, shape: SceneShape, ph
   }
 
   const languages = sections.includes("scene_languages")
-    ? data.languages.slice(0, Math.max(1, Number(config.scene_languages_max ?? 5) || 5))
+    ? data.languages.slice(0, Math.min(MOST_BOARDS[shape], Math.max(1, Number(config.scene_languages_max ?? 5) || 5)))
     : []
   // The end of the beach closes the corners, so it is there even without languages.
   if (pieces.length > 0 || languages.length > 0) {
@@ -98,6 +106,7 @@ function scenePieces(config: SceneConfig, data: SceneData, shape: SceneShape, ph
       column: 0,
       row,
       ...sizeOf(shoreSize(shape, languages.length > 0)),
+      ground: 0,
       element: <Shore languages={languages} shape={shape} />,
     })
   }
@@ -186,12 +195,25 @@ function PieceImage({ piece, corners, css }: { piece: Piece; corners: Corners; c
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
+      // The README gives the image a height that rarely falls on a whole pixel. Keeping the
+      // proportion to the last fraction would leave that fraction empty, as a line.
+      preserveAspectRatio="none"
     >
       <style>{css}</style>
       <clipPath id="edge">
         <path d={outline(width, height, corners)} />
       </clipPath>
-      <g clipPath="url(#edge)">{piece.element}</g>
+      <g clipPath="url(#edge)">
+        {/* The edges that join another piece are sand (outline has why it goes past them). */}
+        <rect
+          x={-BLEED}
+          y={piece.ground - BLEED}
+          width={width + 2 * BLEED}
+          height={height - piece.ground + 2 * BLEED}
+          style={{ fill: paint("sand") }}
+        />
+        {piece.element}
+      </g>
     </svg>
   )
 }

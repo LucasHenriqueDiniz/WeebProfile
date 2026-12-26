@@ -8,28 +8,46 @@ import { BODY_FONT, TITLE_FONT } from "./glyphs"
 const FONTS = { title: TITLE_FONT, body: BODY_FONT }
 export type SceneFont = keyof typeof FONTS
 
-/** A character the fonts lack (an emoji, Japanese) is drawn by the reader's own font in this much room. */
-const FALLBACK_ADVANCE = 1000
+/** A letter by its shape, or a run of characters the fonts lack, drawn by the reader's own font. */
+export type Glyph = { x: number; d: string } | { x: number; text: string; width: number }
 
-export type Glyph = { x: number; d: string } | { x: number; char: string }
+/** An emoji or an East Asian character is as wide as it is tall. */
+const WIDE =
+  /[\p{Extended_Pictographic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff00-\uffef]/u
+/** Accents, vowel signs and joiners sit on the character before them. */
+const NO_WIDTH = /[\p{Mn}\p{Me}\p{Cf}]/u
 
-/** Where each letter goes, in thousandths of the font size. */
+/** Room for a character of a font nobody here can measure: the run is then stretched to fit it. */
+const guessedAdvance = (char: string): number => (NO_WIDTH.test(char) ? 0 : WIDE.test(char) ? 1000 : 620)
+
+/**
+ * Where each letter goes, in thousandths of the font size. Characters the fonts lack stay
+ * together in one run, so that Arabic joins, Hindi keeps its vowels and a family emoji is one.
+ */
 export function layOut(font: SceneFont, text: string): { glyphs: Glyph[]; width: number } {
   const { shapes, kerning } = FONTS[font]
   const glyphs: Glyph[] = []
   let x = 0
   let previous = ""
+  let run: { x: number; text: string; width: number } | null = null
   for (const char of text.normalize("NFC")) {
-    // A joiner or a variation selector belongs to the emoji before it and has no width.
-    if (/[\p{Mn}\p{Cf}]/u.test(char)) continue
-    x += kerning[previous + char] ?? 0
     const shape = Object.hasOwn(shapes, char) ? shapes[char]! : null
-    if (shape) {
+    if (!shape) {
+      if (!run) {
+        // A stray accent after a letter that has its shape: there is nothing to put it on.
+        if (NO_WIDTH.test(char)) continue
+        run = { x, text: "", width: 0 }
+        glyphs.push(run)
+      }
+      run.text += char
+      run.width += guessedAdvance(char)
+      x += guessedAdvance(char)
+    } else {
+      run = null
+      x += kerning[previous + char] ?? 0
       if (shape[1]) glyphs.push({ x, d: shape[1] })
-    } else if (char.trim()) {
-      glyphs.push({ x, char })
+      x += shape[0]
     }
-    x += shape ? shape[0] : FALLBACK_ADVANCE
     previous = char
   }
   return { glyphs, width: x }
@@ -81,4 +99,21 @@ export function wrap(font: SceneFont, size: number, text: string, max: number, l
     result.push(truncate(font, size, line, max))
   }
   return result
+}
+
+/** The biggest size, from `size` down to `min`, at which the text fits whole in `lines` lines. */
+export function fitLines(
+  font: SceneFont,
+  size: number,
+  min: number,
+  text: string,
+  max: number,
+  lines: number
+): { size: number; lines: string[] } {
+  const whole = text.split(/\s+/).filter(Boolean).join(" ")
+  for (let fitted = size; fitted > min; fitted--) {
+    const wrapped = wrap(font, fitted, text, max, lines)
+    if (wrapped.join(" ") === whole) return { size: fitted, lines: wrapped }
+  }
+  return { size: min, lines: wrap(font, min, text, max, lines) }
 }

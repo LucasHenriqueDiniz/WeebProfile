@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { fit, paragraph, textWidth, truncate, wrap } from "./lettering"
+import { fit, fitLines, layOut, paragraph, textWidth, truncate, wrap } from "./lettering"
 import { SceneCard, sceneCardHeight, sceneTiles, signRows } from "./pieces"
 import { fetchSceneData, weeklyTotals } from "./services/fetchData"
 import { getMockSceneData } from "./services/mock-data"
@@ -38,7 +38,17 @@ describe("letters as shapes", () => {
     expect(paragraph("body", 20, "I make sites. And games.", 400, 2)).toEqual(["I make sites.", "And games."])
   })
 
-  it("gives a character the font lacks its own room instead of dropping it", () => {
+  it("shrinks a long word on a small sign before cutting it", () => {
+    expect(fitLines("title", 33, 17, "WeebProfile", 164, 2).lines).toEqual(["WeebProfile"])
+    expect(fitLines("title", 33, 17, "My Portfolio Website", 164, 2).lines.join(" ")).toBe("My Portfolio Website")
+  })
+
+  it("keeps the characters the fonts lack together, in one run with the marks they need", () => {
+    const runs = (text: string) =>
+      layOut("title", text).glyphs.flatMap((glyph) => ("text" in glyph ? [glyph.text] : []))
+    expect(runs("Hi Привет")).toEqual(["Привет"])
+    expect(runs("हिंदी")).toEqual(["हिंदी"])
+    expect(runs("a 👨‍👩‍👧 b")).toEqual(["👨‍👩‍👧"])
     expect(textWidth("title", 10, "桜")).toBe(10)
     expect(textWidth("title", 10, "constructor")).toBeGreaterThan(0)
   })
@@ -74,6 +84,16 @@ describe("the pieces", () => {
     data.projects[1] = { ...data.projects[1]!, url: "javascript:alert(1)" }
     const tiles = sceneTiles(config({ scene_link: "https://me.dev" }), data)
     expect(tiles.map((tile) => tile.href)).toEqual(["https://me.dev/", "https://weebprofile.lucashdo.com/", "", ""])
+  })
+
+  it("takes a link typed without https://", () => {
+    expect(sceneTiles(config({ scene_link: "me.dev" }), withProjects(0))[0]!.href).toBe("https://me.dev/")
+  })
+
+  it("goes on past the edges that join another piece, so no line of the page shows between them", () => {
+    const [sky, sign] = sceneTiles(config(), withProjects(3)).map((tile) => renderToStaticMarkup(tile.element))
+    expect(sky).toContain('preserveAspectRatio="none"')
+    expect(sign).toMatch(/<rect x="-4" y="-4" width="290" /)
   })
 
   it("draws a night only when the hour follows the page", () => {

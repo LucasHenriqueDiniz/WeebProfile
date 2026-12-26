@@ -27,8 +27,16 @@ export function Lettering({ font, size, x, y, children, color, centered }: Lette
         "d" in glyph ? (
           <path key={i} transform={`translate(${glyph.x})`} d={glyph.d} />
         ) : (
-          <text key={i} x={glyph.x} fontSize={900} fontWeight={800} fontFamily="system-ui, sans-serif">
-            {glyph.char}
+          <text
+            key={i}
+            x={glyph.x}
+            fontSize={900}
+            fontWeight={800}
+            fontFamily="system-ui, sans-serif"
+            textLength={glyph.width}
+            lengthAdjust="spacingAndGlyphs"
+          >
+            {glyph.text}
           </text>
         )
       )}

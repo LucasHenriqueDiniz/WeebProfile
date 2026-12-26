@@ -43,12 +43,22 @@ export interface Corners {
   bottom?: "both" | "left" | "right"
 }
 
-/** A rectangle with only the given corners rounded: the pieces of a scene join edge to edge. */
+/** How far a piece goes on past its own edges. */
+export const BLEED = 4
+
+/**
+ * What of a piece shows: all of it but the corners that are the scene's own. The other edges
+ * go on past the image, because the browser softens an edge that falls in the middle of a
+ * pixel, and between two pieces that is a line of the page.
+ */
 export function outline(width: number, height: number, { top, bottom }: Corners, radius = 28): string {
   const at = (side: "left" | "right", corners?: string): number => (corners === "both" || corners === side ? radius : 0)
   const [tl, tr, br, bl] = [at("left", top), at("right", top), at("right", bottom), at("left", bottom)]
+  const b = BLEED
   return (
-    `M0 ${tl}a${tl} ${tl} 0 0 1 ${tl} -${tl}H${width - tr}a${tr} ${tr} 0 0 1 ${tr} ${tr}` +
-    `V${height - br}a${br} ${br} 0 0 1 -${br} ${br}H${bl}a${bl} ${bl} 0 0 1 -${bl} -${bl}Z`
+    `M${-b} ${tl || -b}${tl ? `H0A${tl} ${tl} 0 0 1 ${tl} 0V${-b}` : ""}` +
+    `H${tr ? width - tr : width + b}${tr ? `V0A${tr} ${tr} 0 0 1 ${width} ${tr}H${width + b}` : ""}` +
+    `V${br ? height - br : height + b}${br ? `H${width}A${br} ${br} 0 0 1 ${width - br} ${height}V${height + b}` : ""}` +
+    `H${bl || -b}${bl ? `V${height}A${bl} ${bl} 0 0 1 0 ${height - bl}H${-b}` : ""}Z`
   )
 }
