@@ -33,9 +33,11 @@
     <link rel="manifest" href="/site.webmanifest" />
     <!-- Link previews (Discord, X, WhatsApp...). No og:url and no canonical: the app's routes
          get this same HTML, and either would make each of them claim to be the home page.
-         /plugins and /templates have their own files (lib/seo/public-pages.ts), and the home's
-         canonical is a header (public/_headers). The image URL is absolute because crawlers do not
-         resolve relative ones, like robots.txt and sitemap.xml. -->
+         /plugins and /templates have their own files (lib/seo/public-pages.ts), a template has its
+         own head (functions/templates/[id].ts), and the home's canonical is a header
+         (public/_headers). The image URL is absolute because crawlers do not resolve relative
+         ones, like robots.txt and sitemap.xml. The pictures are drawn by
+         scripts/build-share-images.mjs. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WeebProfile" />
     <meta property="og:title" content="WeebProfile: anime, music, game and code cards for your GitHub README" />
@@ -43,8 +45,19 @@
       property="og:description"
       content="Code, anime, music and gaming stats as SVG cards for your GitHub profile README."
     />
-    <meta property="og:image" content="https://weebprofile.lucashdo.com/android-chrome-512x512.png" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://weebprofile.lucashdo.com/share/site.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="WeebProfile: live cards for your README. Example cards of GitHub, anime, music and games."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image:alt"
+      content="WeebProfile: live cards for your README. Example cards of GitHub, anime, music and games."
+    />
     <link rel="preload" href="/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/m-plus-rounded-500.woff2" as="font" type="font/woff2" crossorigin />
     <script>

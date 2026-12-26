@@ -24,3 +24,5 @@
 | Design system do dashboard                 | `weeb-dashboard/BRAND.md`                                |
 | Filme do topo do início (roteiro)          | `weeb-dashboard/lib/landing/film.ts`                     |
 | Prévia do card numa página como o GitHub   | `weeb-dashboard/src/routes/dashboard.preview.tsx`        |
+| Imagem que aparece ao colar o link do site | `weeb-dashboard/scripts/build-share-images.mjs`          |
+| Título, texto e imagem de cada página      | `weeb-dashboard/lib/seo/head.ts`                         |

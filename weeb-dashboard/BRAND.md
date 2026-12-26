@@ -54,6 +54,10 @@ The classes are in `components/landing/sticker.ts`, the colours in `src/globals.
 - The tabs over the form are the two ways in. GitHub is first and in ink, as on the home.
 - The page says what the first step is and what coming back from GitHub or Google is. The steps between are Clerk's, and its own title says them, in our type (`lib/auth/step`).
 
+## A link to the site
+
+What Discord, LinkedIn and WhatsApp show is a picture of 1200x630 in `public/share`: the site's, and one for each public template with its own card. They are drawn from the site's pieces, so `node scripts/build-share-images.mjs` goes with a change to the look, to an example card or to a public template. In English, as is all that is read without running the app.
+
 ## Sora
 
 The character is on the public pages, in the empty panel and in the logo (`public/sora`). She says one short line, never an error message: next to an error she is only there. While a card is being drawn, which takes seconds, she plays; between pages she is not needed.
