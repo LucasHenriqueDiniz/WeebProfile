@@ -2296,14 +2296,12 @@
 }
 </style><style>@supports (margin-trim: block) {
   @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
-  @media not (width: 415px) {
-    @media (min-aspect-ratio: 40255/11600) and (max-aspect-ratio: 42745/11600) {
-      #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
-      #svg-main > foreignObject > div {
-        height: 116px;
-        transform: scale(tan(atan2(var(--shown-width), 415px)));
-        transform-origin: 0 0;
-      }
+  @media (min-aspect-ratio: 40255/11600) and (max-aspect-ratio: 42745/11600) {
+    #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: 116px;
+      transform: scale(tan(atan2(var(--shown-width), 415px)));
+      transform-origin: 0 0;
     }
   }
 }</style><div class="terminal-container" data-style="terminal" data-theme="default" style="font-family:&#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-color:#0d1117;--terminal-color-surface:#161b22;--terminal-color-background:#0d1117;--terminal-color-highlight:#58a6ff;--terminal-color-default:#c9d1d9;--terminal-color-success:#3fb950;--terminal-color-muted:#8b949e;--terminal-color-muted-light:#6e7681;--terminal-color-raw:#c9d1d9;--terminal-color-warning:#ffaa00;--terminal-color-stripe:rgba(0, 0, 0, 0.25)"><div><div><section id="wakatime-plugin"><section id="wakatime-operating-systems"><div class="flex items-center gap-2 px-1 py-0.5 text-nowrap overflow-ellipsis overflow-hidden " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="text-terminal-highlight font-bold select-none" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;font-weight:700">$</span><span class="font-medium" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)">run wakatime operating_systems</span></div><div class="flex flex-col gap-1"><div class="flex w-full h-5 px-1 overflow-hidden text-sm leading-5 font-mono" style="box-sizing:border-box"><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:76.03092783505154%;color:#60a5fa">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span><span class="block h-5 overflow-hidden whitespace-nowrap flex-shrink-0" style="width:23.969072164948454%;color:#f472b6">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span></div><div class="flex items-baseline gap-1 w-full overflow-hidden px-1 " style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;line-height:1.25rem"><span class="font-semibold whitespace-nowrap truncate min-w-0 font-semibold" style="font-family:monospace, &#x27;Courier New&#x27;, Courier, &#x27;Lucida Console&#x27;, Monaco, ui-monospace;font-size:0.875rem;color:var(--terminal-color-default)"><span style="color:#60a5fa">██</span> <!-- -->Mac</span><span class="flex-1 h-px opacity-50 self-end mb-1 min-w-2" style="background:repeating-linear-gradient(

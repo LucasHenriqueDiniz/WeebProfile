@@ -2693,14 +2693,12 @@
 }
 </style><style>@supports (margin-trim: block) {
   @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
-  @media not (width: 415px) {
-    @media (min-aspect-ratio: 40255/15800) and (max-aspect-ratio: 42745/15800) {
-      #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
-      #svg-main > foreignObject > div {
-        height: 158px;
-        transform: scale(tan(atan2(var(--shown-width), 415px)));
-        transform-origin: 0 0;
-      }
+  @media (min-aspect-ratio: 40255/15800) and (max-aspect-ratio: 42745/15800) {
+    #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: 158px;
+      transform: scale(tan(atan2(var(--shown-width), 415px)));
+      transform-origin: 0 0;
     }
   }
 }</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_3_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_3_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="mal-manga-or-anime-bar"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-solid my-1.5" style="height:28px;box-sizing:border-box;border-color:color-mix(in srgb, var(--default-color-highlight) 45%, transparent)"><div class="flex flex-shrink-0 items-center text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="160" x="64" y="320" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" rx="8" ry="8"></rect><rect width="48" height="256" x="288" y="224" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" rx="8" ry="8"></rect><rect width="48" height="368" x="400" y="112" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" rx="8" ry="8"></rect><rect width="48" height="448" x="176" y="32" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" rx="8" ry="8"></rect></svg></div><div class="flex justify-between items-center gap-3 w-full min-w-0"><h2 class="text-xl text-default-highlight font-semibold truncate" style="line-height:26px">Anime Statistics</h2></div></div><div class="flex h-2.5 w-full rounded overflow-hidden"><span class="bg-mal-watching" style="width:0.5555555555555556%"></span><span class="bg-mal-completed" style="width:75.83333333333333%"></span><span class="bg-mal-on-hold" style="width:2.2222222222222223%"></span><span class="bg-mal-dropped" style="width:10.833333333333334%"></span><span class="bg-mal-plan-to-watch" style="width:10.555555555555555%"></span></div><ul class="grid grid-cols-2 gap-2 mt-2"><li class="flex justify-start gap-1 items-center truncate text-default-text w-full

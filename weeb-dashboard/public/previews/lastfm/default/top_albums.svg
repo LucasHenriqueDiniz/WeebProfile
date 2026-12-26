@@ -2593,14 +2593,12 @@
 }
 </style><style>@supports (margin-trim: block) {
   @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
-  @media not (width: 415px) {
-    @media (min-aspect-ratio: 40255/27600) and (max-aspect-ratio: 42745/27600) {
-      #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
-      #svg-main > foreignObject > div {
-        height: 276px;
-        transform: scale(tan(atan2(var(--shown-width), 415px)));
-        transform-origin: 0 0;
-      }
+  @media (min-aspect-ratio: 40255/27600) and (max-aspect-ratio: 42745/27600) {
+    #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+    #svg-main > foreignObject > div {
+      height: 276px;
+      transform: scale(tan(atan2(var(--shown-width), 415px)));
+      transform-origin: 0 0;
     }
   }
 }</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_3_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_3_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="lastfm-top-albums"><div class="flex flex-col gap-2"><div class="w-full overflow-hidden flex items-center gap-1.5 border-0 border-b border-solid my-1.5" style="height:28px;box-sizing:border-box;border-color:color-mix(in srgb, var(--default-color-highlight) 45%, transparent)"><div class="flex flex-shrink-0 items-center text-default-highlight fill-default-highlight" style="fill:var(--default-color-highlight);color:var(--default-color-highlight)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" class="text-default-highlight fill-default-highlight" style="color:var(--default-color-highlight);fill:var(--default-color-highlight)" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path></svg></div><div class="flex justify-between items-center gap-3 w-full min-w-0"><h2 class="text-xl text-default-highlight font-semibold truncate" style="line-height:26px">Top Albums</h2></div></div><div class="grid grid-cols-8 gap-1 half:grid-cols-4 grid-rows-2"><div class="relative overflow-hidden rounded-lg min-w-0 w-auto min-h-100 
