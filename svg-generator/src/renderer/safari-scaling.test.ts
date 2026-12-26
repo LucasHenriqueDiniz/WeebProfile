@@ -16,6 +16,11 @@ describe("the rule that reduces a card in Safari", () => {
     expect(svg.indexOf(rule)).toBeGreaterThan(svg.lastIndexOf("#svg-main foreignObject"))
   })
 
+  // `container-type` on the root took the size of the file away from the <img> (issue #221).
+  it("leaves the size of the image to the file", () => {
+    expect(safariScalingCss(830, 568)).not.toMatch(/container|cqw/)
+  })
+
   it("carries no character that XML refuses inside a <style>", () => {
     expect(safariScalingCss(830, 568)).not.toMatch(/[<&]/)
   })

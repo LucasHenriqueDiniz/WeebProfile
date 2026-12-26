@@ -2593,13 +2593,14 @@
 }
 </style><style>@supports (margin-trim: block) {
   @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
-  #svg-main { container-type: inline-size; }
-  @container not (width: 415px) {
-    #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
-    #svg-main > foreignObject > div {
-      height: 103px;
-      transform: scale(tan(atan2(var(--shown-width), 415px)));
-      transform-origin: 0 0;
+  @media not (width: 415px) {
+    @media (min-aspect-ratio: 40255/10300) and (max-aspect-ratio: 42745/10300) {
+      #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+      #svg-main > foreignObject > div {
+        height: 103px;
+        transform: scale(tan(atan2(var(--shown-width), 415px)));
+        transform-origin: 0 0;
+      }
     }
   }
 }</style><style>@media (prefers-color-scheme: dark) { :where([data-theme-scope="_R_3_"]) { --default-color-default: #9fa9b5 !important; --default-color-muted: #6e7781 !important; --default-color-muted-light: #8c959f !important; --default-color-raw: #9fa9b5 !important; --default-color-surface: #161b22 !important; --default-color-background: #0d1117 !important; --default-surface-text: #dfe5ec !important; --default-surface-muted: #9aa4af !important; --default-surface-muted-light: #8b949e !important; } }</style><div class="default-container" data-style="default" data-theme="default" data-theme-scope="_R_3_" style="font-family:&#x27;Poppins&#x27;, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--default-color-surface:#ffffff;--default-color-background:#ffffff;--default-color-default:#717e8a;--default-color-success:#2da44e;--default-color-muted:rgba(112, 125, 137, 0.97);--default-color-muted-light:rgba(112, 125, 137, 0.97);--default-color-raw:#717e8a;--default-color-highlight:#FF7A3D;--default-surface-text:#1f2328;--default-surface-muted:#59636e;--default-surface-muted-light:#656d76"><div><div><section id="github-repo-stats"><div class="default-on-surface overflow-hidden rounded-xl " style="outline:1px solid color-mix(in srgb, var(--default-surface-muted) 32%, transparent);outline-offset:-1px"><div class="grid grid-cols-4"><div class="relative px-0.5 py-4 text-center"><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text" style="color:var(--default-color-highlight)">128</div><div class="mt-1 text-[10px] uppercase tracking-[0.06em] text-default-muted-light">Stars</div></div><div class="relative px-0.5 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">24</div><div class="mt-1 text-[10px] uppercase tracking-[0.06em] text-default-muted-light">Forks</div></div><div class="relative px-0.5 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">12</div><div class="mt-1 text-[10px] uppercase tracking-[0.06em] text-default-muted-light">Issues</div></div><div class="relative px-0.5 py-4 text-center"><div class="absolute bottom-[22%] left-0 top-[22%] w-px bg-default-muted/20" style="width:0.5px"></div><div class="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-default-text">9</div><div class="mt-1 text-[10px] uppercase tracking-[0.06em] text-default-muted-light">Watchers</div></div></div></div></section></div></div></div></div></foreignObject></svg>

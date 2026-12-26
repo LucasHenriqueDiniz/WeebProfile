@@ -10,6 +10,8 @@
  *     what Chrome draws, compared in blocks of 10px. Each engine has its own letters and line
  *     heights, so a block may be up to 3px away; a piece that is missing or at another scale
  *     is not.
+ *   - with no height written, as in a README, the <img> has to take the card's proportion, at the
+ *     card's own width and at half a column.
  *   - at the card's own width, the rule has to change nothing that WebKit draws, in light and
  *     in dark.
  *
@@ -259,6 +261,29 @@ async function compare(
 }
 
 const whole = list.filter((card) => !card.isTile)
+
+// Everything below gives each picture its height. A README does not (issue #221).
+for (let start = 0; start < list.length; start += 40) {
+  const batch = list.slice(start, start + 40)
+  const page = await safari.newPage({ viewport: { width: 846, height: 900 } })
+  const images = batch.flatMap(({ svg }) => {
+    const src = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
+    return [`<img src="${src}">`, `<img width="50%" src="${src}">`]
+  })
+  await page.setContent(`<!doctype html><style>body{margin:0}img{display:block}</style>${images.join("")}`)
+  const sizes = (await page.evaluate(
+    `[...document.images].map((image) => [image.getBoundingClientRect().width, image.getBoundingClientRect().height])`
+  )) as Array<[number, number]>
+  await page.close()
+  sizes.forEach(([width, height], i) => {
+    const card = batch[Math.floor(i / 2)]!
+    const right = i % 2 ? 423 : card.width
+    if (Math.abs(width - right) <= 1 && Math.abs(height - (right * card.height) / card.width) <= 1) return
+    failures.push(
+      `${card.name}: WebKit gives the <img> ${width}x${height}, and the file is ${card.width}x${card.height}`
+    )
+  })
+}
 const at = (shown: Card[], width: (card: Card) => number): Shown[] =>
   shown.map((card) => ({ card, width: Math.round(width(card)) }))
 const scaled = [
