@@ -12,8 +12,8 @@
  *     is not.
  *   - with no height written, as in a README, the <img> has to take the card's proportion, at the
  *     card's own width and at half a column.
- *   - at the card's own width, the rule has to change nothing that WebKit draws, in light and
- *     in dark.
+ *   - at the card's own width, the rule has to change nothing one can see in what WebKit draws,
+ *     in light and in dark.
  *
  * Usage:
  *   pnpm --filter @weeb/svg-generator audit:scaling
@@ -50,6 +50,13 @@ const SHIFT = 3
  */
 const BLOCK_TOLERANCE = 16
 const CARD_TOLERANCE = 0.05
+/**
+ * The same, of any block of a card at its own size, between WebKit with and without the rule.
+ * The rule makes the card a layer there too, at a scale of 1, and its edges come out a little
+ * different: on 26/12/2026 in 30 of the 920 pictures, by 8 at most. In a card the rule had left
+ * blank, the block furthest off was never under 55.
+ */
+const OWN_SIZE_TOLERANCE = 10
 
 interface Card {
   name: string
@@ -312,7 +319,7 @@ for (const sheet of sheets(at(list, ({ width }) => width))) {
     const versions = [(card: Card) => fixed(card.bare), (card: Card) => fixed(card.svg)]
     const pictures = await Promise.all(versions.map((version) => photograph(safari, sheet, scheme, version)))
     if (pictures[0] === pictures[1]) continue
-    const limits = { shift: 0, tolerance: 0.5, limit: 0 }
+    const limits = { shift: 0, tolerance: OWN_SIZE_TOLERANCE, limit: 0 }
     await compare(sheet, () => `WebKit without and with the rule, ${scheme}`, pictures, limits)
   }
 }
