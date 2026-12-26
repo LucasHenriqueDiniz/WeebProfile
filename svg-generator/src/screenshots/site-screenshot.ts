@@ -11,9 +11,9 @@
  * screenshot a day.
  *
  * A page can be photographed before it draws itself, as a blank rectangle or a loading
- * screen. Such a picture is nearly empty, so it is small as a JPEG: the page is then taken
- * once more with a longer wait. Still empty (a site that blocks the browser), the picture is
- * remembered as such for a week, and the site shows its own image or its preview.
+ * screen. Such a picture has almost nothing in it, so it is small as a JPEG: the page is
+ * then taken once more with a longer wait. If it is still blank (a site that blocks the
+ * browser), that is remembered for a week, and the site shows its own image or its preview.
  *
  * Cookie banners and ads cover the page in a screenshot. Ad requests are blocked, and a
  * stylesheet hides consent banners. It is CSS and not a script because a page's CSP
@@ -26,14 +26,24 @@ import { log } from "../utils/log.js"
 export const SCREENSHOT_FRESH_MS = 7 * 24 * 60 * 60 * 1000
 /** Past this, the generation stops waiting and the site uses its preview image. */
 export const SCREENSHOT_WAIT_MS = 25_000
-/** The same limit when a page that came out empty is taken again, both tries together. */
-export const SCREENSHOT_RETAKE_WAIT_MS = 45_000
 /**
- * A 1200x630 JPEG under this has next to nothing in it. Measured 25/12/2026: a black page
- * 5 KB, a page that answered only "Your request was blocked." 7 KB, a boot screen with a
- * logo 12.6 KB, and the drawn pages 59 KB or more.
+ * The same limit for a page taken twice, both tries together. The dashboard gives up on a
+ * generation after 60 s, and a screenshot can start 20 s into it (websites/fetchData.ts).
  */
-export const SCREENSHOT_EMPTY_BYTES = 16_000
+export const SCREENSHOT_RETAKE_WAIT_MS = 30_000
+/**
+ * Sizes of a 1200x630 JPEG, measured 25/12/2026: a black page 5 KB, one that says only
+ * "Your request was blocked." 7 KB, a search box alone on white 10 KB, a boot screen with a
+ * logo 12.6 KB, a page of eight lines of text 17 KB, the sites of a card 59 KB or more.
+ *
+ * Under the first size the page may not have drawn itself yet, so it is worth a second look.
+ * After that look only a picture under the other size is blank; one between them is a page
+ * that simply has little in it.
+ */
+export const SCREENSHOT_SPARSE_BYTES = 16_000
+export const SCREENSHOT_BLANK_BYTES = 8_000
+/** When the second look fails, how long until the page is tried again. */
+const RETRY_AFTER_MS = 24 * 60 * 60 * 1000
 /** Same cap as the plugin's other thumbnails. */
 export const SCREENSHOT_MAX_BYTES = 300_000
 const VIEWPORT = { width: 1200, height: 630 }
@@ -75,11 +85,12 @@ function toDataUri(bytes: Uint8Array): string {
 
 const isJpeg = (bytes: Uint8Array) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
 
-const isEmpty = (bytes: Uint8Array) => bytes.length < SCREENSHOT_EMPTY_BYTES
+const isSparse = (bytes: Uint8Array) => bytes.length < SCREENSHOT_SPARSE_BYTES
+const isBlank = (bytes: Uint8Array) => bytes.length < SCREENSHOT_BLANK_BYTES
 
 /** The usual wait: until the network goes quiet, and a moment for the entrance to finish. */
 const QUICK = { gotoOptions: { waitUntil: "networkidle2", timeout: 15_000 }, waitForTimeout: 2_500 } as const
-/** For a page that came out empty: Windows XP Online boots for about 8 s with no request open. */
+/** For a page that came out sparse: Windows XP Online boots for about 8 s with no request open. */
 const PATIENT = { gotoOptions: { waitUntil: "load", timeout: 15_000 }, waitForTimeout: 12_000 } as const
 
 async function capture(
@@ -143,44 +154,51 @@ export function makeSiteScreenshot(env: ScreenshotEnv, now: () => number = Date.
     const key = await cacheKey(url)
     let cached: Uint8Array | null = null
     let takenAt = 0
-    let retaken = false
+    let secondLook: string | undefined
     try {
       const object = await SCREENSHOTS.get(key)
       if (object) {
         cached = new Uint8Array(await object.arrayBuffer())
         takenAt = Number(object.customMetadata?.takenAt) || 0
-        retaken = object.customMetadata?.retaken === "1"
+        secondLook = object.customMetadata?.secondLook
       }
     } catch (error) {
       log.warn("screenshot.cache_unreadable", { host, reason: error instanceof Error ? error.message : String(error) })
     }
-    const drawn = cached && !isEmpty(cached) ? cached : null
-    const isFresh = now() - takenAt < SCREENSHOT_FRESH_MS
-    if (drawn && isFresh) return toDataUri(drawn)
-    // Empty after the longer wait too: opening the browser again would find the same.
-    if (cached && retaken && isFresh) return null
+    // Only a picture that got its second look is trusted when there is little in it.
+    const good = cached && (!isSparse(cached) || (secondLook === "done" && !isBlank(cached))) ? cached : null
+    if (cached && (good || secondLook) && now() - takenAt < SCREENSHOT_FRESH_MS) return good ? toDataUri(good) : null
 
     const startedAt = now()
-    let fresh = await attempt(BROWSER, url, QUICK, SCREENSHOT_WAIT_MS)
-    let tookTwice = false
-    if (fresh && isEmpty(fresh)) {
-      log.info("screenshot.empty", { host, bytes: fresh.length })
-      const again = await attempt(BROWSER, url, PATIENT, SCREENSHOT_RETAKE_WAIT_MS - (now() - startedAt))
-      tookTwice = again !== null
-      fresh = again
-    }
-    if (!fresh) return drawn ? toDataUri(drawn) : null
+    const first = await attempt(BROWSER, url, QUICK, SCREENSHOT_WAIT_MS)
+    if (!first) return good ? toDataUri(good) : null
 
-    // An empty page never replaces a drawn one, which then stands for another week.
-    const kept = isEmpty(fresh) && drawn ? drawn : fresh
+    let picture = first
+    let look: "done" | "failed" | undefined
+    let age = 0
+    if (isSparse(first)) {
+      log.info("screenshot.sparse", { host, bytes: first.length })
+      const second = await attempt(BROWSER, url, PATIENT, SCREENSHOT_RETAKE_WAIT_MS - (now() - startedAt))
+      // Without an answer the first picture says nothing, and trying at every generation would
+      // open the browser twice each time: it counts as blank until tomorrow.
+      look = second ? "done" : "failed"
+      if (second) picture = second
+      else age = SCREENSHOT_FRESH_MS - RETRY_AFTER_MS
+      // A page that did not draw never replaces a picture of it drawn.
+      if (good && (!second || isBlank(second))) {
+        picture = good
+        look = "done"
+      }
+    }
+
     try {
-      await SCREENSHOTS.put(key, kept, {
+      await SCREENSHOTS.put(key, picture, {
         httpMetadata: { contentType: "image/jpeg" },
-        customMetadata: { takenAt: String(now()), url, ...(tookTwice ? { retaken: "1" } : {}) },
+        customMetadata: { takenAt: String(now() - age), url, ...(look ? { secondLook: look } : {}) },
       })
     } catch (error) {
       log.warn("screenshot.cache_unwritable", { host, reason: error instanceof Error ? error.message : String(error) })
     }
-    return isEmpty(kept) ? null : toDataUri(kept)
+    return look !== "failed" && !isBlank(picture) ? toDataUri(picture) : null
   }
 }

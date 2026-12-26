@@ -234,7 +234,7 @@ describe("fetchWebsitesData — thumbnail source", () => {
     vi.useFakeTimers()
     try {
       runtime.__weebSiteScreenshot = async () => {
-        vi.setSystemTime(Date.now() + 40_000)
+        vi.setSystemTime(Date.now() + 30_000)
         return null
       }
       expect(await thumbnailOf({ image_source: "screenshot" })).toBe(`data:${og}`)
