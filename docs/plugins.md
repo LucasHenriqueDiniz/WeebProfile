@@ -3,7 +3,7 @@
 # Galeria de plugins e seções
 
 Todos os plugins do WeebProfile e as seções disponíveis para cada um, nos estilos `default` e `terminal`.
-Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 105 seções ao todo.
+Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 108 seções ao todo.
 
 Pra usar de verdade, acesse o [dashboard](https://weebprofile.lucashdo.com), escolha as seções que quiser e cole o markdown gerado no seu README.
 
@@ -24,6 +24,7 @@ Pra usar de verdade, acesse o [dashboard](https://weebprofile.lucashdo.com), esc
 - [ListenBrainz](#listenbrainz)
 - [Lyfta](#lyfta)
 - [MyAnimeList](#myanimelist)
+- [Beach](#scene)
 - [Stack Overflow](#stackoverflow)
 - [Steam](#steam)
 - [WakaTime](#wakatime)
@@ -1088,6 +1089,57 @@ Display your anime and manga statistics from MyAnimeList
     <tr>
       <td><code>people_favorites</code></td>
       <td><img src="../weeb-dashboard/public/previews/myanimelist/terminal/people_favorites.svg" width="415"></td>
+    </tr>
+  </table>
+
+</details>
+
+<a id="scene"></a>
+
+<details close>
+  <summary><b>Beach</b></summary>
+
+A beach with your name, your GitHub year as the sea and a sign for each project
+
+### Default Style
+
+  <table>
+    <tr>
+      <td align="center">Section</td>
+      <td align="center" width="415px">Default Style</td>
+    </tr>
+    <tr>
+      <td><code>scene_top</code></td>
+      <td><img src="../weeb-dashboard/public/previews/scene/default/scene_top.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>scene_projects</code></td>
+      <td><img src="../weeb-dashboard/public/previews/scene/default/scene_projects.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>scene_languages</code></td>
+      <td><img src="../weeb-dashboard/public/previews/scene/default/scene_languages.svg" width="415"></td>
+    </tr>
+  </table>
+
+### Terminal Style
+
+  <table>
+    <tr>
+      <td align="center">Section</td>
+      <td align="center" width="415px">Terminal Style</td>
+    </tr>
+    <tr>
+      <td><code>scene_top</code></td>
+      <td><img src="../weeb-dashboard/public/previews/scene/terminal/scene_top.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>scene_projects</code></td>
+      <td><img src="../weeb-dashboard/public/previews/scene/terminal/scene_projects.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>scene_languages</code></td>
+      <td><img src="../weeb-dashboard/public/previews/scene/terminal/scene_languages.svg" width="415"></td>
     </tr>
   </table>
 

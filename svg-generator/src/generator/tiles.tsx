@@ -46,6 +46,21 @@ export function renderTiles(
     const step = config.animations === true ? animationTimeline(config.style, [pluginTiles.length]).step : null
 
     pluginTiles.forEach((tile, index) => {
+      if (tile.layout === "row") {
+        tiles.push({
+          href: tile.href,
+          title: tile.title,
+          svg: renderSvgMarkup(tile.element),
+          width: tile.width,
+          height: tile.height,
+          layout: "row",
+          columns: tile.columns ?? 1,
+          variants: Object.fromEntries(
+            Object.entries(tile.variants ?? {}).map(([name, element]) => [name, renderSvgMarkup(element)])
+          ),
+        })
+        return
+      }
       const svg = renderSvgMarkup(
         createSvgContainer({
           width: tile.width,

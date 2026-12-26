@@ -43,6 +43,7 @@ Your SVG refreshes automatically on a schedule, and you can trigger a manual ref
 | [Chess](docs/plugins.md#chess)                     | Gaming     | Lichess or Chess.com ratings, results, recent games          |
 | [About me](docs/plugins.md#about)                  | Profile    | Neofetch-style intro and link badges                         |
 | [Websites](docs/plugins.md#websites)               | Profile    | Showcase your own sites with thumbnails                      |
+| [Beach](docs/plugins.md#beach)                     | Profile    | Your name, GitHub year and projects drawn as a beach         |
 | [16Personalities](docs/plugins.md#16personalities) | Profile    | Personality type badge                                       |
 | [Lyfta](docs/plugins.md#lyfta)                     | Fitness    | Workout stats and recent exercises                           |
 | [Duolingo](docs/plugins.md#duolingo)               | Languages  | Streaks, XP, and languages being learned                     |
