@@ -2296,9 +2296,8 @@
 }
 </style><style>@supports (margin-trim: block) {
   @property --shown-width { syntax: "\3c length\3e"; inherits: true; initial-value: 415px; }
-  #svg-main { container-type: inline-size; }
-  @container not (width: 415px) {
-    #svg-main > foreignObject { --shown-width: 100cqw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
+  @media (min-aspect-ratio: 40255/18800) and (max-aspect-ratio: 42745/18800) {
+    #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(415px, var(--shown-width)))); }
     #svg-main > foreignObject > div {
       height: 188px;
       transform: scale(tan(atan2(var(--shown-width), 415px)));
