@@ -28,11 +28,13 @@
  * - `\3c` and `\3e` are the angle brackets, which XML does not take in a <style>.
  */
 export function safariScalingCss(width: number, height: number): string {
+  // A pixel of the height of a low card, shown on a phone, is more than 3% of it.
+  const slack = Math.max(3, Math.ceil((100 * width) / (height * 250)))
   const shape = (percent: number): string => `${Math.round(width * percent)}/${Math.round(height * 100)}`
   return `@supports (margin-trim: block) {
   @property --shown-width { syntax: "\\3c length\\3e"; inherits: true; initial-value: ${width}px; }
   @media not (width: ${width}px) {
-    @media (min-aspect-ratio: ${shape(97)}) and (max-aspect-ratio: ${shape(103)}) {
+    @media (min-aspect-ratio: ${shape(100 - slack)}) and (max-aspect-ratio: ${shape(100 + slack)}) {
       #svg-main > foreignObject { --shown-width: 100vw; transform: scale(tan(atan2(${width}px, var(--shown-width)))); }
       #svg-main > foreignObject > div {
         height: ${height}px;
