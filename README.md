@@ -25,13 +25,13 @@ The cards are refreshed on a schedule, and the dashboard has a button to refresh
 
 ## What it can show
 
-| | |
-| --- | --- |
-| Code | [GitHub](docs/plugins.md#github), [a single repository](docs/plugins.md#github_repo), [WakaTime](docs/plugins.md#wakatime), [LeetCode](docs/plugins.md#leetcode), [Codeforces](docs/plugins.md#codeforces), [Codewars](docs/plugins.md#codewars), [Stack Overflow](docs/plugins.md#stackoverflow), [Dev.to](docs/plugins.md#devto) |
-| Anime and manga | [MyAnimeList](docs/plugins.md#myanimelist), [AniList](docs/plugins.md#anilist) (suspended for now) |
-| Music | [ListenBrainz](docs/plugins.md#listenbrainz), [Last.fm](docs/plugins.md#lastfm) (needs their paid plan) |
-| Games | [Steam](docs/plugins.md#steam), [chess](docs/plugins.md#chess) on Lichess or Chess.com, [WoW Forever](docs/plugins.md#wow_forever) |
-| You | [About me](docs/plugins.md#about), [your websites](docs/plugins.md#websites), [Duolingo](docs/plugins.md#duolingo), [workouts](docs/plugins.md#lyfta) from Lyfta, [16Personalities](docs/plugins.md#16personalities) |
+|                 |                                                                                                                                                                                                                                                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code            | [GitHub](docs/plugins.md#github), [a single repository](docs/plugins.md#github_repo), [WakaTime](docs/plugins.md#wakatime), [LeetCode](docs/plugins.md#leetcode), [Codeforces](docs/plugins.md#codeforces), [Codewars](docs/plugins.md#codewars), [Stack Overflow](docs/plugins.md#stackoverflow), [Dev.to](docs/plugins.md#devto) |
+| Anime and manga | [MyAnimeList](docs/plugins.md#myanimelist), [AniList](docs/plugins.md#anilist) (suspended for now)                                                                                                                                                                                                                                 |
+| Music           | [ListenBrainz](docs/plugins.md#listenbrainz), [Last.fm](docs/plugins.md#lastfm) (needs their paid plan)                                                                                                                                                                                                                            |
+| Games           | [Steam](docs/plugins.md#steam), [chess](docs/plugins.md#chess) on Lichess or Chess.com, [WoW Forever](docs/plugins.md#wow_forever)                                                                                                                                                                                                 |
+| You             | [About me](docs/plugins.md#about), [your websites](docs/plugins.md#websites), [Duolingo](docs/plugins.md#duolingo), [workouts](docs/plugins.md#lyfta) from Lyfta, [16Personalities](docs/plugins.md#16personalities)                                                                                                               |
 
 ## Running it
 
