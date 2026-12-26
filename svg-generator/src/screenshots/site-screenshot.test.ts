@@ -1,8 +1,20 @@
 import { describe, expect, it, vi } from "vitest"
-import { SCREENSHOT_FRESH_MS, SCREENSHOT_MAX_BYTES, makeSiteScreenshot } from "./site-screenshot.js"
+import {
+  SCREENSHOT_EMPTY_BYTES,
+  SCREENSHOT_FRESH_MS,
+  SCREENSHOT_MAX_BYTES,
+  makeSiteScreenshot,
+} from "./site-screenshot.js"
 
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
-const OLD_JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 9, 9, 9])
+/** A JPEG by its first bytes; its size is what tells a drawn page from an empty one. */
+const jpeg = (fill: number, size = SCREENSHOT_EMPTY_BYTES) => {
+  const bytes = new Uint8Array(size).fill(fill)
+  bytes.set([0xff, 0xd8, 0xff, 0xe0])
+  return bytes
+}
+const JPEG = jpeg(1)
+const OLD_JPEG = jpeg(9)
+const EMPTY_JPEG = jpeg(0, 5_259) // DropCut's black rectangle
 const dataUri = (bytes: Uint8Array) => `data:image/jpeg;base64,${btoa(String.fromCharCode(...bytes))}`
 
 function browser(answer: () => Response | Promise<Response>) {
@@ -12,13 +24,19 @@ const shot = (bytes: Uint8Array = JPEG, type = "image/jpeg") =>
   new Response(bytes as BodyInit, { status: 200, headers: { "Content-Type": type, "X-Browser-Ms-Used": "4200.5" } })
 
 /** An R2 bucket in memory, keeping what put() was given. */
-function bucket(seed?: { bytes: Uint8Array; takenAt: number }) {
+function bucket(seed?: { bytes: Uint8Array; takenAt: number; retaken?: string }) {
   const store = new Map<string, { bytes: Uint8Array; customMetadata: Record<string, string> }>()
   const r2 = {
     store,
     get: vi.fn(async (key: string) => {
       const entry =
-        store.get(key) ?? (seed ? { bytes: seed.bytes, customMetadata: { takenAt: String(seed.takenAt) } } : null)
+        store.get(key) ??
+        (seed
+          ? {
+              bytes: seed.bytes,
+              customMetadata: { takenAt: String(seed.takenAt), ...(seed.retaken ? { retaken: seed.retaken } : {}) },
+            }
+          : null)
       return entry ? { arrayBuffer: async () => entry.bytes.buffer, customMetadata: entry.customMetadata } : null
     }),
     put: vi.fn(async (key: string, bytes: Uint8Array, options: { customMetadata: Record<string, string> }) => {
@@ -102,5 +120,56 @@ describe("makeSiteScreenshot", () => {
     SCREENSHOTS.put.mockRejectedValue(new Error("put: We encountered an internal error. (10001)"))
     const take = makeSiteScreenshot({ BROWSER: browser(() => shot()), SCREENSHOTS } as never)
     expect(await take(url)).toBe(dataUri(JPEG))
+  })
+
+  describe("a page that comes out empty", () => {
+    /** Answers with each picture in turn. */
+    const inTurn = (...pictures: Uint8Array[]) => browser(() => shot(pictures.shift()))
+
+    it("is taken again with a longer wait, and only the drawn picture is kept", async () => {
+      const BROWSER = inTurn(EMPTY_JPEG, JPEG)
+      const SCREENSHOTS = bucket()
+
+      expect(await makeSiteScreenshot({ BROWSER, SCREENSHOTS } as never, () => NOW)(url)).toBe(dataUri(JPEG))
+      const [first, second] = BROWSER.quickAction.mock.calls.map(([, options]) => options as Record<string, any>)
+      expect(second!.waitForTimeout).toBeGreaterThan(first!.waitForTimeout)
+      expect(SCREENSHOTS.put).toHaveBeenCalledTimes(1)
+      expect(SCREENSHOTS.put.mock.calls[0]![1]).toEqual(JPEG)
+    })
+
+    it("gives way to the site's preview, and is not tried again for a week", async () => {
+      const BROWSER = inTurn(EMPTY_JPEG, EMPTY_JPEG)
+      const take = makeSiteScreenshot({ BROWSER, SCREENSHOTS: bucket() } as never, () => NOW)
+
+      expect(await take(url)).toBeNull()
+      expect(await take(url)).toBeNull()
+      expect(BROWSER.quickAction).toHaveBeenCalledTimes(2)
+    })
+
+    it("is retaken when it was kept before empty pictures were noticed", async () => {
+      const SCREENSHOTS = bucket({ bytes: EMPTY_JPEG, takenAt: NOW - 60_000 })
+      const take = makeSiteScreenshot({ BROWSER: inTurn(JPEG), SCREENSHOTS } as never, () => NOW)
+
+      expect(await take(url)).toBe(dataUri(JPEG))
+    })
+
+    it("does not replace a picture of the page drawn", async () => {
+      const SCREENSHOTS = bucket({ bytes: OLD_JPEG, takenAt: NOW - SCREENSHOT_FRESH_MS - 1 })
+      const BROWSER = inTurn(EMPTY_JPEG, EMPTY_JPEG)
+      const take = makeSiteScreenshot({ BROWSER, SCREENSHOTS } as never, () => NOW)
+
+      expect(await take(url)).toBe(dataUri(OLD_JPEG))
+      expect(await take(url)).toBe(dataUri(OLD_JPEG))
+      expect(BROWSER.quickAction).toHaveBeenCalledTimes(2)
+    })
+
+    it("is not kept when the second try fails, so the next generation tries again", async () => {
+      const answers = [shot(EMPTY_JPEG), new Response("{}", { status: 429 })]
+      const SCREENSHOTS = bucket()
+      const take = makeSiteScreenshot({ BROWSER: browser(() => answers.shift()!), SCREENSHOTS } as never, () => NOW)
+
+      expect(await take(url)).toBeNull()
+      expect(SCREENSHOTS.put).not.toHaveBeenCalled()
+    })
   })
 })

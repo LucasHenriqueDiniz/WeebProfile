@@ -10,6 +10,11 @@
  * cron regenerates every card daily, so without the cache each site would cost a
  * screenshot a day.
  *
+ * A page can be photographed before it draws itself, as a blank rectangle or a loading
+ * screen. Such a picture is nearly empty, so it is small as a JPEG: the page is then taken
+ * once more with a longer wait. Still empty (a site that blocks the browser), the picture is
+ * remembered as such for a week, and the site shows its own image or its preview.
+ *
  * Cookie banners and ads cover the page in a screenshot. Ad requests are blocked, and a
  * stylesheet hides consent banners. It is CSS and not a script because a page's CSP
  * blocks an injected script (heartopia.guide does) far more often than an inline style.
@@ -21,6 +26,14 @@ import { log } from "../utils/log.js"
 export const SCREENSHOT_FRESH_MS = 7 * 24 * 60 * 60 * 1000
 /** Past this, the generation stops waiting and the site uses its preview image. */
 export const SCREENSHOT_WAIT_MS = 25_000
+/** The same limit when a page that came out empty is taken again, both tries together. */
+export const SCREENSHOT_RETAKE_WAIT_MS = 45_000
+/**
+ * A 1200x630 JPEG under this has next to nothing in it. Measured 25/12/2026: a black page
+ * 5 KB, a page that answered only "Your request was blocked." 7 KB, a boot screen with a
+ * logo 12.6 KB, and the drawn pages 59 KB or more.
+ */
+export const SCREENSHOT_EMPTY_BYTES = 16_000
 /** Same cap as the plugin's other thumbnails. */
 export const SCREENSHOT_MAX_BYTES = 300_000
 const VIEWPORT = { width: 1200, height: 630 }
@@ -62,16 +75,26 @@ function toDataUri(bytes: Uint8Array): string {
 
 const isJpeg = (bytes: Uint8Array) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
 
-async function capture(browser: Pick<BrowserRun, "quickAction">, url: string): Promise<Uint8Array | null> {
+const isEmpty = (bytes: Uint8Array) => bytes.length < SCREENSHOT_EMPTY_BYTES
+
+/** The usual wait: until the network goes quiet, and a moment for the entrance to finish. */
+const QUICK = { gotoOptions: { waitUntil: "networkidle2", timeout: 15_000 }, waitForTimeout: 2_500 } as const
+/** For a page that came out empty: Windows XP Online boots for about 8 s with no request open. */
+const PATIENT = { gotoOptions: { waitUntil: "load", timeout: 15_000 }, waitForTimeout: 12_000 } as const
+
+async function capture(
+  browser: Pick<BrowserRun, "quickAction">,
+  url: string,
+  wait: typeof QUICK | typeof PATIENT
+): Promise<Uint8Array | null> {
   const host = new URL(url).hostname
   const response = await browser.quickAction("screenshot", {
     url,
     viewport: VIEWPORT,
     screenshotOptions: { type: "jpeg", quality: 72 },
-    gotoOptions: { waitUntil: "networkidle2", timeout: 15_000 },
+    ...wait,
     // A page that never goes quiet (DropCut) is taken as it is when the wait runs out.
     bestAttempt: true,
-    waitForTimeout: 2_500,
     rejectRequestPattern: BLOCKED_REQUESTS,
     addStyleTag: [{ content: HIDE_OVERLAYS }],
   })
@@ -89,6 +112,22 @@ async function capture(browser: Pick<BrowserRun, "quickAction">, url: string): P
   return bytes
 }
 
+/** One try, or null when it fails or the time runs out. */
+async function attempt(
+  browser: Pick<BrowserRun, "quickAction">,
+  url: string,
+  wait: typeof QUICK | typeof PATIENT,
+  ms: number
+): Promise<Uint8Array | null> {
+  try {
+    return await Promise.race([capture(browser, url, wait), timeout(ms)])
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    log.warn("screenshot.failed", { host: new URL(url).hostname, reason })
+    return null
+  }
+}
+
 const timeout = (ms: number) => new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))
 
 /**
@@ -104,33 +143,44 @@ export function makeSiteScreenshot(env: ScreenshotEnv, now: () => number = Date.
     const key = await cacheKey(url)
     let cached: Uint8Array | null = null
     let takenAt = 0
+    let retaken = false
     try {
       const object = await SCREENSHOTS.get(key)
       if (object) {
         cached = new Uint8Array(await object.arrayBuffer())
         takenAt = Number(object.customMetadata?.takenAt) || 0
+        retaken = object.customMetadata?.retaken === "1"
       }
     } catch (error) {
       log.warn("screenshot.cache_unreadable", { host, reason: error instanceof Error ? error.message : String(error) })
     }
-    if (cached && now() - takenAt < SCREENSHOT_FRESH_MS) return toDataUri(cached)
+    const drawn = cached && !isEmpty(cached) ? cached : null
+    const isFresh = now() - takenAt < SCREENSHOT_FRESH_MS
+    if (drawn && isFresh) return toDataUri(drawn)
+    // Empty after the longer wait too: opening the browser again would find the same.
+    if (cached && retaken && isFresh) return null
 
-    let fresh: Uint8Array | null = null
-    try {
-      fresh = await Promise.race([capture(BROWSER, url), timeout(SCREENSHOT_WAIT_MS)])
-    } catch (error) {
-      log.warn("screenshot.failed", { host, reason: error instanceof Error ? error.message : String(error) })
+    const startedAt = now()
+    let fresh = await attempt(BROWSER, url, QUICK, SCREENSHOT_WAIT_MS)
+    let tookTwice = false
+    if (fresh && isEmpty(fresh)) {
+      log.info("screenshot.empty", { host, bytes: fresh.length })
+      const again = await attempt(BROWSER, url, PATIENT, SCREENSHOT_RETAKE_WAIT_MS - (now() - startedAt))
+      tookTwice = again !== null
+      fresh = again
     }
-    if (!fresh) return cached ? toDataUri(cached) : null
+    if (!fresh) return drawn ? toDataUri(drawn) : null
 
+    // An empty page never replaces a drawn one, which then stands for another week.
+    const kept = isEmpty(fresh) && drawn ? drawn : fresh
     try {
-      await SCREENSHOTS.put(key, fresh, {
+      await SCREENSHOTS.put(key, kept, {
         httpMetadata: { contentType: "image/jpeg" },
-        customMetadata: { takenAt: String(now()), url },
+        customMetadata: { takenAt: String(now()), url, ...(tookTwice ? { retaken: "1" } : {}) },
       })
     } catch (error) {
       log.warn("screenshot.cache_unwritable", { host, reason: error instanceof Error ? error.message : String(error) })
     }
-    return toDataUri(fresh)
+    return isEmpty(kept) ? null : toDataUri(kept)
   }
 }

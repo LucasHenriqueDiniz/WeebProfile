@@ -53,7 +53,18 @@ export function SimpleStatistics({
   const hideTitle = config.statistics_simple_hide_title || false
 
   const { anime, manga } = data
-  const totalDays = sumKnown([anime.days_watched, manga.days_read])?.toFixed(1) ?? "—"
+  const totalDays = sumKnown([anime.days_watched, manga.days_read])
+  // MyAnimeList stopped serving the profile page to servers, and the lists that answer in its
+  // place have no days: the size of the lists stands in, which they always have.
+  const first =
+    totalDays === null
+      ? {
+          value: displayNumber(sumKnown([anime.total_entries, manga.total_entries])),
+          label: "entries",
+          emoji: "total_entries",
+          terminalLabel: "Total Entries",
+        }
+      : { value: totalDays.toFixed(1), label: "days", emoji: "days_wasted", terminalLabel: "Days Wasted" }
   const totalMeanScore = meanOfKnown([anime, manga])?.toFixed(2) ?? "—"
   const chaptersRead = displayNumber(manga.chapters_read)
   const episodesWatched = displayNumber(anime.episodes_watched)
@@ -67,7 +78,7 @@ export function SimpleStatistics({
             <div style={{ marginTop: 6 }}>
               <BigStats
                 items={[
-                  { value: totalDays, label: "days" },
+                  { value: first.value, label: first.label },
                   { value: totalMeanScore, label: "mean score" },
                   { value: episodesWatched, label: "episodes" },
                   { value: chaptersRead, label: "chapters" },
@@ -86,8 +97,8 @@ export function SimpleStatistics({
               })}
             />
             <TerminalLineWithDots
-              title={`${emojiStatus("days_wasted", hideTerminalEmojis)} Days Wasted`}
-              value={totalDays}
+              title={`${emojiStatus(first.emoji, hideTerminalEmojis)} ${first.terminalLabel}`}
+              value={first.value}
             />
             <TerminalLineWithDots
               title={`${emojiStatus("mean_score", hideTerminalEmojis)} Mean Score`}

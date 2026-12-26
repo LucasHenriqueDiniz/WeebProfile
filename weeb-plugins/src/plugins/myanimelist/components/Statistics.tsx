@@ -3,7 +3,7 @@ import { FaQuestionCircle } from "react-icons/fa"
 import { FaCircleCheck, FaCirclePause, FaCirclePlay, FaCircleXmark } from "react-icons/fa6"
 import { IoStatsChartOutline } from "react-icons/io5"
 import { RiRestartFill } from "react-icons/ri"
-import { BigStats, BIG_STATS_HEIGHT } from "../../../templates/Default/BigStats"
+import { BigStats, BIG_STATS_HEIGHT, type BigStat } from "../../../templates/Default/BigStats"
 import { StatPairs, statPairsHeight, type StatPair } from "../../../templates/Default/StatPairs"
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
@@ -45,6 +45,17 @@ function statusRows(rows: Array<[number | null, string]>): StatPair[] {
     label,
     value: value === null ? "—" : value.toLocaleString("en-US"),
   }))
+}
+
+/**
+ * The first four numbers the API sent. The days and the volumes come only from the profile
+ * page, which MyAnimeList stopped serving to servers: a dash in 26px said the card was broken.
+ */
+function bigNumbers(numbers: Array<[number | null, string, (value: number | null) => string]>): BigStat[] {
+  const known = numbers.filter(([value]) => value !== null)
+  return (known.length > 0 ? known : numbers)
+    .slice(0, 4)
+    .map(([value, label, display]) => ({ value: display(value), label }))
 }
 
 export function Statistics({
@@ -167,12 +178,12 @@ export function Statistics({
       ? [
           {
             title: animeTitle,
-            numbers: [
-              { value: displayPlainNumber(animeStatistics.mean_score), label: "mean score" },
-              { value: displayPlainNumber(animeStatistics.days_watched), label: "days" },
-              { value: displayNumber(animeStatistics.episodes_watched), label: "episodes" },
-              { value: displayNumber(animeStatistics.total_entries), label: "entries" },
-            ],
+            numbers: bigNumbers([
+              [animeStatistics.mean_score, "mean score", displayPlainNumber],
+              [animeStatistics.days_watched, "days", displayPlainNumber],
+              [animeStatistics.episodes_watched, "episodes", displayNumber],
+              [animeStatistics.total_entries, "entries", displayNumber],
+            ]),
             rows: statusRows([
               [animeStatistics.watching, "Watching"],
               [animeStatistics.completed, "Completed"],
@@ -188,12 +199,13 @@ export function Statistics({
       ? [
           {
             title: mangaTitle,
-            numbers: [
-              { value: displayPlainNumber(mangaStatistics.mean_score), label: "mean score" },
-              { value: displayPlainNumber(mangaStatistics.days_read), label: "days" },
-              { value: displayNumber(mangaStatistics.chapters_read), label: "chapters" },
-              { value: displayNumber(mangaStatistics.volumes_read), label: "volumes" },
-            ],
+            numbers: bigNumbers([
+              [mangaStatistics.mean_score, "mean score", displayPlainNumber],
+              [mangaStatistics.days_read, "days", displayPlainNumber],
+              [mangaStatistics.chapters_read, "chapters", displayNumber],
+              [mangaStatistics.volumes_read, "volumes", displayNumber],
+              [mangaStatistics.total_entries, "entries", displayNumber],
+            ]),
             rows: statusRows([
               [mangaStatistics.reading, "Reading"],
               [mangaStatistics.completed, "Completed"],

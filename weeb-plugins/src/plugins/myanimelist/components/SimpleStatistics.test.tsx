@@ -29,11 +29,11 @@ describe.each(["default", "terminal"] as const)("Simple Statistics in the %s sty
     expect(text).toContain(stat("mean score", "7.50")) // (8 * 30 + 6 * 10) / 40
   })
 
-  it("shows a dash when the API sends neither number of days", () => {
+  it("shows the size of the lists when the API sends neither number of days", () => {
     const text = draw(style, { days_watched: null }, { days_read: null })
 
-    expect(text).toContain(stat("days", "—"))
-    expect(text).not.toContain("0.0")
+    expect(text).toContain(style === "default" ? "40 entries" : "Total Entries 40")
+    expect(text).not.toMatch(/—|days/i)
   })
 
   it("counts the days it has when only one is missing", () => {

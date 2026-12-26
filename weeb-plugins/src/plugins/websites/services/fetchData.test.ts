@@ -229,6 +229,20 @@ describe("fetchWebsitesData — thumbnail source", () => {
     expect(await thumbnailOf({ image_source: "screenshot" })).toBe(`data:${og}`)
   })
 
+  // A page taken twice uses up the 20 s of the whole card, and the site was left with no image.
+  it("still loads the preview after a screenshot that took longer than the budget", async () => {
+    vi.useFakeTimers()
+    try {
+      runtime.__weebSiteScreenshot = async () => {
+        vi.setSystemTime(Date.now() + 40_000)
+        return null
+      }
+      expect(await thumbnailOf({ image_source: "screenshot" })).toBe(`data:${og}`)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("never asks for a screenshot unless the site picked it", async () => {
     const take = vi.fn(async () => "data:image/jpeg;base64,SHOT")
     runtime.__weebSiteScreenshot = take
