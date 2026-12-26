@@ -34,6 +34,13 @@ const FETCH_CONCURRENCY = 4
 const NETWORK_BUDGET_MS = 20_000
 
 /**
+ * A screenshot takes 5 to 30 s (the longest is a page taken twice), and only starts within
+ * the budget above. The images still to load, such as the preview that replaces a failed
+ * one, may go on until this moment. The dashboard gives up on the generation after 60 s.
+ */
+const IMAGES_BUDGET_MS = 50_000
+
+/**
  * Único serviço externo usado pelo plugin. Existe porque o /favicon.ico da
  * maioria dos sites é image/x-icon, reprovado pelo MIME allowlist e pelo check
  * de magic bytes de `urlToDataUriDirect`; este endpoint normaliza tudo para PNG.
@@ -127,7 +134,13 @@ function imageSource(item: WebsiteConfigItem, hasOwnImage: boolean): WebsiteImag
 async function resolveWebsite(
   url: URL,
   item: WebsiteConfigItem,
-  options: { autofill: boolean; showThumbnail: boolean; showDescription: boolean; hasBudget: () => boolean }
+  options: {
+    autofill: boolean
+    showThumbnail: boolean
+    showDescription: boolean
+    hasBudget: () => boolean
+    hasImageBudget: () => boolean
+  }
 ): Promise<WebsiteEntry> {
   const domain = url.hostname.replace(/^www\./, "")
   const manualTitle = typeof item.title === "string" ? item.title.trim() : ""
@@ -147,16 +160,18 @@ async function resolveWebsite(
     options.showThumbnail && source === "screenshot" && options.hasBudget()
       ? await siteScreenshot(url.toString())
       : null
+  // Only a site with a screenshot has the longer limit for its images.
+  const hasImageBudget = source === "screenshot" ? options.hasImageBudget : options.hasBudget
   const candidates =
     source === "auto"
       ? [meta?.imageUrl ?? null, meta?.iconUrl ?? null]
       : [manualImage, meta?.imageUrl ?? null, meta?.iconUrl ?? null]
   const ready = screenshot ?? (source === "auto" ? null : uploadedImage)
   const thumbnail = options.showThumbnail
-    ? (ready ?? (await firstEmbeddableImage(candidates, THUMBNAIL_MAX_BYTES, options.hasBudget)))
+    ? (ready ?? (await firstEmbeddableImage(candidates, THUMBNAIL_MAX_BYTES, hasImageBudget)))
     : null
 
-  const favicon = await firstEmbeddableImage([faviconUrl(domain, 64)], FAVICON_MAX_BYTES, options.hasBudget)
+  const favicon = await firstEmbeddableImage([faviconUrl(domain, 64)], FAVICON_MAX_BYTES, hasImageBudget)
 
   return {
     url: url.toString(),
@@ -207,12 +222,13 @@ export async function fetchWebsitesData(
   const entries = sanitizeItems(readItems(config), max)
   if (entries.length === 0) return { websites: [] }
 
-  const deadline = Date.now() + NETWORK_BUDGET_MS
+  const startedAt = Date.now()
   const options = {
     autofill: readOption<boolean>(config, "websites_autofill", true) !== false,
     showThumbnail: readOption<boolean>(config, "websites_show_thumbnail", true) !== false,
     showDescription: readOption<boolean>(config, "websites_show_description", true) !== false,
-    hasBudget: () => Date.now() < deadline,
+    hasBudget: () => Date.now() - startedAt < NETWORK_BUDGET_MS,
+    hasImageBudget: () => Date.now() - startedAt < IMAGES_BUDGET_MS,
   }
 
   const resolved = await mapWithConcurrency(entries, FETCH_CONCURRENCY, ({ url, item }) =>
