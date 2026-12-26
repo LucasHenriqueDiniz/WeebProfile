@@ -104,6 +104,8 @@ async function cards(): Promise<Card[]> {
           if (errors.length > 0) throw new Error(`${name} was not drawn: ${JSON.stringify(errors)}`)
           list.push(drawable(name, result.svg, result.width, result.height, false))
           result.tiles?.forEach((tile, i) => {
+            // A piece of a scene is plain SVG, with nothing of the card for Safari to leave unscaled.
+            if (tile.layout === "row") return
             list.push(drawable(`${name} tile ${i + 1}`, tile.svg, tile.width, tile.height, true))
           })
         }
