@@ -6,6 +6,7 @@ import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { writePublicPages } from "./lib/seo/public-pages"
 import { LANDING_PLUGINS } from "./lib/landing/landing-plugins"
 import { publishableKeyFrom } from "./lib/auth/publishable-key"
+import { hashedAssets } from "./lib/hashed-assets"
 import { isDemoBuild, noDemo } from "./lib/demo/build"
 import { isSuspended } from "./lib/plugins/suspended"
 
@@ -41,7 +42,7 @@ export default defineConfig(({ command }) => {
   setPublishableKey(!demo)
   return {
     define: { __DEMO__: JSON.stringify(demo) },
-    plugins: [react(), publicPages(), noDemo(demo)],
+    plugins: [react(), publicPages(), noDemo(demo), hashedAssets()],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "."),
