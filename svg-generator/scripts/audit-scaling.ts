@@ -6,10 +6,11 @@
  * works around it is src/renderer/safari-scaling.ts. Every section, in both styles and sizes,
  * and every tile, at the two pixels per point of a phone or a Mac:
  *
- *   - reduced to the width of a phone and of a sidebar, and a tenth larger, WebKit has to draw
- *     what Chrome draws, compared in blocks of 10px. Each engine has its own letters and line
- *     heights, so a block may be up to 3px away; a piece that is missing or at another scale
- *     is not.
+ *   - reduced to the width of a phone and of a sidebar, WebKit has to draw what Chrome draws,
+ *     compared in blocks of 10px. Each engine has its own letters and line heights, so a block
+ *     may be up to 3px away; a piece that is missing or at another scale is not.
+ *   - half as large again, each of the two has to draw the card it draws at its own size (issue
+ *     #199: Chrome cut it there).
  *   - with no height written, as in a README, the <img> has to take the card's proportion, at the
  *     card's own width and at half a column.
  *   - at the card's own width, the rule has to change nothing one can see in what WebKit draws,
@@ -20,8 +21,9 @@
  *   pnpm --filter @weeb/svg-generator audit:scaling --plugin=github --shots=scaling-shots
  *   pnpm --filter @weeb/svg-generator audit:scaling --without-rule   (what it catches)
  *
- * --shots keeps the pictures of the cards that differ. Needs the browsers of playwright-core:
- * `pnpm exec playwright-core install chromium webkit`.
+ * --shots keeps the pictures of the cards that differ. Needs Chrome, the one people have: the
+ * Chromium of playwright-core is months behind, and #199 did not happen in it. And the WebKit of
+ * playwright-core: `pnpm exec playwright-core install webkit`.
  */
 
 process.env.TZ = "UTC"
@@ -37,6 +39,8 @@ import { safariScalingCss } from "../src/renderer/safari-scaling.js"
 const SIZES = ["half", "full"] as const
 const STYLES = ["default", "terminal"] as const
 const DENSITY = 2
+const PAGE_WIDTH = 1700
+const ENLARGED = 1.5
 /** Where a page of cards ends: the browser does not decode a picture of any size. */
 const TALLEST = 2500
 const BLOCK = 10
@@ -140,7 +144,7 @@ interface Sheet {
 function sheets(list: Shown[]): Sheet[] {
   if (list.length === 0) return []
   const columnWidth = Math.max(...list.map(({ width }) => width)) + 10
-  const columns = Math.max(1, Math.floor(1700 / columnWidth))
+  const columns = Math.max(1, Math.floor(PAGE_WIDTH / columnWidth))
   const pages: Array<Sheet & { bottoms: number[] }> = []
   for (const shown of list) {
     let page = pages.at(-1)
@@ -163,10 +167,11 @@ async function photograph(
   browser: Browser,
   { shown, boxes, height }: Sheet,
   scheme: "light" | "dark",
-  svgOf = (card: Card) => card.svg
+  svgOf = (card: Card) => card.svg,
+  zoom = 1
 ): Promise<string> {
-  const viewport = { width: 1700, height: 900 }
-  const page = await browser.newPage({ viewport, colorScheme: scheme, deviceScaleFactor: DENSITY })
+  const viewport = { width: Math.ceil(PAGE_WIDTH / zoom), height: 900 }
+  const page = await browser.newPage({ viewport, colorScheme: scheme, deviceScaleFactor: DENSITY * zoom })
   const images = shown.map(({ card }, i) => {
     const { x, y, w, h } = boxes[i]!
     const src = `data:image/svg+xml;base64,${Buffer.from(svgOf(card)).toString("base64")}`
@@ -239,7 +244,7 @@ const COMPARE = `async ({ first, second, boxes, block, shift, tolerance, limit, 
 }`
 
 const list = await cards()
-const chrome = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }))
+const chrome = await chromium.launch({ channel: "chrome" })
 const safari = await webkit.launch()
 const failures: string[] = []
 if (shots) mkdirSync(shots, { recursive: true })
@@ -300,7 +305,6 @@ const scaled = [
     whole.filter(({ width }) => width > 500),
     () => 500
   ),
-  at(whole, ({ width }) => width * 1.1),
   at(
     list.filter((card) => card.isTile),
     ({ width }) => width * 0.6
@@ -310,6 +314,26 @@ for (const sheet of scaled.flatMap(sheets)) {
   const pictures = await Promise.all([chrome, safari].map((browser) => photograph(browser, sheet, "light")))
   const limits = { shift: SHIFT, tolerance: BLOCK_TOLERANCE, limit: CARD_TOLERANCE }
   await compare(sheet, ({ width }) => `Chrome and WebKit at ${width}px`, pictures, limits)
+}
+
+for (const sheet of sheets(at(whole, ({ width }) => width * ENLARGED))) {
+  // The same page from closer: every card at its own size, on the same pixels of the picture.
+  const boxes = sheet.shown.map(({ card }, i) => {
+    const { x, y } = sheet.boxes[i]!
+    return { x: x / ENLARGED, y: y / ENLARGED, w: card.width, h: card.height }
+  })
+  const own = { shown: sheet.shown, boxes, height: sheet.height / ENLARGED }
+  for (const [name, browser] of [
+    ["Chrome", chrome],
+    ["WebKit", safari],
+  ] as const) {
+    const pictures = await Promise.all([
+      photograph(browser, sheet, "light"),
+      photograph(browser, own, "light", undefined, ENLARGED),
+    ])
+    const limits = { shift: SHIFT, tolerance: BLOCK_TOLERANCE, limit: CARD_TOLERANCE }
+    await compare(sheet, ({ width }) => `${name} at ${width}px and at its own size`, pictures, limits)
+  }
 }
 
 for (const sheet of sheets(at(list, ({ width }) => width))) {
@@ -324,7 +348,8 @@ for (const sheet of sheets(at(list, ({ width }) => width))) {
   }
 }
 
+const versions = `Chrome ${chrome.version()} and WebKit ${safari.version()}`
 await Promise.all([chrome.close(), safari.close()])
 if (failures.length > 0) console.log(failures.join("\n"))
-console.log(`${whole.length} cards and ${list.length - whole.length} tiles: ${failures.length} differ`)
+console.log(`${whole.length} cards and ${list.length - whole.length} tiles in ${versions}: ${failures.length} differ`)
 process.exit(failures.length > 0 ? 1 : 0)

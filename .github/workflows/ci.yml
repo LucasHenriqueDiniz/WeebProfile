@@ -125,9 +125,10 @@ jobs:
       - name: Build weeb-plugins
         run: pnpm build:deps
 
-      - name: Install browsers
+      # Chrome is the runner's own, which follows the one people have.
+      - name: Install WebKit
         working-directory: svg-generator
-        run: pnpm exec playwright-core install chromium webkit
+        run: pnpm exec playwright-core install webkit
 
       - name: Compare every card in WebKit and Chrome
         working-directory: svg-generator
