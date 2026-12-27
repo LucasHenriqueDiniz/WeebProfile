@@ -63,8 +63,11 @@ export interface SvgTile {
   svg: string
   width: number
   height: number
-  /** How the README lays it out (TileLayout in weeb-plugins): "grid" for websites, "inline" for link badges. */
-  layout: "grid" | "inline"
+  /** How the README lays it out (TileLayout in weeb-plugins): "grid" for websites, "inline" for link badges, "row" for a scene. */
+  layout: "grid" | "inline" | "row"
+  /** "row" only: how many tiles share its row, and its other drawings by name (TileVariant). */
+  columns?: number
+  variants?: Record<string, string>
 }
 
 export interface SvgGenerationResult {

@@ -5222,6 +5222,259 @@ export const PLUGINS_METADATA = {
     },
   },
 
+  scene: {
+    name: "scene",
+    displayName: "Beach",
+    description: "A beach with your name, your GitHub year as the sea and a sign for each project",
+    category: "profile",
+    icon: "Umbrella",
+    requiredFields: ["username"],
+    essentialConfigKeys: ["pat"],
+    essentialConfigKeysMetadata: [
+        {
+          key: "pat",
+          label: "GitHub Classic Token",
+          type: "password",
+          placeholder: "ghp_...",
+          description: "A classic token with no scopes is enough: the card only reads public data.",
+          helpUrl: "https://github.com/settings/tokens/new?description=WeebProfile%20GitHub%20Plugin&default_expires_at=none",
+          docKey: "github.pat",
+          i18nKey: {
+            label: "plugins.scene.essentialConfig.pat.label",
+            placeholder: "plugins.scene.essentialConfig.pat.placeholder",
+            description: "plugins.scene.essentialConfig.pat.description"
+          }
+        }
+    ],
+    sections: [
+      {
+        id: "scene_top",
+        name: "Sky and sea",
+        description: "Your name and a sentence in the sky, over a sea with one wave per week of your GitHub year",
+        i18nKey: {
+          name: "plugins.scene.sections.scene_top.name",
+          description: "plugins.scene.sections.scene_top.description"
+        },
+        configOptions: [
+        {
+          key: "scene_title",
+          label: "Name",
+          type: "string",
+          defaultValue: "",
+          description: "The big line in the sky. Empty uses your GitHub username.",
+          placeholder: "Hi, I'm Ana",
+          i18nKey: {
+            label: "plugins.scene.sections.scene_top.config.scene_title.label",
+            description: "plugins.scene.sections.scene_top.config.scene_title.description",
+            placeholder: "plugins.scene.sections.scene_top.config.scene_title.placeholder"
+          }
+        },
+        {
+          key: "scene_text",
+          label: "Sentence",
+          type: "string",
+          defaultValue: "",
+          description: "One or two short lines about you, under the name.",
+          placeholder: "I make websites and small games.",
+          i18nKey: {
+            label: "plugins.scene.sections.scene_top.config.scene_text.label",
+            description: "plugins.scene.sections.scene_top.config.scene_text.description",
+            placeholder: "plugins.scene.sections.scene_top.config.scene_text.placeholder"
+          }
+        },
+        {
+          key: "scene_link",
+          label: "Link",
+          type: "string",
+          defaultValue: "",
+          description: "Where a click on the sky goes in your README.",
+          placeholder: "https://my-portfolio.dev",
+          i18nKey: {
+            label: "plugins.scene.sections.scene_top.config.scene_link.label",
+            description: "plugins.scene.sections.scene_top.config.scene_link.description",
+            placeholder: "plugins.scene.sections.scene_top.config.scene_link.placeholder"
+          }
+        },
+        {
+          key: "scene_year_text",
+          label: "Text beside the number",
+          type: "string",
+          defaultValue: "contributions in the last year",
+          i18nKey: {
+            label: "plugins.scene.sections.scene_top.config.scene_year_text.label",
+            defaultValue: "plugins.scene.sections.scene_top.config.scene_year_text.defaultValue"
+          }
+        },
+        {
+          key: "scene_time",
+          label: "Time of day",
+          type: "select",
+          defaultValue: "auto",
+          options: [
+            { value: "auto", label: "Day on a light page, night on a dark one" },
+            { value: "day", label: "Always day" },
+            { value: "night", label: "Always night" }
+          ],
+          i18nKey: {
+            label: "plugins.scene.sections.scene_top.config.scene_time.label",
+            options: {
+              "auto": "plugins.scene.sections.scene_top.config.scene_time.options.auto",
+              "day": "plugins.scene.sections.scene_top.config.scene_time.options.day",
+              "night": "plugins.scene.sections.scene_top.config.scene_time.options.night"
+            }
+          }
+        },
+        {
+          key: "scene_animate",
+          label: "Moving sea and animals",
+          type: "boolean",
+          defaultValue: true,
+          tooltip: "Readers who ask their system for less motion always see it still.",
+          i18nKey: {
+            label: "plugins.scene.sections.scene_top.config.scene_animate.label",
+            tooltip: "plugins.scene.sections.scene_top.config.scene_animate.tooltip"
+          }
+        }
+        ]
+      },
+      {
+        id: "scene_projects",
+        name: "Projects",
+        description: "A sign in the sand for each project, with its page, its name and a line about it",
+        i18nKey: {
+          name: "plugins.scene.sections.scene_projects.name",
+          description: "plugins.scene.sections.scene_projects.description"
+        },
+        configOptions: [
+        {
+          key: "scene_items",
+          label: "Projects",
+          type: "object-array",
+          defaultValue: [],
+          description: "Only the URL is required. The rest is read from the page.",
+          tooltip: "In your README each sign can be its own image, which opens the project with one click.",
+          itemFields: [
+            {
+              key: "url",
+              label: "URL",
+              type: "string",
+              placeholder: "https://my-app.dev",
+              description: "Must be an https:// address",
+              required: true,
+              i18nKey: {
+                "label": "plugins.scene.sections.scene_projects.config.scene_items.items.url.label",
+                "placeholder": "plugins.scene.sections.scene_projects.config.scene_items.items.url.placeholder",
+                "description": "plugins.scene.sections.scene_projects.config.scene_items.items.url.description"
+              }
+            },
+            {
+              key: "title",
+              label: "Name",
+              type: "string",
+              placeholder: "My App",
+              i18nKey: {
+                "label": "plugins.scene.sections.scene_projects.config.scene_items.items.title.label",
+                "placeholder": "plugins.scene.sections.scene_projects.config.scene_items.items.title.placeholder"
+              }
+            },
+            {
+              key: "description",
+              label: "Sentence",
+              type: "string",
+              placeholder: "Split bills with friends",
+              description: "A few words: the sign has one line for it",
+              i18nKey: {
+                "label": "plugins.scene.sections.scene_projects.config.scene_items.items.description.label",
+                "placeholder": "plugins.scene.sections.scene_projects.config.scene_items.items.description.placeholder",
+                "description": "plugins.scene.sections.scene_projects.config.scene_items.items.description.description"
+              }
+            },
+            {
+              key: "image_source",
+              label: "Picture",
+              type: "select",
+              description: "The screenshot is 1200x630, taken without cookie banners or ads, and refreshed once a week. If it fails, the preview image is used.",
+              options: [
+                { value: "auto", label: "The page's preview image (Open Graph)" },
+                { value: "screenshot", label: "A screenshot of the page" },
+                { value: "custom", label: "My own image (upload one or paste a URL)" }
+              ],
+              i18nKey: {
+                "label": "plugins.scene.sections.scene_projects.config.scene_items.items.image_source.label",
+                "description": "plugins.scene.sections.scene_projects.config.scene_items.items.image_source.description",
+                "options": {
+                  "auto": "plugins.scene.sections.scene_projects.config.scene_items.items.image_source.options.auto",
+                  "screenshot": "plugins.scene.sections.scene_projects.config.scene_items.items.image_source.options.screenshot",
+                  "custom": "plugins.scene.sections.scene_projects.config.scene_items.items.image_source.options.custom"
+                }
+              }
+            },
+            {
+              key: "image",
+              label: "Own image",
+              type: "image",
+              description: "Upload a PNG, JPEG or WebP, or paste an https:// address. Used when the picture is 'My own image'.",
+              i18nKey: {
+                "label": "plugins.scene.sections.scene_projects.config.scene_items.items.image.label",
+                "description": "plugins.scene.sections.scene_projects.config.scene_items.items.image.description"
+              }
+            }
+          ],
+          maxItems: 8,
+          i18nKey: {
+            label: "plugins.scene.sections.scene_projects.config.scene_items.label",
+            description: "plugins.scene.sections.scene_projects.config.scene_items.description",
+            tooltip: "plugins.scene.sections.scene_projects.config.scene_items.tooltip"
+          }
+        }
+        ]
+      },
+      {
+        id: "scene_languages",
+        name: "Languages",
+        description: "A surfboard for each language you use most: the taller, the more code",
+        i18nKey: {
+          name: "plugins.scene.sections.scene_languages.name",
+          description: "plugins.scene.sections.scene_languages.description"
+        },
+        configOptions: [
+        {
+          key: "scene_languages_max",
+          label: "Surfboards",
+          type: "number",
+          defaultValue: 5,
+          min: 1,
+          max: 6,
+          step: 1,
+          i18nKey: {
+            label: "plugins.scene.sections.scene_languages.config.scene_languages_max.label"
+          }
+        }
+        ]
+      }
+    ],
+    i18nKey: {
+      displayName: "plugins.scene.displayName",
+      description: "plugins.scene.description"
+    },
+    exampleConfig: {
+      "enabled": true,
+      "sections": [
+        "scene_top",
+        "scene_projects",
+        "scene_languages"
+      ],
+      "username": "octocat",
+      "scene_title": "Hi, I'm Ana",
+      "scene_text": "I make websites and small games.",
+      "scene_items": [
+        {
+          "url": "https://weebprofile.lucashdo.com"
+        }
+      ]
+    },
+  },
+
   stackoverflow: {
     name: "stackoverflow",
     displayName: "Stack Overflow",

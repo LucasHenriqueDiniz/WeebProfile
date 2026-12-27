@@ -5,25 +5,24 @@ import { PanelCard, Snippet } from "@/components/dashboard/PanelCard"
 import { useTranslations } from "@/i18n/use-translations"
 import { useToast } from "@/hooks/use-toast"
 import { svgApi } from "@/lib/api"
-import { generateBadgesMarkdown, generateTilesMarkdown } from "@/lib/utils/markdown"
+import { generateBadgesMarkdown, generateSceneMarkdown, generateTilesMarkdown } from "@/lib/utils/markdown"
 import { publicTileUrl } from "@/lib/utils/svg-url"
+import type { TileManifestEntry, TileVariant } from "@/lib/utils/tiles"
 
 /** Plugins that draw tiles (Plugin.tiles in weeb-plugins): the card page shows this panel for them. */
-export const TILE_PLUGINS = ["websites", "about"] as const
-
-type StoredTile = { href: string; title: string; layout: "grid" | "inline" }
+export const TILE_PLUGINS = ["websites", "about", "scene"] as const
 
 /**
  * The snippets of one image per item, for a card whose plugins draw tiles: one link per
- * site (websites) and one link per badge (About). Each image sits in its own link, so
+ * site (websites), one per badge (About) and one per sign of a scene. Each image sits in its own link, so
  * an item opens with one click straight from the README.
  *
  * The links come from what the last generation stored (GET /api/svgs/:id/tiles), so
  * each one opens what its image shows. A tile's place in the card is its URL, so the
- * indexes run across both kinds. Hidden until there is something stored.
+ * indexes run across every kind. Hidden until there is something stored.
  */
 export function TilesPanel({ svgId, generatedAt }: { svgId: string; generatedAt: string | null }) {
-  const [tiles, setTiles] = useState<StoredTile[]>([])
+  const [tiles, setTiles] = useState<TileManifestEntry[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -42,18 +41,43 @@ export function TilesPanel({ svgId, generatedAt }: { svgId: string; generatedAt:
   }, [svgId, generatedAt])
 
   const withSrc = tiles.map((tile, i) => ({ ...tile, src: publicTileUrl(svgId, i) }))
-  const sites = withSrc.filter((tile) => tile.layout !== "inline")
+  const sites = withSrc.filter((tile) => tile.layout === "grid")
   const badges = withSrc.filter((tile) => tile.layout === "inline")
+
+  const pieces = tiles.flatMap((tile, i) => {
+    if (tile.layout !== "row") return []
+    const drawing = (variant: TileVariant) =>
+      tile.variants?.includes(variant) ? publicTileUrl(svgId, i, { variant }) : undefined
+    return [
+      {
+        ...tile,
+        src: publicTileUrl(svgId, i),
+        columns: tile.columns ?? 1,
+        dark: drawing("dark"),
+        narrow: drawing("narrow"),
+        narrowDark: drawing("narrow-dark"),
+      },
+    ]
+  })
 
   return (
     <>
+      <SnippetPanel kind="scene" snippet={generateSceneMarkdown(pieces)} count={pieces.length} />
       <SnippetPanel kind="tiles" snippet={generateTilesMarkdown(sites)} count={sites.length} />
       <SnippetPanel kind="badges" snippet={generateBadgesMarkdown(badges)} count={badges.length} />
     </>
   )
 }
 
-function SnippetPanel({ kind, snippet, count }: { kind: "tiles" | "badges"; snippet: string; count: number }) {
+function SnippetPanel({
+  kind,
+  snippet,
+  count,
+}: {
+  kind: "scene" | "tiles" | "badges"
+  snippet: string
+  count: number
+}) {
   const t = useTranslations(`embed.${kind}`)
   const { toast } = useToast()
   const [copied, setCopied] = useState(false)

@@ -37,7 +37,7 @@ const BLOCKED_FAVORITES: KnownError = {
 
 const TRANSLATED: KnownError[] = [
   { plugins: ["lastfm"], phrase: /Last\.fm Pro/, key: "lastfmPro", field: "apiKey" },
-  { plugins: ["github"], phrase: /401 Bad credentials/, key: "githubToken", field: "pat" },
+  { plugins: ["github", "scene"], phrase: /401 Bad credentials/, key: "githubToken", field: "pat" },
   // It reads the GitHub plugin's token, unless the account still has one saved for it alone.
   { plugins: ["github_repo"], phrase: /401 Bad credentials/, key: "githubRepoToken", field: "pat" },
   { plugins: ["github"], phrase: /only lists who starred a repository/, key: "githubStargazers", needsEdit: true },

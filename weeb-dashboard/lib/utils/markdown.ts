@@ -147,3 +147,39 @@ export function generateBadgesMarkdown(tiles: TileLink[]): string {
   })
   return links.length > 0 ? `<p align="center">${links.join(" ")}</p>` : ""
 }
+
+/** One piece of a scene: its image and the ones that replace it on a phone or a dark page. */
+export interface ScenePiece extends TileLink {
+  /** How many pieces share its row. */
+  columns: number
+  dark?: string
+  narrow?: string
+  narrowDark?: string
+}
+
+/** A README column is this narrow only on a phone, where GitHub drops the profile's sidebar. */
+const PHONE = "(max-width: 600px)"
+const DARK = "(prefers-color-scheme: dark)"
+
+/**
+ * A scene in pieces that join edge to edge: every sign inside the link to its project.
+ *
+ * <picture> picks the drawing. GitHub keeps its `media` and answers `prefers-color-scheme`
+ * with the reader's GitHub theme, and Safari never tells an SVG inside <img> that the page
+ * is dark, so the night has to be another file. Glued together for the same reason as the
+ * others here: one space between two pieces would open a gap and push the last one down.
+ * A piece without a link (the sea, the end of the beach) is only its picture.
+ */
+export function generateSceneMarkdown(pieces: ScenePiece[]): string {
+  const source = (media: string, url?: string) =>
+    url ? `<source media="${media}" srcset="${escapeAttribute(url)}" />` : ""
+  const tags = pieces.map((piece) => {
+    const width = `${Math.floor(10000 / Math.max(1, piece.columns)) / 100}%`
+    const picture =
+      `<picture>${source(`${PHONE} and ${DARK}`, piece.narrowDark)}${source(PHONE, piece.narrow)}` +
+      `${source(DARK, piece.dark)}${imgTag({ alt: piece.title, url: piece.src }, width)}</picture>`
+    const href = linkableUrl(piece.href)
+    return href ? `<a href="${escapeAttribute(href)}">${picture}</a>` : picture
+  })
+  return tags.length > 0 ? `<p align="center">${tags.join("")}</p>` : ""
+}

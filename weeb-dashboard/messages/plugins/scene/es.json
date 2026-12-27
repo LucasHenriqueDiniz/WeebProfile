@@ -1,0 +1,99 @@
+{
+  "description": "Una playa con tu nombre, tu año en GitHub como mar y un cartel para cada proyecto",
+  "displayName": "Playa",
+  "essentialConfig": {
+    "pat": {
+      "description": "Basta un token clásico sin ningún scope: la tarjeta solo lee datos públicos.",
+      "label": "Token Clásico de GitHub",
+      "placeholder": "ghp_..."
+    }
+  },
+  "sections": {
+    "scene_languages": {
+      "config": {
+        "scene_languages_max": {
+          "label": "Tablas de surf"
+        }
+      },
+      "description": "Una tabla de surf para cada lenguaje que más usas: cuanto más alta, más código",
+      "name": "Lenguajes"
+    },
+    "scene_projects": {
+      "config": {
+        "scene_items": {
+          "description": "Solo la URL es obligatoria. El resto se lee de la página.",
+          "items": {
+            "description": {
+              "description": "Pocas palabras: el cartel tiene una línea para eso",
+              "label": "Frase",
+              "placeholder": "Divide gastos con amigos"
+            },
+            "image": {
+              "description": "Sube un PNG, JPEG o WebP, o pega una dirección https://. Se usa cuando la foto es 'Mi propia imagen'.",
+              "label": "Imagen propia"
+            },
+            "image_source": {
+              "description": "La captura es de 1200x630, sin avisos de cookies ni anuncios, y se renueva una vez por semana. Si falla, se usa la imagen de vista previa.",
+              "label": "Foto",
+              "options": {
+                "auto": "La imagen de vista previa de la página (Open Graph)",
+                "custom": "Mi propia imagen (sube una o pega una URL)",
+                "screenshot": "Una captura de la página"
+              }
+            },
+            "title": {
+              "label": "Nombre",
+              "placeholder": "Mi app"
+            },
+            "url": {
+              "description": "Debe ser una dirección https://",
+              "label": "URL",
+              "placeholder": "https://mi-app.dev"
+            }
+          },
+          "label": "Proyectos",
+          "tooltip": "En tu README, cada cartel puede ser una imagen propia que abre el proyecto con un clic."
+        }
+      },
+      "description": "Un cartel en la arena para cada proyecto, con su página, su nombre y una frase",
+      "name": "Proyectos"
+    },
+    "scene_top": {
+      "config": {
+        "scene_animate": {
+          "label": "Mar y animales en movimiento",
+          "tooltip": "Quien pide menos movimiento en su sistema siempre lo ve quieto."
+        },
+        "scene_link": {
+          "description": "A dónde lleva un clic en el cielo, en tu README.",
+          "label": "Enlace",
+          "placeholder": "https://mi-portafolio.dev"
+        },
+        "scene_text": {
+          "description": "Una o dos líneas cortas sobre ti, debajo del nombre.",
+          "label": "Frase",
+          "placeholder": "Hago sitios web y juegos pequeños."
+        },
+        "scene_time": {
+          "label": "Hora del día",
+          "options": {
+            "auto": "Día en una página clara, noche en una oscura",
+            "day": "Siempre de día",
+            "night": "Siempre de noche"
+          }
+        },
+        "scene_title": {
+          "description": "La línea grande en el cielo. Vacío usa tu usuario de GitHub.",
+          "label": "Nombre",
+          "placeholder": "Hola, soy Ana"
+        },
+        "scene_year_text": {
+          "defaultValue": "contribuciones en el último año",
+          "label": "Texto junto al número"
+        }
+      },
+      "description": "Tu nombre y una frase en el cielo, sobre un mar con una ola por semana de tu año en GitHub",
+      "name": "Cielo y mar"
+    }
+  }
+}

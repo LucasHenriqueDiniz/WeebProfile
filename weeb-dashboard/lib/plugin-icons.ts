@@ -7,6 +7,7 @@ import {
   FaLastfmSquare,
   FaSpotify,
   FaSteam,
+  FaUmbrellaBeach,
 } from "react-icons/fa"
 import { TbNumber16Small } from "react-icons/tb"
 import {
@@ -53,6 +54,7 @@ const PLUGIN_ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
   github_repo: GoRepo,
   websites: FaGlobe,
   about: FaIdCard,
+  scene: FaUmbrellaBeach,
   wow_forever: GiCrossedSwords,
   chess: FaChessKnight,
 }

@@ -1,0 +1,99 @@
+{
+  "description": "A beach with your name, your GitHub year as the sea and a sign for each project",
+  "displayName": "Beach",
+  "essentialConfig": {
+    "pat": {
+      "description": "A classic token with no scopes is enough: the card only reads public data.",
+      "label": "GitHub Classic Token",
+      "placeholder": "ghp_..."
+    }
+  },
+  "sections": {
+    "scene_languages": {
+      "config": {
+        "scene_languages_max": {
+          "label": "Surfboards"
+        }
+      },
+      "description": "A surfboard for each language you use most: the taller, the more code",
+      "name": "Languages"
+    },
+    "scene_projects": {
+      "config": {
+        "scene_items": {
+          "description": "Only the URL is required. The rest is read from the page.",
+          "items": {
+            "description": {
+              "description": "A few words: the sign has one line for it",
+              "label": "Sentence",
+              "placeholder": "Split bills with friends"
+            },
+            "image": {
+              "description": "Upload a PNG, JPEG or WebP, or paste an https:// address. Used when the picture is 'My own image'.",
+              "label": "Own image"
+            },
+            "image_source": {
+              "description": "The screenshot is 1200x630, taken without cookie banners or ads, and refreshed once a week. If it fails, the preview image is used.",
+              "label": "Picture",
+              "options": {
+                "auto": "The page's preview image (Open Graph)",
+                "custom": "My own image (upload one or paste a URL)",
+                "screenshot": "A screenshot of the page"
+              }
+            },
+            "title": {
+              "label": "Name",
+              "placeholder": "My App"
+            },
+            "url": {
+              "description": "Must be an https:// address",
+              "label": "URL",
+              "placeholder": "https://my-app.dev"
+            }
+          },
+          "label": "Projects",
+          "tooltip": "In your README each sign can be its own image, which opens the project with one click."
+        }
+      },
+      "description": "A sign in the sand for each project, with its page, its name and a line about it",
+      "name": "Projects"
+    },
+    "scene_top": {
+      "config": {
+        "scene_animate": {
+          "label": "Moving sea and animals",
+          "tooltip": "Readers who ask their system for less motion always see it still."
+        },
+        "scene_link": {
+          "description": "Where a click on the sky goes in your README.",
+          "label": "Link",
+          "placeholder": "https://my-portfolio.dev"
+        },
+        "scene_text": {
+          "description": "One or two short lines about you, under the name.",
+          "label": "Sentence",
+          "placeholder": "I make websites and small games."
+        },
+        "scene_time": {
+          "label": "Time of day",
+          "options": {
+            "auto": "Day on a light page, night on a dark one",
+            "day": "Always day",
+            "night": "Always night"
+          }
+        },
+        "scene_title": {
+          "description": "The big line in the sky. Empty uses your GitHub username.",
+          "label": "Name",
+          "placeholder": "Hi, I'm Ana"
+        },
+        "scene_year_text": {
+          "defaultValue": "contributions in the last year",
+          "label": "Text beside the number"
+        }
+      },
+      "description": "Your name and a sentence in the sky, over a sea with one wave per week of your GitHub year",
+      "name": "Sky and sea"
+    }
+  }
+}

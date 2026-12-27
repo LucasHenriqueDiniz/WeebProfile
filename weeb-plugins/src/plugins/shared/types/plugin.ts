@@ -86,18 +86,27 @@ export interface Plugin<TConfig extends BasePluginConfig = BasePluginConfig, TDa
  * How a README lays a plugin's tiles out:
  * - "grid": the same size each, three to a row at a percentage width (websites).
  * - "inline": each at its own natural size, side by side and wrapping like text (link badges).
+ * - "row": pieces of one picture, joined edge to edge, `columns` to a row (scene).
  */
-export type TileLayout = "grid" | "inline"
+export type TileLayout = "grid" | "inline" | "row"
+
+/** Other drawings of a tile, for a phone and for a dark page: the README's <picture> picks one. */
+export type TileVariant = "narrow" | "dark" | "narrow-dark"
 
 /** One item of a card drawn on its own, at a fixed size (see Plugin.tiles). */
 export interface PluginTile {
   /**
    * Where the tile's <a> goes in the README: an http(s) URL already through safeHref,
-   * or a mailto: through safeLinkHref (utils/external-link.tsx).
+   * or a mailto: through safeLinkHref (utils/external-link.tsx). A "row" tile may have
+   * none, "", when it is a part of the picture that opens nothing.
    */
   href: string
   /** Alt text for the tile's <img>. */
   title: string
+  /**
+   * The drawing. For a "row" tile it is the whole <svg>, published as it is: it carries its
+   * own styles, and the card's stylesheet would add some 120 KB to each piece.
+   */
   element: React.ReactElement
   /**
    * The SVG's size. A "grid" plugin gives every tile the same, or a row in the README
@@ -107,6 +116,10 @@ export interface PluginTile {
   height: number
   /** Absent means "grid". */
   layout?: TileLayout
+  /** "row" only: how many tiles share its row. */
+  columns?: number
+  /** "row" only. */
+  variants?: Partial<Record<TileVariant, React.ReactElement>>
 }
 
 /**

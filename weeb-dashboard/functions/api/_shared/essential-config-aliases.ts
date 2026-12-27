@@ -6,4 +6,5 @@
  */
 export const ESSENTIAL_CONFIG_ALIASES: Record<string, string> = {
   github_repo: "github",
+  scene: "github",
 }

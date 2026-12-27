@@ -26,6 +26,7 @@ export const STICKER_SECTIONS: Record<string, string[]> = {
   "16personalities": ["personality"],
   websites: ["websites"],
   about: ["neofetch"],
+  scene: ["scene_top"],
 }
 
 /** The eight a phone shows before a category is picked: something of each. */

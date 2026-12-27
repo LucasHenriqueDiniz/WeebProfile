@@ -1002,6 +1002,7 @@
         "16personalities": "Seu tipo de personalidade como badge.",
         "github_repo": "Banner, contadores, curva de estrelas, linguagens e tópicos.",
         "websites": "Seus sites, com uma miniatura de cada página.",
+        "scene": "Seu nome, seu ano no GitHub e seus projetos, desenhados como uma praia.",
         "anilist": "Estatísticas de anime e mangá, favoritos e o que você está assistindo.",
         "devto": "Seu perfil, artigos recentes e as tags que você mais usa.",
         "about": "Uma apresentação no estilo neofetch e badges de link, a partir do que você digita.",
@@ -1142,6 +1143,16 @@
       "copied": "Copiado!",
       "toastCopied": "Copiado!",
       "toastCopiedDescription": "Snippet com {{count}} cards copiado",
+      "toastError": "Não foi possível copiar o snippet"
+    },
+    "scene": {
+      "title": "A praia no seu README",
+      "description": "A cena em pedaços que se juntam numa imagem só, com cada placa dentro do link do seu projeto. Quem visita abre um projeto com um clique, no computador ou no celular, de dia ou de noite.",
+      "note": "Os links e as linhas ficam escritos no seu README. Depois de adicionar, remover ou reordenar projetos, copie de novo. Nomes, fotos e números se atualizam sozinhos.",
+      "copy": "Copiar",
+      "copied": "Copiado!",
+      "toastCopied": "Copiado!",
+      "toastCopiedDescription": "Snippet com {{count}} pedaços copiado",
       "toastError": "Não foi possível copiar o snippet"
     },
     "tiles": {

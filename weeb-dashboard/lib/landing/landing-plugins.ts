@@ -19,6 +19,7 @@ const PLUGIN_ORDER = [
   "16personalities",
   "websites",
   "about",
+  "scene",
   "github_repo",
 ]
 
@@ -36,10 +37,10 @@ export const LANDING_PLUGINS = [
 
 /**
  * Plugins that are not a platform of their own, so the "pulls data from" strip leaves
- * them out: the repository card reads GitHub, and Websites and About show what the
+ * them out: the repository card and the beach read GitHub, and Websites and About show what the
  * user types in.
  */
-export const NOT_A_PLATFORM = new Set(["github_repo", "websites", "about"])
+export const NOT_A_PLATFORM = new Set(["github_repo", "websites", "about", "scene"])
 
 // The strip was a hand-typed list of 10 chips that stopped being updated: Stack
 // Overflow and 16Personalities never made it, under a hero that counts 14 plugins.

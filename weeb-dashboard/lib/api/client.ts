@@ -4,6 +4,7 @@
  * Funções auxiliares para fazer requisições HTTP de forma limpa e consistente
  */
 
+import type { TileManifestEntry } from "../utils/tiles"
 import { ApiException, type ApiError } from "./errors"
 
 export * from "./errors"
@@ -237,7 +238,7 @@ export const svgApi = {
    * Where each tile of the card links, as the last generation stored them
    */
   async tiles(id: string) {
-    return apiGet<{ tiles: Array<{ href: string; title: string; layout: "grid" | "inline" }> }>(`/api/svgs/${id}/tiles`)
+    return apiGet<{ tiles: TileManifestEntry[] }>(`/api/svgs/${id}/tiles`)
   },
 
   /**

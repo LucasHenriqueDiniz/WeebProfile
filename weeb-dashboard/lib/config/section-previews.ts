@@ -140,6 +140,12 @@ export const SECTION_PREVIEWS: Record<
     people_favorites: { default: [415, 184], terminal: [415, 156] },
   },
 
+  scene: {
+    scene_top: { default: [415, 685], terminal: [415, 685] },
+    scene_projects: { default: [415, 785], terminal: [415, 785] },
+    scene_languages: { default: [415, 273], terminal: [415, 273] },
+  },
+
   stackoverflow: {
     reputation: { default: [415, 124], terminal: [415, 68] },
     badges: { default: [415, 124], terminal: [415, 128] },

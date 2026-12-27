@@ -26,7 +26,7 @@ describe("pluginKeyRows", () => {
     const rows = pluginKeyRows(stored, [card("github"), card("github_repo"), card("myanimelist"), card("steam")])
     const github = rows.find((r) => r.plugin === "github")!
     expect(github.usedBy).toBe(2)
-    expect(github.sharedWith).toEqual(["github_repo"])
+    expect(github.sharedWith).toEqual(["github_repo", "scene"])
     expect(rows.find((r) => r.plugin === "steam")?.usedBy).toBe(1)
     expect(rows.find((r) => r.plugin === "lastfm")?.usedBy).toBe(0)
   })
