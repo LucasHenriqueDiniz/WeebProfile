@@ -505,7 +505,8 @@ function TerminalDetailedFavorite({
       <TerminalGenres genres={fields.genres} />
       {fields.synopsis !== null && (
         <div className="w-full overflow-hidden mt-2" style={TERMINAL_LINE}>
-          <span className="synopsis-text line-clamp-2 truncate">{fields.synopsis}</span>
+          {/* Not with `line-clamp-2`: Safari draws no "…" in a clamped box of a single line (issue #197). */}
+          <span className="synopsis-text block truncate">{fields.synopsis}</span>
         </div>
       )}
     </ExternalLink>
