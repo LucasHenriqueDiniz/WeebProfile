@@ -206,7 +206,7 @@ export default function PluginsGalleryPage() {
                         width={size?.[0]}
                         height={size?.[1]}
                         loading="lazy"
-                        // Never wider than it is: Chrome cuts an enlarged card on the right.
+                        // Never wider than it is, so that the letters of every card have the same size.
                         className="mx-auto block h-auto max-w-full"
                       />
                     </div>

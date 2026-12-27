@@ -21,6 +21,11 @@ describe("the rule that reduces a card in Safari", () => {
     expect(safariScalingCss(830, 568)).not.toMatch(/container|cqw/)
   })
 
+  // Chrome learned `margin-trim`, which used to be the only condition (issue #199).
+  it("asks for something that only WebKit has", () => {
+    expect(safariScalingCss(830, 568)).toMatch(/^@supports \(margin-trim: block\) and \(-webkit-nbsp-mode: space\) \{/)
+  })
+
   it("carries no character that XML refuses inside a <style>", () => {
     expect(safariScalingCss(830, 568)).not.toMatch(/[<&]/)
   })
