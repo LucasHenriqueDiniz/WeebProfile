@@ -51,7 +51,7 @@ function render(calendar: Calendar, size: "half" | "full"): string {
 
 /** The weeks in the order the markup draws them, by the count each day carries. */
 function drawnWeeks(html: string): number[] {
-  const weeks = [...html.matchAll(/title="(\d+) contributions on /g)].map((m) => Number(m[1]))
+  const weeks = [...html.matchAll(/title="(\d+) contributions? on /g)].map((m) => Number(m[1]))
   return weeks.filter((week, i) => week !== weeks[i - 1])
 }
 

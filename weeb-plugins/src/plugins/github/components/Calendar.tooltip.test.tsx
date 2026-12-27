@@ -34,7 +34,7 @@ function render(weeks: ContributionWeek[], style: "default" | "terminal"): strin
 
 /** Each tooltip's count and date, in the order the markup draws them. */
 function tooltips(html: string): Array<[number, string]> {
-  return [...html.matchAll(/title="(\d+) contributions on ([^"]+)"/g)].map((m) => [Number(m[1]), m[2]!])
+  return [...html.matchAll(/title="(\d+) contributions? on ([^"]+)"/g)].map((m) => [Number(m[1]), m[2]!])
 }
 
 /**
