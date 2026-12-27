@@ -7,7 +7,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { useItemCascade, withCascade } from "../../../templates/animations"
 import { ImageComponent } from "../../../utils/image"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { profileNameLines } from "../height"
 import type { GithubConfig, GithubData } from "../types"
@@ -54,13 +54,13 @@ const DefaultProfile = ({ data, size }: { data: GithubData["user"]; size: "half"
           <div className="flex flex-row items-center gap-2 truncate text-default-text">
             <FaGithub className="text-default-muted" />
             <span>
-              Joined <AnimatedNumber value={years} /> years ago
+              Joined <AnimatedNumber value={years} /> {nounFor(years, "year")} ago
             </span>
           </div>
           <div className="flex flex-row items-center gap-2 truncate text-default-text">
             <FaUserFriends className="text-default-muted" />
             <span>
-              <AnimatedNumber value={abbreviateNumber(data.followers)} /> followers
+              <AnimatedNumber value={abbreviateNumber(data.followers)} /> {nounFor(data.followers, "follower")}
             </span>
           </div>
         </div>
@@ -82,7 +82,10 @@ const DefaultProfile = ({ data, size }: { data: GithubData["user"]; size: "half"
           </div>
           <div className="flex items-center gap-1 text-default-text truncate">
             <RiGitRepositoryLine />
-            Contributed to {data.repositoriesContributedTo} {isHalfMode ? "repos" : "repositories"}
+            Contributed to {data.repositoriesContributedTo}{" "}
+            {isHalfMode
+              ? nounFor(data.repositoriesContributedTo, "repo")
+              : nounFor(data.repositoriesContributedTo, "repository", "repositories")}
           </div>
         </div>
       </div>
@@ -96,10 +99,13 @@ const TerminalProfile = ({ data }: { data: GithubData["user"] }) => {
   return (
     <>
       <TerminalLineWithDots title="GitHub Profile" value={`@${data.login}`} />
-      <TerminalLineWithDots title="Member for" value={`${years} years`} />
+      <TerminalLineWithDots title="Member for" value={`${years} ${nounFor(years, "year")}`} />
       <TerminalLineWithDots title="Followers" value={abbreviateNumber(data.followers)} />
       <TerminalLineWithDots title="Following" value={abbreviateNumber(data.following)} />
-      <TerminalLineWithDots title="Contributed to" value={`${data.repositoriesContributedTo} repositories`} />
+      <TerminalLineWithDots
+        title="Contributed to"
+        value={`${data.repositoriesContributedTo} ${nounFor(data.repositoriesContributedTo, "repository", "repositories")}`}
+      />
     </>
   )
 }

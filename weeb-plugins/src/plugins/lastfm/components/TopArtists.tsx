@@ -7,8 +7,7 @@ import React from "react"
 import { MdOutlinePersonOutline } from "react-icons/md"
 import type { MusicSource } from "../source"
 import type { LastFmArtist } from "../types"
-import { TopItems } from "./TopItems"
-import { abbreviateNumber } from "../../../utils/number"
+import { shownPlays, TopItems } from "./TopItems"
 
 interface TopArtistsProps {
   data: LastFmArtist[]
@@ -59,12 +58,12 @@ export function TopArtists({
       mapToGridItem={(artist) => ({
         title: artist.artist || "",
         image: artist.image,
-        value: abbreviateNumber(artist.totalPlays || "0") + " plays",
+        value: shownPlays(artist.totalPlays),
       })}
       mapToListItem={(artist) => ({
         right: artist.artist || "",
         image: artist.image,
-        left: abbreviateNumber(artist.totalPlays || "0") + " plays",
+        left: shownPlays(artist.totalPlays),
       })}
     />
   )

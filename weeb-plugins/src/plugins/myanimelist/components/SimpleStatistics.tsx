@@ -6,7 +6,7 @@ import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { emojiStatus } from "../../../utils/emoji"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { MyAnimeListConfig, MyAnimeListData } from "../types"
 
@@ -56,11 +56,12 @@ export function SimpleStatistics({
   const totalDays = sumKnown([anime.days_watched, manga.days_read])
   // MyAnimeList stopped serving the profile page to servers, and the lists that answer in its
   // place have no days: the size of the lists stands in, which they always have.
+  const totalEntries = displayNumber(sumKnown([anime.total_entries, manga.total_entries]))
   const first =
     totalDays === null
       ? {
-          value: displayNumber(sumKnown([anime.total_entries, manga.total_entries])),
-          label: "entries",
+          value: totalEntries,
+          label: nounFor(totalEntries, "entry", "entries"),
           emoji: "total_entries",
           terminalLabel: "Total Entries",
         }
@@ -80,8 +81,8 @@ export function SimpleStatistics({
                 items={[
                   { value: first.value, label: first.label },
                   { value: totalMeanScore, label: "mean score" },
-                  { value: episodesWatched, label: "episodes" },
-                  { value: chaptersRead, label: "chapters" },
+                  { value: episodesWatched, label: nounFor(episodesWatched, "episode") },
+                  { value: chaptersRead, label: nounFor(chaptersRead, "chapter") },
                 ]}
               />
             </div>

@@ -11,7 +11,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalGrid } from "../../../templates/Terminal/TerminalGrid"
 import type { GridItemProps } from "../../../templates/types"
 import { emojiStatus } from "../../../utils/emoji"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { MyAnimeListConfig, MyAnimeListData } from "../types"
 
@@ -51,11 +51,14 @@ function statusRows(rows: Array<[number | null, string]>): StatPair[] {
  * The first four numbers the API sent. The days and the volumes come only from the profile
  * page, which MyAnimeList stopped serving to servers: a dash in 26px said the card was broken.
  */
-function bigNumbers(numbers: Array<[number | null, string, (value: number | null) => string]>): BigStat[] {
+type NumberLabel = string | [one: string, many: string]
+
+function bigNumbers(numbers: Array<[number | null, NumberLabel, (value: number | null) => string]>): BigStat[] {
   const known = numbers.filter(([value]) => value !== null)
-  return (known.length > 0 ? known : numbers)
-    .slice(0, 4)
-    .map(([value, label, display]) => ({ value: display(value), label }))
+  return (known.length > 0 ? known : numbers).slice(0, 4).map(([value, label, display]) => {
+    const shown = display(value)
+    return { value: shown, label: typeof label === "string" ? label : nounFor(shown, ...label) }
+  })
 }
 
 export function Statistics({
@@ -180,9 +183,9 @@ export function Statistics({
             title: animeTitle,
             numbers: bigNumbers([
               [animeStatistics.mean_score, "mean score", displayPlainNumber],
-              [animeStatistics.days_watched, "days", displayPlainNumber],
-              [animeStatistics.episodes_watched, "episodes", displayNumber],
-              [animeStatistics.total_entries, "entries", displayNumber],
+              [animeStatistics.days_watched, ["day", "days"], displayPlainNumber],
+              [animeStatistics.episodes_watched, ["episode", "episodes"], displayNumber],
+              [animeStatistics.total_entries, ["entry", "entries"], displayNumber],
             ]),
             rows: statusRows([
               [animeStatistics.watching, "Watching"],
@@ -201,10 +204,10 @@ export function Statistics({
             title: mangaTitle,
             numbers: bigNumbers([
               [mangaStatistics.mean_score, "mean score", displayPlainNumber],
-              [mangaStatistics.days_read, "days", displayPlainNumber],
-              [mangaStatistics.chapters_read, "chapters", displayNumber],
-              [mangaStatistics.volumes_read, "volumes", displayNumber],
-              [mangaStatistics.total_entries, "entries", displayNumber],
+              [mangaStatistics.days_read, ["day", "days"], displayPlainNumber],
+              [mangaStatistics.chapters_read, ["chapter", "chapters"], displayNumber],
+              [mangaStatistics.volumes_read, ["volume", "volumes"], displayNumber],
+              [mangaStatistics.total_entries, ["entry", "entries"], displayNumber],
             ]),
             rows: statusRows([
               [mangaStatistics.reading, "Reading"],

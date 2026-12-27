@@ -12,6 +12,7 @@ import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { ExternalLink } from "../../../utils/external-link"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { ChessConfig, ChessData } from "../types"
 import { formatDate, formatPlayTime, hiddenTitle, profileLines, siteName } from "./shown"
@@ -36,7 +37,8 @@ function details(data: ChessData): string[] {
   const parts = [siteName(data.platform)]
   if (p.country) parts.push(p.country)
   if (p.joined) parts.push(`since ${formatDate(p.joined, false)}`)
-  if (p.followers !== undefined) parts.push(`${p.followers.toLocaleString("en-US")} followers`)
+  if (p.followers !== undefined)
+    parts.push(`${p.followers.toLocaleString("en-US")} ${nounFor(p.followers, "follower")}`)
   if (p.playTimeSeconds) parts.push(`${formatPlayTime(p.playTimeSeconds)} played`)
   return parts
 }

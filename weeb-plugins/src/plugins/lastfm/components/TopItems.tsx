@@ -11,6 +11,7 @@ import { TerminalList } from "../../../templates/Terminal/TerminalList"
 import TerminalTree from "../../../templates/Terminal/TerminalTree"
 import type { GridItemProps, ListItemProps, TerminalLineProps } from "../../../templates/types"
 import { CascadeGroup } from "../../../templates/animations"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { LASTFM_SOURCE, type MusicSource } from "../source"
 import { EmptyLine } from "./EmptyLine"
@@ -50,6 +51,12 @@ interface TopItemsProps {
   // Função para mapear item para ListItemProps
   mapToListItem: (item: TopItem) => ListItemProps
   source?: MusicSource
+}
+
+/** "1 play", "2.3K plays": what a grid and a terminal list say of an item. */
+export function shownPlays(plays = "0"): string {
+  const shown = abbreviateNumber(plays || "0")
+  return `${shown} ${nounFor(shown, "play")}`
 }
 
 export function TopItems({

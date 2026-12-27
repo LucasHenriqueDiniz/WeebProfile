@@ -8,7 +8,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalGrid } from "../../../templates/Terminal/TerminalGrid"
 import { useItemCascade, withCascade } from "../../../templates/animations"
 import type { GridItemProps } from "../../../templates/types"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubConfig, GithubData } from "../types"
 import { ExternalLink } from "../../../utils/external-link"
@@ -41,14 +41,14 @@ const DefaultNotableContributions = ({ data, max }: { data: GithubData["notableC
     }
   }
 
-  const getTypeLabel = (type: string) => {
+  const getTypeLabel = (type: string, count: number) => {
     switch (type) {
       case "commits":
-        return "Commits"
+        return nounFor(count, "Commit")
       case "prs":
-        return "Pull Requests"
+        return nounFor(count, "Pull Request")
       case "issues":
-        return "Issues"
+        return nounFor(count, "Issue")
       default:
         return type
     }
@@ -70,7 +70,8 @@ const DefaultNotableContributions = ({ data, max }: { data: GithubData["notableC
             {contribution.repository}
           </span>
           <span className="flex-shrink-0 text-sm font-medium text-default-muted whitespace-nowrap">
-            <AnimatedNumber value={abbreviateNumber(contribution.contributions)} /> {getTypeLabel(contribution.type)}
+            <AnimatedNumber value={abbreviateNumber(contribution.contributions)} />{" "}
+            {getTypeLabel(contribution.type, contribution.contributions)}
           </span>
         </ExternalLink>
       ))}
@@ -97,7 +98,7 @@ export function GithubNotableContributions({
   const gridData: GridItemProps[] = contributions.map((contribution) => ({
     title: contribution.repository,
     subtitle: contribution.type,
-    value: `${contribution.contributions} contributions`,
+    value: `${contribution.contributions} ${nounFor(contribution.contributions, "contribution")}`,
   }))
 
   return (

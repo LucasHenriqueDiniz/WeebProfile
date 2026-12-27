@@ -7,8 +7,7 @@ import React from "react"
 import { AiOutlineTrophy } from "react-icons/ai"
 import type { MusicSource } from "../source"
 import type { TopTrack } from "../types"
-import { TopItems } from "./TopItems"
-import { abbreviateNumber } from "../../../utils/number"
+import { shownPlays, TopItems } from "./TopItems"
 
 interface TopTracksProps {
   data: TopTrack[]
@@ -61,13 +60,13 @@ export function TopTracks({
         title: track.track || "",
         image: track.image,
         subtitle: track.artist,
-        value: abbreviateNumber(track.plays || "0") + " plays",
+        value: shownPlays(track.plays),
       })}
       mapToListItem={(track) => ({
         right: track.track || "",
         image: track.image,
         center: track.artist,
-        left: abbreviateNumber(track.plays || "0") + " plays",
+        left: shownPlays(track.plays),
       })}
     />
   )

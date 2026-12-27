@@ -1,5 +1,6 @@
 import React from "react"
 import { AnimatedNumber } from "../../../templates/AnimatedNumber"
+import { nounFor } from "../../../utils/number"
 import type { StarHistoryPoint } from "../types"
 
 // Primitivas compartilhadas do redesign do plugin Repository.
@@ -172,7 +173,7 @@ export function StarsHead({
           <span className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-default-text">
             <AnimatedNumber value={formatCount(count)} />
           </span>
-          <span className="text-[13px] text-default-muted">stars</span>
+          <span className="text-[13px] text-default-muted">{nounFor(count, "star")}</span>
         </div>
       </div>
       <Delta delta={delta} />

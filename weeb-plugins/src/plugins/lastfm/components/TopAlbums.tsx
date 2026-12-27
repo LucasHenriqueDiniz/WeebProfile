@@ -7,8 +7,7 @@ import React from "react"
 import { MdAlbum } from "react-icons/md"
 import type { MusicSource } from "../source"
 import type { LastFmAlbum } from "../types"
-import { TopItems } from "./TopItems"
-import { abbreviateNumber } from "../../../utils/number"
+import { shownPlays, TopItems } from "./TopItems"
 
 interface TopAlbumsProps {
   data: LastFmAlbum[]
@@ -59,13 +58,13 @@ export function TopAlbums({
       mapToGridItem={(album) => ({
         title: album.album || "",
         image: album.image,
-        value: abbreviateNumber(album.plays || "0") + " plays",
+        value: shownPlays(album.plays),
       })}
       mapToListItem={(album) => ({
         right: album.album || "",
         image: album.image,
         center: album.artist,
-        left: abbreviateNumber(album.plays || "0") + " plays",
+        left: shownPlays(album.plays),
       })}
     />
   )

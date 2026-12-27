@@ -67,7 +67,7 @@ function columns(html: string): Array<Array<number | null>> {
     .split(WEEK_COLUMN)
     .slice(1)
     .map((column) =>
-      [...column.split("</div>")[0]!.matchAll(/<span(?: title="(\d+) contributions on [^"]*")?/g)].map((m) =>
+      [...column.split("</div>")[0]!.matchAll(/<span(?: title="(\d+) contributions? on [^"]*")?/g)].map((m) =>
         m[1] === undefined ? null : Number(m[1])
       )
     )

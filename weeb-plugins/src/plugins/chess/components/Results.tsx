@@ -15,6 +15,7 @@ import { HorizontalMultipleItemsBar } from "../../../templates/Default/Horizonta
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { formatNumber } from "../../shared/utils/formatting"
 import type { ChessConfig, ChessData, ChessResult } from "../types"
@@ -25,7 +26,11 @@ export const RESULTS_HEIGHT = 24 + 8 + 10 + 8 + 20
 /** Terminal: games, wins, draws, losses. */
 export const RESULTS_TERMINAL_LINES = 4
 
-const LABEL: Record<ChessResult, string> = { win: "wins", draw: "draws", loss: "losses" }
+const LABEL: Record<ChessResult, [one: string, many: string]> = {
+  win: ["win", "wins"],
+  draw: ["draw", "draws"],
+  loss: ["loss", "losses"],
+}
 const ORDER: ChessResult[] = ["win", "draw", "loss"]
 
 interface ResultsProps {
@@ -61,7 +66,9 @@ export function Results({ data, config, style = "default", size = "half" }: Resu
                 style={{ fontSize: "1rem", lineHeight: "24px", height: "24px", fontWeight: 600 }}
               >
                 <AnimatedNumber value={formatNumber(total)} />
-                <span className="text-default-muted font-normal"> standard games · {percent(r.win, total)} won</span>
+                <span className="text-default-muted font-normal">
+                  {` standard ${nounFor(total, "game")} · ${percent(r.win, total)} won`}
+                </span>
               </p>
               <HorizontalMultipleItemsBar
                 total={total}
@@ -77,7 +84,7 @@ export function Results({ data, config, style = "default", size = "half" }: Resu
                       className="rounded-full flex-shrink-0"
                       style={{ width: 8, height: 8, background: RESULT_COLOR[k] }}
                     />
-                    {formatNumber(r[k])} {LABEL[k]} ({percent(r[k], total)})
+                    {formatNumber(r[k])} {nounFor(r[k], ...LABEL[k])} ({percent(r[k], total)})
                   </span>
                 ))}
               </div>
@@ -92,7 +99,7 @@ export function Results({ data, config, style = "default", size = "half" }: Resu
               {ORDER.map((k) => (
                 <TerminalLineWithDots
                   key={k}
-                  title={LABEL[k].charAt(0).toUpperCase() + LABEL[k].slice(1)}
+                  title={LABEL[k][1].charAt(0).toUpperCase() + LABEL[k][1].slice(1)}
                   value={`${formatNumber(r[k])} (${percent(r[k], total)})`}
                 />
               ))}

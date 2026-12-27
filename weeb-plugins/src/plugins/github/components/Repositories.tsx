@@ -7,7 +7,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalGrid } from "../../../templates/Terminal/TerminalGrid"
-import { abbreviateNumber, formatDiskUsage } from "../../../utils/number"
+import { abbreviateNumber, formatDiskUsage, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubConfig, GithubData } from "../types"
 import { statColumns } from "./Activity"
@@ -91,7 +91,7 @@ const TerminalRepositories = ({
   const gridData = [
     {
       title: "Repositories",
-      value: `${abbreviateNumber(data.totalCount)} repos`,
+      value: `${abbreviateNumber(data.totalCount)} ${nounFor(data.totalCount, "repo")}`,
     },
     {
       title: "Stars",

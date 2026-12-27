@@ -10,7 +10,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { getStreakGradient } from "../constants"
 import { duolingoAssets } from "../assets/index"
@@ -115,7 +115,9 @@ export function CurrentStreak({
                     <span className="text-3xl font-bold drop-shadow-sm duolingo-text-snow">
                       <AnimatedNumber value={abbreviateNumber(streak)} />
                     </span>
-                    <span className="text-sm font-semibold opacity-90 duolingo-text-snow">days</span>
+                    <span className="text-sm font-semibold opacity-90 duolingo-text-snow">
+                      {nounFor(streak, "day")}
+                    </span>
                   </div>
                   <p className="text-sm font-semibold opacity-95 duolingo-text-snow">{message}</p>
                 </div>
@@ -153,7 +155,10 @@ export function CurrentStreak({
                 size,
               })}
             />
-            <TerminalLineWithDots title="Current Streak" value={`${abbreviateNumber(streak)} days`} />
+            <TerminalLineWithDots
+              title="Current Streak"
+              value={`${abbreviateNumber(streak)} ${nounFor(streak, "day")}`}
+            />
           </>
         }
       />

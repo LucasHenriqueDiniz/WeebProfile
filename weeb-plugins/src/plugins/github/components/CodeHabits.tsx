@@ -7,7 +7,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalHorizontalMultipleItemsBar } from "../../../templates/Terminal/TerminalHorizontalMultipleItemsBar"
 import { TerminalLine } from "../../../templates/Terminal/TerminalLine"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { randomColorWithString } from "../../../utils/string"
 import { BigStats } from "../../../templates/Default/BigStats"
@@ -119,8 +119,14 @@ const DefaultCodeHabits = ({
       {!hideStats && data.commitStats && (
         <BigStats
           items={[
-            { value: abbreviateNumber(data.commitStats.averageChangesPerCommit || 0), label: "avg. changes" },
-            { value: abbreviateNumber(data.commitStats.totalFilesChanged || 0), label: "files changed" },
+            {
+              value: abbreviateNumber(data.commitStats.averageChangesPerCommit || 0),
+              label: nounFor(abbreviateNumber(data.commitStats.averageChangesPerCommit || 0), "avg. change"),
+            },
+            {
+              value: abbreviateNumber(data.commitStats.totalFilesChanged || 0),
+              label: `${nounFor(data.commitStats.totalFilesChanged || 0, "file")} changed`,
+            },
             { value: abbreviateNumber(data.commitStats.largestCommit || 0), label: "largest commit" },
           ]}
         />
@@ -128,7 +134,8 @@ const DefaultCodeHabits = ({
 
       {!hideFooter && (
         <div className="text-xs text-default-muted">
-          From the last <AnimatedNumber value={data.analyzedCommits || 0} /> commits
+          From the last <AnimatedNumber value={data.analyzedCommits || 0} />{" "}
+          {nounFor(data.analyzedCommits || 0, "commit")}
         </div>
       )}
     </div>
@@ -258,7 +265,7 @@ const TerminalCodeHabits = ({
 
       {!hideFooter && (
         <span className="text-terminal-muted text-right text-xs mt-1">
-          {abbreviateNumber(data.analyzedCommits || 0)} commits analyzed
+          {abbreviateNumber(data.analyzedCommits || 0)} {nounFor(data.analyzedCommits || 0, "commit")} analyzed
         </span>
       )}
     </div>
