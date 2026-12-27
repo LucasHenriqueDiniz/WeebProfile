@@ -10,6 +10,12 @@
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
 
+# The name of each of these files changes with its content, so a browser that has one never needs to
+# ask again. The build stops if a file here has no hash in its name (lib/hashed-assets.ts).
+# An address that does not exist answers 404 with no-store: Pages puts that over this rule.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # The site answers at two addresses. The pages with a file of their own name the official one in
 # their HTML (lib/seo/public-pages.ts); these two get the HTML every route of the app gets, so it
 # goes in a header.
