@@ -98,6 +98,31 @@ describe("urlToDataUriDirect", () => {
   afterEach(() => {
     global.fetch = originalFetch
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  // In a browser our own header makes Safari and Firefox ask for permission, and the image
+  // server refuses (issue #226). The generator has to keep sending it.
+  it("names itself on the generator and not in a browser", async () => {
+    vi.mocked(global.fetch).mockImplementation(async () => mockResponse(200, PNG_BYTES, "image/png"))
+    const agent = () => new Headers(vi.mocked(global.fetch).mock.lastCall![1]?.headers).get("User-Agent")
+
+    await urlToDataUriDirect("https://example.com/a.png")
+    expect(agent()).toBe("WeebProfile/1.0")
+
+    vi.stubGlobal("document", {})
+    await urlToDataUriDirect("https://example.com/a.png")
+    expect(agent()).toBeNull()
+  })
+
+  it("encodes the bytes in a browser with neither toBase64 nor Buffer", async () => {
+    vi.mocked(global.fetch).mockResolvedValueOnce(mockResponse(200, PNG_BYTES, "image/png"))
+    const expected = Buffer.from(PNG_BYTES).toString("base64")
+    vi.stubGlobal("Buffer", undefined)
+
+    const { dataUri } = await urlToDataUriDirect("https://example.com/a.png")
+
+    expect(dataUri).toBe(`data:image/png;base64,${expected}`)
   })
 
   it("returns a correct data URI for a valid JPEG", async () => {

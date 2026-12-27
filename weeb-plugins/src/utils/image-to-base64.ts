@@ -63,7 +63,22 @@ export interface DirectImageResult {
 function encodeBase64(bytes: Uint8Array): string {
   const toBase64 = (bytes as Uint8Array & { toBase64?: () => string }).toBase64
   if (typeof toBase64 === "function") return toBase64.call(bytes)
+  // A browser from before 2025 has neither.
+  if (typeof Buffer === "undefined") {
+    let binary = ""
+    for (const byte of bytes) binary += String.fromCharCode(byte)
+    return btoa(binary)
+  }
   return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64")
+}
+
+/**
+ * Some image servers refuse a request without a User-Agent, and a Worker sends none. A browser
+ * sends its own, and with one of ours Safari and Firefox ask the server for permission first,
+ * which it refuses: every example avatar came out as "No Image" there (issue #226).
+ */
+function requestHeaders(): Record<string, string> {
+  return typeof document === "undefined" ? { "User-Agent": "WeebProfile/1.0" } : {}
 }
 
 export async function urlToDataUriDirect(url: string, options: DirectImageOptions = {}): Promise<DirectImageResult> {
@@ -78,7 +93,7 @@ export async function urlToDataUriDirect(url: string, options: DirectImageOption
   try {
     let response: Response
     try {
-      response = await fetch(url, { signal: controller.signal, headers: { "User-Agent": "WeebProfile/1.0" } })
+      response = await fetch(url, { signal: controller.signal, headers: requestHeaders() })
     } catch (error) {
       throw new InvalidImageError(isAbort(error) ? "Image request timed out" : "Image request failed")
     }
