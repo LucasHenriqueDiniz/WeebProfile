@@ -10,7 +10,7 @@ import { TerminalList } from "../../../templates/Terminal/TerminalList"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { CascadeGroup } from "../../../templates/animations"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { getLanguageIcon, capitalizeLanguage } from "../../../utils/language-icons"
 import type { TerminalLineProps } from "../../../templates/types"
@@ -53,7 +53,7 @@ export function LanguagesProficiency({
 
   const terminalLines: TerminalLineProps[] = languagesArray.map((lang) => ({
     right: lang.language,
-    left: `${abbreviateNumber(lang.score)} points`,
+    left: `${abbreviateNumber(lang.score)} ${nounFor(lang.score, "point")}`,
   }))
 
   return (
@@ -63,7 +63,12 @@ export function LanguagesProficiency({
         defaultComponent={
           <div className="w-full overflow-hidden flex flex-col gap-3 half:gap-2.5">
             {!hideTitle && <DefaultTitle title={title} icon={<FaCode />} />}
-            <CountBars items={items} style="default" size={size} format={(score) => `${abbreviateNumber(score)} pts`} />
+            <CountBars
+              items={items}
+              style="default"
+              size={size}
+              format={(score) => `${abbreviateNumber(score)} ${nounFor(score, "pt")}`}
+            />
           </div>
         }
         terminalComponent={

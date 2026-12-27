@@ -8,6 +8,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import TerminalTree from "../../../templates/Terminal/TerminalTree"
 import { CascadeGroup } from "../../../templates/animations"
 import type { GridItemProps } from "../../../templates/types"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubConfig, GithubData } from "../types"
 
@@ -27,7 +28,8 @@ const DefaultFavoriteLicense = ({ data, total }: { data: GithubData["favoriteLic
       <div className="flex flex-col w-full min-w-0">
         <span className="text-semibold text-default-text text-lg truncate">{data.name}</span>
         <span className="text-sm text-default-text truncate">
-          Used in <AnimatedNumber value={data.count} /> out of <AnimatedNumber value={total} /> repositories
+          Used in <AnimatedNumber value={data.count} /> out of <AnimatedNumber value={total} />{" "}
+          {nounFor(total, "repository", "repositories")}
         </span>
       </div>
     </div>
@@ -39,8 +41,8 @@ const TerminalFavoriteLicense = ({ data, total }: { data: GithubData["favoriteLi
   const TreeItems: GridItemProps[] = [
     {
       title: data.name,
-      subtitle: `${percentage}% of ${total} repositories`,
-      value: `Used ${data.count} times`,
+      subtitle: `${percentage}% of ${total} ${nounFor(total, "repository", "repositories")}`,
+      value: `Used ${data.count} ${nounFor(data.count, "time")}`,
     },
   ]
 

@@ -103,7 +103,10 @@ function Drawing({
       height={height}
       style={{ display: "block", ...palette } as React.CSSProperties}
       role="img"
-      aria-label={`${data.days.reduce((sum, day) => sum + day.count, 0)} contributions from ${data.days[0]?.date ?? data.start} to ${data.end}`}
+      aria-label={`${plural(
+        data.days.reduce((sum, day) => sum + day.count, 0),
+        "contribution"
+      )} from ${data.days[0]?.date ?? data.start} to ${data.end}`}
     >
       {/* Only in cards that draw the calendar; no `<`, `&` or quotes to escape. */}
       <style>{ISOCALENDAR_CSS}</style>

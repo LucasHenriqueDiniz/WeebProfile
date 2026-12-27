@@ -3,6 +3,7 @@ import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { CascadeGroup, useAnimations, useItemCascade, withCascade } from "../../../templates/animations"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { resolveBannerText, resolveBannerVariant } from "../types"
 import type { GithubRepoConfig, GithubRepoData } from "../types"
@@ -51,10 +52,10 @@ function MetaRow({
           </>
         ),
         <span key="stars">
-          <b className="font-semibold text-default-text">{stars}</b> stars
+          <b className="font-semibold text-default-text">{stars}</b> {nounFor(data.stargazerCount, "star")}
         </span>,
         <span key="forks">
-          <b className="font-semibold text-default-text">{forks}</b> forks
+          <b className="font-semibold text-default-text">{forks}</b> {nounFor(data.forkCount, "fork")}
         </span>,
         data.licenseInfo?.spdxId,
       ]}
@@ -179,7 +180,7 @@ function SplitBanner({ data, config }: { data: GithubRepoData; config: GithubRep
         <div className="text-2xl font-semibold leading-none tracking-[-0.02em]" style={{ color: HL }}>
           <AnimatedNumber value={formatCount(data.stargazerCount)} />
         </div>
-        <Eyebrow>stars</Eyebrow>
+        <Eyebrow>{nounFor(data.stargazerCount, "star")}</Eyebrow>
         <Delta delta={delta} className="mt-0.5" />
       </div>
     </Card>
@@ -258,7 +259,7 @@ function DarkBanner({ data, config }: { data: GithubRepoData; config: GithubRepo
         <div className="text-2xl font-semibold leading-tight" style={{ color: HL }}>
           <AnimatedNumber value={formatCount(data.stargazerCount)} />
         </div>
-        <Eyebrow style={{ color: "#8b93a3" }}>stars</Eyebrow>
+        <Eyebrow style={{ color: "#8b93a3" }}>{nounFor(data.stargazerCount, "star")}</Eyebrow>
       </div>
     </Card>
   )

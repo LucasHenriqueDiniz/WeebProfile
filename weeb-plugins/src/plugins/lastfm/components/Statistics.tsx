@@ -6,7 +6,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { LASTFM_SOURCE, type MusicSource, shownTotals } from "../source"
 import type { LastFmData } from "../types"
@@ -64,10 +64,11 @@ export function Statistics({
             )}
 
             <BigStats
-              items={totals.map(({ title, key }) => ({
-                value: abbreviateNumber(String(statistics[key] || "0")),
-                label: title.toLowerCase(),
-              }))}
+              items={totals.map(({ title, key }) => {
+                const value = abbreviateNumber(String(statistics[key] || "0"))
+                const label = title.toLowerCase()
+                return { value, label: nounFor(value, label.replace(/s$/, ""), label) }
+              })}
             />
             {!config?.statistics_hide_featured_track && data?.featuredTrack && (
               <div className="flex flex-col w-full">

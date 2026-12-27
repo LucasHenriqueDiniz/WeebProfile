@@ -3,6 +3,7 @@ import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { useAnimations, useItemCascade, withCascade } from "../../../templates/animations"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubRepoConfig, GithubRepoData } from "../types"
 import { ScaledBox } from "./ScaledBox"
@@ -52,10 +53,10 @@ function DefaultOverview({ data }: { data: GithubRepoData }): React.ReactElement
               </>
             ),
             <span key="forks">
-              <b className="font-semibold text-default-text">{forks}</b> forks
+              <b className="font-semibold text-default-text">{forks}</b> {nounFor(data.forkCount, "fork")}
             </span>,
             <span key="issues">
-              <b className="font-semibold text-default-text">{issues}</b> issues
+              <b className="font-semibold text-default-text">{issues}</b> {nounFor(data.openIssuesCount, "issue")}
             </span>,
             data.licenseInfo?.spdxId,
           ]}
@@ -66,7 +67,7 @@ function DefaultOverview({ data }: { data: GithubRepoData }): React.ReactElement
           <span className="text-2xl font-semibold leading-none tracking-[-0.02em] text-default-text">
             <AnimatedNumber value={formatCount(data.stargazerCount)} />
           </span>
-          <span className="text-xs text-default-muted">stars</span>
+          <span className="text-xs text-default-muted">{nounFor(data.stargazerCount, "star")}</span>
         </div>
         <Delta delta={delta} />
       </div>

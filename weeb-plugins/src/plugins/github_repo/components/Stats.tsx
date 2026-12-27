@@ -3,7 +3,7 @@ import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { useAnimations, useItemCascade, withCascade } from "../../../templates/animations"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { GithubRepoConfig, GithubRepoData } from "../types"
 import { ScaledBox } from "./ScaledBox"
@@ -70,7 +70,7 @@ function InlineStats({ data }: { data: GithubRepoData }): React.ReactElement {
           <b className="text-base font-semibold text-default-text">
             <AnimatedNumber value={formatCount(item.value)} />
           </b>
-          {item.label.toLowerCase()}
+          {nounFor(item.value, item.label.toLowerCase().slice(0, -1))}
         </span>
       ))}
       <Delta delta={delta} />
@@ -142,7 +142,8 @@ function FeaturedStats({ data }: { data: GithubRepoData }): React.ReactElement {
           <AnimatedNumber value={formatCount(data.stargazerCount)} />
         </div>
         <div className="text-[10px] uppercase tracking-[0.14em]" style={{ opacity: 0.85 }}>
-          stars{delta ? ` · ${delta.label}` : ""}
+          {nounFor(data.stargazerCount, "star")}
+          {delta ? ` · ${delta.label}` : ""}
         </div>
       </div>
       <div className={withCascade("grid flex-1 grid-cols-3 items-center", cascade)} style={cascade?.style}>

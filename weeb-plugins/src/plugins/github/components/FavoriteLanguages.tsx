@@ -7,7 +7,7 @@ import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalHorizontalMultipleItemsBar } from "../../../templates/Terminal/TerminalHorizontalMultipleItemsBar"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { randomColorWithString } from "../../../utils/string"
 import type { GithubConfig, GithubData } from "../types"
@@ -50,7 +50,7 @@ const DefaultFavoriteLanguages = ({
             {((lang.size / totalSize) * 100).toFixed(2)}%
           </span>
           <span className="text-base text-default flex items-center justify-end">
-            {abbreviateNumber(lang.size)} lines
+            {abbreviateNumber(lang.size)} {nounFor(lang.size, "line")}
           </span>
         </div>
       ))}
@@ -89,7 +89,7 @@ const TerminalFavoriteLanguages = ({
                 <span style={{ color: langColor }}>██</span> {lang.name}
               </>
             }
-            value={`${percentage}% • ${abbreviateNumber(lang.size)} lines`}
+            value={`${percentage}% • ${abbreviateNumber(lang.size)} ${nounFor(lang.size, "line")}`}
             titleClassName="font-semibold"
             titleStyle={{ color: "var(--terminal-color-default)" }}
           />

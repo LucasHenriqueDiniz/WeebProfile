@@ -4,7 +4,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalGrid } from "../../../templates/Terminal/TerminalGrid"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { BigStats } from "../../../templates/Default/BigStats"
 import { CountBars } from "../../../templates/CountBars"
@@ -29,7 +29,11 @@ const DefaultStargazers = ({
     <div className="flex flex-col w-full" style={{ marginTop: 4 }}>
       {showTotal && (
         <div style={{ marginBottom: 10 }}>
-          <BigStats items={[{ value: abbreviateNumber(data.totalCount), label: "stars received" }]} />
+          <BigStats
+            items={[
+              { value: abbreviateNumber(data.totalCount), label: `${nounFor(data.totalCount, "star")} received` },
+            ]}
+          />
         </div>
       )}
       <CountBars
@@ -39,7 +43,10 @@ const DefaultStargazers = ({
         format={abbreviateNumber}
       />
       {data.repositories.length > STARGAZERS_MAX && (
-        <More>+{data.repositories.length - STARGAZERS_MAX} more repositories</More>
+        <More>
+          +{data.repositories.length - STARGAZERS_MAX} more{" "}
+          {nounFor(data.repositories.length - STARGAZERS_MAX, "repository", "repositories")}
+        </More>
       )}
     </div>
   )

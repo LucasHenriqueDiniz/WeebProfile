@@ -5,6 +5,7 @@ import { type CellWave, cellWave, useAnimations, useItemCascade, withCascade } f
 import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { ContributionDay, ContributionWeek, GithubConfig, GithubData } from "../types"
 import { getCalendarColor, firstDayOfLastSixMonths } from "../utils"
@@ -220,7 +221,11 @@ const DefaultCalendar = ({
                 height: squareSize,
                 backgroundColor: day ? getCalendarColor(day.color || "") : "transparent",
               }}
-              title={day ? `${day.contributionCount} contributions on ${formatDay(day.date)}` : ""}
+              title={
+                day
+                  ? `${day.contributionCount} ${nounFor(day.contributionCount, "contribution")} on ${formatDay(day.date)}`
+                  : ""
+              }
             />
           ))}
         </div>
@@ -372,13 +377,13 @@ const DefaultCalendar = ({
         {data.years.map((yearData, i) => (
           <div key={yearData.year} className="flex flex-col gap-2">
             <div className="text-sm font-semibold text-default-text">
-              {yearData.year} ({yearData.totalContributions} contributions)
+              {yearData.year} ({yearData.totalContributions} {nounFor(yearData.totalContributions, "contribution")})
             </div>
             {renderYearCalendar(layouts[i]!, wave, firstBlocks[i]!)}
           </div>
         ))}
         <div className="flex justify-end text-xs text-default-muted">
-          Total: {data.totalContributions} contributions
+          Total: {data.totalContributions} {nounFor(data.totalContributions, "contribution")}
         </div>
       </div>
     )
@@ -432,7 +437,7 @@ const DefaultCalendar = ({
           </div>
         )}
         <div>
-          {data.totalContributions} contributions in the last {getPeriodText()}
+          {data.totalContributions} {nounFor(data.totalContributions, "contribution")} in the last {getPeriodText()}
         </div>
       </div>
     </div>
@@ -499,7 +504,7 @@ const TerminalWeeks = ({ weeks }: { weeks: ContributionWeek[] }) => {
             day ? (
               <span
                 key={weekday}
-                title={`${day.contributionCount} contributions on ${formatDay(day.date)}`}
+                title={`${day.contributionCount} ${nounFor(day.contributionCount, "contribution")} on ${formatDay(day.date)}`}
                 className="flex items-center justify-center text-baseline w-full h-full"
                 style={{
                   color: getCalendarColor(day.color || ""),
@@ -555,13 +560,14 @@ const TerminalCalendar = ({
         {data.years.map((yearData) => (
           <div key={yearData.year} className="flex flex-col gap-2">
             <div className="text-terminal-warning text-sm font-semibold">
-              {yearData.year} (<AnimatedNumber value={yearData.totalContributions} /> contributions)
+              {yearData.year} (<AnimatedNumber value={yearData.totalContributions} />{" "}
+              {nounFor(yearData.totalContributions, "contribution")})
             </div>
             <TerminalWeeks weeks={visibleWeeks(yearData.weeks)} />
           </div>
         ))}
         <div className="text-terminal-muted text-right" style={TERMINAL_TOTAL_LINE}>
-          Total: <AnimatedNumber value={data.totalContributions} /> contributions
+          Total: <AnimatedNumber value={data.totalContributions} /> {nounFor(data.totalContributions, "contribution")}
         </div>
       </div>
     )
@@ -572,7 +578,8 @@ const TerminalCalendar = ({
     <div className="flex flex-col gap-2">
       <TerminalWeeks weeks={visibleWeeks(data.weeks)} />
       <div className="text-terminal-muted text-right" style={TERMINAL_TOTAL_LINE}>
-        <AnimatedNumber value={data.totalContributions} /> contributions in the last{" "}
+        <AnimatedNumber value={data.totalContributions} /> {nounFor(data.totalContributions, "contribution")} in the
+        last{" "}
         {yearMode === "last_6_months"
           ? "6 months"
           : yearMode === "last_year"

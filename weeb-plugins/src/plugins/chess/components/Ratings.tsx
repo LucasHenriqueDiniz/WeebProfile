@@ -10,6 +10,7 @@ import { DefaultTitle } from "../../../templates/Default/DefaultTitle"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { formatNumber } from "../../shared/utils/formatting"
 import type { ChessConfig, ChessControl, ChessData, ChessRating } from "../types"
@@ -38,7 +39,7 @@ interface RatingsProps {
 function terminalValue(r: ChessRating, best: boolean): string {
   const parts = [currentRating(r)]
   if (best && r.best !== undefined) parts.push(`best ${r.best}`)
-  if (r.games) parts.push(`${formatNumber(r.games)} ${r.control === "puzzle" ? "solved" : "games"}`)
+  if (r.games) parts.push(`${formatNumber(r.games)} ${r.control === "puzzle" ? "solved" : nounFor(r.games, "game")}`)
   return parts.join(" · ")
 }
 
@@ -87,7 +88,9 @@ function DefaultRows({
               className="text-default-muted text-right flex-shrink-0"
               style={{ width: "5.75rem", fontSize: "0.75rem" }}
             >
-              {r.games ? `${formatNumber(r.games)} ${r.control === "puzzle" ? "solved" : "games"}` : ""}
+              {r.games
+                ? `${formatNumber(r.games)} ${r.control === "puzzle" ? "solved" : nounFor(r.games, "game")}`
+                : ""}
             </span>
           </div>
         )

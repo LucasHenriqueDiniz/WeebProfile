@@ -13,6 +13,7 @@
 
 import React from "react"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
+import { nounFor } from "../../../utils/number"
 import type { GithubData } from "../types"
 import { CODE_HABITS_DAYS, codeHabitsHighlights, dayHourMatrix, hourCounts, level } from "./code-habits-insights"
 
@@ -101,7 +102,7 @@ export function DefaultPunchcard({ data, size }: { data: Habits; size: Size }): 
                     <span
                       className={`rounded-full ${l === 0 ? "bg-default-muted" : "bg-default-highlight"}`}
                       style={{ width: size, height: size, opacity: l === 0 ? 0.35 : 0.4 + l * 0.15 }}
-                      title={`${commits} commits on ${day} at ${hour}:00`}
+                      title={`${commits} ${nounFor(commits, "commit")} on ${day} at ${hour}:00`}
                     />
                   </span>
                 )
@@ -141,12 +142,12 @@ export function DefaultSummary({ data }: { data: Habits }): React.ReactElement {
         <Tile
           label="Peak hour"
           value={peakHour ? `${peakHour.hour}h` : "-"}
-          caption={peakHour ? `${peakHour.commits} commits` : "no commits"}
+          caption={peakHour ? `${peakHour.commits} ${nounFor(peakHour.commits, "commit")}` : "no commits"}
         />
         <Tile
           label="Busiest day"
           value={busiestDay?.day ?? "-"}
-          caption={busiestDay ? `${busiestDay.commits} commits` : "no commits"}
+          caption={busiestDay ? `${busiestDay.commits} ${nounFor(busiestDay.commits, "commit")}` : "no commits"}
         />
         <Tile label="Rhythm" value={rhythm?.label ?? "-"} caption={rhythm ? `${rhythm.share}% of commits` : ""} />
       </div>
@@ -160,7 +161,7 @@ export function DefaultSummary({ data }: { data: Habits }): React.ReactElement {
                 key={hour}
                 className={`rounded-sm ${l === 0 ? "bg-default-muted" : "bg-default-highlight"}`}
                 style={{ height: SUMMARY_STRIP_HEIGHT, opacity: l === 0 ? 0.2 : 0.25 + l * 0.1875 }}
-                title={`${commits} commits at ${hour}:00`}
+                title={`${commits} ${nounFor(commits, "commit")} at ${hour}:00`}
               />
             )
           })}

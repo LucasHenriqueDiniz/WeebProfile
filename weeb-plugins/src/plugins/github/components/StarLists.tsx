@@ -6,7 +6,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalGrid } from "../../../templates/Terminal/TerminalGrid"
 import { useItemCascade, withCascade } from "../../../templates/animations"
 import type { GridItemProps } from "../../../templates/types"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { listColumns, RepoName, Stars } from "./rows"
 import type { GithubConfig, GithubData } from "../types"
@@ -104,7 +104,7 @@ export function GithubStarLists({ data, config, style, size }: StarListsProps): 
   const gridData: GridItemProps[] = lists.map((list) => ({
     title: list.name,
     subtitle: list.description || undefined,
-    value: `${abbreviateNumber(list.totalCount)} repos`,
+    value: `${abbreviateNumber(list.totalCount)} ${nounFor(list.totalCount, "repo")}`,
   }))
 
   return (

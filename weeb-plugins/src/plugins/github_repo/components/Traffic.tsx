@@ -3,7 +3,7 @@ import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { useAnimations } from "../../../templates/animations"
-import { abbreviateNumber } from "../../../utils/number"
+import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { listsSideBySide, trafficParts, type TrafficList } from "../traffic-height"
 import type { GithubRepoConfig, GithubRepoData, TrafficDay } from "../types"
@@ -234,14 +234,14 @@ export function Traffic({ config, data, style = "default", size = "half" }: Traf
               <TerminalCommand command={getPseudoCommands({ plugin: "github_repo", section: "traffic", size })} />
               <div className="overflow-hidden whitespace-nowrap px-1 py-1 text-sm leading-5">
                 <span className="text-terminal-highlight">
-                  <AnimatedNumber value={abbreviateNumber(views.count)} /> views
+                  <AnimatedNumber value={abbreviateNumber(views.count)} /> {nounFor(views.count, "view")}
                 </span>{" "}
                 <span className="text-terminal-muted">({abbreviateNumber(views.uniques)} unique)</span>
                 {clones && (
                   <>
                     {" "}
                     <span className="text-terminal-success">
-                      <AnimatedNumber value={abbreviateNumber(clones.count)} /> clones
+                      <AnimatedNumber value={abbreviateNumber(clones.count)} /> {nounFor(clones.count, "clone")}
                     </span>{" "}
                     <span className="text-terminal-muted">({abbreviateNumber(clones.uniques)} unique)</span>
                   </>

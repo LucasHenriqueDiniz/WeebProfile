@@ -6,6 +6,7 @@ import { TerminalCommand } from "../../../templates/Terminal/TerminalCommand"
 import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWithDots"
 import { AnimatedNumber } from "../../../templates/AnimatedNumber"
 import { CascadeGroup, useItemCascade, withCascade } from "../../../templates/animations"
+import { nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import type { LyftaData, LyftaNonEssentialConfig } from "../types"
 import { overviewSummary, overviewTileCount } from "../selection"
@@ -69,7 +70,9 @@ export function Overview({ data, config, style = "default", size = "half" }: Ove
               <TerminalLineWithDots title={`Workouts (${periodDays}d)`} value={String(summary.workouts)} />
               {showVolume && <TerminalLineWithDots title="Volume" value={volume} />}
               {showDuration && <TerminalLineWithDots title="Time" value={time} />}
-              {showWeeklyAvg && <TerminalLineWithDots title="Per Week" value={`${perWeek} workouts`} />}
+              {showWeeklyAvg && (
+                <TerminalLineWithDots title="Per Week" value={`${perWeek} ${nounFor(perWeek, "workout")}`} />
+              )}
             </CascadeGroup>
           </>
         }

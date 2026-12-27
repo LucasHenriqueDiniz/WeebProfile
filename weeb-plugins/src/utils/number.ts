@@ -18,6 +18,11 @@ export function abbreviateNumber(value: string | number): string {
   return value.toString()
 }
 
+/** The noun for a count, given as it is shown: "repository" for 1, "repositories" for any other. */
+export function nounFor(count: number | string, one: string, many = `${one}s`): string {
+  return String(count) === "1" ? one : many
+}
+
 /**
  * Formata o uso de disco em KB para uma representação legível
  * A API do GitHub retorna totalDiskUsage em KB (kilobytes)
