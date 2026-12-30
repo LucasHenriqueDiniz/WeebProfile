@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest"
+import { drawingFields, drawingUse } from "./template"
+
+describe("drawingFields", () => {
+  it("gives one per name, in order, and never throws", () => {
+    const text = '{{$b = @followers}} {{$a "Á “b”" = 1}} {{$b = 2}} {{$broken "x}} {{#x}} {{1 +}} {{$use}}'
+    expect(drawingFields(text).map((field) => [field.name, field.type])).toEqual([
+      ["b", "data"],
+      ["a", "number"],
+    ])
+  })
+})
+
+describe("drawingUse", () => {
+  const use = drawingUse(
+    "{{#languages $fish}}{{name}} {{i}} {{total}}{{/}}{{$fish = 5}}{{langs.3.score}}{{#top 3}}{{/}}" +
+      "{{#favorites}}{{/}}{{#repeat round(percent / 10)}}{{/}}{{$n = @contributions}}{{games.7.name|4}}{{width(title, 2)}}"
+  )
+
+  it("names everything it reads", () => {
+    expect([...use.names].sort()).toEqual(
+      ["contributions", "favorites", "games", "langs", "languages", "name", "percent", "score", "title", "top"].sort()
+    )
+  })
+
+  it("says how many items of a list it draws", () => {
+    expect(use.items("languages")).toBe(5)
+    expect(use.items("top")).toBe(3)
+    expect(use.items("langs")).toBe(3)
+    expect(use.items("games")).toBe(7)
+    expect(use.items("favorites")).toBe(Infinity)
+    expect(use.items("unused")).toBe(0)
+  })
+
+  it("takes the person's number and data choices", () => {
+    const text = "{{$n = 2}}{{#list $n}}{{/}}{{$d = @a}}{{#more n * 2}}{{/}}"
+    const mine = drawingUse(text, { n: 9, d: "@b" })
+    expect(mine.items("list")).toBe(9)
+    expect(mine.items("more")).toBe(Infinity)
+    expect(mine.names.has("a") && mine.names.has("b")).toBe(true)
+  })
+})

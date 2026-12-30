@@ -1,0 +1,571 @@
+/** The template language: `{{values}}`, `{{#blocks}}…{{/}}` and `{{$fields}}`. Scanned by hand, so no text can stall it. */
+import { DrawingError, lineAt } from "./drawing-error"
+import { evaluate, type Expression, parseExpression, pathsOf } from "./expression"
+import {
+  ESTIMATED_LIST_ITEMS,
+  MAX_DEPTH,
+  MAX_FIELDS,
+  MAX_FILL_STEPS,
+  MAX_FILLED_CHARS,
+  MAX_FILLED_CHARS_WITH_IMAGES,
+  MAX_READ_CHARS,
+  MAX_REPEATS,
+  MAX_TEXT_FIELD_CHARS,
+} from "./limits"
+import { MarkupContext } from "./markup-context"
+
+export type DrawingValue = string | number | null | undefined
+export type DrawingItem = { [field: string]: DrawingValue | DrawingItem[] }
+export type DrawingValues = { [variable: string]: DrawingValue | DrawingItem[] }
+
+export type DrawingFieldType = "color" | "number" | "data" | "text"
+export interface DrawingField {
+  name: string
+  label: string
+  type: DrawingFieldType
+  value: string
+}
+export type FieldValues = Record<string, string | number>
+
+export interface DrawingUse {
+  names: ReadonlySet<string>
+  items(list: string): number
+}
+
+export interface Tag {
+  start: number
+  end: number
+  /** What is between the braces, trimmed. */
+  body: string
+}
+
+const NOT_BRACES = /[^{}]*/y
+
+export function scanTags(text: string): Tag[] {
+  const tags: Tag[] = []
+  let from = 0
+  for (let open = text.indexOf("{{", from); open >= 0; open = text.indexOf("{{", from)) {
+    NOT_BRACES.lastIndex = open + 2
+    NOT_BRACES.exec(text)
+    const close = NOT_BRACES.lastIndex
+    if (text.startsWith("}}", close)) {
+      tags.push({ start: open, end: close + 2, body: text.slice(open + 2, close).trim() })
+      from = close + 2
+    } else from = open + 1
+  }
+  return tags
+}
+
+interface Declaration {
+  name: string
+  label?: string
+  value: string
+}
+
+const FIELD_NAME = /\$([A-Za-z_]\w*)\s*/y
+const OPENING_QUOTE = /["“”]/
+const STRAIGHT_CLOSE = /"/g
+const CURLY_CLOSE = /[”"]/g
+const SPACES = /\s*/y
+
+/** `$name "Label" = value`. `null` when the body only uses a field, `"bad"` when it is neither. */
+export function parseDeclaration(body: string): Declaration | "bad" | null {
+  FIELD_NAME.lastIndex = 0
+  const head = FIELD_NAME.exec(body)
+  if (!head) return null
+  let at = FIELD_NAME.lastIndex
+  let label: string | undefined
+  if (OPENING_QUOTE.test(body[at] ?? "")) {
+    const closing = body[at] === '"' ? STRAIGHT_CLOSE : CURLY_CLOSE
+    closing.lastIndex = at + 1
+    const close = closing.exec(body)
+    if (!close) return "bad"
+    label = body.slice(at + 1, close.index)
+    SPACES.lastIndex = close.index + 1
+    SPACES.exec(body)
+    at = SPACES.lastIndex
+  }
+  if (body[at] !== "=") return label === undefined ? null : "bad"
+  return { name: head[1]!, label, value: body.slice(at + 1).trim() }
+}
+
+const COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
+const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/
+const DATA = /^@[A-Za-z_]\w*$/
+
+function fieldOf({ name, label, value }: Declaration): DrawingField {
+  const type = COLOR.test(value) ? "color" : NUMBER.test(value) ? "number" : DATA.test(value) ? "data" : "text"
+  return { name, label: label || name.replaceAll("_", " "), type, value }
+}
+
+function declaredFields(tags: Tag[]): Map<string, DrawingField> {
+  const fields = new Map<string, DrawingField>()
+  for (const tag of tags) {
+    const declaration = parseDeclaration(tag.body)
+    if (declaration && declaration !== "bad" && !fields.has(declaration.name)) {
+      fields.set(declaration.name, fieldOf(declaration))
+    }
+  }
+  return fields
+}
+
+/** In order of appearance, one per name. */
+export function drawingFields(text: string): DrawingField[] {
+  return [...declaredFields(scanTags(text)).values()].slice(0, MAX_FIELDS)
+}
+
+export interface Block {
+  kind: "block"
+  list: string
+  limit?: Expression
+  body: TemplateNode[]
+  at: number
+  source: string
+}
+
+export type TemplateNode =
+  | { kind: "text"; text: string; at: number; imageChars: number }
+  | { kind: "value"; expression: Expression; cut?: number; at: number; source: string }
+  | Block
+
+export interface Template {
+  source: string
+  nodes: TemplateNode[]
+  fields: DrawingField[]
+}
+
+const RASTER_DATA = /data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]*/gi
+const BLOCK_NAME = /^[A-Za-z_]\w*(?:\.\w+)*$/
+const FIRST_WORD = /\S*/y
+const CUT = /^\d+$/
+
+function imageChars(text: string): number {
+  let total = 0
+  for (const match of text.matchAll(RASTER_DATA)) total += match[0].length
+  return total
+}
+
+interface BlockHead {
+  list: string
+  limit: string
+}
+
+function blockHead(body: string): BlockHead {
+  const rest = body.slice(1).trim()
+  FIRST_WORD.lastIndex = 0
+  const list = FIRST_WORD.exec(rest)![0]
+  return { list, limit: rest.slice(list.length).trim() }
+}
+
+function valueSource(body: string): { source: string; cut?: number } | null {
+  const declaration = parseDeclaration(body)
+  if (declaration === "bad") return null
+  if (declaration) return { source: `$${declaration.name}` }
+  const bar = body.lastIndexOf("|")
+  if (bar < 0) return { source: body }
+  const cut = body.slice(bar + 1).trim()
+  return CUT.test(cut) ? { source: body.slice(0, bar).trim(), cut: Number(cut) } : null
+}
+
+export function parseTemplate(text: string): Template {
+  const tags = scanTags(text)
+  const fields = declaredFields(tags)
+  const root: TemplateNode[] = []
+  const open: Block[] = []
+  let target = root
+  let done = 0
+
+  const fail = (code: ConstructorParameters<typeof DrawingError>[0], tag: Tag) =>
+    new DrawingError(code, { line: lineAt(text, tag.start), detail: text.slice(tag.start, tag.end) })
+  const addText = (until: number) => {
+    if (until <= done) return
+    const piece = text.slice(done, until)
+    target.push({ kind: "text", text: piece, at: done, imageChars: imageChars(piece) })
+  }
+  const expressionOf = (source: string, tag: Tag) => {
+    const expression = parseExpression(source)
+    if (!expression) throw fail("bad_expression", tag)
+    return expression
+  }
+
+  for (const tag of tags) {
+    addText(tag.start)
+    done = tag.end
+    const source = text.slice(tag.start, tag.end)
+    if (tag.body.startsWith("#")) {
+      const { list, limit } = blockHead(tag.body)
+      if (!BLOCK_NAME.test(list)) throw fail("bad_expression", tag)
+      if (list === "repeat" && !limit) throw fail("bad_limit", tag)
+      if (open.length >= MAX_DEPTH) throw fail("too_deep", tag)
+      const block: Block = { kind: "block", list, body: [], at: tag.start, source }
+      if (limit) block.limit = expressionOf(limit, tag)
+      target.push(block)
+      open.push(block)
+      target = block.body
+    } else if (tag.body.startsWith("/")) {
+      const name = tag.body.slice(1).trim()
+      const block = open.pop()
+      if (!block || (name && name !== block.list)) throw fail("unopened_block", tag)
+      target = open.at(-1)?.body ?? root
+    } else {
+      const value = valueSource(tag.body)
+      if (!value) throw fail("bad_expression", tag)
+      const expression = expressionOf(value.source, tag)
+      target.push({ kind: "value", expression, cut: value.cut, at: tag.start, source })
+    }
+  }
+  const unclosed = open.at(-1)
+  if (unclosed) {
+    throw new DrawingError("unclosed_block", { line: lineAt(text, unclosed.at), detail: unclosed.source })
+  }
+  addText(text.length)
+  if (fields.size > MAX_FIELDS) throw new DrawingError("too_many_fields")
+  return { source: text, nodes: root, fields: [...fields.values()] }
+}
+
+/** The first `count` characters (code points), without walking the rest. */
+function firstCharacters(text: string, count: number): string[] {
+  const characters: string[] = []
+  for (const character of text) {
+    if (characters.length >= count) break
+    characters.push(character)
+  }
+  return characters
+}
+
+function cutTo(text: string, limit: number): string {
+  if (text.length <= limit) return text
+  const characters = firstCharacters(text, limit + 1)
+  if (characters.length <= limit) return text
+  if (limit < 1) return ""
+  return (
+    characters
+      .slice(0, limit - 1)
+      .join("")
+      .trimEnd() + "…"
+  )
+}
+
+function finiteNumber(value: unknown): number | undefined {
+  if (typeof value === "number") return Number.isFinite(value) ? value : undefined
+  if (typeof value !== "string" || !value.trim()) return undefined
+  const number = Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
+function own(record: object, key: string): unknown {
+  return Object.hasOwn(record, key) ? (record as Record<string, unknown>)[key] : undefined
+}
+
+function scalar(value: unknown): string | number | undefined {
+  return typeof value === "string" || typeof value === "number" ? value : undefined
+}
+
+/** The value of each field: the person's when it fits the declared type, else the declared one. */
+function fieldValue(field: DrawingField, given: FieldValues, values: DrawingValues): string | number | undefined {
+  const theirs = own(given, field.name)
+  if (field.type === "color") return typeof theirs === "string" && COLOR.test(theirs) ? theirs : field.value
+  if (field.type === "number") return finiteNumber(theirs) ?? Number(field.value)
+  if (field.type === "data") {
+    const chosen = typeof theirs === "string" && DATA.test(theirs) ? scalar(own(values, theirs.slice(1))) : undefined
+    return chosen ?? scalar(own(values, field.value.slice(1)))
+  }
+  const text = typeof theirs === "string" || finiteNumber(theirs) !== undefined ? String(theirs) : field.value
+  return firstCharacters(text, MAX_TEXT_FIELD_CHARS).join("")
+}
+
+const NUMBER_FORMAT = new Intl.NumberFormat("en-US")
+
+function formatted(value: unknown, inText: boolean): string {
+  if (typeof value === "string") return value
+  if (typeof value !== "number" || !Number.isFinite(value)) return ""
+  const hundredths = Math.round(value * 100) / 100
+  // Adding 0 turns -0 into 0
+  const rounded = (Number.isFinite(hundredths) ? hundredths : value) + 0
+  return inText ? NUMBER_FORMAT.format(rounded) : String(rounded)
+}
+
+const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }
+
+/** A value in CSS stays one value: it cannot end a declaration, a string, a rule or a comment. */
+function withoutCssStructure(value: string): string {
+  return value.replace(/[;{}\\"'<>@]/g, "").replace(/\/+(\*?)/g, (slashes, star: string) => (star ? "*" : slashes))
+}
+
+interface Frame {
+  item: unknown
+  isItem: boolean
+  index: number
+  total: number
+}
+
+function isRecord(value: unknown): value is object {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+}
+
+const LOOP_NAMES: Record<string, (frame: Frame) => number> = {
+  i: (frame) => frame.index,
+  n: (frame) => frame.index + 1,
+  total: (frame) => frame.total,
+}
+
+const INDEX = /^\d+$/
+
+export interface Filled {
+  text: string
+  missing: string[]
+  /** Where in the template the character at this offset of `text` came from. */
+  templateOffset(offset: number): number
+}
+
+interface Segment {
+  out: number
+  at: number
+  isStatic: boolean
+}
+
+class Filling {
+  private readonly chunks: string[] = []
+  private readonly segments: Segment[] = []
+  private readonly frames: Frame[] = []
+  private readonly missing = new Set<string>()
+  private readonly context = new MarkupContext()
+  private readonly fields = new Map<string, string | number | undefined>()
+  private readonly images = new Map<string, boolean>()
+  private length = 0
+  private imageLength = 0
+  private repeats = 0
+  private steps = 0
+  private readChars = 0
+
+  constructor(
+    private readonly template: Template,
+    private readonly values: DrawingValues,
+    given: FieldValues
+  ) {
+    for (const field of template.fields) this.fields.set(`$${field.name}`, fieldValue(field, given, values))
+  }
+
+  run(): Filled {
+    this.fill(this.template.nodes)
+    const segments = this.segments
+    return {
+      text: this.chunks.join(""),
+      missing: [...this.missing],
+      templateOffset(offset: number): number {
+        let low = 0
+        let high = segments.length - 1
+        while (low < high) {
+          const middle = (low + high + 1) >> 1
+          if (segments[middle]!.out <= offset) low = middle
+          else high = middle - 1
+        }
+        const segment = segments[low]
+        if (!segment) return 0
+        return segment.isStatic ? segment.at + Math.max(0, offset - segment.out) : segment.at
+      },
+    }
+  }
+
+  private error(code: ConstructorParameters<typeof DrawingError>[0], at: number, detail?: string): DrawingError {
+    return new DrawingError(code, { line: lineAt(this.template.source, at), detail })
+  }
+
+  private step(at: number): void {
+    if (++this.steps > MAX_FILL_STEPS) throw this.error("too_large", at)
+  }
+
+  private write(chunk: string, images: number, at: number, isStatic: boolean): void {
+    if (!chunk) return
+    this.segments.push({ out: this.length, at, isStatic })
+    this.chunks.push(chunk)
+    this.length += chunk.length
+    this.imageLength += images
+    if (this.length > MAX_FILLED_CHARS_WITH_IMAGES || this.length - this.imageLength > MAX_FILLED_CHARS) {
+      throw this.error("too_large", at)
+    }
+  }
+
+  private fill(nodes: TemplateNode[]): void {
+    for (const node of nodes) {
+      this.step(node.at)
+      if (node.kind === "text") {
+        this.write(node.text, node.imageChars, node.at, true)
+        this.context.feed(node.text)
+      } else if (node.kind === "value") this.value(node)
+      else this.block(node)
+    }
+  }
+
+  private value(node: Extract<TemplateNode, { kind: "value" }>): void {
+    const result = evaluate(node.expression, (path) => this.read(path, node.at))
+    const where = this.context.where
+    let text = formatted(result, where === "text")
+    if (node.cut !== undefined) text = cutTo(text, node.cut)
+    if (where === "css" && typeof result === "string") text = withoutCssStructure(text)
+    const isImage = this.isImage(text)
+    const escaped = this.context.inCdata
+      ? text.replaceAll(">", "]]>&gt;<![CDATA[")
+      : text.replace(/[&<>"']/g, (c) => ESCAPES[c]!)
+    this.write(escaped, isImage ? escaped.length : 0, node.at, false)
+  }
+
+  private isImage(text: string): boolean {
+    if (!text.startsWith("data:image/")) return false
+    let known = this.images.get(text)
+    if (known === undefined) {
+      known = imageChars(text) === text.length
+      this.images.set(text, known)
+    }
+    return known
+  }
+
+  private block(node: Block): void {
+    const limit = node.limit ? this.limitOf(node) : Infinity
+    let items: unknown[] | undefined
+    if (node.list !== "repeat") {
+      const list = this.lookup(node.list)
+      if (!Array.isArray(list)) {
+        this.missing.add(node.list)
+        return
+      }
+      items = list
+    }
+    const count = Math.floor(items ? Math.min(items.length, limit) : limit)
+    this.repeats += count
+    if (this.repeats > MAX_REPEATS) throw this.error("too_many_repeats", node.at, node.source)
+    for (let index = 0; index < count; index++) {
+      this.step(node.at)
+      this.frames.push({ item: items?.[index], isItem: items !== undefined, index, total: count })
+      this.fill(node.body)
+      this.frames.pop()
+    }
+  }
+
+  private limitOf(node: Block): number {
+    const value = evaluate(node.limit!, (path) => this.read(path, node.at))
+    const limit = value === undefined ? 0 : Number(value)
+    if (Number.isNaN(limit) || limit < 0) throw this.error("bad_limit", node.at, node.source)
+    return limit
+  }
+
+  private read(path: string, at: number): string | number | undefined {
+    const value = scalar(path.startsWith("$") ? this.fields.get(path) : this.lookup(path))
+    if (value === undefined) this.missing.add(path)
+    if (typeof value === "string") {
+      this.readChars += value.length
+      if (this.readChars > MAX_READ_CHARS) throw this.error("too_large", at)
+    }
+    return value
+  }
+
+  private lookup(path: string): unknown {
+    const [head = "", ...rest] = path.split(".")
+    let value = this.first(head)
+    for (const step of rest) {
+      if (Array.isArray(value)) value = INDEX.test(step) ? own(value, String(Number(step) - 1)) : undefined
+      else value = isRecord(value) ? own(value, step) : undefined
+    }
+    return value
+  }
+
+  /** Inner names win: the item's fields, then `i n total`, then whatever is outside. */
+  private first(name: string): unknown {
+    for (let depth = this.frames.length - 1; depth >= 0; depth--) {
+      const frame = this.frames[depth]!
+      if (isRecord(frame.item)) {
+        if (Object.hasOwn(frame.item, name)) return own(frame.item, name)
+      } else if (frame.isItem && name === "value") return frame.item
+      if (Object.hasOwn(LOOP_NAMES, name)) return LOOP_NAMES[name]!(frame)
+    }
+    return own(this.values, name)
+  }
+}
+
+export function fillTemplate(template: Template, values: DrawingValues, fields: FieldValues = {}): Filled {
+  return new Filling(template, values, fields).run()
+}
+
+/** A limit known without data: a number, or a number field. */
+function constantLimit(
+  limit: Expression,
+  fields: ReadonlyMap<string, DrawingField>,
+  given: FieldValues
+): number | undefined {
+  if (limit.kind === "number") return limit.value
+  if (limit.kind !== "path" || !limit.path.startsWith("$")) return undefined
+  const field = fields.get(limit.path.slice(1))
+  if (field?.type !== "number") return undefined
+  return finiteNumber(own(given, field.name)) ?? Number(field.value)
+}
+
+/** Refuses, without data, loops that would repeat too much. */
+export function checkRepeats(template: Template): void {
+  const fields = new Map(template.fields.map((field) => [field.name, field]))
+  let total = 0
+  const walk = (nodes: TemplateNode[], times: number) => {
+    for (const node of nodes) {
+      if (node.kind !== "block") continue
+      const supposed = node.list === "repeat" ? 1 : ESTIMATED_LIST_ITEMS
+      const limit = node.limit ? (constantLimit(node.limit, fields, {}) ?? supposed) : supposed
+      const inside = times * Math.max(0, Math.floor(limit))
+      total += inside
+      if (total > MAX_REPEATS) {
+        throw new DrawingError("too_many_repeats", {
+          line: lineAt(template.source, node.at),
+          detail: node.source,
+        })
+      }
+      walk(node.body, inside)
+    }
+  }
+  walk(template.nodes, 1)
+}
+
+const NOT_DATA = new Set(["i", "n", "total", "repeat"])
+
+/** What a drawing reads, so that a plugin fetches only that. */
+export function drawingUse(text: string, fields: FieldValues = {}): DrawingUse {
+  const tags = scanTags(text)
+  const declared = declaredFields(tags)
+  const names = new Set<string>()
+  const most = new Map<string, number>()
+
+  const atLeast = (list: string, count: number) => most.set(list, Math.max(most.get(list) ?? 0, count))
+  const use = (path: string) => {
+    if (path.startsWith("$")) return
+    const steps = path.split(".")
+    steps.forEach((step, i) => {
+      if (INDEX.test(step) || NOT_DATA.has(step)) return
+      names.add(step)
+      const next = steps[i + 1]
+      if (next !== undefined && INDEX.test(next)) atLeast(step, Number(next))
+    })
+  }
+
+  for (const tag of tags) {
+    if (tag.body.startsWith("/")) continue
+    if (tag.body.startsWith("#")) {
+      const { list, limit } = blockHead(tag.body)
+      const expression = limit ? parseExpression(limit) : null
+      if (expression) pathsOf(expression).forEach(use)
+      if (list === "repeat" || !BLOCK_NAME.test(list)) continue
+      use(list)
+      const count = expression ? constantLimit(expression, declared, fields) : undefined
+      const items = count === undefined ? Infinity : Math.max(0, Math.floor(count))
+      atLeast(list, items)
+      atLeast(list.slice(list.lastIndexOf(".") + 1), items)
+      continue
+    }
+    const value = valueSource(tag.body)
+    const expression = value ? parseExpression(value.source) : null
+    if (expression) pathsOf(expression).forEach(use)
+  }
+  for (const field of declared.values()) {
+    if (field.type !== "data") continue
+    const theirs = own(fields, field.name)
+    use(field.value.slice(1))
+    if (typeof theirs === "string" && DATA.test(theirs)) use(theirs.slice(1))
+  }
+  return { names, items: (list) => most.get(list) ?? 0 }
+}

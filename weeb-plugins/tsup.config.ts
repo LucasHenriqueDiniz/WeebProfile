@@ -13,6 +13,7 @@ export default defineConfig({
     "themes/index": "src/themes/index.ts",
     "themes/theme-utils": "src/themes/theme-utils.ts",
     "templates/index": "src/templates/index.ts",
+    custom: "src/plugins/shared/custom/index.ts",
   },
   format: ["esm"],
   dts: true,
