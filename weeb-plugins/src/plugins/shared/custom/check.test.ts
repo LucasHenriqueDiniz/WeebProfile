@@ -24,6 +24,9 @@ const HARMLESS = [
   wrap('<a href="{{name}}"><switch><image href="data:image/png;base64,AAAA"/></switch></a>'),
   wrap('{{#list 3}}<text y="{{i * 3}}" style="animation-delay:-{{i}}s">{{name|16}} {{percent}}%</text>{{/list}}'),
   wrap('<rect {{#repeat 2}}x="1"{{/repeat}}/><g sodipodi:role="line" inkscape:label="a" xmlns:inkscape="x"/>'),
+  wrap(
+    '<g id="ink"/><rect fill="url(#{{\nink\r\n}})" style="fill:{{\n$c\n"Cor" = #fff\n}}"/><use href="#{{\nink\n}}"/>'
+  ),
 ]
 
 describe("checkDrawing", () => {
@@ -135,7 +138,32 @@ describe("checkDrawing", () => {
       "too_many_fields"
     )
     expect(code(wrap(" ".repeat(250_000)))).toBe("too_long")
-    expect(code(wrap("{{#a}}{{#repeat 40}}{{/}}{{/}}"))).toBe("too_many_repeats")
+    expect(code(wrap("{{#a 60}}{{#repeat 40}}{{/}}{{/}}"))).toBe("too_many_repeats")
     expect(code(wrap("{{$n = 3000}}{{#repeat $n}}{{/}}"))).toBe("too_many_repeats")
+    expect(code(wrap("{{$n = 30}}{{#repeat $n * 100}}{{/}}"))).toBe("too_many_repeats")
+    expect(code(wrap("{{#repeat -1}}{{/}}"))).toBe("bad_limit")
+    expect(code(wrap("{{$n = 3}}{{#a 2 - $n}}{{/}}"))).toBe("bad_limit")
+  })
+
+  it("does not refuse what draws with the lists people have", () => {
+    const windows = wrap('{{#languages}}{{#repeat 40}}<rect y="{{i}}"/>{{/}}{{/}}')
+    expect(checkDrawing(windows).text).toBe(windows)
+    const languages = Array.from({ length: 22 }, (_, i) => ({ name: `l${i}` }))
+    expect(draw(windows, { values: { languages } }).missing).toEqual([])
+  })
+
+  it("says the line of the text it was given, after a prolog of several lines too", () => {
+    const line = (text: string) => {
+      try {
+        checkDrawing(text)
+      } catch (error) {
+        if (error instanceof DrawingError) return `${error.code} ${error.line}`
+      }
+      return "passed"
+    }
+    const prolog = '<!DOCTYPE svg PUBLIC "a"\n "b" [\n<!ENTITY x "y">\n]>\n<?editor\n a="b"?>\n'
+    expect(line(`${prolog}<svg/>`)).toBe("no_viewbox 7")
+    expect(line(`${prolog}<svg viewBox="0 0 1 9"/>`)).toBe("too_tall 7")
+    expect(line(wrap(Array.from({ length: 41 }, (_, i) => `\n{{$f${i} = 1}}`).join("")))).toBe("too_many_fields 42")
   })
 })

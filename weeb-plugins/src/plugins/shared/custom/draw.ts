@@ -11,7 +11,7 @@ export interface DrawInput {
   text: string
   values: DrawingValues
   fields?: FieldValues
-  /** Keeps this drawing's ids, classes and animations apart from the rest of the card: "c-github". */
+  /** Keeps this drawing's ids, classes and animations apart from the rest of the card: "c_github". */
   scope: string
   /** Width in px the drawing is shown at. Height follows the viewBox. */
   width: number
@@ -45,14 +45,12 @@ function httpsValues(value: unknown, into: Set<string>, depth: number): Set<stri
 
 /**
  * The drawing stays in its own box, whatever its stylesheet says about the root: it cannot
- * move, grow or paint over the rest of the card. In a `style` attribute, so that nothing
- * in the drawing outranks it.
+ * move or grow. In a `style` attribute, so that nothing in the drawing outranks it. What a
+ * filter of the root paints around the box, the section that holds the drawing cuts.
  */
 function boxLock(width: number, height: number): string {
   const still = ["transform", "translate", "rotate", "scale", "offset"].map((name) => `${name}:none!important`)
-  return [...still, `width:${width}px!important`, `height:${height}px!important`, "clip-path:inset(0)!important"].join(
-    ";"
-  )
+  return [...still, `width:${width}px!important`, `height:${height}px!important`, "overflow:hidden!important"].join(";")
 }
 
 /** What XML 1.0 leaves out of `Char`: one of these, even from a CSS escape, and no browser draws the card. */
@@ -62,9 +60,12 @@ const NOT_XML = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\ufff
 const reducedMotion = (scope: string) =>
   `<style>@media (prefers-reduced-motion:reduce){.${scope},.${scope} *{animation:none!important}}</style>`
 
+/** A name in the card is the scope, two underscores and the author's name: no two scopes can give the same one. */
+const SCOPE = /^c(?:_[a-z0-9]+)+$/
+
 export function drawCustom(input: DrawInput): CustomDrawing {
   const { scope, width } = input
-  if (!/^[a-z0-9-]+$/.test(scope)) throw new Error("A drawing's scope is made of a-z, 0-9 and -")
+  if (!SCOPE.test(scope)) throw new Error("A drawing's scope is like c_github: c, then words, one _ before each")
   if (!Number.isFinite(width) || width <= 0) throw new Error("A drawing's width is a number above 0")
 
   const text = templateText(input.text)

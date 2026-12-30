@@ -30,12 +30,12 @@ export interface CheckedDrawing {
 const MAX_PASSES = 3
 const MASK_CHARACTER = "\ue000"
 
-/** Each `{{ }}` blanked, at the same length and with its line breaks, so offsets and lines are the author's. */
+/** Each `{{ }}` blanked at the same length, so that an offset is also one of the author's text. */
 function mask(text: string): string {
   let out = ""
   let done = 0
   for (const tag of scanTags(text)) {
-    out += text.slice(done, tag.start) + text.slice(tag.start, tag.end).replace(/[^\r\n]/g, MASK_CHARACTER)
+    out += text.slice(done, tag.start) + MASK_CHARACTER.repeat(tag.end - tag.start)
     done = tag.end
   }
   return out + text.slice(done)
@@ -259,9 +259,10 @@ export function checkDrawing(text: string): CheckedDrawing {
     const masked = mask(current)
     const lineOf = (offset: number) => lineAt(current, offset)
     const document = readSvg(masked, { masked: true, lineOf })
+    // Before any cut: a line is one of the text that was given
+    checkViewBox(document.root, lineOf(document.root.start))
     const cuts = collectCuts(document, masked)
     if (!cuts.list.length) {
-      checkViewBox(document.root, lineOf(document.root.start))
       // Run for its caps: what there is to paint
       filterDrawing(document.root, { scope: "check", images: new Set() })
       return { text: current, fields: template.fields, removed: [...removed.values()].slice(0, MAX_REMOVED_PARTS) }

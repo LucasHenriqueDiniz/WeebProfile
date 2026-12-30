@@ -22,7 +22,7 @@ export type TokenType =
 
 export interface Token {
   type: TokenType
-  /** Decoded. For numbers, percentages and dimensions, the number as written. */
+  /** Decoded. For numbers, percentages and dimensions, the number as written. For a comment, a `space` of nothing. */
   value: string
   start: number
   end: number
@@ -82,7 +82,7 @@ class Tokenizer {
     if (c === "/" && this.char(1) === "*") {
       const close = this.css.indexOf("*/", this.at + 2)
       this.at = close < 0 ? this.css.length : close + 2
-      return { type: "space", value: " " }
+      return { type: "space", value: "" }
     }
     if (isSpace(c)) {
       while (isSpace(this.char())) this.at++

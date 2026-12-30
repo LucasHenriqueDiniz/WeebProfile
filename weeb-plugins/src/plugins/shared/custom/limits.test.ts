@@ -13,6 +13,9 @@ function codeOf(run: () => unknown): string {
   }
 }
 
+/** Processor time of this file's own process, in ms: a busy machine makes the clock run, not this. */
+const spent = () => process.cpuUsage().user / 1000
+
 const both = (text: string, values: Record<string, string> = {}) => [
   codeOf(() => draw(text, { values })),
   codeOf(() => checkDrawing(text)),
@@ -22,9 +25,9 @@ const chain = (length: number, link: (i: number) => string) => Array.from({ leng
 
 describe("caps", () => {
   it("refuses nested loops quickly", () => {
-    const start = performance.now()
+    const start = spent()
     expect(both(wrap("{{#repeat 400}}{{#repeat 400}}<g/>{{/}}{{/}}"))).toEqual(["too_many_repeats", "too_many_repeats"])
-    expect(performance.now() - start).toBeLessThan(100)
+    expect(spent() - start).toBeLessThan(100)
   })
 
   it("refuses a filled text that grows too large", () => {
@@ -38,12 +41,12 @@ describe("caps", () => {
   })
 
   it("stops loops that write nothing", () => {
-    const start = performance.now()
+    const start = spent()
     const body = wrap(`{{#repeat 2000}}${"{{a}}".repeat(20_000)}{{/}}`)
     expect(codeOf(() => draw(body))).toBe("too_large")
     const thrownAway = wrap("{{#repeat 2000}}<style>{{t}}</style>{{/}}")
     expect(codeOf(() => draw(thrownAway, { values: { t: ";".repeat(100_000) } }))).toBe("too_large")
-    expect(performance.now() - start).toBeLessThan(NO_STALL)
+    expect(spent() - start).toBeLessThan(NO_STALL)
   })
 
   it("refuses a use bomb", () => {
@@ -112,9 +115,9 @@ describe("speed", () => {
     // All of them take about 0.1 s here; the bound is for each one, as the whole suite runs in parallel
     for (const text of texts) {
       for (const run of [() => draw(text), () => checkDrawing(text)]) {
-        const start = performance.now()
+        const start = spent()
         codeOf(run)
-        expect(performance.now() - start).toBeLessThan(500)
+        expect(spent() - start).toBeLessThan(500)
       }
     }
   })
@@ -133,20 +136,22 @@ describe("speed", () => {
     wrap(`<text>${"&#".repeat(50_000)}</text>`),
     wrap(`<path d="${"1".repeat(100_000)}"/>`),
     wrap(`<g class="${"a ".repeat(50_000)}"/>`),
+    wrap(`<set attributeName="x" begin="${"a.b".repeat(30_000)}+"/>`),
+    wrap(`<set attributeName="x" begin="a.b${" ".repeat(50_000)}-${"1".repeat(50_000)}x"/>`),
     wrap(`<style>${"a{fill:red}".repeat(20_000)}</style>${"<rect/>".repeat(4_000)}`),
     wrap(`<style>${".a.b{fill:url(#g)}".repeat(5_000)}</style><g id="g"/>${'<rect class="a"/>'.repeat(4_000)}`),
   ])("never stalls on other shapes of trouble (%#)", (text) => {
-    const start = performance.now()
+    const start = spent()
     for (const run of [() => draw(text), () => checkDrawing(text)]) codeOf(run)
-    expect(performance.now() - start).toBeLessThan(NO_STALL)
+    expect(spent() - start).toBeLessThan(NO_STALL)
   })
 })
 
 describe("drawings made to hurt", () => {
   const quickly = (run: () => unknown) => {
-    const start = performance.now()
+    const start = spent()
     const code = codeOf(run)
-    expect(performance.now() - start).toBeLessThan(NO_STALL)
+    expect(spent() - start).toBeLessThan(NO_STALL)
     return code
   }
 

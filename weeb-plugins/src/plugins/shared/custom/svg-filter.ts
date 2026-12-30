@@ -91,7 +91,8 @@ export interface Filtered {
 const ROOT_OWN = new Set(["width", "height", "x", "y", "preserveAspectRatio", "viewBox"])
 const MOVING_ELEMENTS = new Set(["animateMotion", "animateTransform"])
 const URL_OR_ESCAPE = /url\s*\(|\\/i
-const SYNCBASE_MARKS = [".begin", ".end", ".repeat("]
+/** `fish.end`, `button.click + 0.5s`, `fish.repeat(2)`: an element, and what happens to it. */
+const TIMED_BY = /^(.+)(\.[A-Za-z]+(?:\(\d+\))?(?:\s*[+-]\s*[\d:.]+[a-z]*)?)$/
 const NUMBERS = /[-+]?(?:\d*\.\d+|\d+)/g
 
 interface Painted {
@@ -310,7 +311,7 @@ class Filter {
     if (name === "begin" || name === "end")
       return value
         .split(";")
-        .map((item) => this.syncbase(item))
+        .map((item) => this.time(item))
         .join(";")
     if (name === "style") return filterDeclarations(value, this.css) || null
     if (CSS_VALUE_ATTRIBUTES.has(name)) return filterValue(value, this.css, name)
@@ -339,14 +340,11 @@ class Filter {
     return parts.join(";")
   }
 
-  /** `fish.end+0.5s` names another element of the drawing. */
-  private syncbase(item: string): string {
+  /** A time that names another element of the drawing names it as it is written here. */
+  private time(item: string): string {
     const time = item.trim()
-    for (const mark of SYNCBASE_MARKS) {
-      const at = time.lastIndexOf(mark)
-      if (at > 0) return scopedName(this.options.scope, time.slice(0, at)) + time.slice(at)
-    }
-    return time
+    const [, id, event] = TIMED_BY.exec(time) ?? []
+    return id === undefined ? time : scopedName(this.options.scope, id) + event
   }
 
   /** Gives each element what the stylesheet rules that match it paint with. */

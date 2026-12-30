@@ -53,7 +53,7 @@ describe("values", () => {
   it("keeps a value inside CSS as one value", () => {
     const body = '<style>rect{fill:{{c}}}</style><rect style="fill:{{c}}"/>'
     expect(inside(body, { values: { c: "red;}{\"'<>@\\" } })).toBe(
-      '<style>rect:where(.c-x,.c-x *){fill:red}</style><rect style="fill:red"/>'
+      '<style>rect:where(.c_x,.c_x *){fill:red}</style><rect style="fill:red"/>'
     )
     const svg = inside(body, { values: { c: 'red;}*{fill:blue} @import "x" //**/x' } })
     expect(svg).toBe("<style/><rect/>")
@@ -159,13 +159,26 @@ describe("the root", () => {
     const result = draw('<svg viewBox="0 0 415 262" width="10" x="3" overflow="visible" id="a" class="b"></svg>')
     expect(result).toMatchObject({ width: 415, height: 262, missing: [], removed: [] })
     expect(result.svg).toBe(
-      '<svg xmlns="http://www.w3.org/2000/svg" class="c-x c-x-b" width="415" height="262" viewBox="0 0 415 262"' +
-        ' preserveAspectRatio="none" id="c-x-a" style="transform:none!important;translate:none!important;' +
+      '<svg xmlns="http://www.w3.org/2000/svg" class="c_x c_x__b" width="415" height="262" viewBox="0 0 415 262"' +
+        ' preserveAspectRatio="none" id="c_x__a" style="transform:none!important;translate:none!important;' +
         "rotate:none!important;scale:none!important;offset:none!important;width:415px!important;" +
-        'height:262px!important;clip-path:inset(0)!important">' +
-        "<style>@media (prefers-reduced-motion:reduce){.c-x,.c-x *{animation:none!important}}</style></svg>"
+        'height:262px!important;overflow:hidden!important">' +
+        "<style>@media (prefers-reduced-motion:reduce){.c_x,.c_x *{animation:none!important}}</style></svg>"
     )
   })
+
+  it("keeps the clip its author gave it", () => {
+    const text =
+      '<svg viewBox="0 0 10 5" style="clip-path:url(#crop)"><clipPath id="crop"><circle r="2"/></clipPath></svg>'
+    expect(draw(text).svg.match(/clip-path:[^;"]*/g)).toEqual(["clip-path:url(#c_x__crop)"])
+  })
+
+  it.each(["c-x", "x", "c_", "c_x_", "c_x__y", "c_X", 'c_x"'])(
+    "takes no scope that two drawings could share: %s",
+    (scope) => {
+      expect(() => draw(wrap(""), { scope })).toThrow("scope")
+    }
+  )
 
   it("does not let an animation move the root", () => {
     expect(
@@ -238,9 +251,14 @@ describe("errors", () => {
     expect(errorOf(text).line).toBe(6)
   })
 
-  it("say the line of the tag that was filled in", () => {
-    const text = '<svg viewBox="0 0 1 1">\n\n<g>\n</svg>{{x}}'
-    expect(errorOf(text, { values: { x: "a\nb\nc" } }).line).toBe(3)
+  it("say the line also after a value of several lines", () => {
+    const text = '<svg viewBox="0 0 1 1">\n<text>{{x}}</text>\n<g>\n</svg>'
+    expect(errorOf(text, { values: { x: "a\nb\nc\nd" } })).toMatchObject({ code: "unclosed_tag", line: 3 })
+  })
+
+  it("say the line of the first field too many", () => {
+    const text = wrap(Array.from({ length: 42 }, (_, i) => `\n<g opacity="{{$f${i} = 1}}"/>`).join(""))
+    expect(errorOf(text)).toMatchObject({ code: "too_many_fields", line: 42 })
   })
 })
 
@@ -252,9 +270,25 @@ describe("references", () => {
           '<set attributeName="x" begin="fish.end+0.5s;2s; b.begin" to="1"/>'
       )
     ).toBe(
-      '<g id="c-x-a_b" class="c-x-x c-x-y"/><use href="#c-x-a"/><rect fill="url(#c-x-g) red" clip-path="url(#c-x-g)"/>' +
-        '<set attributeName="x" begin="c-x-fish.end+0.5s;2s;c-x-b.begin" to="1"/>'
+      '<g id="c_x__a_b" class="c_x__x c_x__y"/><use href="#c_x__a"/><rect fill="url(#c_x__g) red" clip-path="url(#c_x__g)"/>' +
+        '<set attributeName="x" begin="c_x__fish.end+0.5s;2s;c_x__b.begin" to="1"/>'
     )
+  })
+
+  it.each([
+    ["button.click", "c_x__button.click"],
+    ["a.b.mouseover+0.5s; click", "c_x__a.b.mouseover+0.5s;click"],
+    ["a.repeat(2) - 1s;a.end", "c_x__a.repeat(2) - 1s;c_x__a.end"],
+    ["2.5s;-1.5s;+.5s;1:02.5;indefinite", "2.5s;-1.5s;+.5s;1:02.5;indefinite"],
+    ["accessKey(a);wallclock(2026-01-01T00:00:00.5Z)", "accessKey(a);wallclock(2026-01-01T00:00:00.5Z)"],
+  ])("follows what an animation starts with: %s", (begin, out) => {
+    expect(show(`<set attributeName="x" begin="${begin}" to="1"/>`)).toBe(
+      `<set attributeName="x" begin="${out}" to="1"/>`
+    )
+  })
+
+  it("writes ids an animation can wait for: a browser reads a dash in one as a minus", () => {
+    expect(show('<g id="a"/>')).toMatch(/^<g id="[a-z_]+"\/>$/)
   })
 
   it("keeps raster images, and https ones only when they are values and asked for", () => {
@@ -276,7 +310,7 @@ describe("references", () => {
           '<foreignObject><p/></foreignObject><rect onload="x" data-a="1" cursor="url(#a)" id="r"/>'
       )
     )
-    expect(result.svg).toContain('<rect/><rect id="c-x-r"/><style>')
+    expect(result.svg).toContain('<rect/><rect id="c_x__r"/><style>')
     expect(result.removed).toEqual([
       { kind: "element", name: "foreignObject" },
       { kind: "attribute", name: "onload" },
@@ -286,14 +320,14 @@ describe("references", () => {
   it("keeps only animations of what draws", () => {
     expect(show('<g><animate attributeName="href" to="#a"/><set attributeName="class" to="x"/></g>')).toBe("<g/>")
     expect(show('<g><animate attributeName="fill" values="#fff; url(#g);"/></g>')).toBe(
-      '<g><animate attributeName="fill" values="#fff;url(#c-x-g);"/></g>'
+      '<g><animate attributeName="fill" values="#fff;url(#c_x__g);"/></g>'
     )
     expect(show('<feTurbulence numOctaves="99"/>')).toBe('<feTurbulence numOctaves="8"/>')
   })
 
   it("decodes before checking and encodes what goes out", () => {
     expect(show('<text class="a&#32;b">a & b &amp; c &nbsp;&hellip;&foo;&#0;&#x41;\u0002</text>')).toBe(
-      '<text class="c-x-a c-x-b">a &amp; b &amp; c \u00a0…&amp;foo;A</text>'
+      '<text class="c_x__a c_x__b">a &amp; b &amp; c \u00a0…&amp;foo;A</text>'
     )
   })
 })

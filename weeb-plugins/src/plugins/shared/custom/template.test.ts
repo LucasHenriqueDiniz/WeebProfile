@@ -37,6 +37,8 @@ describe("drawingUse", () => {
     const mine = drawingUse(text, { n: 9, d: "@b" })
     expect(mine.items("list")).toBe(9)
     expect(mine.items("more")).toBe(Infinity)
+    expect(drawingUse("{{$n = 2}}{{#list $n * 2 + 1}}{{/}}", { n: 9 }).items("list")).toBe(19)
+    expect(drawingUse("{{$n = 2}}{{#list 1 - $n}}{{/}}").items("list")).toBe(0)
     expect(mine.names.has("a") && mine.names.has("b")).toBe(true)
   })
 })

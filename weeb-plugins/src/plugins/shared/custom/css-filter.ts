@@ -36,9 +36,12 @@ export interface PaintRule {
   refs: { id: string; property: string }[]
 }
 
-/** An id or class as written in the card: kept apart from other drawings, and safe to quote anywhere. */
+/**
+ * An id or class as written in the card: kept apart from other drawings, and safe to quote anywhere.
+ * With no dash of ours: in `begin="fish.end"` a browser reads one as a minus, and nothing starts.
+ */
 export function scopedName(scope: string, name: string): string {
-  return `${scope}-${name.replace(/[^A-Za-z0-9_\-.:\u0080-\ud7ff\ue000-\ufffd]/g, "_")}`
+  return `${scope}__${name.replace(/[^A-Za-z0-9_\-.:\u0080-\ud7ff\ue000-\ufffd]/g, "_")}`
 }
 
 interface Group {
@@ -329,10 +332,61 @@ class Writer {
   }
 }
 
+/** The words of `animation` that set something else, by what they set. */
+const ANIMATION_WORDS = new Map(
+  Object.entries({
+    timing: "linear ease ease-in ease-out ease-in-out step-start step-end",
+    count: "infinite",
+    direction: "normal reverse alternate alternate-reverse",
+    fill: "none forwards backwards both",
+    state: "running paused",
+  }).flatMap(([sets, words]) => words.split(" ").map((word) => [word, sets] as const))
+)
+
+/**
+ * Which word of an animation is its name: like a browser, each thing the shorthand sets takes the
+ * first word that fits it. `animation: linear 1s linear` runs the animation called "linear".
+ */
+class AnimationNames {
+  private readonly set = new Set<string>()
+
+  constructor(
+    private readonly context: CssContext,
+    private readonly shorthand: boolean
+  ) {}
+
+  /** After a comma comes another animation. */
+  next(): void {
+    this.set.clear()
+  }
+
+  takes(what: "timing" | "count"): void {
+    this.set.add(what)
+  }
+
+  word(value: string): string {
+    const sets = this.shorthand ? ANIMATION_WORDS.get(value.toLowerCase()) : undefined
+    if (sets === undefined || this.set.has(sets)) return this.name(value)
+    this.set.add(sets)
+    return value
+  }
+
+  name(value: string): string {
+    return this.context.keyframes.has(value) ? scopedName(this.context.scope, value) : value
+  }
+}
+
 interface ValueOptions {
   context: CssContext
   property: string
-  animation: boolean
+  /** How this value may name an animation. A custom property may be the whole `animation` of a rule. */
+  animation?: "name" | "shorthand"
+}
+
+function animationIn(property: string): ValueOptions["animation"] {
+  if (property.startsWith("--")) return "shorthand"
+  const [, name] = /^(?:-webkit-)?animation(-name)?$/.exec(property) ?? []
+  return name ? "name" : /^(?:-webkit-)?animation$/.test(property) ? "shorthand" : undefined
 }
 
 function localUrl(url: string, { context, property }: ValueOptions): string {
@@ -346,8 +400,7 @@ const VALUE_DELIMS = "+-*/.%"
 
 function writeValue(list: Component[], options: ValueOptions, inFunction: boolean): string {
   const out = new Writer()
-  const name = (value: string) =>
-    options.animation && options.context.keyframes.has(value) ? scopedName(options.context.scope, value) : value
+  const names = options.animation && new AnimationNames(options.context, options.animation === "shorthand")
   for (const [at, part] of list.entries()) {
     const previous = list[at - 1]
     switch (part.type) {
@@ -355,15 +408,17 @@ function writeValue(list: Component[], options: ValueOptions, inFunction: boolea
         out.gap()
         break
       case "comma":
+        names?.next()
         out.add(",")
         break
       case "ident":
-        out.add(escapeIdent(name(part.value)))
+        out.add(escapeIdent(names?.word(part.value) ?? part.value))
         break
       case "string":
-        out.add(quoted(name(part.value)))
+        out.add(quoted(names?.name(part.value) ?? part.value))
         break
       case "number":
+        names?.takes("count")
         out.add(part.value)
         break
       case "percentage":
@@ -385,7 +440,12 @@ function writeValue(list: Component[], options: ValueOptions, inFunction: boolea
       case "group":
         // Right after a word or a number, a parenthesis would read like a call
         if (part.open === "(" && !["space", "comma", "delim", undefined].includes(previous?.type)) throw new Rejected()
-        out.add(writeGroup(part, options, inFunction))
+        if (isVariable(part)) out.add(writeGroup(part, options, inFunction))
+        else {
+          // `steps(2, end)` and the like: no word in one is the name of an animation
+          names?.takes("timing")
+          out.add(writeGroup(part, { ...options, animation: undefined }, inFunction))
+        }
         break
       default:
         throw new Rejected()
@@ -393,6 +453,8 @@ function writeValue(list: Component[], options: ValueOptions, inFunction: boolea
   }
   return out.toString()
 }
+
+const isVariable = (group: Group) => group.open === "function" && group.name.toLowerCase() === "var"
 
 function writeGroup(group: Group, options: ValueOptions, inFunction: boolean): string {
   if (group.open === "(" && inFunction) return `(${writeValue(group.children, options, true)})`
@@ -421,9 +483,8 @@ function safeValue(list: Component[], context: CssContext, property: string): st
     context.report(danger)
     return null
   }
-  const animation = /^(?:-webkit-)?animation(?:-name)?$/.test(property)
   try {
-    return writeValue(list, { context, property, animation }, false) || null
+    return writeValue(list, { context, property, animation: animationIn(property) }, false) || null
   } catch (error) {
     if (error instanceof Rejected) return null
     throw error
@@ -479,7 +540,16 @@ function splitOnCommas(list: Component[]): Component[][] {
 const PSEUDO_ELEMENTS = new Set(["before", "after", "first-line", "first-letter"])
 const NTH = /^(?:odd|even|[+-]?\d*n(?: ?[+-] ?\d+)?|[+-]?\d+)$/
 
-function writeAttributeSelector(group: Group): string {
+/** What `[id^="fish-"]` looks for, as the ids and classes of the card are written. */
+function scopedAttributeValue(matcher: string, value: string, scope: string): string {
+  const words = value.split(/\s+/).filter(Boolean)
+  if (matcher === "") return words.map((word) => scopedName(scope, word)).join(" ")
+  // These look at the end or the middle, which stay as they were; one that matches nothing goes on doing so
+  if (matcher === "$" || matcher === "*" || words.length !== 1) return value
+  return scopedName(scope, value)
+}
+
+function writeAttributeSelector(group: Group, scope: string): string {
   const parts = group.children.filter((part) => part.type !== "space")
   const [name, ...rest] = parts
   if (name?.type !== "ident") throw new BadSelector()
@@ -496,7 +566,9 @@ function writeAttributeSelector(group: Group): string {
   const isFlag = !flag || (flag.type === "ident" && /^[is]$/i.test(flag.value))
   if (!isEquals || !isValue || !isFlag || more.length) throw new BadSelector()
   const suffix = flag ? ` ${(flag as Token).value}` : ""
-  return `[${escapeIdent(name.value)}${matcher}=${quoted(value.value)}${suffix}]`
+  const isScoped = name.value === "id" || name.value === "class"
+  const wanted = isScoped ? scopedAttributeValue(matcher, value.value, scope) : value.value
+  return `[${escapeIdent(name.value)}${matcher}=${quoted(wanted)}${suffix}]`
 }
 
 function writeNth(group: Group, scope: string): string {
@@ -504,8 +576,7 @@ function writeNth(group: Group, scope: string): string {
   const counted = of < 0 ? group.children : group.children.slice(0, of)
   const formula = counted
     .map((part) => {
-      if (part.type === "space") return " "
-      if (part.type === "number" || part.type === "ident") return part.value
+      if (part.type === "space" || part.type === "number" || part.type === "ident") return part.value
       if (part.type === "dimension") return part.value + part.unit!
       if (part.type === "delim" && part.value === "+") return "+"
       throw new BadSelector()
@@ -530,7 +601,7 @@ function writePseudo(part: Component | undefined, scope: string, rule: PaintRule
   }
   if (!isGroup(part, "function")) throw new BadSelector("::")
   const name = part.name.toLowerCase()
-  if (SELECTOR_PSEUDO_FUNCTIONS.has(name)) return `:${name}(${writeSelectorList(part.children, scope)})`
+  if (SELECTOR_PSEUDO_FUNCTIONS.has(name)) return `:${name}(${writeSelectorList(part.children, scope, name === "has")})`
   if (NTH_PSEUDO_FUNCTIONS.has(name)) return `:${name}(${writeNth(part, scope)})`
   throw new BadSelector(`:${name}`)
 }
@@ -561,7 +632,7 @@ function writeCompound(list: Component[], from: number, scope: string): { compou
       const className = scopedName(scope, name.value)
       rule.classes.push(className)
       text += `.${escapeIdent(className)}`
-    } else if (isGroup(part, "[")) text += writeAttributeSelector(part)
+    } else if (isGroup(part, "[")) text += writeAttributeSelector(part, scope)
     else if (part?.type === "colon") text += writePseudo(list[++at], scope, rule)
     else break
     at++
@@ -570,7 +641,13 @@ function writeCompound(list: Component[], from: number, scope: string): { compou
   return { compound: { text, rule }, next: at }
 }
 
-function writeComplex(list: Component[], scope: string): Compound {
+const isCombinator = (part: Component | undefined): part is Token =>
+  part?.type === "delim" && ">+~".includes(part.value)
+
+/** `relative`: it may start with a combinator, as in `:has(> rect)`. */
+function writeComplex(parts: Component[], scope: string, relative = false): Compound {
+  // A comment separates nothing here: `.a/**/.b` is one element
+  const list = parts.filter((part) => part.type !== "space" || part.value)
   let at = 0
   const skipSpaces = () => {
     const before = at
@@ -579,6 +656,12 @@ function writeComplex(list: Component[], scope: string): Compound {
   }
   let text = ""
   skipSpaces()
+  const first = list[at]
+  if (relative && isCombinator(first)) {
+    text = first.value
+    at++
+    skipSpaces()
+  }
   for (;;) {
     const { compound, next } = writeCompound(list, at, scope)
     at = next
@@ -586,7 +669,7 @@ function writeComplex(list: Component[], scope: string): Compound {
     const spaced = skipSpaces()
     const part = list[at]
     if (!part) return { text, rule: compound.rule }
-    if (part.type === "delim" && ">+~".includes(part.value)) {
+    if (isCombinator(part)) {
       text += part.value
       at++
       skipSpaces()
@@ -595,9 +678,9 @@ function writeComplex(list: Component[], scope: string): Compound {
   }
 }
 
-function writeSelectorList(list: Component[], scope: string): string {
+function writeSelectorList(list: Component[], scope: string, relative = false): string {
   return splitOnCommas(list)
-    .map((selector) => writeComplex(selector, scope).text)
+    .map((selector) => writeComplex(selector, scope, relative).text)
     .join(",")
 }
 
@@ -610,7 +693,18 @@ function writeScoped(prelude: Component[], scope: string): { text: string; rules
   }
 }
 
-function writeCondition(list: Component[]): string {
+/** `(fill: rgb(1 2 3))` asks about a declaration, and is written as one. */
+function writeQuery(list: Component[], context: CssContext): string {
+  const from = list.findIndex((part) => part.type !== "space")
+  const colon = colonAfter(list, from)
+  if (colon < 0) return writeCondition(list, context)
+  const property = (list[from] as Token).value
+  const value = safeValue(list.slice(colon + 1), context, property)
+  if (value === null) throw new Rejected()
+  return `${escapeIdent(property)}:${list[colon + 1]?.type === "space" ? " " : ""}${value}`
+}
+
+function writeCondition(list: Component[], context: CssContext): string {
   const out = new Writer()
   for (const part of list) {
     if (part.type === "space") out.gap()
@@ -619,9 +713,8 @@ function writeCondition(list: Component[]): string {
     else if (part.type === "percentage") out.add(`${part.value}%`)
     else if (part.type === "dimension") out.add(part.value + escapeUnit(part.unit!))
     else if (part.type === "comma") out.add(",")
-    else if (part.type === "colon") out.add(":")
     else if (part.type === "delim" && "<>=".includes(part.value)) out.add(part.value)
-    else if (isGroup(part, "(")) out.add(`(${writeCondition(part.children)})`)
+    else if (isGroup(part, "(")) out.add(`(${writeQuery(part.children, context)})`)
     else throw new Rejected()
   }
   return out.toString()
@@ -680,7 +773,7 @@ class Stylesheet {
     if (rule.block && KEYFRAMES.has(name)) return this.keyframes(name, rule.prelude, rule.block)
     if (rule.block && CONDITIONS.has(name) && depth < MAX_CSS_NESTING) {
       try {
-        const condition = writeCondition(rule.prelude)
+        const condition = writeCondition(rule.prelude, this.context)
         const inside = this.write(rule.block.children, depth + 1)
         return inside ? `@${name}${condition ? ` ${condition}` : ""}{${inside}}` : ""
       } catch (error) {

@@ -98,13 +98,16 @@ function fieldOf({ name, label, value }: Declaration): DrawingField {
   return { name, label: label || name.replaceAll("_", " "), type, value }
 }
 
+function declaredIn(tag: Tag): Declaration | null {
+  const declaration = parseDeclaration(tag.body)
+  return declaration === "bad" ? null : declaration
+}
+
 function declaredFields(tags: Tag[]): Map<string, DrawingField> {
   const fields = new Map<string, DrawingField>()
   for (const tag of tags) {
-    const declaration = parseDeclaration(tag.body)
-    if (declaration && declaration !== "bad" && !fields.has(declaration.name)) {
-      fields.set(declaration.name, fieldOf(declaration))
-    }
+    const declaration = declaredIn(tag)
+    if (declaration && !fields.has(declaration.name)) fields.set(declaration.name, fieldOf(declaration))
   }
   return fields
 }
@@ -219,7 +222,10 @@ export function parseTemplate(text: string): Template {
     throw new DrawingError("unclosed_block", { line: lineAt(text, unclosed.at), detail: unclosed.source })
   }
   addText(text.length)
-  if (fields.size > MAX_FIELDS) throw new DrawingError("too_many_fields")
+  if (fields.size > MAX_FIELDS) {
+    const extra = [...fields.keys()][MAX_FIELDS]
+    throw fail("too_many_fields", tags.find((tag) => declaredIn(tag)?.name === extra)!)
+  }
   return { source: text, nodes: root, fields: [...fields.values()] }
 }
 
@@ -445,7 +451,7 @@ class Filling {
   private limitOf(node: Block): number {
     const value = evaluate(node.limit!, (path) => this.read(path, node.at))
     const limit = value === undefined ? 0 : Number(value)
-    if (Number.isNaN(limit) || limit < 0) throw this.error("bad_limit", node.at, node.source)
+    if (!isLimit(limit)) throw this.error("bad_limit", node.at, node.source)
     return limit
   }
 
@@ -486,18 +492,20 @@ export function fillTemplate(template: Template, values: DrawingValues, fields: 
   return new Filling(template, values, fields).run()
 }
 
-/** A limit known without data: a number, or a number field. */
+/** A limit known without data: made of numbers and number fields only. */
 function constantLimit(
   limit: Expression,
   fields: ReadonlyMap<string, DrawingField>,
   given: FieldValues
 ): number | undefined {
-  if (limit.kind === "number") return limit.value
-  if (limit.kind !== "path" || !limit.path.startsWith("$")) return undefined
-  const field = fields.get(limit.path.slice(1))
-  if (field?.type !== "number") return undefined
-  return finiteNumber(own(given, field.name)) ?? Number(field.value)
+  const known = (path: string) => {
+    const field = path.startsWith("$") ? fields.get(path.slice(1)) : undefined
+    return field?.type === "number" ? (finiteNumber(own(given, field.name)) ?? Number(field.value)) : undefined
+  }
+  return pathsOf(limit).some((path) => known(path) === undefined) ? undefined : Number(evaluate(limit, known))
 }
+
+const isLimit = (limit: number) => limit >= 0
 
 /** Refuses, without data, loops that would repeat too much. */
 export function checkRepeats(template: Template): void {
@@ -506,16 +514,13 @@ export function checkRepeats(template: Template): void {
   const walk = (nodes: TemplateNode[], times: number) => {
     for (const node of nodes) {
       if (node.kind !== "block") continue
+      const at = () => ({ line: lineAt(template.source, node.at), detail: node.source })
       const supposed = node.list === "repeat" ? 1 : ESTIMATED_LIST_ITEMS
       const limit = node.limit ? (constantLimit(node.limit, fields, {}) ?? supposed) : supposed
-      const inside = times * Math.max(0, Math.floor(limit))
+      if (!isLimit(limit)) throw new DrawingError("bad_limit", at())
+      const inside = times * Math.floor(limit)
       total += inside
-      if (total > MAX_REPEATS) {
-        throw new DrawingError("too_many_repeats", {
-          line: lineAt(template.source, node.at),
-          detail: node.source,
-        })
-      }
+      if (total > MAX_REPEATS) throw new DrawingError("too_many_repeats", at())
       walk(node.body, inside)
     }
   }
@@ -552,7 +557,7 @@ export function drawingUse(text: string, fields: FieldValues = {}): DrawingUse {
       if (list === "repeat" || !BLOCK_NAME.test(list)) continue
       use(list)
       const count = expression ? constantLimit(expression, declared, fields) : undefined
-      const items = count === undefined ? Infinity : Math.max(0, Math.floor(count))
+      const items = count === undefined ? Infinity : isLimit(count) ? Math.floor(count) : 0
       atLeast(list, items)
       atLeast(list.slice(list.lastIndexOf(".") + 1), items)
       continue

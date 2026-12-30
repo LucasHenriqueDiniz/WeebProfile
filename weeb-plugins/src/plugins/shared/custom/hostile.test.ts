@@ -3,7 +3,7 @@ import { checkDrawing, drawCustom } from "./index"
 
 const wrap = (body: string) => `<svg viewBox="0 0 10 5">${body}</svg>`
 const draw = (text: string, values: Record<string, string> = {}) =>
-  drawCustom({ text, values, scope: "c-x", width: 415 }).svg
+  drawCustom({ text, values, scope: "c_x", width: 415 }).svg
 
 /** What no output may hold, whatever went in. The xmlns is the only address allowed. */
 function expectHarmless(svg: string) {
