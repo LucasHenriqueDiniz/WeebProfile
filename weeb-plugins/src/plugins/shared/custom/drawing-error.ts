@@ -15,6 +15,7 @@ export type DrawingErrorCode =
   | "too_many_repeats"
   | "too_many_shapes"
   | "too_large"
+  | "unknown_design"
 
 const MESSAGES: Record<DrawingErrorCode, (detail: string) => string> = {
   not_svg: () => "the drawing must start with <svg>",
@@ -33,6 +34,7 @@ const MESSAGES: Record<DrawingErrorCode, (detail: string) => string> = {
   too_many_repeats: () => "the drawing repeats too many times",
   too_many_shapes: () => "the drawing has too many shapes to paint",
   too_large: () => "the drawing grows too large with the data",
+  unknown_design: (detail) => `there is no design called "${detail}"`,
 }
 
 const MAX_DETAIL = 60

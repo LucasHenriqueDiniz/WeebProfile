@@ -1123,7 +1123,8 @@
         "upTo_other": "até {{count}} itens",
         "list": "uma lista que você preenche",
         "text": "seu texto",
-        "image": "envie ou cole um link"
+        "image": "envie ou cole um link",
+        "drawing": "seu desenho SVG"
       },
       "style": "Estilo dos cards",
       "all": "{{count}} plugins",

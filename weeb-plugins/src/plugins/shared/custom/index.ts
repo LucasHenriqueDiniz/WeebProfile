@@ -18,3 +18,14 @@ export {
   type DrawingValues,
   type FieldValues,
 } from "./template"
+export {
+  chosenDrawing,
+  CUSTOM_SECTION,
+  type CustomDesign,
+  customDrawing,
+  itemsToFetch,
+  MAX_DRAWN_ITEMS,
+  type CustomOptions,
+  type CustomSource,
+  withCustomData,
+} from "./source"

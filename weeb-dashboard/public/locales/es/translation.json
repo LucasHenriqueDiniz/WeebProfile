@@ -1123,7 +1123,8 @@
         "upTo_other": "hasta {{count}} elementos",
         "list": "una lista que tú completas",
         "text": "tu texto",
-        "image": "sube o enlaza"
+        "image": "sube o enlaza",
+        "drawing": "tu dibujo SVG"
       },
       "style": "Estilo de las tarjetas",
       "all": "{{count}} plugins",

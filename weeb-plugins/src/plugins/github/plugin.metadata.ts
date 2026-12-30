@@ -821,6 +821,36 @@ export const githubPluginMetadata = {
         },
       ],
     },
+    {
+      id: "custom",
+      name: "Custom",
+      description: "Your own drawing, filled with your data on every update",
+      configOptions: [
+        {
+          key: "custom_design",
+          label: "Drawing",
+          type: "select" as const,
+          defaultValue: "city",
+          options: [
+            { value: "city", label: "City" },
+            { value: "aquarium", label: "Aquarium" },
+            { value: "garden", label: "Garden" },
+            { value: "own", label: "My own drawing" },
+          ],
+        },
+        {
+          key: "custom_svg",
+          label: "Your drawing",
+          type: "drawing" as const,
+          description: "An SVG where the names of your data, in double braces, become your numbers.",
+        },
+        {
+          key: "custom_fields",
+          label: "Settings of the drawing",
+          type: "drawing-fields" as const,
+        },
+      ],
+    },
   ],
   exampleConfig: {
     enabled: true,

@@ -208,7 +208,8 @@ export function PreviewRenderer({
 
       try {
         // Adicionar previewMode ao pluginConfig para que componentes saibam que estão em preview
-        const configWithPreviewMode = { ...pluginConfig, previewMode: previewMode || false }
+        // previewImages: a drawing may show the https images of the sample data
+        const configWithPreviewMode = { ...pluginConfig, previewMode: previewMode || false, previewImages: true }
         const rendered = (plugin as any).render(configWithPreviewMode, pluginData)
 
         // Check if rendered is a function (which would cause the error)

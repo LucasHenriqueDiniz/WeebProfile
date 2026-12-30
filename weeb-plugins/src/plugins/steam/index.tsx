@@ -9,6 +9,8 @@ import type { Plugin } from "../shared/types/plugin"
 import type { PluginConfig, PluginData } from "../../types/index"
 import type { EssentialPluginConfig } from "../shared/types/base"
 import type { SteamConfig, SteamData } from "./types"
+import { customDrawing, withCustomData } from "../shared/custom/source"
+import { steamCustom } from "./custom"
 import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
 import { gameRowsHeight } from "./components/GameRows"
 import { FEATURED_HEIGHT, PROFILE_HEIGHT } from "./components/Statistics"
@@ -31,6 +33,7 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
     enabled: false,
     sections: [],
   } as PluginConfig & SteamConfig,
+  custom: steamCustom,
   fetchData: async (
     config: PluginConfig & SteamConfig,
     dev = false,
@@ -39,7 +42,8 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
   ) => {
     const apiKey = essentialConfig?.apiKey
     const steamId = essentialConfig?.steamId
-    return (await fetchSteamData(config as SteamConfig, dev, apiKey, steamId, previewMode)) as PluginData & SteamData
+    const wanted = withCustomData(config as SteamConfig, steamCustom)
+    return (await fetchSteamData(wanted, dev, apiKey, steamId, previewMode)) as PluginData & SteamData
   },
   render: (config: PluginConfig & SteamConfig, data: PluginData & SteamData) => {
     // Extrair style e size do config (vem do SvgConfig)
@@ -115,6 +119,8 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
         } else {
           h += gamesH(recentGames, ne.recent_games_hide_title, ne.recent_games_style)
         }
+      } else if (s === "custom") {
+        h += customDrawing("steam", steamCustom, { ...(config as SteamConfig), size }, steamData).height
       } else if (s === "top_games") {
         const max = ne.top_games_max ?? 5
         // Ranked by total playtime: with it private, the section draws nothing

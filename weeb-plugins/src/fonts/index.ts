@@ -5,7 +5,7 @@
  * Use @weeb/weeb-plugins/fonts/server for server-side font loading.
  */
 
-export { fontRegistry, getFontsForStyle, type FontDefinition } from "./registry.js"
+export { fontRegistry, getFontsForStyle, getFontsForCard, type FontDefinition } from "./registry.js"
 export { loadFontDataUri } from "./loadFont.js"
 export { getFontCss } from "./getFontCss.js"
 export { getFontCssClient } from "./getFontCssClient.js"

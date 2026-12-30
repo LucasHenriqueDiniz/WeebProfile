@@ -85,6 +85,7 @@ export const SECTION_PREVIEWS: Record<
     sponsors: { default: [415, 160], terminal: [415, 136] },
     people: { default: [415, 152], terminal: [415, 276] },
     repository_contributors: { default: [415, 316], terminal: [415, 276] },
+    custom: { default: [415, 310], terminal: [415, 318] },
   },
 
   github_repo: {
@@ -138,6 +139,7 @@ export const SECTION_PREVIEWS: Record<
     manga_favorites: { default: [415, 716], terminal: [415, 556] },
     character_favorites: { default: [415, 184], terminal: [415, 156] },
     people_favorites: { default: [415, 184], terminal: [415, 156] },
+    custom: { default: [415, 281], terminal: [415, 289] },
   },
 
   stackoverflow: {
@@ -151,6 +153,7 @@ export const SECTION_PREVIEWS: Record<
     statistics: { default: [415, 280], terminal: [415, 156] },
     recent_games: { default: [415, 328], terminal: [415, 156] },
     top_games: { default: [415, 394], terminal: [415, 176] },
+    custom: { default: [415, 281], terminal: [415, 289] },
   },
 
   wakatime: {

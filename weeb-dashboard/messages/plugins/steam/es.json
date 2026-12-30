@@ -9,6 +9,27 @@
     }
   },
   "sections": {
+    "custom": {
+      "config": {
+        "custom_design": {
+          "label": "Dibujo",
+          "options": {
+            "arcade": "Máquina arcade",
+            "own": "Mi propio dibujo",
+            "podium": "Podio"
+          }
+        },
+        "custom_fields": {
+          "label": "Ajustes del dibujo"
+        },
+        "custom_svg": {
+          "description": "Un SVG en el que los nombres de tus datos, entre llaves dobles, se convierten en tus números.",
+          "label": "Tu dibujo"
+        }
+      },
+      "description": "Tu propio dibujo, con tus datos en cada actualización",
+      "name": "Personalizado"
+    },
     "recent_games": {
       "config": {
         "recent_games_hide_title": {

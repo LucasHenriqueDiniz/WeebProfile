@@ -8,13 +8,16 @@ import React from "react"
 import type { Plugin } from "../shared/types/plugin"
 import type { PluginConfig, PluginData } from "../../types/index"
 import type { EssentialPluginConfig } from "../shared/types/base"
+import { customDrawing, withCustomData } from "../shared/custom/source"
 import { statPairsHeight } from "../../templates/Default/StatPairs"
 import { ACTIVITY_ITEMS, statColumns } from "./components/Activity"
 import { REPOSITORIES_ITEMS } from "./components/Repositories"
 import { GITHUB_TOKEN_REQUIRED } from "../shared/github-token"
 import type { GithubConfig, GithubData } from "./types"
+import { cardData } from "./card-data"
 import { RenderGithub } from "./components/RenderGithub"
 import { fetchGithubData } from "./services/fetchGithub"
+import { githubCustom } from "./custom"
 import {
   DEFAULT_TITLE_HEIGHT,
   TERMINAL_BODY_PADDING,
@@ -85,6 +88,7 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
     sections: [],
     username: "",
   } as PluginConfig & GithubConfig,
+  custom: githubCustom,
   fetchData: async (config: PluginConfig & GithubConfig, dev = false, essentialConfig?: EssentialPluginConfig) => {
     // Classic Token must be configured by user
     // In dev mode, token not needed (uses mock)
@@ -92,7 +96,8 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
     if (!dev && !pat) {
       throw new Error(GITHUB_TOKEN_REQUIRED)
     }
-    return (await fetchGithubData(config as GithubConfig, dev, pat)) as PluginData & GithubData
+    const wanted = withCustomData(config as GithubConfig, githubCustom)
+    return (await fetchGithubData(wanted, dev, pat)) as PluginData & GithubData
   },
   render: (config: PluginConfig & GithubConfig, data: PluginData & GithubData) => {
     // Extrair style e size do config (vem do SvgConfig)
@@ -167,10 +172,10 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
           h += favoriteLicenseHeight(cfg, isTerminal)
           break
         case "introduction":
-          h += introductionHeight(cfg, gh, size, isTerminal)
+          h += introductionHeight(cfg, cardData(cfg, gh), size, isTerminal)
           break
         case "stargazers":
-          h += stargazersHeight(cfg, gh, isTerminal)
+          h += stargazersHeight(cfg, cardData(cfg, gh), isTerminal)
           break
         case "people":
           h += peopleHeight(cfg, gh, size, isTerminal)
@@ -207,6 +212,11 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
           break
         case "lines":
           h += linesHeight(cfg, gh, isTerminal)
+          break
+        case "custom":
+          h +=
+            customDrawing("github", githubCustom, { ...cfg, size }, gh).height +
+            (isTerminal ? TERMINAL_BODY_PADDING : 0)
           break
         default:
           break

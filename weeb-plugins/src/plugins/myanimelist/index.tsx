@@ -13,6 +13,8 @@ import React from "react"
 import type { Plugin } from "../shared/types/plugin"
 import type { PluginConfig, PluginData } from "../../types/index"
 import type { MyAnimeListConfig, MyAnimeListData } from "./types"
+import { customDrawing, withCustomData } from "../shared/custom/source"
+import { myAnimeListCustom } from "./custom"
 import { DEFAULT_FAVORITES_MAX } from "./constants"
 import { RenderMyAnimeList } from "./components/RenderMyAnimeList"
 import { BIG_STATS_HEIGHT } from "../../templates/Default/BigStats"
@@ -29,9 +31,10 @@ export const myAnimeListPlugin: Plugin<PluginConfig & MyAnimeListConfig, PluginD
     sections: [],
     username: "",
   } as PluginConfig & MyAnimeListConfig,
+  custom: myAnimeListCustom,
   fetchData: async (config: PluginConfig & MyAnimeListConfig, dev = false, essentialConfig?, previewMode = false) => {
-    return (await fetchMyAnimeListData(config as MyAnimeListConfig, dev, essentialConfig, previewMode)) as PluginData &
-      MyAnimeListData
+    const wanted = withCustomData(config as MyAnimeListConfig, myAnimeListCustom)
+    return (await fetchMyAnimeListData(wanted, dev, essentialConfig, previewMode)) as PluginData & MyAnimeListData
   },
   render: (config: PluginConfig & MyAnimeListConfig, data: PluginData & MyAnimeListData) => {
     const style = ((config as any).style || "default") as "default" | "terminal"
@@ -189,6 +192,10 @@ export const myAnimeListPlugin: Plugin<PluginConfig & MyAnimeListConfig, PluginD
           )
           break
         }
+        case "custom":
+          // Counted with the body's 8px like the others, taken back off below
+          h += customDrawing("myanimelist", myAnimeListCustom, { ...cfg, size }, mal).height + (isTerminal ? 8 : 0)
+          break
         default:
           break
       }

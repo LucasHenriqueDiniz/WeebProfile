@@ -77,6 +77,8 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
         hideTerminalEmojis: config.hideTerminalEmojis,
         ...flattenedConfig,
         enabled: pluginConfig.enabled,
+        // The editor's preview alone lets a drawing load https images: a stored card never does
+        previewImages: false,
       }
     }
   }

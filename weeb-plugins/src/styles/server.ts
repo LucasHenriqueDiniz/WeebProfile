@@ -9,7 +9,7 @@ import { getStyleCSS } from "./registry"
 import { getActivePluginsCSS } from "./plugins"
 import { SHARED_CSS } from "./generated-shared-css.js"
 export { ANIMATIONS_CSS } from "./animations"
-import { getFontCss, getFontsForStyle } from "../fonts/index.js"
+import { getFontCss, getFontsForCard } from "../fonts/index.js"
 
 /**
  * Get shared CSS (common utilities)
@@ -37,7 +37,7 @@ export async function getCompleteCSS(styleName: string, plugins?: Record<string,
   const pluginsCSS = plugins ? getActivePluginsCSS(plugins) : ""
 
   // Carregar fontes para o estilo
-  const fontIds = getFontsForStyle(styleName)
+  const fontIds = getFontsForCard(styleName, plugins)
   const fontCSS = fontIds.length > 0 ? await getFontCss(fontIds) : ""
 
   return [fontCSS, styleCSS, pluginsCSS, sharedCSS].filter(Boolean).join("\n")

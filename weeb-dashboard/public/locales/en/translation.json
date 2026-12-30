@@ -1123,7 +1123,8 @@
         "upTo_other": "up to {{count}} items",
         "list": "a list you fill in",
         "text": "your text",
-        "image": "upload or link"
+        "image": "upload or link",
+        "drawing": "your SVG drawing"
       },
       "style": "Card style",
       "all": "{{count}} plugins",

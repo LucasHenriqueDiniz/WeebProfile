@@ -74,6 +74,27 @@
       "description": "Personagens favoritos com diferentes estilos de lista",
       "name": "Personagens Favoritos"
     },
+    "custom": {
+      "config": {
+        "custom_design": {
+          "label": "Desenho",
+          "options": {
+            "clothesline": "Varal",
+            "own": "Meu próprio desenho",
+            "train": "Trem noturno"
+          }
+        },
+        "custom_fields": {
+          "label": "Ajustes do desenho"
+        },
+        "custom_svg": {
+          "description": "Um SVG em que os nomes dos seus dados, entre chaves duplas, viram os seus números.",
+          "label": "Seu desenho"
+        }
+      },
+      "description": "Seu próprio desenho, com os seus dados a cada atualização",
+      "name": "Personalizado"
+    },
     "last_activity": {
       "config": {
         "last_activity_hide_anime": {

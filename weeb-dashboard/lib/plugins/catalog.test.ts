@@ -17,7 +17,9 @@ describe("describeSection", () => {
       for (const section of plugin.sections) {
         const view = describeSection(section, english)
         const titleKeys = (section.configOptions ?? []).filter((o) => titleOptionOf(section.id, o.key)).length
-        expect(view.options.length + titleKeys).toBe(section.configOptions?.length ?? 0)
+        // What the person sets inside a drawing is the editor's, not listed
+        const inside = (section.configOptions ?? []).filter((o) => o.type === "drawing-fields").length
+        expect(view.options.length + titleKeys + inside).toBe(section.configOptions?.length ?? 0)
         expect(view.options.map((o) => o.key)).not.toContain(`${section.id}_title`)
       }
     }
@@ -33,6 +35,15 @@ describe("describeSection", () => {
       )
     )
     expect(wrong).toEqual([])
+  })
+
+  it("lists a drawing as its own kind, and not what is set inside it", () => {
+    const section = PLUGINS_METADATA.github.sections.find((s) => s.id === "custom")!
+    const view = describeSection(section as any, english)
+    expect(view.options.map((o) => [o.key, o.kind])).toEqual([
+      ["custom_design", "choice"],
+      ["custom_svg", "drawing"],
+    ])
   })
 
   // The catalog reads the labels from the same files as the wizard; a label that fell

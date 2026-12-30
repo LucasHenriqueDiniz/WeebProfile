@@ -1,5 +1,8 @@
 import React from "react"
+import { CustomSection } from "../../shared/custom/CustomSection"
+import { customDrawing } from "../../shared/custom/source"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
+import { steamCustom } from "../custom"
 import type { SteamConfig, SteamData } from "../types"
 import { Statistics } from "./Statistics"
 import { RecentGames } from "./RecentGames"
@@ -49,6 +52,15 @@ export function RenderSteam({ config, data, style = "default", size = "half" }: 
         return <RecentGames key={section} data={data} config={sectionConfig} style={style} size={size} />
       case "top_games":
         return <TopGames key={section} data={data} config={sectionConfig} style={style} size={size} />
+      case "custom":
+        return (
+          <CustomSection
+            key={section}
+            plugin="steam"
+            drawing={customDrawing("steam", steamCustom, { ...config, size }, data)}
+            style={style}
+          />
+        )
       default:
         return (
           <div key={section} className="text-muted">

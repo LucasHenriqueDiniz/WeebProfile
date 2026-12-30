@@ -67,7 +67,7 @@ export interface ObjectArrayItemField {
 export interface SectionConfigOption {
   key: string
   label: string
-  type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image"
+  type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image" | "drawing" | "drawing-fields"
   defaultValue?: any
   min?: number
   max?: number
@@ -2731,6 +2731,56 @@ export const PLUGINS_METADATA = {
           }
         }
         ]
+      },
+      {
+        id: "custom",
+        name: "Custom",
+        description: "Your own drawing, filled with your data on every update",
+        i18nKey: {
+          name: "plugins.github.sections.custom.name",
+          description: "plugins.github.sections.custom.description"
+        },
+        configOptions: [
+        {
+          key: "custom_design",
+          label: "Drawing",
+          type: "select",
+          defaultValue: "city",
+          options: [
+            { value: "city", label: "City" },
+            { value: "aquarium", label: "Aquarium" },
+            { value: "garden", label: "Garden" },
+            { value: "own", label: "My own drawing" }
+          ],
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_design.label",
+            options: {
+              "city": "plugins.github.sections.custom.config.custom_design.options.city",
+              "aquarium": "plugins.github.sections.custom.config.custom_design.options.aquarium",
+              "garden": "plugins.github.sections.custom.config.custom_design.options.garden",
+              "own": "plugins.github.sections.custom.config.custom_design.options.own"
+            }
+          }
+        },
+        {
+          key: "custom_svg",
+          label: "Your drawing",
+          type: "drawing",
+          description: "An SVG where the names of your data, in double braces, become your numbers.",
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_svg.label",
+            description: "plugins.github.sections.custom.config.custom_svg.description"
+          }
+        },
+        {
+          key: "custom_fields",
+          label: "Settings of the drawing",
+          type: "drawing-fields",
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_fields.label"
+          }
+        }
+        ]
       }
     ],
     i18nKey: {
@@ -5195,6 +5245,54 @@ export const PLUGINS_METADATA = {
           }
         }
         ]
+      },
+      {
+        id: "custom",
+        name: "Custom",
+        description: "Your own drawing, filled with your data on every update",
+        i18nKey: {
+          name: "plugins.myanimelist.sections.custom.name",
+          description: "plugins.myanimelist.sections.custom.description"
+        },
+        configOptions: [
+        {
+          key: "custom_design",
+          label: "Drawing",
+          type: "select",
+          defaultValue: "clothesline",
+          options: [
+            { value: "clothesline", label: "Clothesline" },
+            { value: "train", label: "Night train" },
+            { value: "own", label: "My own drawing" }
+          ],
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_design.label",
+            options: {
+              "clothesline": "plugins.myanimelist.sections.custom.config.custom_design.options.clothesline",
+              "train": "plugins.myanimelist.sections.custom.config.custom_design.options.train",
+              "own": "plugins.myanimelist.sections.custom.config.custom_design.options.own"
+            }
+          }
+        },
+        {
+          key: "custom_svg",
+          label: "Your drawing",
+          type: "drawing",
+          description: "An SVG where the names of your data, in double braces, become your numbers.",
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_svg.label",
+            description: "plugins.myanimelist.sections.custom.config.custom_svg.description"
+          }
+        },
+        {
+          key: "custom_fields",
+          label: "Settings of the drawing",
+          type: "drawing-fields",
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_fields.label"
+          }
+        }
+        ]
       }
     ],
     globalConfigOptions: [
@@ -5588,6 +5686,54 @@ export const PLUGINS_METADATA = {
               "list": "plugins.steam.sections.top_games.config.top_games_style.options.list",
               "compact": "plugins.steam.sections.top_games.config.top_games_style.options.compact"
             }
+          }
+        }
+        ]
+      },
+      {
+        id: "custom",
+        name: "Custom",
+        description: "Your own drawing, filled with your data on every update",
+        i18nKey: {
+          name: "plugins.steam.sections.custom.name",
+          description: "plugins.steam.sections.custom.description"
+        },
+        configOptions: [
+        {
+          key: "custom_design",
+          label: "Drawing",
+          type: "select",
+          defaultValue: "podium",
+          options: [
+            { value: "podium", label: "Podium" },
+            { value: "arcade", label: "Arcade" },
+            { value: "own", label: "My own drawing" }
+          ],
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_design.label",
+            options: {
+              "podium": "plugins.steam.sections.custom.config.custom_design.options.podium",
+              "arcade": "plugins.steam.sections.custom.config.custom_design.options.arcade",
+              "own": "plugins.steam.sections.custom.config.custom_design.options.own"
+            }
+          }
+        },
+        {
+          key: "custom_svg",
+          label: "Your drawing",
+          type: "drawing",
+          description: "An SVG where the names of your data, in double braces, become your numbers.",
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_svg.label",
+            description: "plugins.steam.sections.custom.config.custom_svg.description"
+          }
+        },
+        {
+          key: "custom_fields",
+          label: "Settings of the drawing",
+          type: "drawing-fields",
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_fields.label"
           }
         }
         ]

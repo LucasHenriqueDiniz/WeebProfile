@@ -16,7 +16,7 @@ function translated(translate: Translate, i18nKey: string | undefined, fallback:
 
 /**
  * What an option lets the user change, in the terms the catalog shows it: a switch, a
- * count, a choice between named values, a text, a list to fill in, or an image.
+ * count, a choice between named values, a text, a list to fill in, an image, or a drawing.
  */
 export type OptionView =
   | { kind: "toggle"; key: string; label: string; description?: string; defaultOn: boolean }
@@ -40,6 +40,7 @@ export type OptionView =
   | { kind: "text"; key: string; label: string; description?: string; defaultValue?: string }
   | { kind: "list"; key: string; label: string; description?: string; maxItems?: number }
   | { kind: "image"; key: string; label: string; description?: string }
+  | { kind: "drawing"; key: string; label: string; description?: string }
 
 export interface SectionView {
   id: string
@@ -95,6 +96,8 @@ export function describeOption(option: SectionConfigOption, translate: Translate
       return { ...base, kind: "list", maxItems: option.maxItems }
     case "image":
       return { ...base, kind: "image" }
+    case "drawing":
+      return { ...base, kind: "drawing" }
     default: {
       const text = typeof option.defaultValue === "string" ? option.defaultValue : ""
       return { ...base, kind: "text", defaultValue: text ? translated(translate, i18n.defaultValue, text) : undefined }
@@ -106,6 +109,8 @@ export function describeSection(section: PluginSection, translate: Translate): S
   const title = { rename: false, hide: false }
   const options: OptionView[] = []
   for (const option of section.configOptions ?? []) {
+    // What the person sets inside their drawing: the editor's, not something to list
+    if (option.type === "drawing-fields") continue
     const titleOption = titleOptionOf(section.id, option.key)
     if (titleOption) title[titleOption] = true
     else options.push(describeOption(option, translate))

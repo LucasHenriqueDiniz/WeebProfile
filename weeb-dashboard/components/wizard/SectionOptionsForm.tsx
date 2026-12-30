@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label"
 import { NumberInput } from "@/components/ui/number-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { useTranslations } from "@/i18n/use-translations"
 import { titleOptionOf } from "@/lib/plugins/catalog"
@@ -69,7 +70,13 @@ export function SectionOptionsForm({ plugin, section, sectionConfig, onConfigCha
   }
 
   const title = options.filter((option) => titleOptionOf(section, option.key))
-  const own = options.filter((option) => !titleOptionOf(section, option.key))
+  const own = options.filter(
+    (option) =>
+      !titleOptionOf(section, option.key) &&
+      // The fields of a drawing have no form yet; the drawing is typed only when it is their own
+      option.type !== "drawing-fields" &&
+      (option.type !== "drawing" || config.custom_design === "own")
+  )
   const row = (option: Option) => (
     <OptionRow
       key={option.key}
@@ -196,6 +203,18 @@ function OptionRow({
           // The text the card shows while the field is empty.
           placeholder={typeof option.defaultValue === "string" ? option.defaultValue : undefined}
           onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+      {option.type === "drawing" && (
+        <Textarea
+          id={id}
+          value={typeof value === "string" ? value : ""}
+          onChange={(event) => onChange(event.target.value)}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          rows={10}
+          className="font-mono text-[13px]"
         />
       )}
       {option.type === "image" && (

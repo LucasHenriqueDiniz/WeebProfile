@@ -32,5 +32,10 @@ export function withNormalizedOptions(plugin: Plugin): Plugin {
     render: (config, data) => plugin.render(withPluginOptions(config), data),
     calculateHeight: (config, data, size) => plugin.calculateHeight(withPluginOptions(config), data, size),
     tiles: plugin.tiles ? (config, data) => plugin.tiles!(withPluginOptions(config), data) : undefined,
+    custom: plugin.custom && {
+      ...plugin.custom,
+      values: (config, data) => plugin.custom!.values(withPluginOptions(config), data),
+      fetchConfig: (config, use) => plugin.custom!.fetchConfig(withPluginOptions(config), use),
+    },
   }
 }
