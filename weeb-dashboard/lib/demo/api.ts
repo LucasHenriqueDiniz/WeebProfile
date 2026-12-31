@@ -105,14 +105,44 @@ const TILES = [
 const json = (body: unknown, status = 200) => Response.json(body, { status })
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** The account of the demonstration, in memory: a reload starts it over. */
+/** Where the tab keeps what was done, for a reload and for the pages it opens in another tab. */
+export const DEMO_ACCOUNT = "weeb:demo:account"
+
+interface Account {
+  svgs: Svg[]
+  keys: Keys
+  /** The number of the next card made. */
+  next: number
+}
+
+function keptAccount(): Account | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(DEMO_ACCOUNT) ?? "null")
+  } catch {
+    return null
+  }
+}
+
+/** The account of the demonstration, of this tab: `?demo=` starts it over. */
 export function demoApi(
   state: DemoState
 ): (path: string, init: { method: string; body: string | null }) => Promise<Response | null> {
-  let svgs: Svg[] = state === "cards" ? structuredClone(LIBRARY) : []
+  const kept = keptAccount()
+  let svgs: Svg[] = kept?.svgs ?? (state === "cards" ? structuredClone(LIBRARY) : [])
   const keys: Keys =
-    state === "cards" ? { github: { pat: ago(200 * DAY) }, lastfm: {}, steam: { steamId: ago(90 * DAY) } } : {}
-  let next = 1
+    kept?.keys ??
+    (state === "cards" ? { github: { pat: ago(200 * DAY) }, lastfm: {}, steam: { steamId: ago(90 * DAY) } } : {})
+  let next = kept?.next ?? 1
+
+  const keep = () => {
+    try {
+      // An image lives only in the page that made it
+      const account: Account = { svgs: svgs.map((svg) => ({ ...svg, storageUrl: null })), keys, next }
+      sessionStorage.setItem(DEMO_ACCOUNT, JSON.stringify(account))
+    } catch {
+      // No room for it: the demonstration goes on in this page
+    }
+  }
 
   const keysOf = (plugin: string) =>
     (PLUGINS_METADATA as Record<string, { essentialConfigKeysMetadata?: { key: string; label: string }[] }>)[plugin]
@@ -139,7 +169,7 @@ export function demoApi(
     svg.nextRegenerationAt = ago(-DAY)
   }
 
-  return async (path, { method, body }) => {
+  const answer = async (path: string, method: string, body: string | null): Promise<Response | null> => {
     const url = new URL(path, window.location.origin)
     const parts = url.pathname.replace(/^\/api\//, "").split("/")
     const data = body ? JSON.parse(body) : {}
@@ -237,5 +267,11 @@ export function demoApi(
       default:
         return json({ error: "Not in the demonstration" }, 501)
     }
+  }
+
+  return async (path, { method, body }) => {
+    const response = await answer(path, method, body)
+    if (method !== "GET") keep()
+    return response
   }
 }

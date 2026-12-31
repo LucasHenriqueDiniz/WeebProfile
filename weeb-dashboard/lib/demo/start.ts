@@ -1,4 +1,4 @@
-import { demoApi } from "./api"
+import { DEMO_ACCOUNT, demoApi } from "./api"
 import { demoState } from "./session"
 
 /**
@@ -13,6 +13,7 @@ export function startDemo(): void {
   localStorage.removeItem("svg-storage")
   if (new URLSearchParams(window.location.search).has("demo")) {
     for (const key of ["wizard-storage", "wizard-ui-state", "weeb:unsaved"]) localStorage.removeItem(key)
+    sessionStorage.removeItem(DEMO_ACCOUNT)
   }
 
   const answer = demoApi(state)
