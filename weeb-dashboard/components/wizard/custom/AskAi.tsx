@@ -28,7 +28,7 @@ export function AskAi({
   example: string
   request: (idea: string) => string
   /** The variables the request names have not arrived. */
-  waiting: boolean
+  waiting?: boolean
   /** Throws for a drawing that cannot be drawn. */
   tryIt: (text: string) => TriedDrawing
   onDrawing: (drawing: TriedDrawing) => void

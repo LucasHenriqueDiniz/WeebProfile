@@ -103,6 +103,18 @@ describe("the drawing of a site", () => {
     expect(panel("alpha.dev")).toBeTruthy()
   })
 
+  it("gives no request for an AI before the page is read", async () => {
+    let answer!: (pages: object) => void
+    vi.mocked(apiPost).mockReturnValue(new Promise((give) => (answer = give)))
+    await open([{ url: "https://alpha.dev" }])
+    await press(panel("alpha.dev"))
+    await press(all("button[aria-controls]").find((each) => each.textContent?.includes("Ask an AI"))!)
+    const copy = () => button("Copy the request") as HTMLButtonElement
+    expect(copy().disabled).toBe(true)
+    await act(async () => answer({ values: { "https://alpha.dev/": { title: "From the page" } } }))
+    expect(copy().disabled).toBe(false)
+  })
+
   it("has what was typed over what the page says", async () => {
     await open([{ url: "https://alpha.dev" }, BETA])
     expect(drawing(pictures()[0]!)).toContain("From the page")

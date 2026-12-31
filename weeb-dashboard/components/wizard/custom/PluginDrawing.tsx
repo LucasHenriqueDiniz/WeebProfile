@@ -91,6 +91,7 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
       values={values}
       pictureValues={person ?? (Object.keys(sample).length ? sample : values)}
       real={status === "ready" && !missing}
+      loading={status === "loading"}
       notice={
         <WhoseData
           status={status}

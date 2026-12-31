@@ -176,6 +176,7 @@ export function SiteDrawing({ card, item, index, items, config, change }: SiteDr
               values={values}
               pictureValues={values}
               real={state?.status === "ready"}
+              loading={state?.status === "loading"}
               options={options}
               onChange={(next) => change({ ...next })}
               idea={t(`ask.ideas.${kind}`)}

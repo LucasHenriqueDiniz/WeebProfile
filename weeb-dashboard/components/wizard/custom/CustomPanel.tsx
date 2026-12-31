@@ -53,6 +53,8 @@ export interface CustomPanelProps {
   pictureValues: DrawingValues
   /** `values` are the person's, so an empty one is worth saying. */
   real: boolean
+  /** The person's are on their way: nothing that names them is copied yet. */
+  loading?: boolean
   /** Shown on top. */
   notice?: ReactNode
   options: CustomOptions
@@ -95,6 +97,7 @@ export function CustomPanel({
   values,
   pictureValues,
   real,
+  loading,
   notice,
   options,
   onChange,
@@ -324,7 +327,7 @@ export function CustomPanel({
     if (chosen === "own" && String(value).startsWith("data:") && !declares(latest.current.custom_svg, field)) {
       // The person's drawing gave place to another meanwhile: the picture goes where undo finds it
       setBefore((last) => {
-        if (!last) return last
+        if (!last || !declares(last.options.custom_svg, field)) return last
         const key = chosenOf(last.options) === "own" ? "custom_fields" : "custom_own_fields"
         const next = withField((last.options[key] ?? {}) as FieldValues, field, value)
         return { ...last, options: { ...last.options, [key]: next } }
@@ -480,7 +483,7 @@ export function CustomPanel({
             memory={memory}
             example={idea}
             request={request}
-            waiting={!Object.keys(values).length}
+            waiting={loading || !Object.keys(values).length}
             tryIt={tried}
             onDrawing={fromAi}
           />

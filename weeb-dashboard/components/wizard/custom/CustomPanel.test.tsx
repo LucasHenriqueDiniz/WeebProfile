@@ -144,7 +144,8 @@ describe("the gallery", () => {
     expect(card.custom_fields).toEqual({ sky: "#ff0000" })
 
     await press(tile("Garden"))
-    expect(card).toMatchObject({ custom_design: "garden", custom_fields: {} })
+    expect(card).toMatchObject({ custom_design: "garden" })
+    expect(card.custom_fields).toEqual({})
     await press(tile("City"))
     expect(card).toMatchObject({ custom_design: "city", custom_fields: { sky: "#ff0000" } })
   })
@@ -155,7 +156,8 @@ describe("the gallery", () => {
     await open({ custom_design: "own", custom_svg: MINE, custom_fields: settings })
     await press(tile("City"))
     // Saved now, the card has them, and nothing was written into the drawing
-    expect(card).toMatchObject({ custom_design: "city", custom_fields: {}, custom_own_fields: settings })
+    expect(card).toMatchObject({ custom_design: "city", custom_own_fields: settings })
+    expect(card.custom_fields).toEqual({})
     expect(card.custom_svg).toBe(MINE)
     await press(tile("Your drawing"))
     expect(card.custom_fields).toEqual(settings)
@@ -325,8 +327,11 @@ describe("asking an AI", () => {
     expect(button("Copied")).toBeTruthy()
   })
 
-  it("waits for the variables it names", async () => {
-    await open({}, { values: {}, sample: {} })
+  it.each([
+    ["the sample's", { values: {}, sample: {} }],
+    ["the person's", { loading: true }],
+  ])("waits for the variables it names: %s", async (_whose, props) => {
+    await open({}, props)
     await press(all("button[aria-controls]")[0]!)
     expect((button("Copy the request") as HTMLButtonElement).disabled).toBe(true)
   })
@@ -873,7 +878,8 @@ describe("what the card shows is changed while something else waits", () => {
     const finish = await lateUpload()
     await press(tile("Other"))
     await finish()
-    expect(card).toMatchObject({ custom_design: "other", custom_fields: {}, custom_own_fields: { face: UPLOADED } })
+    expect(card).toMatchObject({ custom_design: "other", custom_own_fields: { face: UPLOADED } })
+    expect(card.custom_fields).toEqual({})
     await press(tile("Your drawing"))
     expect(card.custom_fields).toEqual({ face: UPLOADED })
   })
@@ -886,9 +892,26 @@ describe("what the card shows is changed while something else waits", () => {
     const other = FACED.replace('{{$face "Face" = @avatar}}', '{{$face "Face" = @color}}')
     await type(answerField(), other)
     await finish()
-    expect(card).toMatchObject({ custom_design: "own", custom_svg: other, custom_fields: {} })
+    expect(card).toMatchObject({ custom_design: "own", custom_svg: other })
+    expect(card.custom_fields).toEqual({})
     await press(button("Undo"))
     expect(card).toMatchObject({ custom_design: "own", custom_svg: FACED, custom_fields: { face: UPLOADED } })
+  })
+
+  it("puts a late upload nowhere when undo brings back another drawing", async () => {
+    await open({ custom_design: "own", custom_svg: FACED }, faced())
+    const finish = await lateUpload()
+    await press(all("button[aria-controls]")[0]!)
+    // The same name, for something else, and then a drawing without it
+    const other = FACED.replace('{{$face "Face" = @avatar}}', '{{$face "Face" = @color}}')
+    await type(answerField(), other)
+    await type(answerField(), MINE)
+    await finish()
+    expect(card).toMatchObject({ custom_design: "own", custom_svg: MINE })
+    expect(card.custom_fields).toEqual({})
+    await press(button("Undo"))
+    expect(card).toMatchObject({ custom_design: "own", custom_svg: other })
+    expect(card.custom_fields).toEqual({})
   })
 
   it("gives a late upload to an answer that has the same picture", async () => {

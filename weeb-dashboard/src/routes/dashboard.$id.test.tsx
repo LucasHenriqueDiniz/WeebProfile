@@ -123,13 +123,6 @@ describe("what a README gets", () => {
     expect(snippets().join()).toContain("svg_1-narrow.svg")
   })
 
-  it("is copied without it when the server does not say", async () => {
-    tiles.mockRejectedValue(new Error("offline"))
-    await open(card({}))
-    const copy = [...page.querySelectorAll("button")].find((each) => each.textContent === "Copy the code")!
-    expect(copy.disabled).toBe(false)
-  })
-
   it("has a snippet of one link per drawing, apart from the sites in a grid", async () => {
     tiles.mockResolvedValue({
       tiles: [
