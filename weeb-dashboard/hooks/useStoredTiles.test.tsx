@@ -66,16 +66,16 @@ describe("a server that does not answer", () => {
     expect(seen).toMatchObject({ narrow: true, waiting: false })
   })
 
-  it("is waited for three times, and then what is known is shown", async () => {
+  it("is waited for three times, and then no link is shown: which image has which is not known", async () => {
     await show("one")
-    await act(async () => answers[0]!.give({ tiles: [], narrow: true }))
+    await act(async () => answers[0]!.give({ tiles: [{ href: "https://a.dev/" }], narrow: true }))
     await show("one", "tuesday")
     for (const [at, pause] of [1_000, 2_000, 0].entries()) {
-      expect(seen.waiting).toBe(true)
+      expect(seen).toMatchObject({ tiles: [{}], waiting: true })
       await act(async () => answers[at + 1]!.fail())
       await later(pause)
     }
-    expect(seen).toMatchObject({ narrow: true, waiting: false })
+    expect(seen).toEqual({ tiles: [], narrow: true, waiting: false })
     await later(60_000)
     expect(answers).toHaveLength(4)
   })

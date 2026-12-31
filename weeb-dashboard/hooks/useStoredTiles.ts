@@ -16,8 +16,8 @@ const AGAIN_MS = [1_000, 2_000]
 /**
  * What the last generation stored next to the card, for its snippets. Read from what was
  * stored, not from the card's config, which may have changed since. `waiting` until the server
- * answers for this generation: before that it is what is known of the one before, or nothing.
- * Asked three times in vain, that is what there is to copy.
+ * answers for this generation: before that it is what is known of the one before, or nothing,
+ * and none of it is to be copied. Asked three times in vain, there are no tiles.
  */
 export function useStoredTiles(svgId: string | null, generatedAt: string | null): StoredTiles & { waiting: boolean } {
   const [read, setRead] = useState<{ svgId: string; generatedAt: string | null; stored: StoredTiles } | null>(null)
@@ -39,7 +39,12 @@ export function useStoredTiles(svgId: string | null, generatedAt: string | null)
             timer = setTimeout(() => void ask(failures + 1), pause)
             return
           }
-          setRead((last) => ({ svgId, generatedAt, stored: last?.svgId === svgId ? last.stored : NOTHING }))
+          // The place of a tile is its address: links of before could open another site than the image shows
+          setRead((last) => ({
+            svgId,
+            generatedAt,
+            stored: { tiles: [], narrow: last?.svgId === svgId && last.stored.narrow },
+          }))
         })
     void ask(0)
     return () => {

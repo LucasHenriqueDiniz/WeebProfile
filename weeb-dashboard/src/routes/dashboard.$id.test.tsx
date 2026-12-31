@@ -123,6 +123,27 @@ describe("what a README gets", () => {
     expect(snippets().join()).toContain("svg_1-narrow.svg")
   })
 
+  it("gives no links to copy until it is known which image the last update gave each", async () => {
+    const site = (name: string) => ({ href: `https://${name}.example/`, title: name, layout: "drawing" })
+    const websites = { pluginsOrder: "websites" }
+    const copy = () => [...page.querySelectorAll("button")].find((each) => each.textContent === "Copy")!
+    tiles.mockResolvedValue({ tiles: [site("a"), site("b")], narrow: false })
+    await open(card(websites))
+    expect(copy().disabled).toBe(false)
+
+    let answer!: (stored: object) => void
+    tiles.mockReturnValue(new Promise((done) => (answer = done)))
+    generate.mockResolvedValue({
+      success: true,
+      svg: card({ ...websites, lastGeneratedAt: "2026-12-22T12:00:00.000Z" }),
+    })
+    await act(async () => regenerate().click())
+    expect(copy().disabled).toBe(true)
+    await act(async () => answer({ tiles: [site("b"), site("a")], narrow: false }))
+    expect(copy().disabled).toBe(false)
+    expect(snippets().join()).toMatch(/b\.example.*0\.svg.*a\.example.*1\.svg/)
+  })
+
   it("has a snippet of one link per drawing, apart from the sites in a grid", async () => {
     tiles.mockResolvedValue({
       tiles: [

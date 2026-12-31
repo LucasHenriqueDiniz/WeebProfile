@@ -604,7 +604,7 @@ export default function SvgViewPage() {
             )}
 
             {svg && TILE_PLUGINS.some((plugin) => plugins.includes(plugin)) && (
-              <TilesPanel svgId={svgId} tiles={stored.tiles} />
+              <TilesPanel svgId={svgId} tiles={stored.tiles} waiting={stored.waiting} />
             )}
 
             {publicUrl && (

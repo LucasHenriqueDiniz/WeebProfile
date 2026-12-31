@@ -914,6 +914,21 @@ describe("what the card shows is changed while something else waits", () => {
     expect(card.custom_fields).toEqual({})
   })
 
+  it("does not write a late upload over what was set in the drawing that took its own's place", async () => {
+    await open({ custom_design: "own", custom_svg: FACED }, faced())
+    const finish = await lateUpload()
+    await press(all("button[aria-controls]")[0]!)
+    // The same name, for a number
+    const other = '<svg viewBox="0 0 415 200"><circle r="{{$face "Size" = 8}}"/></svg>'
+    await type(answerField(), other)
+    await type(page.querySelector('input[inputmode], input[type="number"]')!, "30")
+    await press(tile("Other"))
+    await finish()
+    expect(card.custom_own_fields).toEqual({ face: 30 })
+    await press(tile("Your drawing"))
+    expect(card).toMatchObject({ custom_design: "own", custom_svg: other, custom_fields: { face: 30 } })
+  })
+
   it("gives a late upload to an answer that has the same picture", async () => {
     await open({ custom_design: "own", custom_svg: FACED }, faced())
     const finish = await lateUpload()

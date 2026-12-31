@@ -318,12 +318,6 @@ export function CustomPanel({
   /** `chosen` is the drawing the setting was rendered for: an upload may end after another was picked. */
   const setField = (field: DrawingField, value: string | number) => {
     editor.flush()
-    if (shown() !== chosen) {
-      const next = withField(keptOf(chosen), field, value)
-      if (chosen === "own") change({ custom_own_fields: stored(next) })
-      else keep(chosen, next)
-      return
-    }
     if (chosen === "own" && String(value).startsWith("data:") && !declares(latest.current.custom_svg, field)) {
       // The person's drawing gave place to another meanwhile: the picture goes where undo finds it
       setBefore((last) => {
@@ -332,6 +326,12 @@ export function CustomPanel({
         const next = withField((last.options[key] ?? {}) as FieldValues, field, value)
         return { ...last, options: { ...last.options, [key]: next } }
       })
+      return
+    }
+    if (shown() !== chosen) {
+      const next = withField(keptOf(chosen), field, value)
+      if (chosen === "own") change({ custom_own_fields: stored(next) })
+      else keep(chosen, next)
       return
     }
     const given = fieldsOf(latest.current)

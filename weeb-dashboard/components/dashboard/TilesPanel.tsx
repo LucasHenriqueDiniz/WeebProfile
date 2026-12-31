@@ -18,9 +18,10 @@ export const TILE_PLUGINS = ["websites", "about"] as const
  *
  * The links come from what the last generation stored (GET /api/svgs/:id/tiles), so
  * each one opens what its image shows. A tile's place in the card is its URL, so the
- * indexes run across every kind. Hidden until there is something stored.
+ * indexes run across every kind. Hidden until there is something stored. `waiting`: they are
+ * of the generation before, and nothing is copied yet.
  */
-export function TilesPanel({ svgId, tiles }: { svgId: string; tiles: TileManifestEntry[] }) {
+export function TilesPanel({ svgId, tiles, waiting }: { svgId: string; tiles: TileManifestEntry[]; waiting: boolean }) {
   const withSrc = tiles.map((tile, i) => ({ ...tile, src: publicTileUrl(svgId, i) }))
   const sites = withSrc.filter((tile) => tile.layout === "grid")
   const badges = withSrc.filter((tile) => tile.layout === "inline")
@@ -32,9 +33,14 @@ export function TilesPanel({ svgId, tiles }: { svgId: string; tiles: TileManifes
 
   return (
     <>
-      <SnippetPanel kind="drawings" snippet={generateDrawingsMarkdown(drawings)} count={drawings.length} />
-      <SnippetPanel kind="tiles" snippet={generateTilesMarkdown(sites)} count={sites.length} />
-      <SnippetPanel kind="badges" snippet={generateBadgesMarkdown(badges)} count={badges.length} />
+      <SnippetPanel
+        kind="drawings"
+        snippet={generateDrawingsMarkdown(drawings)}
+        count={drawings.length}
+        waiting={waiting}
+      />
+      <SnippetPanel kind="tiles" snippet={generateTilesMarkdown(sites)} count={sites.length} waiting={waiting} />
+      <SnippetPanel kind="badges" snippet={generateBadgesMarkdown(badges)} count={badges.length} waiting={waiting} />
     </>
   )
 }
@@ -43,10 +49,12 @@ function SnippetPanel({
   kind,
   snippet,
   count,
+  waiting,
 }: {
   kind: "drawings" | "tiles" | "badges"
   snippet: string
   count: number
+  waiting: boolean
 }) {
   const t = useTranslations(`embed.${kind}`)
   const { toast } = useToast()
@@ -70,7 +78,7 @@ function SnippetPanel({
       icon={MousePointerClick}
       title={t("title")}
       action={
-        <Button variant="outline" size="sm" onClick={copy}>
+        <Button variant="outline" size="sm" onClick={copy} disabled={waiting}>
           {copied ? <Check strokeWidth={3} /> : <Copy />}
           {copied ? t("copied") : t("copy")}
         </Button>
