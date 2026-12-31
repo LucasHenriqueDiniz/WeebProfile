@@ -14,7 +14,7 @@ import type { MyAnimeListConfig, MyAnimeListData } from "../types"
 
 const first = <T>(items: T[] | undefined): T[] | undefined => items?.slice(0, MAX_DRAWN_ITEMS)
 
-/** The year the list says, else the one of the title's page: 0 is none. */
+/** The year the list says, 0 for none, else the one of the title's page, if something else had it read. */
 const year = (item: { start_year?: number | null; year?: number | null }): string | undefined => {
   const known = item.start_year || item.year
   return known ? String(known) : undefined

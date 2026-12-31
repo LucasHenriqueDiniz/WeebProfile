@@ -106,8 +106,12 @@ A README column on a 390px screen is 308px wide, where a wide drawing gets small
 A card of drawings only, in `full`, also answers `narrow`: the same card in `half`, with each own
 drawing replaced by its `custom_svg_narrow` when it has one. A design with a `full` drawing of its
 own already counts as narrower in `half`. With nothing narrower, `narrow` is `null`, which takes
-the stored one out. When drawing it fails, it is left out of the answer and logged as
-`narrow.render_failed`.
+the stored one out.
+
+A phone version that cannot be drawn with today's settings and data, a card's or a site's, is
+none (`narrow.render_failed` in the log): the phone gets what a computer does and the card is
+generated all the same. When anything else fails, the card's is left out of the answer and the
+stored one stays.
 
 `mayHavePhoneVersion` (`source.ts`) says which cards get one. The generator asks it before
 fetching what only the narrower drawing reads, and the editor before offering one.
@@ -260,8 +264,8 @@ and the line, and the stored card stays as it was.
 `checkDrawing` is the same filter for a text that still has its variables. The four routes that
 save a card or a template run it: what is stored is what the person wrote minus the dangerous
 parts, and a drawing with an error is a 400 with the plugin, the reason and the line. Repeats
-are counted with the settings it is saved with. It is a courtesy, so they see it before the card
-is drawn: the guarantee is the filter that runs then.
+are counted with the settings it is saved with, and a list as 10 items at most. It is a courtesy,
+so they see it before the card is drawn: the guarantee is the filter that runs then.
 
 A public template hands on the drawing it shows, checked again on the way out because a row may
 be older than the check, with the numbers and colors of its settings. Typed texts stay with the

@@ -593,10 +593,12 @@ export function checkRepeats(template: Template, given: FieldValues): void {
     for (const node of nodes) {
       if (node.kind !== "block") continue
       const at = () => ({ line: lineAt(template.source, node.at), detail: node.source })
-      const supposed = node.list === "repeat" ? 1 : ESTIMATED_LIST_ITEMS
+      const isList = node.list !== "repeat"
+      const supposed = isList ? ESTIMATED_LIST_ITEMS : 1
       const limit = node.limit ? (constantLimit(node.limit, fields, given) ?? supposed) : supposed
       if (!isLimit(limit)) throw new DrawingError("bad_limit", at())
-      const inside = times * Math.floor(limit)
+      // The limit of a list is not how many items it has
+      const inside = times * Math.floor(isList ? Math.min(limit, supposed) : limit)
       total += inside
       if (total > MAX_REPEATS) throw new DrawingError("too_many_repeats", at())
       walk(node.body, inside)

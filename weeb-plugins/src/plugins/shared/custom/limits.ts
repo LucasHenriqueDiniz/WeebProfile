@@ -36,8 +36,9 @@ export const MAX_CSS_NESTING = 4
 /** Parentheses, brackets and braces inside each other in CSS. */
 export const MAX_CSS_DEPTH = 32
 /**
- * Items `checkDrawing` supposes a list without a limit has. A low guess: the real ones are counted
- * when it is drawn, and to refuse here what the person just saw drawn is worse than to let one more pass.
+ * Items `checkDrawing` supposes a list has, unless its limit is lower. A low guess: the real ones are
+ * counted when it is drawn, and to refuse here what the person just saw drawn is worse than to let one
+ * more pass.
  */
 export const ESTIMATED_LIST_ITEMS = 10
 /** Entries of the list of what was removed: it is read by a person. */

@@ -138,7 +138,7 @@ describe("checkDrawing", () => {
       "too_many_fields"
     )
     expect(code(wrap(" ".repeat(250_000)))).toBe("too_long")
-    expect(code(wrap("{{#a 60}}{{#repeat 40}}{{/}}{{/}}"))).toBe("too_many_repeats")
+    expect(code(wrap("{{#a 60}}{{#repeat 400}}{{/}}{{/}}"))).toBe("too_many_repeats")
     expect(code(wrap("{{$n = 3000}}{{#repeat $n}}{{/}}"))).toBe("too_many_repeats")
     expect(code(wrap("{{$n = 30}}{{#repeat $n * 100}}{{/}}"))).toBe("too_many_repeats")
     expect(code(wrap("{{#repeat -1}}{{/}}"))).toBe("bad_limit")
@@ -158,6 +158,12 @@ describe("checkDrawing", () => {
       }
     }
     expect([2_001, "2001", -1].map(code)).toEqual(["too_many_repeats", "too_many_repeats", "bad_limit"])
+  })
+
+  it("does not count more items than lists have, whatever limit the settings give", () => {
+    const many = wrap('{{$many = 5}}{{#repeat 40}}{{#languages $many}}<circle r="1"/>{{/}}{{/}}')
+    expect(checkDrawing(many, { many: 2_500 }).text).toBe(many)
+    expect(() => checkDrawing(many, { many: -1 })).toThrow("is not a number of 0 or more")
   })
 
   it("does not refuse what draws with the lists people have", () => {
