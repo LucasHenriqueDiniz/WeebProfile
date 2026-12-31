@@ -9,10 +9,10 @@ import {
   MAX_FILL_STEPS,
   MAX_FILLED_CHARS,
   MAX_FILLED_CHARS_WITH_IMAGES,
-  MAX_LIST_ITEMS,
   MAX_READ_CHARS,
   MAX_REPEATS,
   MAX_TEXT_FIELD_CHARS,
+  YEAR_LISTS,
 } from "./limits"
 import { MarkupContext } from "./markup-context"
 
@@ -595,10 +595,10 @@ export function checkRepeats(template: Template, given: FieldValues): void {
       if (node.kind !== "block") continue
       const at = () => ({ line: lineAt(template.source, node.at), detail: node.source })
       const isList = node.list !== "repeat"
-      const supposed = isList ? ESTIMATED_LIST_ITEMS : 1
+      const supposed = isList ? (YEAR_LISTS.get(node.list) ?? ESTIMATED_LIST_ITEMS) : 1
       const limit = node.limit ? (constantLimit(node.limit, fields, given) ?? supposed) : supposed
       if (!isLimit(limit)) throw new DrawingError("bad_limit", at())
-      const inside = times * Math.floor(isList ? Math.min(limit, MAX_LIST_ITEMS) : limit)
+      const inside = times * Math.floor(isList ? Math.min(limit, supposed) : limit)
       total += inside
       if (total > MAX_REPEATS) throw new DrawingError("too_many_repeats", at())
       walk(node.body, inside)

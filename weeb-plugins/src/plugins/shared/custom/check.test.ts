@@ -138,7 +138,7 @@ describe("checkDrawing", () => {
       "too_many_fields"
     )
     expect(code(wrap(" ".repeat(250_000)))).toBe("too_long")
-    expect(code(wrap("{{#a 60}}{{#repeat 40}}{{/}}{{/}}"))).toBe("too_many_repeats")
+    expect(code(wrap("{{#repeat 60}}{{#repeat 40}}{{/}}{{/}}"))).toBe("too_many_repeats")
     expect(code(wrap("{{$n = 3000}}{{#repeat $n}}{{/}}"))).toBe("too_many_repeats")
     expect(code(wrap("{{$n = 30}}{{#repeat $n * 100}}{{/}}"))).toBe("too_many_repeats")
     expect(code(wrap("{{#repeat -1}}{{/}}"))).toBe("bad_limit")
@@ -160,14 +160,21 @@ describe("checkDrawing", () => {
     expect([2_001, "2001", -1].map(code)).toEqual(["too_many_repeats", "too_many_repeats", "bad_limit"])
   })
 
-  it("counts at most a year of days for the limit of a list, which is not how many items it has", () => {
-    const languages = wrap('{{$many = 5}}{{#languages $many}}<circle r="1"/>{{/}}')
-    expect(checkDrawing(languages, { many: 2_500 }).text).toBe(languages)
-    expect(() => checkDrawing(languages, { many: -1 })).toThrow("is not a number of 0 or more")
-
-    const days = wrap('{{$many = 5}}{{#days $many}}{{#repeat 20}}<circle r="1"/>{{/}}{{/}}')
-    expect(checkDrawing(days).text).toBe(days)
-    expect(() => checkDrawing(days, { many: 100 })).toThrow("repeats too many times")
+  it.each([
+    // What a list has, not what is asked of it
+    ["{{#languages $many}}<g/>{{/}}", 2_500, true],
+    ["{{#languages $many}}{{#repeat 40}}<g/>{{/}}{{/}}", 60, true],
+    ["{{#months $many}}{{#repeat 40}}<g/>{{/}}{{/}}", 60, true],
+    // Everybody has a whole year of days
+    ["{{#days $many}}{{#repeat 20}}<g/>{{/}}{{/}}", 5, true],
+    ["{{#days $many}}{{#repeat 20}}<g/>{{/}}{{/}}", 100, false],
+    ["{{#days}}{{#repeat $many}}<g/>{{/}}{{/}}", 4, true],
+    ["{{#days}}{{#repeat $many}}<g/>{{/}}{{/}}", 5, false],
+  ])("counts the items of a list as the drawing will find them: %s with %d", (body, many, fits) => {
+    const text = wrap(`{{$many = 1}}${body}`)
+    const check = () => checkDrawing(text, { many }).text
+    if (fits) expect(check()).toBe(text)
+    else expect(check).toThrow("repeats too many times")
   })
 
   it("does not refuse what draws with the lists people have", () => {

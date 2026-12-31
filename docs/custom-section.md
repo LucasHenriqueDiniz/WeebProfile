@@ -264,9 +264,9 @@ and the line, and the stored card stays as it was.
 `checkDrawing` is the same filter for a text that still has its variables. The four routes that
 save a card or a template run it: what is stored is what the person wrote minus the dangerous
 parts, and a drawing with an error is a 400 with the plugin, the reason and the line. Repeats
-are counted with the settings it is saved with, a list by its limit (371 at most, the days of a
-year) or as 10 items. It is a courtesy, so they see it before the card is drawn: the guarantee is
-the filter that runs then.
+are counted with the settings it is saved with: a year's `days`, `weeks` and `months` whole, any
+other list as 10 items, or its limit when lower. It is a courtesy, so they see it before the card
+is drawn: the guarantee is the filter that runs then.
 
 A public template hands on the drawing it shows, checked again on the way out because a row may
 be older than the check, with the numbers and colors of its settings. Typed texts stay with the
