@@ -73,6 +73,9 @@ In `sectionConfigs.custom`:
 - `custom_own_fields`: the settings of their drawing while the card shows a design. Only the
   editor reads it. The check on save treats it like `custom_fields`.
 
+A D1 row holds 2 000 000 bytes. With drawings, the plugins' config is refused past 1 850 000
+(`CARD_TOO_LARGE`), and the other columns, each at its limit, fit in the rest.
+
 ## Websites: a drawing per site
 
 With `websites_variant` set to `banner` or `pill`, each site is a drawing. Each entry of
@@ -105,6 +108,9 @@ drawing replaced by its `custom_svg_narrow` when it has one. A design with a `fu
 own already counts as narrower in `half`. With nothing narrower, `narrow` is `null`, which takes
 the stored one out. When drawing it fails, it is left out of the answer and logged as
 `narrow.render_failed`.
+
+`mayHavePhoneVersion` (`source.ts`) says which cards get one. The generator asks it before
+fetching what only the narrower drawing reads, and the editor before offering one.
 
 The README text that picks between the two (`<picture>`, `max-width: 1011px`) is written by the
 dashboard.
@@ -142,8 +148,9 @@ A text setting is one line, without braces and at most 200 letters, typed or bak
 The editor draws with sample data. For drawings it draws with the person's own values.
 
 - `POST /api/drawing-values` with `{ plugin, config }`, signed in only. `config` is at most
-  50 000 characters and needs no drawing. It answers `{ values }`; 400 with `code` and
-  `missing`; 502 with the plugin's message; 429 with `Retry-After`.
+  50 000 characters and needs no drawing. A body is not read past 200 000 bytes. It answers
+  `{ values }`; 400 with `code` and `missing`; 502 with the plugin's message; 429 with
+  `Retry-After`.
 - An account has 20 calls in 10 minutes, counted in `preview_hits` under a hash of the id. The
   daily prune deletes the rows.
 - The id comes from the session, never from the body. The generator (`POST /drawing-values`)
@@ -184,12 +191,13 @@ The screen of a drawing in the editor, in `weeb-dashboard/components/wizard/cust
   comes by props. `PluginDrawing` uses it for the section Custom, `SiteDrawing` for a site.
 - From the top: whose data, the gallery, the settings, the request for an AI, the code and the
   phone version.
-- One press puts a design on the card. What was set in another one is kept while the panel is open.
-  The settings of the person's drawing go to `custom_own_fields` and come back with it, so a card
-  saved with a design on it does not lose them. Their text is not rewritten.
+- One press puts a design on the card. What was set in another one is remembered (`drafts.ts`)
+  while the page is open and the card holds the same. The settings of the person's drawing go to
+  `custom_own_fields` and come back with it, so a card saved with a design on it does not lose
+  them. Their text is not rewritten.
 - A pasted answer or an edited code is checked (`checkDrawing` and `drawCustom` with today's
   values) before it is stored. With a mistake the card keeps the last drawing that worked, and
-  the text stays on the screen, also after the panel is closed.
+  the text stays on the screen, also after the panel is left.
 - A design's code can only be read. A copy of it, with its settings written in, is the person's
   drawing. A pasted answer and a copy can be undone once.
 - Pictures of drawings are `<img>`, standing still, with the font and the theme inside
@@ -214,11 +222,11 @@ A setting that starts as a variable holding a color or a picture (`{{$color "Col
 
 ### The phone version in the panel
 
-For the person's own drawing, when it is wider than 320px, the card is `full` or the drawing is a
-site's. It shows what a phone shows, copies the request for a narrower one (`phoneRequest`, with
+For the person's own drawing, when it is wider than 320px and is a site's or on a card that may
+have one. It shows what a phone shows, copies the request for a narrower one (`phoneRequest`, with
 each embedded picture by a short name) and takes the answer through the same checks. Settings
 written into `custom_svg` are written into `custom_svg_narrow` too. Another own drawing takes it
-out.
+out. When a setting does not fit it the panel says so, and the card is drawn without it.
 
 ### The panel of a site
 
@@ -251,13 +259,16 @@ and the line, and the stored card stays as it was.
 
 `checkDrawing` is the same filter for a text that still has its variables. The four routes that
 save a card or a template run it: what is stored is what the person wrote minus the dangerous
-parts, and a drawing with an error is a 400 with the plugin, the reason and the line. It is a
-courtesy, so they see it before the card is drawn: the guarantee is the filter that runs then.
+parts, and a drawing with an error is a 400 with the plugin, the reason and the line. Repeats
+are counted with the settings it is saved with. It is a courtesy, so they see it before the card
+is drawn: the guarantee is the filter that runs then.
 
 A public template hands on the drawing it shows, checked again on the way out because a row may
 be older than the check, with the numbers and colors of its settings. Typed texts stay with the
-author, and a choice of data stays with the caption that names it. Lists of cards and of
-templates never carry a drawing.
+author, and a choice of data stays with the caption that names it. What is written in the
+drawing goes with it, the settings that a copy of a design writes there included. Lists of cards
+and of templates never carry a drawing: D1 itself leaves the options out of a long config
+(`_shared/listed-config.ts`).
 
 The prefix is `c_<plugin>`, with no dash. A browser reads a dash in the id of a SMIL time as a
 minus, so `begin="c-x-a.end"` never starts.
