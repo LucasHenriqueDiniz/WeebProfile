@@ -133,8 +133,8 @@ export interface ElementTile extends TileBase {
 export interface DrawingTile extends TileBase {
   layout: "drawing"
   drawing: CustomDrawing
-  /** The one a phone is shown. */
-  narrow?: CustomDrawing
+  /** Draws the one a phone is shown. A `DrawingError` from it leaves only that one out. */
+  narrow?: () => CustomDrawing
 }
 
 /** One item of a card drawn on its own, at a fixed size (see Plugin.tiles). */

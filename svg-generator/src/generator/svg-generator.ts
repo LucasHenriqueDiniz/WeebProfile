@@ -24,7 +24,7 @@ import { createSvgContainer } from "../renderer/template-renderer.js"
 import { renderSvgMarkup } from "../renderer/svg-markup.js"
 import { renderTiles } from "./tiles.js"
 import { drawingCard } from "./drawing-card.js"
-import { drawingFile } from "./drawing-file.js"
+import { drawingFile, phoneFile } from "./drawing-file.js"
 
 /**
  * Generates SVG from configuration
@@ -101,8 +101,7 @@ export async function generateSvg(config: SvgConfig): Promise<SvgGenerationResul
     }
     // The same for the phone version: without `narrow` the stored one is kept, null takes it out.
     try {
-      const phone = drawings?.phone()
-      result.narrow = phone ? await drawingFile(phone, config) : null
+      result.narrow = drawings ? await phoneFile(drawings.phone, config) : null
     } catch (error) {
       log.error("narrow.render_failed", { reason: error instanceof Error ? error.message : String(error) })
     }

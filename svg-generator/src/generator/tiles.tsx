@@ -12,7 +12,7 @@ import { animationTileStyle, animationTimeline } from "@weeb/weeb-plugins/templa
 import type { SvgConfig, SvgTile } from "../types/index.js"
 import { createSvgContainer } from "../renderer/template-renderer.js"
 import { renderSvgMarkup } from "../renderer/svg-markup.js"
-import { drawingFile } from "./drawing-file.js"
+import { drawingFile, phoneFile } from "./drawing-file.js"
 
 /**
  * The terminal style paints its background on the whole container and rounds its
@@ -49,10 +49,11 @@ export async function renderTiles(
     for (const [index, tile] of pluginTiles.entries()) {
       // A drawing is an SVG already: it goes into a file of its own, without the card's styles
       if (tile.layout === "drawing") {
-        const narrow = tile.narrow ? { variants: { narrow: await drawingFile([tile.narrow], config) } } : {}
         const { width, height } = tile.drawing
         const svg = await drawingFile([tile.drawing], config)
-        tiles.push({ href: tile.href, title: tile.title, svg, width, height, layout: tile.layout, ...narrow })
+        const narrow = await phoneFile(() => (tile.narrow ? [tile.narrow()] : null), config)
+        const variants = narrow === null ? {} : { variants: { narrow } }
+        tiles.push({ href: tile.href, title: tile.title, svg, width, height, layout: tile.layout, ...variants })
         continue
       }
       const svg = renderSvgMarkup(

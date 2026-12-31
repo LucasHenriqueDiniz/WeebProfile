@@ -296,10 +296,10 @@ describe("the card of drawings of sites", () => {
       ["https://w200.dev/", "w200.dev", "drawing"],
       ["https://a.dev/", "a.dev", "drawing"],
     ])
-    const sizes = tiles.map((tile) => tile.layout === "drawing" && [tile.drawing.width, tile.narrow?.width])
+    const sizes = tiles.map((tile) => tile.layout === "drawing" && [tile.drawing.width, tile.narrow?.().width])
     expect(sizes[0]).toEqual([830, undefined])
     expect(sizes[1]).toEqual([200, 90])
-    expect(tiles[1]!.layout === "drawing" && tiles[1]!.narrow!.svg).toContain('class="c_websites_1_narrow"')
+    expect(tiles[1]!.layout === "drawing" && tiles[1]!.narrow!().svg).toContain('class="c_websites_1_narrow"')
   })
 
   it("has no tile for a site that cannot be linked", () => {
@@ -319,11 +319,17 @@ describe("the card of drawings of sites", () => {
     expect(run).toThrow("w200.dev: Custom drawing, line 3: cannot read {{1 +}}")
   })
 
-  it("fails for a narrow drawing that cannot be read", () => {
-    const config = cardConfig([own(100, { custom_svg_narrow: "<svg/>" })])
-    expect(() => plugin.calculateHeight(config, dataOf(entry("https://w100.dev")), "half")).toThrow(
-      "w100.dev: Custom drawing"
+  it("is drawn whole with a phone version that cannot be, which fails only when asked for", () => {
+    const rings = '{{$many "Rings" = 5}}{{#repeat $many}}{{#repeat $many}}<circle r="1"/>{{/repeat}}{{/repeat}}'
+    const config = cardConfig([own(100, { custom_svg_narrow: box(90, 30, rings), custom_fields: { many: 50 } })])
+    const data = dataOf(entry("https://w100.dev"))
+    expect(plugin.calculateHeight(config, data, "half")).toBeGreaterThan(0)
+    expect(renderToStaticMarkup(React.createElement(React.Fragment, null, plugin.render(config, data)))).toContain(
+      "c_websites_0"
     )
+    const [tile] = plugin.tiles!(config, data)
+    expect(tile!.layout === "drawing" && tile!.drawing.width).toBe(100)
+    expect(() => tile!.layout === "drawing" && tile!.narrow!()).toThrow("w100.dev: Custom drawing, line 1: ")
   })
 
   it("needs Poppins in a terminal card", () => {

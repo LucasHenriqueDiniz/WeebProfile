@@ -22,7 +22,8 @@ export interface DrawnSite {
   site: WebsiteEntry
   /** At its natural size, as its tile has it. */
   drawing: CustomDrawing
-  narrow?: CustomDrawing
+  /** Draws the phone's. Apart, because the card is whole without one that cannot be drawn. */
+  narrow?: () => CustomDrawing
   /** As the card shows it: shrunk to the card's width when it is wider. */
   shown: CustomDrawing
 }
@@ -108,10 +109,11 @@ export function drawSites(config: WebsitesConfig, data: WebsitesData, size: unkn
       const scope = `c_websites_${index}`
       const input = { text, fields, values, scope, remoteImages }
       const drawing = drawCustom(input)
+      const phone = narrow === undefined ? undefined : { ...input, text: narrow, scope: `${scope}_narrow` }
       return {
         site,
         drawing,
-        ...(narrow === undefined ? {} : { narrow: drawCustom({ ...input, text: narrow, scope: `${scope}_narrow` }) }),
+        ...(phone && { narrow: () => forSite(site.domain, () => drawCustom(phone)) }),
         shown: drawing.width > cardWidth ? drawCustom({ ...input, width: cardWidth }) : drawing,
       }
     })

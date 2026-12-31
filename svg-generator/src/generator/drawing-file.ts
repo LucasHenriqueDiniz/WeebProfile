@@ -3,7 +3,7 @@
  * what the drawings read. A README with many of them stays light.
  */
 
-import { type CustomDrawing, TERMINAL_COLORS } from "@weeb/weeb-plugins/custom"
+import { type CustomDrawing, DrawingError, TERMINAL_COLORS } from "@weeb/weeb-plugins/custom"
 import { getFontCss } from "@weeb/weeb-plugins/styles/server"
 import {
   buildAutoThemeCss,
@@ -15,6 +15,7 @@ import {
 } from "@weeb/weeb-plugins/themes/theme-utils"
 import { stripInvalidXmlChars } from "../renderer/svg-markup.js"
 import type { SvgConfig } from "../types/index.js"
+import { log } from "../utils/log.js"
 import { escapeStyleText } from "./style-text.js"
 
 /** What the card's container hands on to a drawing: its font and how its text is smoothed. */
@@ -82,4 +83,21 @@ export async function drawingFile(drawings: CustomDrawing[], config: SvgConfig):
   return stripInvalidXmlChars(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="${style.join("; ")}">${sheets.join("")}${body}</svg>`
   )
+}
+
+/**
+ * What a phone is shown, as a file, or null when there is none. One that cannot be drawn with
+ * today's settings and data is none: the phone gets what a computer does, not a picture of
+ * some other day, and the card is not lost for it.
+ */
+export async function phoneFile(draw: () => CustomDrawing[] | null, config: SvgConfig): Promise<string | null> {
+  let drawings: CustomDrawing[] | null
+  try {
+    drawings = draw()
+  } catch (error) {
+    if (!(error instanceof DrawingError)) throw error
+    log.warn("narrow.render_failed", { reason: error.message })
+    return null
+  }
+  return drawings && drawingFile(drawings, config)
 }

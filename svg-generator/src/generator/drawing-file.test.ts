@@ -99,6 +99,9 @@ describe("a file of drawings", () => {
 
 const svg = (width: number, height: number, body = "") => `<svg viewBox="0 0 ${width} ${height}">${body}</svg>`
 
+/** Too many of them past `many` = 44. */
+const RINGS = '{{$many "Rings" = 5}}{{#repeat $many}}{{#repeat $many}}<circle r="1"/>{{/repeat}}{{/repeat}}'
+
 const custom = (options: Record<string, unknown> = {}, sections = ["custom"]) => ({
   enabled: true,
   username: "preview",
@@ -194,9 +197,25 @@ describe("a card of drawings only", () => {
     expect(result.narrow).not.toBe(result.svg)
   })
 
-  it("leaves the phone version out of the answer when it fails", async () => {
+  it("goes without a phone version that cannot be drawn: a phone is shown the card", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const github = own(svg(300, 100, RINGS))
+    Object.assign(github.sectionConfigs.custom, { custom_fields: { many: 50 } })
+    const result = await card({ github })
+    expect(isFile(result)).toBe(true)
+    expect(result.narrow).toBeNull()
+    expect(String(warned.mock.calls)).toContain("narrow.render_failed")
+  })
+
+  it("leaves the phone version out of the answer when something else fails, so the stored one stays", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
-    const result = await card({ github: own("<svg>") })
+    const source = PluginManager.getInstance().get("github")!.custom!
+    vi.spyOn(source, "values")
+      .mockImplementationOnce(source.values)
+      .mockImplementation(() => {
+        throw new Error("not a drawing's fault")
+      })
+    const result = await card({ github: own(svg(300, 100)) })
     expect(isFile(result)).toBe(true)
     expect(result.tiles).toEqual([])
     expect("narrow" in result).toBe(false)
@@ -228,6 +247,21 @@ describe("the tiles of drawings", () => {
     // The card is the sites' section, not a section of drawings
     expect(isFile(result)).toBe(false)
     expect(result.narrow).toBeNull()
+  })
+
+  it("leave out a phone version that cannot be drawn, and the card is generated", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const items = [
+      item({ custom_svg: svg(200, 46), custom_svg_narrow: svg(90, 30, RINGS), custom_fields: { many: 50 } }),
+      item({ url: "https://b.dev", custom_svg: svg(120, 46), custom_svg_narrow: svg(80, 30) }),
+    ]
+    const result = await card({ websites: websites(items) }, { dev: false, size: "half" })
+    expect(result._debug.pluginsErrors).toEqual({})
+    const [first, second] = result.tiles!
+    expect(first).toMatchObject({ width: 200, height: 46 })
+    expect("variants" in first!).toBe(false)
+    expect(second!.variants!.narrow).toMatch(/^<svg [^>]*width="80" height="30"/)
+    expect(String(warned.mock.calls)).toContain("a.dev: Custom drawing")
   })
 
   it("has Poppins in a terminal card of them", async () => {
