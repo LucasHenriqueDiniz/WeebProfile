@@ -1,11 +1,12 @@
 import { ArrowRight, Check, ChevronDown, Loader2 } from "lucide-react"
-import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { useAuth } from "@/hooks/useAuth"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { MAX_SVGS_FREE_TIER } from "@/lib/config/plan"
 import { getPluginIcon } from "@/lib/plugin-icons"
+import { USABLE_PLUGINS } from "@/lib/landing/landing-plugins"
 import { isSuspended } from "@/lib/plugins/suspended"
+import { pluginMeta } from "@/lib/plugins/use-plugin-text"
 import { PREVIEW_PLACEHOLDERS, PREVIEW_PLUGINS, type PreviewPluginId } from "@/lib/preview/public-preview"
 import { cn } from "@/lib/utils"
 import { Marker } from "../SectionHeading"
@@ -13,11 +14,7 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY_SM } from "../sticker"
 import { platformName } from "./platforms"
 import type { PublicCard } from "./usePublicCard"
 
-const TOTAL_PLUGINS = Object.keys(PLUGINS_METADATA).length
-const TOTAL_SECTIONS = Object.values(PLUGINS_METADATA as Record<string, { sections?: unknown[] }>).reduce(
-  (total, meta) => total + (meta.sections?.length ?? 0),
-  0
-)
+const TOTAL_SECTIONS = USABLE_PLUGINS.reduce((total, id) => total + (pluginMeta(id)?.sections.length ?? 0), 0)
 // Rounded down: the "+" promises at least that many, and the text holds as sections are added.
 const SECTIONS_FLOOR = Math.floor(TOTAL_SECTIONS / 10) * 10
 
@@ -63,7 +60,7 @@ export function HeroChecks({ className }: { className?: string }) {
         </Link>
       </li>
       {[
-        t("badge", { plugins: TOTAL_PLUGINS, sections: SECTIONS_FLOOR }),
+        t("badge", { plugins: USABLE_PLUGINS.length, sections: SECTIONS_FLOOR }),
         t("check1", { max: MAX_SVGS_FREE_TIER }),
         t("check2"),
         t("check3"),

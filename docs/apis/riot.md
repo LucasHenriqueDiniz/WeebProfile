@@ -11,7 +11,7 @@ A Riot proíbe produto público com chave de desenvolvimento ou pessoal ([portal
 Quando a chave de produção sair:
 
 1. `pnpm exec wrangler secret put RIOT_API_KEY`, em `svg-generator/`.
-2. Tirar `league_of_legends` de `SUSPENDED_PLUGINS` e de `COMING_SOON` (`weeb-dashboard/lib/plugins/suspended.ts`) e a razão dele nos três `translation.json`.
+2. Tirar `league_of_legends` de `SUSPENDED_PLUGINS` e de `COMING_SOON` (`weeb-dashboard/lib/plugins/suspended.ts`) e a razão dele nos três `translation.json`. Tirar também o "(coming soon)" do `README.md`.
 3. Devolver o card à parede do login: `league_of_legends: "mastery"` em `scripts/build-live-cards.mjs`, rodar o script e pôr a altura em `lib/landing/wall.ts`.
 
 ## Endpoints
