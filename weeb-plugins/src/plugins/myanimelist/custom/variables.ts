@@ -14,7 +14,11 @@ import type { MyAnimeListConfig, MyAnimeListData } from "../types"
 
 const first = <T>(items: T[] | undefined): T[] | undefined => items?.slice(0, MAX_DRAWN_ITEMS)
 
-const year = (start: number | null | undefined): string | undefined => (start ? String(start) : undefined)
+/** The year the list says, else the one of the title's page: 0 is none. */
+const year = (item: { start_year?: number | null; year?: number | null }): string | undefined => {
+  const known = item.start_year || item.year
+  return known ? String(known) : undefined
+}
 
 export function myAnimeListValues(config: MyAnimeListConfig, data: Partial<MyAnimeListData>): DrawingValues {
   const anime = data.statistics?.anime
@@ -38,14 +42,14 @@ export function myAnimeListValues(config: MyAnimeListConfig, data: Partial<MyAni
     favorites: first(full?.anime)?.map((item) => ({
       title: item.title,
       cover: item.image,
-      year: year(item.start_year ?? item.year),
+      year: year(item),
       score: item.score,
       episodes: item.episodes,
     })),
     manga_favorites: first(full?.manga)?.map((item) => ({
       title: item.title,
       cover: item.image,
-      year: year(item.start_year ?? item.year),
+      year: year(item),
       score: item.score,
       chapters: item.chapters,
     })),

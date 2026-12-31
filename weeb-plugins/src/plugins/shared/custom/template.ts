@@ -585,8 +585,8 @@ function constantLimit(
 
 const isLimit = (limit: number) => limit >= 0
 
-/** Refuses, without data, loops that would repeat too much. */
-export function checkRepeats(template: Template): void {
+/** Refuses, without data, loops that would repeat too much with these settings. */
+export function checkRepeats(template: Template, given: FieldValues): void {
   const fields = new Map(template.fields.map((field) => [field.name, field]))
   let total = 0
   const walk = (nodes: TemplateNode[], times: number) => {
@@ -594,7 +594,7 @@ export function checkRepeats(template: Template): void {
       if (node.kind !== "block") continue
       const at = () => ({ line: lineAt(template.source, node.at), detail: node.source })
       const supposed = node.list === "repeat" ? 1 : ESTIMATED_LIST_ITEMS
-      const limit = node.limit ? (constantLimit(node.limit, fields, {}) ?? supposed) : supposed
+      const limit = node.limit ? (constantLimit(node.limit, fields, given) ?? supposed) : supposed
       if (!isLimit(limit)) throw new DrawingError("bad_limit", at())
       const inside = times * Math.floor(limit)
       total += inside

@@ -42,8 +42,8 @@ describe("MyAnimeList drawing values", () => {
     expect((all.favorites as unknown[])[0]).toEqual({
       title: favorite!.title,
       cover: favorite!.image,
-      // The mock writes 0 for an unknown year
-      year: favorite!.start_year ? String(favorite!.start_year) : undefined,
+      // The mock's lists say 0 for the year, and its pages the real one
+      year: String(favorite!.year),
       score: favorite!.score,
       episodes: favorite!.episodes,
     })
@@ -51,7 +51,7 @@ describe("MyAnimeList drawing values", () => {
     expect((all.manga_favorites as unknown[])[0]).toEqual({
       title: book!.title,
       cover: book!.image,
-      year: book!.start_year ? String(book!.start_year) : undefined,
+      year: book!.year ? String(book!.year) : undefined,
       score: book!.score,
       chapters: book!.chapters,
     })

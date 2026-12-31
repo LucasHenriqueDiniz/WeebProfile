@@ -17,6 +17,8 @@ import { postToGenerator } from "./_shared/svg-generation"
 
 /** A plugin's config without its drawing is a few hundred characters. */
 export const MAX_CONFIG_CHARS = 50_000
+/** The longest config, in letters of up to 3 bytes, and what goes around it. */
+const MAX_BODY_BYTES = 200_000
 
 const hasCustomSection = (plugin: string): boolean =>
   Object.prototype.hasOwnProperty.call(PLUGINS_METADATA, plugin) &&
@@ -24,6 +26,28 @@ const hasCustomSection = (plugin: string): boolean =>
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value)
+
+/** The body as JSON, never read past `max` bytes: null when it is longer or is not JSON. */
+async function readJson(request: Request, max: number): Promise<unknown> {
+  const reader = request.body?.getReader()
+  if (!reader) return null
+  const decoder = new TextDecoder()
+  let text = ""
+  let bytes = 0
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    bytes += part.value.byteLength
+    if (bytes > max) {
+      await reader.cancel().catch(() => undefined)
+      return null
+    }
+    text += decoder.decode(part.value, { stream: true })
+  }
+  try {
+    return JSON.parse(text + decoder.decode())
+  } catch {
+    return null
+  }
+}
 
 /**
  * What the generator is asked about Websites: of each site, what its page's answer depends on.
@@ -45,8 +69,9 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
     const userId = await getAuthUserId(request, env)
     if (!userId) return unauthorized()
 
-    const body: unknown = await request.json().catch(() => null)
-    const { plugin, config } = isRecord(body) ? body : {}
+    const body = await readJson(request as unknown as Request, MAX_BODY_BYTES)
+    if (!isRecord(body)) return badRequest("A JSON body of at most 200000 bytes is required")
+    const { plugin, config } = body
     if (typeof plugin !== "string" || !(plugin === "websites" || hasCustomSection(plugin))) {
       return badRequest("This plugin has no Custom section")
     }

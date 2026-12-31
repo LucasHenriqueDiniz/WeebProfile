@@ -3,12 +3,13 @@ import type { CloudflareEnv } from "../_shared/auth"
 import { getAuthUserId, unauthorized, serverError } from "../_shared/auth"
 import { checkDrawings } from "../_shared/custom-drawings"
 import { getDb, queryInChunks } from "../_shared/db"
+import { listedConfig } from "../_shared/listed-config"
 import { likesByTemplate, likesOf, type TemplateLikes } from "../_shared/template-likes"
 import { parseBody, templateCreateSchema } from "../_shared/validation"
 import { templates, svgs } from "../../../lib/db/schema"
 import { templateForViewer } from "../../../lib/templates/template-for-viewer"
 import { withoutLargeContent } from "../../../lib/utils/large-content"
-import { eq, and, desc, inArray, ne } from "drizzle-orm"
+import { eq, and, desc, getTableColumns, inArray, ne } from "drizzle-orm"
 
 async function withPreviewUrls<T extends { svgId: string | null }>(
   db: ReturnType<typeof getDb>,
@@ -51,6 +52,9 @@ function setTerminalConfigs(
  */
 const MAX_PUBLIC_TEMPLATES = 100
 
+/** A template as a list reads it. */
+const LISTED = { ...getTableColumns(templates), pluginsConfig: listedConfig(templates.pluginsConfig) }
+
 /** `?limit=`: what was asked for up to the maximum, and the maximum for anything that is not a count. */
 function publicLimit(param: string | null): number {
   const asked = parseInt(param ?? "", 10)
@@ -90,7 +94,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
 
     if (searchParams.get("public") === "true") {
       const publicTemplates = await db
-        .select()
+        .select(LISTED)
         .from(templates)
         .where(eq(templates.isPublic, true))
         .orderBy(desc(templates.createdAt))
@@ -101,9 +105,9 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
 
     if (!userId) return unauthorized()
 
-    const userTemplates = await db.select().from(templates).where(eq(templates.userId, userId))
+    const userTemplates = await db.select(LISTED).from(templates).where(eq(templates.userId, userId))
     const publicTemplates = await db
-      .select()
+      .select(LISTED)
       .from(templates)
       .where(and(eq(templates.isPublic, true), ne(templates.userId, userId)))
       .orderBy(desc(templates.createdAt))

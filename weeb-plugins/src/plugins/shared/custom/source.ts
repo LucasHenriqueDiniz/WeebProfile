@@ -117,10 +117,12 @@ export function drawingGap(
 
 /**
  * What of the card changes the section, besides its options. The generator and the editor's
- * preview set the last three.
+ * preview set the last ones.
  */
 type CardConfig = CustomOptions & {
   size?: unknown
+  /** The generator will draw this card for a phone too. */
+  phoneVersion?: unknown
   previewImages?: unknown
   drawingGap?: unknown
   /** The person's values, in the editor only: the data there is a sample. */
@@ -140,9 +142,10 @@ export function withCustomData<TConfig extends { sections?: string[] }, TData>(
   // Before any request: a drawing that cannot be read draws nothing whatever is fetched
   parseTemplate(templateText(text))
   let use = drawingUse(text, fields, source.items)
-  // A full card gets a phone version too, from the same data. Its drawing is not parsed here:
-  // an error in it leaves out the phone version alone.
-  const phone = size === "full" ? phoneDrawing(config as CustomOptions, source.designs) : undefined
+  // The phone version is drawn from the same data. Its drawing is not parsed here: an error in
+  // it leaves out the phone version alone.
+  const phone =
+    (config as CardConfig).phoneVersion === true ? phoneDrawing(config as CustomOptions, source.designs) : undefined
   if (phone?.narrower) {
     use = bothUses(use, drawingUse(chosenDrawing(phone.options, source.designs, "half").text, fields, source.items))
   }

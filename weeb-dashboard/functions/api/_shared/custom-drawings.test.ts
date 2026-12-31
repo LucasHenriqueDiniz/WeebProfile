@@ -151,6 +151,26 @@ describe("checkDrawings", () => {
     data.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
     return `data:image/png;base64,${data.toString("base64")}`
   }
+  it("counts the repeats with the settings of the drawing that is shown", async () => {
+    const custom_svg = `<svg viewBox="0 0 415 100">{{$copies = 1}}\n{{#repeat $copies}}<circle r="1"/>{{/repeat}}</svg>`
+    const own = { custom_design: "own", custom_svg, custom_fields: { copies: 2_000 } }
+    expect(stored(checkDrawings(github(own)))).toEqual(github(own))
+
+    const many = { copies: 2_100 }
+    const wrong = { plugin: "github", code: "too_many_repeats", line: 2, detail: expect.any(String) }
+    expect((await refused(github({ ...own, custom_fields: many }))).drawing).toEqual(wrong)
+
+    // The card is drawn all the same without the phone version, and with a design on it
+    for (const options of [
+      { custom_design: "own", custom_svg: GOOD, custom_svg_narrow: custom_svg, custom_fields: many },
+      { custom_design: "city", custom_svg, custom_fields: many },
+      { custom_design: "city", custom_svg, custom_own_fields: many },
+    ]) {
+      const config = github(options)
+      expect(stored(checkDrawings(config))).toBe(config)
+    }
+  })
+
   it("counts the pictures kept apart for the person's drawing in the card's size", async () => {
     const items = Array.from({ length: 24 }, (_, i) => ({
       url: `https://s${i}.dev`,
@@ -264,11 +284,11 @@ describe("checkDrawings", () => {
       ["a drawing", { custom_svg: GOOD }],
       ["a phone version", { custom_svg_narrow: GOOD }],
       ["a picture in a setting", { custom_design: "city", custom_fields: { photo: PNG } }],
-    ])("is up to 1 900 000 bytes in JSON with %s", async (_what, drawing) => {
-      const fits = sized(1_900_000, drawing)
+    ])("is up to 1 850 000 bytes in JSON with %s", async (_what, drawing) => {
+      const fits = sized(1_850_000, drawing)
       expect(stored(checkDrawings(fits))).toBe(fits)
 
-      const body = (await refused(sized(1_900_001, drawing))) as { code?: string; error: string }
+      const body = (await refused(sized(1_850_001, drawing))) as { code?: string; error: string }
       expect(body.code).toBe("CARD_TOO_LARGE")
       expect(body.error).toMatch(/smaller pictures or fewer drawings/i)
     })
@@ -280,7 +300,7 @@ describe("checkDrawings", () => {
 
     it("is not measured without a drawing", () => {
       for (const drawing of [{}, { custom_svg: "", custom_design: "city" }]) {
-        const config = sized(1_900_001, drawing)
+        const config = sized(1_850_001, drawing)
         expect(stored(checkDrawings(config))).toBe(config)
       }
     })

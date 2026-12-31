@@ -1,6 +1,7 @@
 import {
   checkDrawing,
   DrawingError,
+  fieldsOf,
   MAX_FIELDS,
   MAX_ITEM_IMAGE_BYTES,
   MAX_TEXT_FIELD_CHARS,
@@ -23,8 +24,8 @@ export type CheckedDrawings = { ok: true; pluginsConfig: Record<string, unknown>
 /** Of a setting's name and of a design's id. */
 const MAX_NAME_CHARS = 60
 
-/** A D1 row holds 2 000 000 bytes, and the card's other columns go in it too. */
-const MAX_CARD_BYTES = 1_900_000
+/** A D1 row holds 2 000 000 bytes, and the card's other columns, each at its limit, take up to 130 000. */
+const MAX_CARD_BYTES = 1_850_000
 
 const DRAWING_KEYS = ["custom_svg", "custom_svg_narrow"]
 /** The settings of what is shown, and of the person's drawing while a design is. */
@@ -80,7 +81,11 @@ function checkDrawingText(options: Record<string, unknown>, key: string): string
   const drawing = options[key]
   if (drawing == null) return undefined
   if (typeof drawing !== "string") throw new WrongValue(`${key} must be a text`)
-  return drawing.trim() ? checkDrawing(drawing).text : undefined
+  if (!drawing.trim()) return undefined
+  // The card is drawn with these settings. Without a phone version that does not take them it is
+  // drawn all the same, and with a design on it they are the design's.
+  const drawn = key === "custom_svg" && options.custom_design === "own"
+  return checkDrawing(drawing, drawn ? fieldsOf(options.custom_fields) : {}).text
 }
 
 function checkOptions(options: unknown): unknown {

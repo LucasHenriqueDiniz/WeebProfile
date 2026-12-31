@@ -99,6 +99,28 @@ describe("POST /api/drawing-values, on a real D1", { timeout: 60_000 }, () => {
     expect((await env.DB.prepare("SELECT * FROM preview_hits").all()).results).toEqual([])
   })
 
+  it("stops reading a body that is too long, without counting it", async () => {
+    const chunk = new Uint8Array(64_000).fill(32)
+    let sent = 0
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(chunk)
+        sent += chunk.length
+        if (sent > 10_000_000) controller.close()
+      },
+    })
+    const request = new Request("http://local/api/drawing-values", {
+      method: "POST",
+      body,
+      duplex: "half",
+    } as RequestInit)
+    const { onRequestPost } = await import("./drawing-values")
+    expect((await onRequestPost({ request, env } as never)).status).toBe(400)
+    expect(sent).toBeLessThan(1_000_000)
+    expect(generator.calls).toEqual([])
+    expect((await env.DB.prepare("SELECT * FROM preview_hits").all()).results).toEqual([])
+  })
+
   it("answers 429 at the 21st call of an account", async () => {
     for (let call = 0; call < USER_LIMIT.max; call++) expect((await ask(valid)).status).toBe(200)
 

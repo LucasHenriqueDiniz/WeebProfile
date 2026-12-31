@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { drawCustom } from "@weeb/weeb-plugins/custom"
+import { PluginManager } from "@weeb/weeb-plugins/plugins"
 import type { SvgConfig, SvgGenerationResult } from "../types/index.js"
 import { drawingFile } from "./drawing-file"
 import { generateSvg } from "./svg-generator"
@@ -151,6 +152,25 @@ describe("a card of drawings only", () => {
     expect(isFile(half)).toBe(true)
     expect(half.narrow).toBeNull()
     expect((await card({ github: own(svg(300, 100)) }, { tiles: false })).narrow).toBeUndefined()
+  })
+
+  // What only the narrow drawing reads could fail, for nothing, a card nobody draws it for
+  it.each([
+    ["a full card of drawings only", {}, {}, true],
+    ["a half one", {}, { size: "half" }, false],
+    ["one without tiles", {}, { tiles: false }, false],
+    ["a terminal card", {}, { style: "terminal" }, false],
+    ["animations on", {}, { animations: true }, false],
+    ["CSS of the person's own", {}, { customCss: "rect{}" }, false],
+    ["another section", { steam: { enabled: true, sections: ["statistics"] } }, {}, false],
+  ])("tells the plugins whether a phone version may be drawn: %s", async (_what, more, options, expected) => {
+    const fetchData = vi.spyOn(PluginManager.getInstance().get("github")!, "fetchData")
+    try {
+      await card({ github: own(svg(300, 100)), ...more }, options as Partial<SvgConfig>)
+      expect(fetchData.mock.calls[0]![0]).toMatchObject({ phoneVersion: expected })
+    } finally {
+      fetchData.mockRestore()
+    }
   })
 
   it("has no phone version without a narrower drawing", async () => {

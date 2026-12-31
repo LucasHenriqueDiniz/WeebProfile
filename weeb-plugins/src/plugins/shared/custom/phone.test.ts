@@ -62,13 +62,22 @@ describe("what a full card with a narrower drawing fetches", () => {
   }
 
   it("is what both read", () => {
-    expect(fetchedFor({ size: "full", custom_design: "two" })).toEqual({
+    expect(fetchedFor({ size: "full", phoneVersion: true, custom_design: "two" })).toEqual({
       names: ["games"],
       fields: ["hours", "title"],
       games: 5,
     })
     const own = { custom_design: "own", custom_svg: svg("{{a}}"), custom_svg_narrow: svg("{{b}}") }
-    expect(fetchedFor({ size: "full", ...own }).names).toEqual(["a", "b"])
+    expect(fetchedFor({ size: "full", phoneVersion: true, ...own }).names).toEqual(["a", "b"])
+  })
+
+  // A terminal card, say: what only the narrow drawing reads could fail it for nothing
+  it("is what the card reads when nobody will draw the narrower one", () => {
+    const own = { custom_design: "own", custom_svg: svg("{{a}}"), custom_svg_narrow: svg("{{b}}") }
+    for (const phoneVersion of [undefined, false]) {
+      expect(fetchedFor({ size: "full", phoneVersion, ...own }).names).toEqual(["a"])
+      expect(fetchedFor({ size: "full", phoneVersion, custom_design: "two" }).fields).toEqual(["hours"])
+    }
   })
 
   it("is what the card reads in a half one", () => {
@@ -80,6 +89,6 @@ describe("what a full card with a narrower drawing fetches", () => {
   // It fails only the phone version, which is left out
   it("is not stopped by a narrow drawing that cannot be read", () => {
     const own = { custom_design: "own", custom_svg: svg("{{a}}"), custom_svg_narrow: "{{#x}}" + "y".repeat(300_000) }
-    expect(fetchedFor({ size: "full", ...own }).names).toContain("a")
+    expect(fetchedFor({ size: "full", phoneVersion: true, ...own }).names).toContain("a")
   })
 })

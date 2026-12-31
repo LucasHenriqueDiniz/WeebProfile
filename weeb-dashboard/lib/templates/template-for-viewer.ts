@@ -1,4 +1,4 @@
-import { checkDrawing, DrawingError } from "@weeb/weeb-plugins/custom"
+import { checkDrawing, DrawingError, fieldsOf } from "@weeb/weeb-plugins/custom"
 import { selfContainedCss } from "./template-css"
 import { templateLayout, templateUiLayout, type TemplateLayout } from "./template-layout"
 
@@ -20,7 +20,7 @@ function recheck(options: Record<string, unknown>, key: string): boolean {
   const drawing = options[key]
   if (typeof drawing !== "string" || !drawing.trim()) return true
   try {
-    options[key] = checkDrawing(drawing).text
+    options[key] = checkDrawing(drawing, fieldsOf(options.custom_fields)).text
     return true
   } catch (error) {
     if (!(error instanceof DrawingError)) throw error

@@ -145,6 +145,21 @@ describe("checkDrawing", () => {
     expect(code(wrap("{{$n = 3}}{{#a 2 - $n}}{{/}}"))).toBe("bad_limit")
   })
 
+  it("counts the repeats with the settings it will be drawn with", () => {
+    const text = wrap('{{$copies = 1}}{{#repeat $copies}}<circle r="1"/>{{/repeat}}')
+    expect(checkDrawing(text).text).toBe(text)
+    expect(checkDrawing(text, { copies: 2_000 }).text).toBe(text)
+    const code = (copies: number | string) => {
+      try {
+        checkDrawing(text, { copies })
+        return "passed"
+      } catch (error) {
+        return error instanceof DrawingError ? error.code : "thrown"
+      }
+    }
+    expect([2_001, "2001", -1].map(code)).toEqual(["too_many_repeats", "too_many_repeats", "bad_limit"])
+  })
+
   it("does not refuse what draws with the lists people have", () => {
     const windows = wrap('{{#languages}}{{#repeat 40}}<rect y="{{i}}"/>{{/}}{{/}}')
     expect(checkDrawing(windows).text).toBe(windows)

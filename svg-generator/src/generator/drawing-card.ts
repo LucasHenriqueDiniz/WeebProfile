@@ -40,6 +40,14 @@ function sectionsOf(
   return sections
 }
 
+/** Whether the card's own look lets it be a file of drawings: no other style, CSS of the person's or animations. */
+const isPlain = (config: SvgConfig): boolean =>
+  config.style === "default" && !config.customCss && config.animations !== true
+
+/** Whether the card may be drawn for a phone too, as far as is known before anything is fetched. */
+export const mayHavePhoneVersion = (config: SvgConfig): boolean =>
+  config.tiles === true && config.size === "full" && isPlain(config) && drawingGap(Object.values(config.plugins)) === 0
+
 export interface DrawingCard {
   drawings: CustomDrawing[]
   /** What a phone is shown instead, or null when none of its drawings has a narrower one. */
@@ -57,8 +65,7 @@ export function drawingCard(
   pluginsData: Record<string, any>,
   pluginsErrors: Record<string, Error>
 ): DrawingCard | null {
-  const plain = config.style === "default" && !config.customCss && config.animations !== true
-  if (!plain || Object.keys(pluginsErrors).length > 0) return null
+  if (!isPlain(config) || Object.keys(pluginsErrors).length > 0) return null
   const sections = sectionsOf(config, pluginsConfig, pluginsData)
   if (!sections?.length) return null
   // Drawn already, by the card: each is kept with its data

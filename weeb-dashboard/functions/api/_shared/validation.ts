@@ -55,7 +55,11 @@ const customCss = z.string().max(20_000).nullable().optional()
 // Plugin configs are open-ended by design; assertPluginsMatchEntityType and the
 // generator's own validation own the semantics. Here we only insist it is an object.
 const pluginsConfig = z.record(z.string(), z.unknown())
-const uiConfig = z.record(z.string(), z.unknown())
+// A few flags and colors. Bounded because it goes in the same D1 row as the plugins (custom-drawings.ts).
+const MAX_UI_CONFIG_CHARS = 20_000
+const uiConfig = z
+  .record(z.string(), z.unknown())
+  .refine((value) => JSON.stringify(value).length <= MAX_UI_CONFIG_CHARS, { message: "uiConfig is too long" })
 const pluginsOrder = z.string().max(2_000).nullable().optional()
 // Terminal presentation, stored inside uiConfig by setTerminalConfigs.
 const fontFamily = z.string().max(60).optional()

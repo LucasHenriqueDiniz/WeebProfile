@@ -69,8 +69,8 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
     // its backoff has passed (see regeneration-schedule.ts); it used to be due always.
     // Healthy SVGs first, then the most overdue, so a pile of broken cards cannot keep
     // the working ones waiting.
-    const svgsToGenerate = await db
-      .select()
+    const due = await db
+      .select({ id: svgs.id })
       .from(svgs)
       .where(
         and(
@@ -90,17 +90,19 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
       .orderBy(asc(svgs.failCount), asc(svgs.nextRegenerationAt))
       .limit(50)
 
-    if (svgsToGenerate.length === 0) {
+    if (due.length === 0) {
       return Response.json({ success: true, message: "No SVGs to generate", processed: 0 })
     }
 
     const results = { success: 0, failed: 0, errors: [] as string[] }
 
-    for (const svg of svgsToGenerate) {
+    for (const { id } of due) {
       try {
+        // Each card is read when its turn comes: 50 rows of up to 2 MB do not fit in a Worker,
+        // and one saved since the run began is drawn as it is now.
+        const [svg] = await db.update(svgs).set({ status: "generating" }).where(eq(svgs.id, id)).returning()
+        if (!svg) continue // deleted since then
         console.log(`[CRON] Starting generation for SVG ${svg.id} (${svg.name})`)
-
-        await db.update(svgs).set({ status: "generating" }).where(eq(svgs.id, svg.id))
 
         const { plugins: pluginsConfig, pluginsOrder } = convertSvgToPluginsConfig(svg as any)
 
@@ -180,7 +182,7 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
         // is cleared too: it asked for one attempt, and a failed manual regenerate used
         // to leave it on, which made the SVG due in every batch.
         // Read again: a key saved since this run started sets the count to 0.
-        const [current] = await db.select({ failCount: svgs.failCount }).from(svgs).where(eq(svgs.id, svg.id))
+        const [current] = await db.select({ failCount: svgs.failCount }).from(svgs).where(eq(svgs.id, id))
         const failCount = (current?.failCount ?? 0) + 1
         await db
           .update(svgs)
@@ -191,15 +193,15 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
             nextRegenerationAt: nightsFrom(now, retryDelayNights(failCount)),
             forceRegenerate: false,
           })
-          .where(eq(svgs.id, svg.id))
+          .where(eq(svgs.id, id))
 
         results.failed++
-        results.errors.push(`${svg.id}: ${fullErrorMessage}`)
-        console.error(`[CRON] Error generating SVG ${svg.id}:`, errorMessage)
+        results.errors.push(`${id}: ${fullErrorMessage}`)
+        console.error(`[CRON] Error generating SVG ${id}:`, errorMessage)
       }
     }
 
-    return Response.json({ success: true, processed: svgsToGenerate.length, results })
+    return Response.json({ success: true, processed: due.length, results })
   } catch (e) {
     return serverError(e)
   }

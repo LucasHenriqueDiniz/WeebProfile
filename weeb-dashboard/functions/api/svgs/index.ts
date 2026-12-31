@@ -3,8 +3,9 @@ import type { CloudflareEnv } from "../_shared/auth"
 import { getAuthUserId, unauthorized, badRequest, serverError } from "../_shared/auth"
 import { checkDrawings } from "../_shared/custom-drawings"
 import { getDb } from "../_shared/db"
+import { listedConfig } from "../_shared/listed-config"
 import { svgs } from "../../../lib/db/schema"
-import { eq } from "drizzle-orm"
+import { eq, getTableColumns } from "drizzle-orm"
 import { assertPluginsMatchEntityType } from "../_shared/artifact-types"
 import { parseBody, svgCreateSchema } from "../_shared/validation"
 import { uniqueSvgName } from "../_shared/svg-name"
@@ -41,7 +42,10 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
     if (!userId) return unauthorized()
 
     const db = getDb(env)
-    const userSvgs = await db.select().from(svgs).where(eq(svgs.userId, userId))
+    const userSvgs = await db
+      .select({ ...getTableColumns(svgs), pluginsConfig: listedConfig(svgs.pluginsConfig) })
+      .from(svgs)
+      .where(eq(svgs.userId, userId))
 
     return Response.json({
       svgs: userSvgs.map((svg) => ({ ...svg, pluginsConfig: withoutLargeContent(svg.pluginsConfig) })),

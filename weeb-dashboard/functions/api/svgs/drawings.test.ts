@@ -86,6 +86,23 @@ describe("saving a card with a drawing, on a real D1", { timeout: 60_000 }, () =
     expect(await storedDrawing(id)).toBe(CLEAN)
   })
 
+  it("stores a card with everything as large as it may be: it fits its row", async () => {
+    const wide = (length: number) => "\u20ac".repeat(length)
+    const pluginsConfig = { ...config(CLEAN), filler: "" }
+    pluginsConfig.filler = "x".repeat(1_850_000 - Buffer.byteLength(JSON.stringify(pluginsConfig)))
+    const response = await post({
+      name: wide(120),
+      pluginsConfig,
+      uiConfig: { customThemeColors: { a: wide(19_900) } },
+      customCss: wide(20_000),
+      pluginsOrder: wide(2_000),
+      terminalHeaderText: wide(200),
+    })
+    expect(response.status).toBe(201)
+    const { svg } = (await response.json()) as { svg: { id: string } }
+    await env.DB.prepare("DELETE FROM svgs WHERE id = ?").bind(svg.id).run()
+  })
+
   it("refuses a broken one and stores or changes nothing", async () => {
     const id = await create()
     const before = await storedRow(id)
