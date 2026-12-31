@@ -67,6 +67,6 @@ O script não mexe nestes:
 - `weeb-dashboard/public/locales/{en,pt,es}/translation.json`: descrição em `landing.plugins.descriptions`
 - `weeb-dashboard/lib/landing/landing-plugins.ts`: posição no grid da landing (opcional, sem ela o plugin aparece no fim) e `NOT_A_PLATFORM`, se não for uma plataforma própria
 - `weeb-plugins/src/plugins/upstream-failure.test.ts` e `upstream-timeouts.test.ts`: um caso do plugin, se ele chama API externa
-- `svg-generator/src/db/app-credentials.ts`: só se a credencial for da aplicação, como Steam e Battle.net
+- `svg-generator/src/db/app-credentials.ts`: só se a credencial for da aplicação, como Steam, Battle.net e Riot
 - `README.md`: linha na tabela de plugins
 - Previews e `docs/plugins.md`: `pnpm generate-previews` (exige o gerador na porta 3001, ver `.claude/commands/generate-previews.md`) e depois `pnpm generate-plugins-doc`

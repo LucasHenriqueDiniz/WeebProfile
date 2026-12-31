@@ -20,7 +20,7 @@ import {
   SiStackoverflow,
   SiWakatime,
 } from "react-icons/si"
-import { GiCrossedSwords, GiWeightLiftingUp } from "react-icons/gi"
+import { GiCrossedSwords, GiSwordsEmblem, GiWeightLiftingUp } from "react-icons/gi"
 import { GoRepo } from "react-icons/go"
 import type { ComponentType } from "react"
 
@@ -54,6 +54,8 @@ const PLUGIN_ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
   websites: FaGlobe,
   about: FaIdCard,
   wow_forever: GiCrossedSwords,
+  // Not Riot's logo: its legal terms keep it for Riot.
+  league_of_legends: GiSwordsEmblem,
   chess: FaChessKnight,
 }
 

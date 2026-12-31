@@ -3721,6 +3721,725 @@ export const PLUGINS_METADATA = {
     },
   },
 
+  league_of_legends: {
+    name: "league_of_legends",
+    displayName: "League of Legends",
+    description: "Show your League of Legends rank, champions and latest matches, with the champions' art",
+    category: "gaming",
+    icon: "Shield",
+    requiredFields: ["riot_id"],
+    essentialConfigKeys: [],
+    essentialConfigKeysMetadata: [
+
+    ],
+    sections: [
+      {
+        id: "ranked",
+        name: "Rank",
+        description: "Your tier over your champion's art, with LP, record and last results",
+        i18nKey: {
+          name: "plugins.league_of_legends.sections.ranked.name",
+          description: "plugins.league_of_legends.sections.ranked.description"
+        },
+        configOptions: [
+        {
+          key: "riot_id",
+          label: "Riot ID",
+          type: "string",
+          defaultValue: "",
+          description: "Name#TAG, as the League client shows it",
+          placeholder: "Player#BR1",
+          required: true,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.riot_id.label",
+            description: "plugins.league_of_legends.sections.ranked.config.riot_id.description",
+            placeholder: "plugins.league_of_legends.sections.ranked.config.riot_id.placeholder"
+          }
+        },
+        {
+          key: "region",
+          label: "Server",
+          type: "select",
+          defaultValue: "auto",
+          description: "The server you play on. Automatic asks your account.",
+          options: [
+            { value: "auto", label: "Automatic" },
+            { value: "br1", label: "Brazil (BR)" },
+            { value: "na1", label: "North America (NA)" },
+            { value: "la1", label: "Latin America North (LAN)" },
+            { value: "la2", label: "Latin America South (LAS)" },
+            { value: "euw1", label: "Europe West (EUW)" },
+            { value: "eun1", label: "Europe Nordic & East (EUNE)" },
+            { value: "tr1", label: "Turkey (TR)" },
+            { value: "ru", label: "Russia (RU)" },
+            { value: "me1", label: "Middle East (ME)" },
+            { value: "kr", label: "Korea (KR)" },
+            { value: "jp1", label: "Japan (JP)" },
+            { value: "oc1", label: "Oceania (OCE)" },
+            { value: "sg2", label: "Southeast Asia (SEA)" },
+            { value: "tw2", label: "Taiwan (TW)" },
+            { value: "vn2", label: "Vietnam (VN)" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.region.label",
+            description: "plugins.league_of_legends.sections.ranked.config.region.description",
+            options: {
+              "auto": "plugins.league_of_legends.sections.ranked.config.region.options.auto",
+              "br1": "plugins.league_of_legends.sections.ranked.config.region.options.br1",
+              "na1": "plugins.league_of_legends.sections.ranked.config.region.options.na1",
+              "la1": "plugins.league_of_legends.sections.ranked.config.region.options.la1",
+              "la2": "plugins.league_of_legends.sections.ranked.config.region.options.la2",
+              "euw1": "plugins.league_of_legends.sections.ranked.config.region.options.euw1",
+              "eun1": "plugins.league_of_legends.sections.ranked.config.region.options.eun1",
+              "tr1": "plugins.league_of_legends.sections.ranked.config.region.options.tr1",
+              "ru": "plugins.league_of_legends.sections.ranked.config.region.options.ru",
+              "me1": "plugins.league_of_legends.sections.ranked.config.region.options.me1",
+              "kr": "plugins.league_of_legends.sections.ranked.config.region.options.kr",
+              "jp1": "plugins.league_of_legends.sections.ranked.config.region.options.jp1",
+              "oc1": "plugins.league_of_legends.sections.ranked.config.region.options.oc1",
+              "sg2": "plugins.league_of_legends.sections.ranked.config.region.options.sg2",
+              "tw2": "plugins.league_of_legends.sections.ranked.config.region.options.tw2",
+              "vn2": "plugins.league_of_legends.sections.ranked.config.region.options.vn2"
+            }
+          }
+        },
+        {
+          key: "ranked_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: true,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.ranked_hide_title.label"
+          }
+        },
+        {
+          key: "ranked_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Rank",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.ranked_title.label",
+            defaultValue: "plugins.league_of_legends.sections.ranked.config.ranked_title.defaultValue"
+          }
+        },
+        {
+          key: "ranked_queue",
+          label: "Queue",
+          type: "select",
+          defaultValue: "auto",
+          description: "Automatic shows Solo/Duo, or Flex when only Flex is ranked",
+          tooltip: "Has no effect on the two-queue style, which shows both.",
+          options: [
+            { value: "auto", label: "Solo/Duo, or Flex" },
+            { value: "solo", label: "Solo/Duo" },
+            { value: "flex", label: "Flex" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.ranked_queue.label",
+            description: "plugins.league_of_legends.sections.ranked.config.ranked_queue.description",
+            tooltip: "plugins.league_of_legends.sections.ranked.config.ranked_queue.tooltip",
+            options: {
+              "auto": "plugins.league_of_legends.sections.ranked.config.ranked_queue.options.auto",
+              "solo": "plugins.league_of_legends.sections.ranked.config.ranked_queue.options.solo",
+              "flex": "plugins.league_of_legends.sections.ranked.config.ranked_queue.options.flex"
+            }
+          }
+        },
+        {
+          key: "ranked_style",
+          label: "Style",
+          type: "select",
+          defaultValue: "banner",
+          tooltip: "Has no effect in the terminal style. There, Both queues still prints the two ranks.",
+          options: [
+            { value: "banner", label: "Banner" },
+            { value: "emblem", label: "Emblem" },
+            { value: "queues", label: "Both queues" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.ranked_style.label",
+            tooltip: "plugins.league_of_legends.sections.ranked.config.ranked_style.tooltip",
+            options: {
+              "banner": "plugins.league_of_legends.sections.ranked.config.ranked_style.options.banner",
+              "emblem": "plugins.league_of_legends.sections.ranked.config.ranked_style.options.emblem",
+              "queues": "plugins.league_of_legends.sections.ranked.config.ranked_style.options.queues"
+            }
+          }
+        },
+        {
+          key: "ranked_champion",
+          label: "Banner champion",
+          type: "string",
+          defaultValue: "",
+          description: "The champion behind the banner. Empty: the one with the most mastery.",
+          placeholder: "Ahri",
+          tooltip: "Only the banner style draws it.",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.ranked_champion.label",
+            description: "plugins.league_of_legends.sections.ranked.config.ranked_champion.description",
+            tooltip: "plugins.league_of_legends.sections.ranked.config.ranked_champion.tooltip",
+            placeholder: "plugins.league_of_legends.sections.ranked.config.ranked_champion.placeholder"
+          }
+        },
+        {
+          key: "ranked_show_form",
+          label: "Show last results",
+          type: "boolean",
+          defaultValue: true,
+          description: "The last 10 games of that queue as dots",
+          tooltip: "Has no effect on the two-queue style.",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.ranked_show_form.label",
+            description: "plugins.league_of_legends.sections.ranked.config.ranked_show_form.description",
+            tooltip: "plugins.league_of_legends.sections.ranked.config.ranked_show_form.tooltip"
+          }
+        },
+        {
+          key: "ranked_show_level",
+          label: "Show level",
+          type: "boolean",
+          defaultValue: true,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.ranked.config.ranked_show_level.label"
+          }
+        }
+        ]
+      },
+      {
+        id: "mastery",
+        name: "Champion Mastery",
+        description: "Your champions with the most mastery",
+        i18nKey: {
+          name: "plugins.league_of_legends.sections.mastery.name",
+          description: "plugins.league_of_legends.sections.mastery.description"
+        },
+        configOptions: [
+        {
+          key: "mastery_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.mastery.config.mastery_hide_title.label"
+          }
+        },
+        {
+          key: "mastery_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Champion Mastery",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.mastery.config.mastery_title.label",
+            defaultValue: "plugins.league_of_legends.sections.mastery.config.mastery_title.defaultValue"
+          }
+        },
+        {
+          key: "mastery_style",
+          label: "Style",
+          type: "select",
+          defaultValue: "cards",
+          tooltip: "Has no effect in the terminal style.",
+          options: [
+            { value: "cards", label: "Cards" },
+            { value: "podium", label: "Podium" },
+            { value: "list", label: "List" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.mastery.config.mastery_style.label",
+            tooltip: "plugins.league_of_legends.sections.mastery.config.mastery_style.tooltip",
+            options: {
+              "cards": "plugins.league_of_legends.sections.mastery.config.mastery_style.options.cards",
+              "podium": "plugins.league_of_legends.sections.mastery.config.mastery_style.options.podium",
+              "list": "plugins.league_of_legends.sections.mastery.config.mastery_style.options.list"
+            }
+          }
+        },
+        {
+          key: "mastery_max",
+          label: "Maximum champions",
+          type: "number",
+          defaultValue: 4,
+          min: 1,
+          max: 10,
+          tooltip: "The podium always shows three.",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.mastery.config.mastery_max.label",
+            tooltip: "plugins.league_of_legends.sections.mastery.config.mastery_max.tooltip"
+          }
+        }
+        ]
+      },
+      {
+        id: "best_champions",
+        name: "Best Win Rates",
+        description: "The champions you win with most in your latest games",
+        i18nKey: {
+          name: "plugins.league_of_legends.sections.best_champions.name",
+          description: "plugins.league_of_legends.sections.best_champions.description"
+        },
+        configOptions: [
+        {
+          key: "best_champions_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_hide_title.label"
+          }
+        },
+        {
+          key: "best_champions_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Best Win Rates",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_title.label",
+            defaultValue: "plugins.league_of_legends.sections.best_champions.config.best_champions_title.defaultValue"
+          }
+        },
+        {
+          key: "best_champions_style",
+          label: "Style",
+          type: "select",
+          defaultValue: "cards",
+          tooltip: "Has no effect in the terminal style.",
+          options: [
+            { value: "cards", label: "Cards" },
+            { value: "podium", label: "Podium" },
+            { value: "list", label: "List" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_style.label",
+            tooltip: "plugins.league_of_legends.sections.best_champions.config.best_champions_style.tooltip",
+            options: {
+              "cards": "plugins.league_of_legends.sections.best_champions.config.best_champions_style.options.cards",
+              "podium": "plugins.league_of_legends.sections.best_champions.config.best_champions_style.options.podium",
+              "list": "plugins.league_of_legends.sections.best_champions.config.best_champions_style.options.list"
+            }
+          }
+        },
+        {
+          key: "best_champions_max",
+          label: "Maximum champions",
+          type: "number",
+          defaultValue: 4,
+          min: 1,
+          max: 10,
+          tooltip: "The podium always shows three.",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_max.label",
+            tooltip: "plugins.league_of_legends.sections.best_champions.config.best_champions_max.tooltip"
+          }
+        },
+        {
+          key: "best_champions_sort",
+          label: "Order by",
+          type: "select",
+          defaultValue: "winrate",
+          options: [
+            { value: "winrate", label: "Win rate" },
+            { value: "games", label: "Games played" },
+            { value: "kda", label: "KDA" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_sort.label",
+            options: {
+              "winrate": "plugins.league_of_legends.sections.best_champions.config.best_champions_sort.options.winrate",
+              "games": "plugins.league_of_legends.sections.best_champions.config.best_champions_sort.options.games",
+              "kda": "plugins.league_of_legends.sections.best_champions.config.best_champions_sort.options.kda"
+            }
+          }
+        },
+        {
+          key: "best_champions_min_games",
+          label: "Minimum games",
+          type: "number",
+          defaultValue: 2,
+          min: 1,
+          max: 20,
+          description: "Champions with fewer games are left out, unless none has that many",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_min_games.label",
+            description: "plugins.league_of_legends.sections.best_champions.config.best_champions_min_games.description"
+          }
+        },
+        {
+          key: "best_champions_queue",
+          label: "Queue",
+          type: "select",
+          defaultValue: "ranked",
+          description: "Which games count",
+          options: [
+            { value: "ranked", label: "Ranked" },
+            { value: "solo", label: "Solo/Duo" },
+            { value: "flex", label: "Flex" },
+            { value: "normal", label: "Normal" },
+            { value: "aram", label: "ARAM" },
+            { value: "all", label: "All" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.label",
+            description: "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.description",
+            options: {
+              "ranked": "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.options.ranked",
+              "solo": "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.options.solo",
+              "flex": "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.options.flex",
+              "normal": "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.options.normal",
+              "aram": "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.options.aram",
+              "all": "plugins.league_of_legends.sections.best_champions.config.best_champions_queue.options.all"
+            }
+          }
+        },
+        {
+          key: "best_champions_matches",
+          label: "Games",
+          type: "select",
+          defaultValue: "20",
+          description: "How many of the latest games the numbers are counted over",
+          options: [
+            { value: "10", label: "Last 10" },
+            { value: "20", label: "Last 20" },
+            { value: "50", label: "Last 50" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.best_champions.config.best_champions_matches.label",
+            description: "plugins.league_of_legends.sections.best_champions.config.best_champions_matches.description",
+            options: {
+              "10": "plugins.league_of_legends.sections.best_champions.config.best_champions_matches.options.10",
+              "20": "plugins.league_of_legends.sections.best_champions.config.best_champions_matches.options.20",
+              "50": "plugins.league_of_legends.sections.best_champions.config.best_champions_matches.options.50"
+            }
+          }
+        }
+        ]
+      },
+      {
+        id: "last_match",
+        name: "Last Match",
+        description: "Your latest game: result, KDA, champion and items",
+        i18nKey: {
+          name: "plugins.league_of_legends.sections.last_match.name",
+          description: "plugins.league_of_legends.sections.last_match.description"
+        },
+        configOptions: [
+        {
+          key: "last_match_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: true,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.last_match.config.last_match_hide_title.label"
+          }
+        },
+        {
+          key: "last_match_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Last Match",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.last_match.config.last_match_title.label",
+            defaultValue: "plugins.league_of_legends.sections.last_match.config.last_match_title.defaultValue"
+          }
+        },
+        {
+          key: "last_match_style",
+          label: "Style",
+          type: "select",
+          defaultValue: "banner",
+          tooltip: "Has no effect in the terminal style.",
+          options: [
+            { value: "banner", label: "Banner" },
+            { value: "compact", label: "Compact" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.last_match.config.last_match_style.label",
+            tooltip: "plugins.league_of_legends.sections.last_match.config.last_match_style.tooltip",
+            options: {
+              "banner": "plugins.league_of_legends.sections.last_match.config.last_match_style.options.banner",
+              "compact": "plugins.league_of_legends.sections.last_match.config.last_match_style.options.compact"
+            }
+          }
+        },
+        {
+          key: "last_match_queue",
+          label: "Queue",
+          type: "select",
+          defaultValue: "ranked",
+          description: "Which games count as the last one",
+          options: [
+            { value: "ranked", label: "Ranked" },
+            { value: "solo", label: "Solo/Duo" },
+            { value: "flex", label: "Flex" },
+            { value: "normal", label: "Normal" },
+            { value: "aram", label: "ARAM" },
+            { value: "all", label: "All" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.last_match.config.last_match_queue.label",
+            description: "plugins.league_of_legends.sections.last_match.config.last_match_queue.description",
+            options: {
+              "ranked": "plugins.league_of_legends.sections.last_match.config.last_match_queue.options.ranked",
+              "solo": "plugins.league_of_legends.sections.last_match.config.last_match_queue.options.solo",
+              "flex": "plugins.league_of_legends.sections.last_match.config.last_match_queue.options.flex",
+              "normal": "plugins.league_of_legends.sections.last_match.config.last_match_queue.options.normal",
+              "aram": "plugins.league_of_legends.sections.last_match.config.last_match_queue.options.aram",
+              "all": "plugins.league_of_legends.sections.last_match.config.last_match_queue.options.all"
+            }
+          }
+        }
+        ]
+      },
+      {
+        id: "match_history",
+        name: "Recent Matches",
+        description: "Your latest games, as rows or icons",
+        i18nKey: {
+          name: "plugins.league_of_legends.sections.match_history.name",
+          description: "plugins.league_of_legends.sections.match_history.description"
+        },
+        configOptions: [
+        {
+          key: "match_history_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.match_history.config.match_history_hide_title.label"
+          }
+        },
+        {
+          key: "match_history_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Recent Matches",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.match_history.config.match_history_title.label",
+            defaultValue: "plugins.league_of_legends.sections.match_history.config.match_history_title.defaultValue"
+          }
+        },
+        {
+          key: "match_history_style",
+          label: "Style",
+          type: "select",
+          defaultValue: "list",
+          tooltip: "Has no effect in the terminal style.",
+          options: [
+            { value: "list", label: "List" },
+            { value: "icons", label: "Icons" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.match_history.config.match_history_style.label",
+            tooltip: "plugins.league_of_legends.sections.match_history.config.match_history_style.tooltip",
+            options: {
+              "list": "plugins.league_of_legends.sections.match_history.config.match_history_style.options.list",
+              "icons": "plugins.league_of_legends.sections.match_history.config.match_history_style.options.icons"
+            }
+          }
+        },
+        {
+          key: "match_history_max",
+          label: "Maximum games",
+          type: "number",
+          defaultValue: 5,
+          min: 1,
+          max: 20,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.match_history.config.match_history_max.label"
+          }
+        },
+        {
+          key: "match_history_queue",
+          label: "Queue",
+          type: "select",
+          defaultValue: "ranked",
+          description: "Which games count",
+          options: [
+            { value: "ranked", label: "Ranked" },
+            { value: "solo", label: "Solo/Duo" },
+            { value: "flex", label: "Flex" },
+            { value: "normal", label: "Normal" },
+            { value: "aram", label: "ARAM" },
+            { value: "all", label: "All" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.match_history.config.match_history_queue.label",
+            description: "plugins.league_of_legends.sections.match_history.config.match_history_queue.description",
+            options: {
+              "ranked": "plugins.league_of_legends.sections.match_history.config.match_history_queue.options.ranked",
+              "solo": "plugins.league_of_legends.sections.match_history.config.match_history_queue.options.solo",
+              "flex": "plugins.league_of_legends.sections.match_history.config.match_history_queue.options.flex",
+              "normal": "plugins.league_of_legends.sections.match_history.config.match_history_queue.options.normal",
+              "aram": "plugins.league_of_legends.sections.match_history.config.match_history_queue.options.aram",
+              "all": "plugins.league_of_legends.sections.match_history.config.match_history_queue.options.all"
+            }
+          }
+        }
+        ]
+      },
+      {
+        id: "stats",
+        name: "Averages",
+        description: "Win rate, KDA, CS, kill participation, vision and damage",
+        i18nKey: {
+          name: "plugins.league_of_legends.sections.stats.name",
+          description: "plugins.league_of_legends.sections.stats.description"
+        },
+        configOptions: [
+        {
+          key: "stats_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.stats.config.stats_hide_title.label"
+          }
+        },
+        {
+          key: "stats_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Averages",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.stats.config.stats_title.label",
+            defaultValue: "plugins.league_of_legends.sections.stats.config.stats_title.defaultValue"
+          }
+        },
+        {
+          key: "stats_queue",
+          label: "Queue",
+          type: "select",
+          defaultValue: "ranked",
+          description: "Which games count",
+          options: [
+            { value: "ranked", label: "Ranked" },
+            { value: "solo", label: "Solo/Duo" },
+            { value: "flex", label: "Flex" },
+            { value: "normal", label: "Normal" },
+            { value: "aram", label: "ARAM" },
+            { value: "all", label: "All" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.stats.config.stats_queue.label",
+            description: "plugins.league_of_legends.sections.stats.config.stats_queue.description",
+            options: {
+              "ranked": "plugins.league_of_legends.sections.stats.config.stats_queue.options.ranked",
+              "solo": "plugins.league_of_legends.sections.stats.config.stats_queue.options.solo",
+              "flex": "plugins.league_of_legends.sections.stats.config.stats_queue.options.flex",
+              "normal": "plugins.league_of_legends.sections.stats.config.stats_queue.options.normal",
+              "aram": "plugins.league_of_legends.sections.stats.config.stats_queue.options.aram",
+              "all": "plugins.league_of_legends.sections.stats.config.stats_queue.options.all"
+            }
+          }
+        },
+        {
+          key: "stats_matches",
+          label: "Games",
+          type: "select",
+          defaultValue: "20",
+          description: "How many of the latest games the numbers are counted over",
+          options: [
+            { value: "10", label: "Last 10" },
+            { value: "20", label: "Last 20" },
+            { value: "50", label: "Last 50" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.stats.config.stats_matches.label",
+            description: "plugins.league_of_legends.sections.stats.config.stats_matches.description",
+            options: {
+              "10": "plugins.league_of_legends.sections.stats.config.stats_matches.options.10",
+              "20": "plugins.league_of_legends.sections.stats.config.stats_matches.options.20",
+              "50": "plugins.league_of_legends.sections.stats.config.stats_matches.options.50"
+            }
+          }
+        }
+        ]
+      },
+      {
+        id: "roles",
+        name: "Roles",
+        description: "The lanes you play and how you do on each",
+        i18nKey: {
+          name: "plugins.league_of_legends.sections.roles.name",
+          description: "plugins.league_of_legends.sections.roles.description"
+        },
+        configOptions: [
+        {
+          key: "roles_hide_title",
+          label: "Hide title",
+          type: "boolean",
+          defaultValue: false,
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.roles.config.roles_hide_title.label"
+          }
+        },
+        {
+          key: "roles_title",
+          label: "Title",
+          type: "string",
+          defaultValue: "Roles",
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.roles.config.roles_title.label",
+            defaultValue: "plugins.league_of_legends.sections.roles.config.roles_title.defaultValue"
+          }
+        },
+        {
+          key: "roles_queue",
+          label: "Queue",
+          type: "select",
+          defaultValue: "ranked",
+          description: "Which games count",
+          options: [
+            { value: "ranked", label: "Ranked" },
+            { value: "solo", label: "Solo/Duo" },
+            { value: "flex", label: "Flex" },
+            { value: "normal", label: "Normal" },
+            { value: "aram", label: "ARAM" },
+            { value: "all", label: "All" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.roles.config.roles_queue.label",
+            description: "plugins.league_of_legends.sections.roles.config.roles_queue.description",
+            options: {
+              "ranked": "plugins.league_of_legends.sections.roles.config.roles_queue.options.ranked",
+              "solo": "plugins.league_of_legends.sections.roles.config.roles_queue.options.solo",
+              "flex": "plugins.league_of_legends.sections.roles.config.roles_queue.options.flex",
+              "normal": "plugins.league_of_legends.sections.roles.config.roles_queue.options.normal",
+              "aram": "plugins.league_of_legends.sections.roles.config.roles_queue.options.aram",
+              "all": "plugins.league_of_legends.sections.roles.config.roles_queue.options.all"
+            }
+          }
+        },
+        {
+          key: "roles_matches",
+          label: "Games",
+          type: "select",
+          defaultValue: "20",
+          description: "How many of the latest games the numbers are counted over",
+          options: [
+            { value: "10", label: "Last 10" },
+            { value: "20", label: "Last 20" },
+            { value: "50", label: "Last 50" }
+          ],
+          i18nKey: {
+            label: "plugins.league_of_legends.sections.roles.config.roles_matches.label",
+            description: "plugins.league_of_legends.sections.roles.config.roles_matches.description",
+            options: {
+              "10": "plugins.league_of_legends.sections.roles.config.roles_matches.options.10",
+              "20": "plugins.league_of_legends.sections.roles.config.roles_matches.options.20",
+              "50": "plugins.league_of_legends.sections.roles.config.roles_matches.options.50"
+            }
+          }
+        }
+        ]
+      }
+    ],
+    i18nKey: {
+      displayName: "plugins.league_of_legends.displayName",
+      description: "plugins.league_of_legends.description"
+    },
+    exampleConfig: {},
+  },
+
   leetcode: {
     name: "leetcode",
     displayName: "LeetCode",

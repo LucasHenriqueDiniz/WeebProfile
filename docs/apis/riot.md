@@ -1,0 +1,45 @@
+# Riot API (League of Legends)
+
+Usada pelo plugin `league_of_legends` (`weeb-plugins/src/plugins/league_of_legends/services/`).
+
+A chave é da aplicação (`RIOT_API_KEY`, secret do Worker do gerador; o usuário não informa nada). Vai só no header `X-Riot-Token`: nunca na URL, em log ou em mensagem de erro.
+
+## Endpoints
+
+| O que               | Caminho                                                                                                 | Host                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Conta pelo Riot ID  | `/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}`                                             | cluster `americas`, `asia` ou `europe` (não existe em `sea`) |
+| Servidor do jogador | `/riot/account/v1/region/by-game/lol/by-puuid/{puuid}`                                                  | cluster                                                      |
+| Invocador           | `/lol/summoner/v4/summoners/by-puuid/{puuid}`                                                           | plataforma (`br1`, `euw1`…)                                  |
+| Elo                 | `/lol/league/v4/entries/by-puuid/{puuid}`                                                               | plataforma                                                   |
+| Maestria            | `/lol/champion-mastery/v4/champion-masteries/by-puuid/{puuid}/top?count=N`                              | plataforma                                                   |
+| Lista de partidas   | `/lol/match/v5/matches/by-puuid/{puuid}/ids?count=N` (`&type=ranked\|normal` ou `&queue=420\|440\|450`) | cluster `americas`, `asia`, `europe` ou `sea`                |
+| Partida             | `/lol/match/v5/matches/{matchId}`                                                                       | cluster                                                      |
+
+`ph2` e `th2` foram unidos ao `sg2` e não resolvem mais no DNS.
+
+Imagens, nomes de campeões e itens vêm do [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon), sem chave, com cache pela versão do jogo.
+
+## Limites (por região)
+
+| Chave                     | Limite                                           |
+| ------------------------- | ------------------------------------------------ |
+| Desenvolvimento e pessoal | 20 por segundo e 100 a cada 2 minutos            |
+| Produção                  | 500 a cada 10 segundos e 30000 a cada 10 minutos |
+
+Um card pede só o que as seções ligadas desenham. As partidas não são guardadas entre gerações: um card que olha 50 partidas faz cerca de 55 chamadas, então com chave pessoal cabem poucos cards por vez. Um 429 espera o `Retry-After` até 20 s por card; depois disso a geração falha e o card anterior do usuário fica.
+
+## Regras da Riot seguidas aqui
+
+- Partidas personalizadas nunca aparecem; remakes ficam fora de todas as contas.
+- Nenhum MMR ou nota calculada.
+- Nome e PUUID dos outros jogadores não saem da busca; o PUUID do usuário não entra nos dados do card nem nos erros.
+- O logo da Riot não é usado como ícone.
+- O aviso legal obrigatório está no rodapé do site e nos termos (`weeb-dashboard/lib/legal/riot-notice.ts`).
+
+## Links oficiais
+
+- [Portal do desenvolvedor](https://developer.riotgames.com/)
+- [Políticas](https://developer.riotgames.com/policies/general)
+- [Documentação do League of Legends](https://developer.riotgames.com/docs/lol)
+- [Limites de uso](https://developer.riotgames.com/docs/portal#web-apis_rate-limiting)

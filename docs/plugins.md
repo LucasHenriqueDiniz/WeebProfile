@@ -3,7 +3,7 @@
 # Galeria de plugins e seções
 
 Todos os plugins do WeebProfile e as seções disponíveis para cada um, nos estilos `default` e `terminal`.
-Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 105 seções ao todo.
+Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 112 seções ao todo.
 
 Pra usar de verdade, acesse o [dashboard](https://weebprofile.lucashdo.com), escolha as seções que quiser e cole o markdown gerado no seu README.
 
@@ -20,6 +20,7 @@ Pra usar de verdade, acesse o [dashboard](https://weebprofile.lucashdo.com), esc
 - [GitHub](#github)
 - [Repository](#github_repo)
 - [LastFM](#lastfm)
+- [League of Legends](#league_of_legends)
 - [LeetCode](#leetcode)
 - [ListenBrainz](#listenbrainz)
 - [Lyfta](#lyfta)
@@ -796,6 +797,89 @@ Show your LastFM music statistics. Needs a paid Last.fm Pro account
     <tr>
       <td><code>top_tracks</code></td>
       <td><img src="../weeb-dashboard/public/previews/lastfm/terminal/top_tracks.svg" width="415"></td>
+    </tr>
+  </table>
+
+</details>
+
+<a id="league_of_legends"></a>
+
+<details close>
+  <summary><b>League of Legends</b></summary>
+
+Show your League of Legends rank, champions and latest matches, with the champions' art
+
+### Default Style
+
+  <table>
+    <tr>
+      <td align="center">Section</td>
+      <td align="center" width="415px">Default Style</td>
+    </tr>
+    <tr>
+      <td><code>ranked</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/default/ranked.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>mastery</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/default/mastery.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>best_champions</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/default/best_champions.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>last_match</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/default/last_match.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>match_history</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/default/match_history.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>stats</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/default/stats.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>roles</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/default/roles.svg" width="415"></td>
+    </tr>
+  </table>
+
+### Terminal Style
+
+  <table>
+    <tr>
+      <td align="center">Section</td>
+      <td align="center" width="415px">Terminal Style</td>
+    </tr>
+    <tr>
+      <td><code>ranked</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/terminal/ranked.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>mastery</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/terminal/mastery.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>best_champions</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/terminal/best_champions.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>last_match</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/terminal/last_match.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>match_history</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/terminal/match_history.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>stats</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/terminal/stats.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>roles</code></td>
+      <td><img src="../weeb-dashboard/public/previews/league_of_legends/terminal/roles.svg" width="415"></td>
     </tr>
   </table>
 

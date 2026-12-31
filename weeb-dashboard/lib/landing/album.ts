@@ -14,6 +14,7 @@ export const STICKER_SECTIONS: Record<string, string[]> = {
   anilist: ["currently_watching"],
   steam: ["recent_games"],
   wow_forever: ["character"],
+  league_of_legends: ["ranked"],
   chess: ["results", "ratings"],
   codeforces: ["rating_rank", "problems_solved"],
   codewars: ["rank_honor", "completed_kata"],

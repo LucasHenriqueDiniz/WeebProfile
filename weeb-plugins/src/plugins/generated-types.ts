@@ -8,7 +8,7 @@
 /**
  * Union type of all available plugin names
  */
-export type PluginName = "16personalities" | "about" | "anilist" | "chess" | "codeforces" | "codewars" | "devto" | "duolingo" | "github" | "github_repo" | "lastfm" | "leetcode" | "listenbrainz" | "lyfta" | "myanimelist" | "stackoverflow" | "steam" | "wakatime" | "websites" | "wow_forever"
+export type PluginName = "16personalities" | "about" | "anilist" | "chess" | "codeforces" | "codewars" | "devto" | "duolingo" | "github" | "github_repo" | "lastfm" | "league_of_legends" | "leetcode" | "listenbrainz" | "lyfta" | "myanimelist" | "stackoverflow" | "steam" | "wakatime" | "websites" | "wow_forever"
 
 /**
  * Union type of all available categories
@@ -30,6 +30,7 @@ export type PluginSectionIds = {
   github: "profile" | "activity" | "followup" | "repositories" | "favorite_languages" | "favorite_license" | "calendar" | "isocalendar" | "code_habits" | "lines" | "starred_repositories" | "gists" | "stargazers" | "top_repositories" | "star_lists" | "notable_contributions" | "recent_activity" | "introduction" | "featured_repositories" | "sponsorships" | "sponsors" | "people" | "repository_contributors"
   github_repo: "banner" | "stats" | "star_graph" | "languages" | "topics" | "overview" | "traffic"
   lastfm: "recent_tracks" | "statistics" | "top_artists" | "top_albums" | "top_tracks"
+  league_of_legends: "ranked" | "mastery" | "best_champions" | "last_match" | "match_history" | "stats" | "roles"
   leetcode: "solved" | "skills" | "languages" | "recent"
   listenbrainz: "recent_tracks" | "statistics" | "top_artists" | "top_albums" | "top_tracks"
   lyfta: "statistics" | "recent_workouts" | "exercises" | "overview" | "last_workout"
@@ -56,6 +57,7 @@ export type PluginEssentialConfigKeys = {
   github: "pat"
   github_repo: "pat"
   lastfm: "apiKey" | "username"
+  league_of_legends: never
   leetcode: never
   listenbrainz: never
   lyfta: "apiKey"
@@ -91,7 +93,7 @@ export type PluginConfig<T extends PluginName> = {
  * Type guard to check if it's a valid plugin name
  */
 export function isValidPluginName(name: string): name is PluginName {
-  return (["16personalities","about","anilist","chess","codeforces","codewars","devto","duolingo","github","github_repo","lastfm","leetcode","listenbrainz","lyfta","myanimelist","stackoverflow","steam","wakatime","websites","wow_forever"] as readonly string[]).includes(name)
+  return (["16personalities","about","anilist","chess","codeforces","codewars","devto","duolingo","github","github_repo","lastfm","league_of_legends","leetcode","listenbrainz","lyfta","myanimelist","stackoverflow","steam","wakatime","websites","wow_forever"] as readonly string[]).includes(name)
 }
 
 /**

@@ -1,0 +1,301 @@
+{
+  "description": "Mostre seu elo, seus campeões e as últimas partidas de League of Legends, com a arte dos campeões",
+  "displayName": "League of Legends",
+  "sections": {
+    "best_champions": {
+      "config": {
+        "best_champions_hide_title": {
+          "label": "Ocultar título"
+        },
+        "best_champions_matches": {
+          "description": "Quantas das últimas partidas entram na conta",
+          "label": "Partidas",
+          "options": {
+            "10": "Últimas 10",
+            "20": "Últimas 20",
+            "50": "Últimas 50"
+          }
+        },
+        "best_champions_max": {
+          "label": "Máximo de campeões",
+          "tooltip": "O pódio sempre mostra três."
+        },
+        "best_champions_min_games": {
+          "description": "Campeões com menos partidas ficam de fora, a não ser que nenhum chegue a esse número",
+          "label": "Mínimo de partidas"
+        },
+        "best_champions_queue": {
+          "description": "Quais partidas contam",
+          "label": "Fila",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranqueadas",
+            "solo": "Solo/Duo"
+          }
+        },
+        "best_champions_sort": {
+          "label": "Ordenar por",
+          "options": {
+            "games": "Partidas jogadas",
+            "kda": "KDA",
+            "winrate": "Taxa de vitória"
+          }
+        },
+        "best_champions_style": {
+          "label": "Estilo",
+          "options": {
+            "cards": "Cartas",
+            "list": "Lista",
+            "podium": "Pódio"
+          },
+          "tooltip": "Não muda nada no estilo terminal."
+        },
+        "best_champions_title": {
+          "defaultValue": "Melhores taxas de vitória",
+          "label": "Título"
+        }
+      },
+      "description": "Os campeões com quem você mais vence nas últimas partidas",
+      "name": "Melhores taxas de vitória"
+    },
+    "last_match": {
+      "config": {
+        "last_match_hide_title": {
+          "label": "Ocultar título"
+        },
+        "last_match_queue": {
+          "description": "Quais partidas valem como a última",
+          "label": "Fila",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranqueadas",
+            "solo": "Solo/Duo"
+          }
+        },
+        "last_match_style": {
+          "label": "Estilo",
+          "options": {
+            "banner": "Banner",
+            "compact": "Compacto"
+          },
+          "tooltip": "Não muda nada no estilo terminal."
+        },
+        "last_match_title": {
+          "defaultValue": "Última partida",
+          "label": "Título"
+        }
+      },
+      "description": "Sua última partida: resultado, KDA, campeão e itens",
+      "name": "Última partida"
+    },
+    "mastery": {
+      "config": {
+        "mastery_hide_title": {
+          "label": "Ocultar título"
+        },
+        "mastery_max": {
+          "label": "Máximo de campeões",
+          "tooltip": "O pódio sempre mostra três."
+        },
+        "mastery_style": {
+          "label": "Estilo",
+          "options": {
+            "cards": "Cartas",
+            "list": "Lista",
+            "podium": "Pódio"
+          },
+          "tooltip": "Não muda nada no estilo terminal."
+        },
+        "mastery_title": {
+          "defaultValue": "Maestria de campeões",
+          "label": "Título"
+        }
+      },
+      "description": "Seus campeões com mais maestria",
+      "name": "Maestria de campeões"
+    },
+    "match_history": {
+      "config": {
+        "match_history_hide_title": {
+          "label": "Ocultar título"
+        },
+        "match_history_max": {
+          "label": "Máximo de partidas"
+        },
+        "match_history_queue": {
+          "description": "Quais partidas contam",
+          "label": "Fila",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranqueadas",
+            "solo": "Solo/Duo"
+          }
+        },
+        "match_history_style": {
+          "label": "Estilo",
+          "options": {
+            "icons": "Ícones",
+            "list": "Lista"
+          },
+          "tooltip": "Não muda nada no estilo terminal."
+        },
+        "match_history_title": {
+          "defaultValue": "Partidas recentes",
+          "label": "Título"
+        }
+      },
+      "description": "Suas últimas partidas, em linhas ou ícones",
+      "name": "Partidas recentes"
+    },
+    "ranked": {
+      "config": {
+        "ranked_champion": {
+          "description": "O campeão atrás do banner. Vazio: o de maior maestria.",
+          "label": "Campeão do banner",
+          "placeholder": "Ahri",
+          "tooltip": "Só o estilo banner desenha."
+        },
+        "ranked_hide_title": {
+          "label": "Ocultar título"
+        },
+        "ranked_queue": {
+          "description": "Automático mostra Solo/Duo, ou Flex quando só a Flex tem elo",
+          "label": "Fila",
+          "options": {
+            "auto": "Solo/Duo ou Flex",
+            "flex": "Flex",
+            "solo": "Solo/Duo"
+          },
+          "tooltip": "Não muda nada no estilo de duas filas, que mostra as duas."
+        },
+        "ranked_show_form": {
+          "description": "As 10 últimas partidas dessa fila, em bolinhas",
+          "label": "Mostrar últimos resultados",
+          "tooltip": "Não muda nada no estilo de duas filas."
+        },
+        "ranked_show_level": {
+          "label": "Mostrar nível"
+        },
+        "ranked_style": {
+          "label": "Estilo",
+          "options": {
+            "banner": "Banner",
+            "emblem": "Emblema",
+            "queues": "As duas filas"
+          },
+          "tooltip": "Não muda nada no estilo terminal. Lá, As duas filas ainda escreve os dois elos."
+        },
+        "ranked_title": {
+          "defaultValue": "Elo",
+          "label": "Título"
+        },
+        "region": {
+          "description": "O servidor em que você joga. Automático pergunta à sua conta.",
+          "label": "Servidor",
+          "options": {
+            "auto": "Automático",
+            "br1": "Brasil (BR)",
+            "eun1": "Europa Nórdica e Leste (EUNE)",
+            "euw1": "Europa Ocidental (EUW)",
+            "jp1": "Japão (JP)",
+            "kr": "Coreia (KR)",
+            "la1": "América Latina Norte (LAN)",
+            "la2": "América Latina Sul (LAS)",
+            "me1": "Oriente Médio (ME)",
+            "na1": "América do Norte (NA)",
+            "oc1": "Oceania (OCE)",
+            "ru": "Rússia (RU)",
+            "sg2": "Sudeste Asiático (SEA)",
+            "tr1": "Turquia (TR)",
+            "tw2": "Taiwan (TW)",
+            "vn2": "Vietnã (VN)"
+          }
+        },
+        "riot_id": {
+          "description": "Nome#TAG, como o cliente do League mostra",
+          "label": "Riot ID",
+          "placeholder": "Jogador#BR1"
+        }
+      },
+      "description": "Seu elo sobre a arte do campeão, com PdL, vitórias e derrotas e últimos resultados",
+      "name": "Elo"
+    },
+    "roles": {
+      "config": {
+        "roles_hide_title": {
+          "label": "Ocultar título"
+        },
+        "roles_matches": {
+          "description": "Quantas das últimas partidas entram na conta",
+          "label": "Partidas",
+          "options": {
+            "10": "Últimas 10",
+            "20": "Últimas 20",
+            "50": "Últimas 50"
+          }
+        },
+        "roles_queue": {
+          "description": "Quais partidas contam",
+          "label": "Fila",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranqueadas",
+            "solo": "Solo/Duo"
+          }
+        },
+        "roles_title": {
+          "defaultValue": "Rotas",
+          "label": "Título"
+        }
+      },
+      "description": "As rotas que você joga e como se sai em cada uma",
+      "name": "Rotas"
+    },
+    "stats": {
+      "config": {
+        "stats_hide_title": {
+          "label": "Ocultar título"
+        },
+        "stats_matches": {
+          "description": "Quantas das últimas partidas entram na conta",
+          "label": "Partidas",
+          "options": {
+            "10": "Últimas 10",
+            "20": "Últimas 20",
+            "50": "Últimas 50"
+          }
+        },
+        "stats_queue": {
+          "description": "Quais partidas contam",
+          "label": "Fila",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranqueadas",
+            "solo": "Solo/Duo"
+          }
+        },
+        "stats_title": {
+          "defaultValue": "Médias",
+          "label": "Título"
+        }
+      },
+      "description": "Taxa de vitória, KDA, CS, participação em abates, visão e dano",
+      "name": "Médias"
+    }
+  }
+}

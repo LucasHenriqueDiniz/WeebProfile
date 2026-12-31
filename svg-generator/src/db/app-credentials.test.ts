@@ -23,6 +23,11 @@ describe("withAppCredentials", () => {
     expect(merged.wow_forever).toEqual({ clientid: "client-id", clientsecret: "client-secret" })
   })
 
+  it("supplies the Riot key to League of Legends", () => {
+    const merged = withAppCredentials({}, { RIOT_API_KEY: "riot-key" })
+    expect(merged.league_of_legends).toEqual({ apikey: "riot-key" })
+  })
+
   it("adds nothing when the deployment has no key", () => {
     expect(withAppCredentials({}, {})).toEqual({})
   })

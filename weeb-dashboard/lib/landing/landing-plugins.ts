@@ -9,6 +9,7 @@ const PLUGIN_ORDER = [
   "anilist",
   "steam",
   "wow_forever",
+  "league_of_legends",
   "codeforces",
   "codewars",
   "stackoverflow",

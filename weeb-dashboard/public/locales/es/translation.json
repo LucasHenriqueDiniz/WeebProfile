@@ -1005,7 +1005,8 @@
         "anilist": "Estadísticas de anime y manga, favoritos y lo que estás viendo.",
         "devto": "Tu perfil, artículos recientes y las etiquetas que más usas.",
         "about": "Una presentación al estilo neofetch y badges de enlace, a partir de lo que escribes.",
-        "wow_forever": "Tu personaje de WoW Forever: render, equipo y atributos."
+        "wow_forever": "Tu personaje de WoW Forever: render, equipo y atributos.",
+        "league_of_legends": "Tu rango de League of Legends, maestría de campeones, mejores porcentajes de victoria y partidas recientes."
       },
       "all": "Todos",
       "filter": "Filtrar por categoría"

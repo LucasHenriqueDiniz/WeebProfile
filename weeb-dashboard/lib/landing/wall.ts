@@ -25,6 +25,7 @@ export const WALL = {
   codeforces: 146,
   wow_forever: 232,
   stackoverflow: 198,
+  league_of_legends: 256,
   devto: 128,
   codewars: 124,
 } as const satisfies Partial<Record<WallCardId, number>>

@@ -22,6 +22,7 @@ import { aboutPlugin } from "./about/index"
 import { wakatimePlugin } from "./wakatime/index"
 import { wowForeverPlugin } from "./wow_forever/index"
 import { listenbrainzPlugin } from "./listenbrainz/index"
+import { leagueOfLegendsPlugin } from "./league_of_legends/index"
 
 /**
  * The registry of plugins. One instance per isolate, shared by every request the
@@ -59,6 +60,7 @@ export class PluginManager {
     this.register(wakatimePlugin)
     this.register(wowForeverPlugin)
     this.register(listenbrainzPlugin)
+    this.register(leagueOfLegendsPlugin)
   }
 
   public static getInstance(): PluginManager {

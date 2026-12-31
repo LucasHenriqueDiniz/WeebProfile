@@ -105,6 +105,16 @@ export const SECTION_PREVIEWS: Record<
     top_tracks: { default: [415, 276], terminal: [415, 375] },
   },
 
+  league_of_legends: {
+    ranked: { default: [415, 380], terminal: [415, 244] },
+    mastery: { default: [415, 256], terminal: [415, 144] },
+    best_champions: { default: [415, 272], terminal: [415, 144] },
+    last_match: { default: [415, 308], terminal: [415, 184] },
+    match_history: { default: [415, 384], terminal: [415, 164] },
+    stats: { default: [415, 224], terminal: [415, 184] },
+    roles: { default: [415, 288], terminal: [415, 164] },
+  },
+
   leetcode: {
     solved: { default: [415, 182], terminal: [415, 128] },
     skills: { default: [415, 328], terminal: [415, 248] },
