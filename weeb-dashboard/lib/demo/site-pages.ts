@@ -1,4 +1,13 @@
-import { pictureChoice, sanitizeItems, MAX_WEBSITES, type SitePage } from "@weeb/weeb-plugins/plugins/websites/items"
+import {
+  cardOptions,
+  MAX_WEBSITES,
+  readItems,
+  sanitizeItems,
+  siteTexts,
+  type SitePage,
+} from "@weeb/weeb-plugins/plugins/websites/items"
+import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
+import type { TileManifestEntry } from "@/lib/utils/tiles"
 
 /** What the pages of the sites say in the demonstration, which reads no page: invented. */
 
@@ -33,11 +42,8 @@ const places = new Map<string, number>()
 
 /** A page for each address of the list. */
 export async function demoSitePages(items: unknown): Promise<Record<string, SitePage>> {
-  const sites = sanitizeItems(
-    Array.isArray(items) ? (items as Parameters<typeof pictureChoice>[0][]) : [],
-    MAX_WEBSITES
-  )
-  const pages = sites.map(async ({ url }) => {
+  const sites = Array.isArray(items) ? (items as Parameters<typeof sanitizeItems>[0]) : []
+  const pages = sanitizeItems(sites, MAX_WEBSITES).map(async ({ url }) => {
     const address = url.toString()
     if (!places.has(address)) places.set(address, places.size)
     const at = places.get(address)!
@@ -48,4 +54,18 @@ export async function demoSitePages(items: unknown): Promise<Record<string, Site
     return [address, { ...PAGES[at % PAGES.length]!, icon, image }] as const
   })
   return Object.fromEntries(await Promise.all(pages))
+}
+
+/** What a README links to: each site of the card. None while the card has no site of its own. */
+export async function demoSiteLinks(websites: object | undefined): Promise<TileManifestEntry[]> {
+  const config: Parameters<typeof readItems>[0] = flattenSectionConfigs(websites) ?? {}
+  const { max, autofill, showDescription } = cardOptions(config)
+  const pages = autofill ? await demoSitePages(readItems(config)) : {}
+  const drawn = config.websites_variant === "banner" || config.websites_variant === "pill"
+  return sanitizeItems(readItems(config), max).map(({ url, item }) => ({
+    href: url.toString(),
+    title: siteTexts(url, item, pages[url.toString()] ?? null, showDescription).title,
+    layout: drawn ? "drawing" : "grid",
+    ...(drawn && item.custom_design === "own" && item.custom_svg_narrow ? { variants: ["narrow" as const] } : {}),
+  }))
 }

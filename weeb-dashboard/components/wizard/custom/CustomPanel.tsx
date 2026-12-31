@@ -233,7 +233,8 @@ export function CustomPanel({
       },
       draft: editor.current.current?.error ? editor.current.current : null,
     }
-    if (shown() !== "own") kept.current[chosen] = fieldsOf(now)
+    const current = shown()
+    if (current !== "own") kept.current[current] = fieldsOf(now)
     // The phone version and the settings kept apart were of the drawing that goes
     change({
       custom_design: "own",

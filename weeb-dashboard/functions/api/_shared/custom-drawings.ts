@@ -9,10 +9,10 @@ import {
 
 /**
  * What may be stored of a plugin's drawings: `custom_svg`, `custom_svg_narrow` (the phone
- * version), `custom_fields`, `custom_own_fields` and `custom_design`, in its Custom section or in an item of a list
- * (a website with a drawing of its own). The filter runs again every time a card is drawn (the
- * engine), so this is what keeps the stored row clean and tells the person what is wrong before
- * it is saved.
+ * version), `custom_fields`, `custom_own_fields` and `custom_design`, in its Custom section or in
+ * an item of a list (a website with a drawing of its own). The filter runs again every time a card
+ * is drawn (the engine), so this is what keeps the stored row clean and tells the person what is
+ * wrong before it is saved.
  *
  * Nothing here writes a log: the drawing is the person's, and a refusal is a 400, which
  * error_log does not record.

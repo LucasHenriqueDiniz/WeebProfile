@@ -2,7 +2,7 @@ import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import type { Svg } from "@/lib/db/schema"
 import { ESSENTIAL_CONFIG_ALIASES } from "@/functions/api/_shared/essential-config-aliases"
 import { readSampleValues } from "@/lib/preview/sample-values"
-import { demoSitePages } from "./site-pages"
+import { demoSiteLinks, demoSitePages } from "./site-pages"
 import { composeCard } from "./compose"
 import type { DemoState } from "./session"
 
@@ -95,6 +95,7 @@ const LIBRARY: Svg[] = [
   ),
 ]
 
+/** The links of a card with none of its own. */
 const TILES = [
   { href: "https://example.com/blog", title: "Blog", layout: "grid" },
   { href: "https://example.com/portfolio", title: "Portfolio", layout: "grid" },
@@ -211,7 +212,10 @@ export function demoApi(
           return json({ svg: created, created: true })
         }
         if (!svg) return json({ error: "Not found" }, 404)
-        if (parts[2] === "tiles") return json({ tiles: TILES, narrow: false })
+        if (parts[2] === "tiles") {
+          const links = await demoSiteLinks((svg.pluginsConfig as PluginsConfig).websites)
+          return json({ tiles: links.length ? links : TILES, narrow: false })
+        }
         if (parts[2] === "generate") {
           await wait(1200)
           const config = svg.pluginsConfig as PluginsConfig

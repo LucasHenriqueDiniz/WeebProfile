@@ -76,9 +76,9 @@ In `sectionConfigs.custom`:
 ## Websites: a drawing per site
 
 With `websites_variant` set to `banner` or `pill`, each site is a drawing. Each entry of
-`websites_items` takes `custom_design`, `custom_svg`, `custom_svg_narrow`, `custom_fields` and
-`custom_own_fields`, as above. Without them it gets the first design of the style: `window`, `shop` and `balloon` are
-banners, `button` and `arrow` are pills. The files are in `plugins/websites/custom/`.
+`websites_items` takes the same `custom_` keys. Without them it gets the first design of the style:
+`window`, `shop` and `balloon` are banners, `button` and `arrow` are pills. The files are in
+`plugins/websites/custom/`.
 
 A drawing has the width of its `viewBox`, from 1 to 830. Its tile is exactly that size and the
 tile's layout is `drawing`. Inside the card the drawings go side by side, 8px apart, and one
@@ -209,7 +209,8 @@ A setting that starts as a variable holding a color or a picture (`{{$color "Col
 - They are the card's and not the design's: the next drawing gets what the one left had for the
   same variable.
 - A picture never goes into the text. It stays in `custom_fields` (`pictureFields`).
-- A color stays in `custom_fields` too. Only copying a design's code writes it into the text.
+- A color stays in `custom_fields` too, until the code is edited or a design is copied: both write
+  the settings into the text.
 
 ### The phone version in the panel
 
