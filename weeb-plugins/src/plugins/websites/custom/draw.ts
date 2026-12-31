@@ -9,8 +9,12 @@ import {
   sanitizeItems,
   siteTexts,
 } from "../services/items"
-import type { WebsiteConfigItem, WebsiteEntry, WebsitesConfig, WebsitesData } from "../types"
+import type { SitePage, WebsiteConfigItem, WebsiteEntry, WebsitesConfig, WebsitesData } from "../types"
 import { drawingStyleOf, forSite, siteDrawing, websitesDrawings } from "./index"
+
+// What the editor draws one site with, outside the card
+export { drawingStyleOf, siteDrawing, siteNeeds, websitesDrawings } from "./index"
+export { websiteItems, websiteValues } from "./variables"
 
 export const cardWidthOf = (size: unknown): number => (size === "full" ? 830 : 415)
 
@@ -29,6 +33,34 @@ const drawn = new WeakMap<object, { key: string; sites: DrawnSite[] }>()
 const short = (picture: string) => `${picture.length}:${picture.slice(0, 64)}${picture.slice(-64)}`
 
 /**
+ * A site as the editor draws it, from what was typed and what its page says; `typed` is what of
+ * it is not in the page.
+ */
+export function editorSite(
+  url: URL,
+  item: WebsiteConfigItem,
+  page: SitePage,
+  options: ReturnType<typeof cardOptions>
+): { site: WebsiteEntry; typed: unknown[] } {
+  // Without autofill a card reads no page, only the address of an image of the person's own
+  const read = options.autofill ? page : {}
+  const { source, uploaded, address } = pictureChoice(item)
+  const own = source === "custom" ? uploaded : null
+  const fetched = options.autofill || source !== "auto" ? page.image : undefined
+  const texts = siteTexts(url, item, read, options.showDescription)
+  return {
+    site: {
+      ...texts,
+      thumbnail: options.showThumbnail ? (own ?? fetched ?? null) : null,
+      favicon: null,
+      icon: page.icon ?? null,
+      color: read.color ?? null,
+    },
+    typed: [texts, source, address, options.showThumbnail, options.autofill, own && short(own)],
+  }
+}
+
+/**
  * In the editor, the person's sites with what their pages say (`previewSites`); null elsewhere,
  * and while no address is written, which leaves the data's sites. `typed` is what of them is
  * not in `previewSites`.
@@ -41,22 +73,10 @@ function personSites(config: WebsitesConfig): { sites: WebsiteEntry[]; typed: un
   if (entries.length === 0) return null
 
   const typed: unknown[] = []
-  const sites = entries.map(({ url, item }): WebsiteEntry => {
-    const page = pages[url.toString()] ?? {}
-    // Without autofill a card reads no page, only the address of an image of the person's own
-    const read = options.autofill ? page : {}
-    const { source, uploaded, address } = pictureChoice(item)
-    const own = source === "custom" ? uploaded : null
-    const fetched = options.autofill || source !== "auto" ? page.image : undefined
-    const texts = siteTexts(url, item, read, options.showDescription)
-    typed.push([texts, source, address, options.showThumbnail, options.autofill, own && short(own)])
-    return {
-      ...texts,
-      thumbnail: options.showThumbnail ? (own ?? fetched ?? null) : null,
-      favicon: null,
-      icon: page.icon ?? null,
-      color: read.color ?? null,
-    }
+  const sites = entries.map(({ url, item }) => {
+    const each = editorSite(url, item, pages[url.toString()] ?? {}, options)
+    typed.push(each.typed)
+    return each.site
   })
   return { sites, typed }
 }

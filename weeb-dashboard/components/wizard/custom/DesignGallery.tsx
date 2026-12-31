@@ -1,11 +1,11 @@
 "use client"
 
-import { memo, useDeferredValue, useEffect, useMemo, useState, type Ref } from "react"
+import { memo, type Ref } from "react"
 import { Check, Sparkles } from "lucide-react"
-import { drawCustom, type DrawingValues, type FieldValues } from "@weeb/weeb-plugins/custom"
+import type { DrawingValues, FieldValues } from "@weeb/weeb-plugins/custom"
 import { useTranslations } from "@/i18n/use-translations"
-import { drawingFonts, drawingImage } from "@/lib/custom/drawing-image"
 import { cn } from "@/lib/utils"
+import { useDrawingFonts, useDrawingPicture } from "./useDrawingPicture"
 
 export interface Tile {
   id: string
@@ -19,6 +19,8 @@ interface PictureProps {
   /** The card's theme, the same object while it does not change. */
   theme: Record<string, string>
   scope: string
+  /** Of the drawings; none: each one's own. */
+  width?: number
 }
 
 interface DesignGalleryProps extends PictureProps {
@@ -47,16 +49,10 @@ export function DesignGallery({
   values,
   theme,
   scope,
+  width,
 }: DesignGalleryProps) {
   const t = useTranslations("wizard.custom.gallery")
-  const [fonts, setFonts] = useState("")
-  useEffect(() => {
-    let here = true
-    void drawingFonts().then((css) => here && setFonts(css))
-    return () => {
-      here = false
-    }
-  }, [])
+  const fonts = useDrawingFonts()
 
   return (
     // Two to a row, three from 468px. The last one fills what is left of the row, or a row of its own.
@@ -77,7 +73,7 @@ export function DesignGallery({
                 )}
               >
                 <span className="relative block aspect-[4/3] w-full bg-paper">
-                  <Picture tile={tile} values={values} theme={theme} scope={scope} fonts={fonts} />
+                  <Picture tile={tile} values={values} theme={theme} scope={scope} width={width} fonts={fonts} />
                   {on && (
                     <span
                       aria-hidden
@@ -122,25 +118,9 @@ export function DesignGallery({
   )
 }
 
-/** The whole drawing as a still picture: drawn again only when what it shows changes. */
-const Picture = memo(function Picture({
-  tile,
-  values,
-  theme,
-  scope,
-  fonts,
-}: PictureProps & { tile: Tile; fonts: string }) {
-  // A color being dragged does not wait for the picture
-  const fields = useDeferredValue(JSON.stringify(tile.fields))
-  const src = useMemo(() => {
-    try {
-      const { svg } = drawCustom({ text: tile.text, fields: JSON.parse(fields), values, scope, width: 415 })
-      return drawingImage(svg, { fonts, variables: theme })
-    } catch {
-      // A drawing with a mistake: the status line says which
-      return undefined
-    }
-  }, [tile.text, fields, values, theme, scope, fonts])
+const Picture = memo(function Picture({ tile, ...rest }: PictureProps & { tile: Tile; fonts: string }) {
+  // A drawing with a mistake draws nothing: the status line says which
+  const { src } = useDrawingPicture({ text: tile.text, fields: tile.fields, ...rest })
 
   // Out of the flow: a tall drawing does not stretch its tile
   return src ? (

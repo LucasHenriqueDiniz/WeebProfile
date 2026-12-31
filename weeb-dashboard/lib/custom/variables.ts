@@ -1,7 +1,35 @@
 /** What a drawing can write, as the editor lists it, and what of it a drawing asks for in vain. */
-import type { DrawingItem, DrawingValue, DrawingValues, ListFields } from "@weeb/weeb-plugins/custom"
+import type { DrawingField, DrawingItem, DrawingValue, DrawingValues, ListFields } from "@weeb/weeb-plugins/custom"
 
 export const isPicture = (value: unknown): boolean => typeof value === "string" && /^(data:image\/|https?:)/.test(value)
+
+/** A site's address is one too, and is not a picture. */
+const holdsPicture = (name: string, value: unknown): boolean => name !== "url" && isPicture(value)
+
+export const isColor = (value: unknown): boolean =>
+  typeof value === "string" && /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value)
+
+/** A setting that starts as a variable holding a color or a picture, and takes one of the person's. */
+export interface OwnSetting {
+  kind: "color" | "picture"
+  /** The declared variable. */
+  variable: string
+  /** What the variable holds today. A color the person's data lacks is the sample's. */
+  today?: string
+}
+
+export function ownSetting(field: DrawingField, values: DrawingValues, sample: DrawingValues): OwnSetting | undefined {
+  if (field.type !== "data") return undefined
+  const variable = field.value.slice(1)
+  const [now, example] = [values[variable], sample[variable]]
+  for (const held of [now, example]) {
+    if (isColor(held)) return { kind: "color", variable, today: held as string }
+    if (holdsPicture(variable, held)) {
+      return { kind: "picture", variable, today: isPicture(now) ? (now as string) : undefined }
+    }
+  }
+  return undefined
+}
 
 const isEmpty = (value: unknown): boolean =>
   value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0)
@@ -21,7 +49,7 @@ export interface ListVariable {
 }
 
 function variable(name: string, value: DrawingValue | DrawingItem[]): Variable {
-  const picture = isPicture(value)
+  const picture = holdsPicture(name, value)
   const today = isEmpty(value) || picture ? undefined : String(value).slice(0, 40)
   return { name, today, picture }
 }
@@ -77,11 +105,17 @@ export function unwritten(
   // Before the sample arrives nothing is known, so nothing is called unknown
   if (Object.keys(sample).length === 0) return undefined
   const head = (path: string) => path.split(".")[0]!
+  // A site's letter is written in its icon's place: one of the two is always empty, and nothing lacks
+  const replaced = (name: string) =>
+    (name === "letter" && !isEmpty(values.icon)) || (name === "icon" && !isEmpty(values.letter))
   const unknown = missing.find((path) => !known.has(head(path)))
   if (unknown) return { kind: "unknown", name: unknown }
   if (!theirs) return undefined
   const absent = missing.find(
-    (path) => (Object.hasOwn(sample, head(path)) || Object.hasOwn(items, head(path))) && isEmpty(values[head(path)])
+    (path) =>
+      !replaced(head(path)) &&
+      (Object.hasOwn(sample, head(path)) || Object.hasOwn(items, head(path))) &&
+      isEmpty(values[head(path)])
   )
   const blank = absent ?? [...reads].find((name) => values[name] === "" && sample[name] !== "")
   return blank ? { kind: "absent", name: blank } : undefined

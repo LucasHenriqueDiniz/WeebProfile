@@ -176,11 +176,12 @@ The sites of Websites, in `banner` and `pill`, come by the same route:
 
 ## The panel
 
-The screen of the section in the editor, in `weeb-dashboard/components/wizard/custom/`.
+The screen of a drawing in the editor, in `weeb-dashboard/components/wizard/custom/`.
 
-- `PluginDrawing` reads the plugin and the stores. `CustomPanel` and what is under it know no
-  plugin and read no store: everything comes by props, so another place with drawings can use them.
-- From the top: whose data, the gallery, the settings, the request for an AI and the code.
+- `CustomPanel` and what is under it know no plugin and no card and read no store: everything
+  comes by props. `PluginDrawing` uses it for the section Custom, `SiteDrawing` for a site.
+- From the top: whose data, the gallery, the settings, the request for an AI, the code and the
+  phone version.
 - One press puts a design on the card. What was set in another one is kept while the panel is open.
   The person's drawing takes its settings into its text when it is left (`bakeFields`), so a card
   saved with a design on it does not lose them.
@@ -191,10 +192,37 @@ The screen of the section in the editor, in `weeb-dashboard/components/wizard/cu
   drawing. A pasted answer and a copy can be undone once.
 - Pictures of drawings are `<img>`, standing still, with the font and the theme inside
   (`lib/custom/drawing-image.ts`). A drawing never goes into the page itself.
-- `lib/custom/ai-request.ts` writes what is copied for the AI. It holds only the variables.
+- `lib/custom/ai-request.ts` and `site-request.ts` write what is copied for the AI.
 - A setting's name in a design of the gallery is `wizard.custom.designs.<design>.<setting>`, and a
   variable's is `wizard.custom.names.<variable>`. A text setting that only says the name of the
   variable shown goes along when another one is chosen.
+
+### Colors and pictures of a setting
+
+A setting that starts as a variable holding a color or a picture (`{{$color "Color" = @color}}`,
+`{{$face "Face" = @avatar}}`) takes one of the person's, and a button brings the variable back.
+
+- A color is stored as hex. A picture is an upload, at most 640px (256px for `icon` and `avatar`)
+  and `MAX_ITEM_IMAGE_BYTES`; no address.
+- They are the card's and not the design's: the next drawing gets what the one left had for the
+  same variable.
+- A picture never goes into the text. It stays in `custom_fields` (`pictureFields`).
+- A color goes into the person's own text when they leave it, and from then on is a color of
+  that drawing.
+
+### The phone version in the panel
+
+For the person's own drawing, when it is wider than 320px, the card is `full` or the drawing is a
+site's. It shows what a phone shows, copies the request for a narrower one (`phoneRequest`, with
+each embedded picture by a short name) and takes the answer through the same checks. Settings
+written into `custom_svg` are written into `custom_svg_narrow` too. Another own drawing takes it
+out.
+
+### The panel of a site
+
+With Banner or Pill, each site with an address has its drawing on top of its fields, and a button
+that opens the panel: the designs of the card's style first, then the other's. It reads and writes
+the four `custom_` keys of that item only. While the page is read the drawing shows what is known.
 
 ## A drawing is a stranger's code
 

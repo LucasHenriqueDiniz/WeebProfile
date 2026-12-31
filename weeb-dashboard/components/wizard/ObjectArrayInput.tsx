@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,7 +22,8 @@ export type { ObjectArrayItemField }
  */
 const ITEM_IMAGE_MAX_SIDE = 640
 
-export type ObjectArrayItem = Record<string, string | number | boolean>
+/** The declared sub-fields, and what `above` stores of an item. */
+export type ObjectArrayItem = Record<string, unknown>
 
 interface ObjectArrayInputProps {
   value: ObjectArrayItem[]
@@ -30,7 +32,16 @@ interface ObjectArrayInputProps {
   maxItems?: number
   addLabel?: string
   emptyHint?: string
+  /**
+   * Shown on top of each item. `change` writes into that item wherever it is by then, and takes
+   * out what it leaves empty.
+   */
+  above?: (item: ObjectArrayItem, index: number, change: (patch: ObjectArrayItem) => void) => ReactNode
 }
+
+/** Left out of the item: nothing was chosen. */
+const unset = (value: unknown): boolean =>
+  value === undefined || value === "" || (typeof value === "object" && value !== null && !Object.keys(value).length)
 
 function emptyItem(itemFields: ObjectArrayItemField[]): ObjectArrayItem {
   const item: ObjectArrayItem = {}
@@ -51,14 +62,34 @@ export function ObjectArrayInput({
   maxItems,
   addLabel,
   emptyHint,
+  above,
 }: ObjectArrayInputProps) {
   const tPlugins = useTranslations("wizard.plugins")
   const t = useTranslations("wizard.objectArray")
   const items = Array.isArray(value) ? value : []
   const atLimit = maxItems !== undefined && items.length >= maxItems
 
-  const updateItem = (index: number, patch: ObjectArrayItem) => {
-    onChange(items.map((item, i) => (i === index ? { ...item, ...patch } : item)))
+  // What the list is now, for who writes after a change and before it comes back
+  const latest = useRef(items)
+  latest.current = items
+  // An item keeps its number while it is changed and moved
+  const numbers = useRef(new WeakMap<ObjectArrayItem, number>())
+  const last = useRef(0)
+  const numberOf = (item: ObjectArrayItem) => {
+    const known = numbers.current.get(item)
+    if (known !== undefined) return known
+    numbers.current.set(item, ++last.current)
+    return last.current
+  }
+
+  const updateItem = (number: number, patch: ObjectArrayItem, { tidy = false } = {}) => {
+    const at = latest.current.findIndex((item) => numberOf(item) === number)
+    if (at < 0) return
+    const changed = { ...latest.current[at], ...patch }
+    if (tidy) for (const key of Object.keys(patch)) if (unset(changed[key])) delete changed[key]
+    numbers.current.set(changed, number)
+    latest.current = latest.current.map((item, i) => (i === at ? changed : item))
+    onChange(latest.current)
   }
 
   const removeItem = (index: number) => {
@@ -78,6 +109,7 @@ export function ObjectArrayInput({
       {items.length === 0 && <p className="text-[13px] text-muted-foreground">{emptyHint ?? t("empty")}</p>}
 
       {items.map((item, index) => {
+        const number = numberOf(item)
         const missingRequired = itemFields.filter(
           (field) => field.required && String(item?.[field.key] ?? "").trim() === ""
         )
@@ -122,6 +154,8 @@ export function ObjectArrayInput({
               </div>
             </div>
 
+            {above?.(item, index, (patch) => updateItem(number, patch, { tidy: true }))}
+
             {itemFields.map((field) => {
               const fieldId = `object-array-${index}-${field.key}`
               const fieldValue = item?.[field.key]
@@ -139,7 +173,7 @@ export function ObjectArrayInput({
                       type="text"
                       value={typeof fieldValue === "string" ? fieldValue : ""}
                       placeholder={field.placeholder}
-                      onChange={(e) => updateItem(index, { [field.key]: e.target.value })}
+                      onChange={(e) => updateItem(number, { [field.key]: e.target.value })}
                     />
                   )}
 
@@ -147,7 +181,7 @@ export function ObjectArrayInput({
                     <NumberInput
                       id={fieldId}
                       value={typeof fieldValue === "number" ? fieldValue : 0}
-                      onChange={(newValue) => updateItem(index, { [field.key]: newValue })}
+                      onChange={(newValue) => updateItem(number, { [field.key]: newValue })}
                     />
                   )}
 
@@ -155,7 +189,7 @@ export function ObjectArrayInput({
                     <Switch
                       id={fieldId}
                       checked={fieldValue === true}
-                      onCheckedChange={(checked) => updateItem(index, { [field.key]: checked })}
+                      onCheckedChange={(checked) => updateItem(number, { [field.key]: checked })}
                     />
                   )}
 
@@ -163,7 +197,7 @@ export function ObjectArrayInput({
                     <ImageInput
                       id={fieldId}
                       value={typeof fieldValue === "string" ? fieldValue : ""}
-                      onChange={(newValue) => updateItem(index, { [field.key]: newValue })}
+                      onChange={(newValue) => updateItem(number, { [field.key]: newValue })}
                       maxSide={ITEM_IMAGE_MAX_SIDE}
                       maxBytes={MAX_ITEM_IMAGE_BYTES}
                     />
@@ -172,7 +206,7 @@ export function ObjectArrayInput({
                   {field.type === "select" && field.options && (
                     <Select
                       value={typeof fieldValue === "string" ? fieldValue : ""}
-                      onValueChange={(newValue) => updateItem(index, { [field.key]: newValue })}
+                      onValueChange={(newValue) => updateItem(number, { [field.key]: newValue })}
                     >
                       <SelectTrigger id={fieldId}>
                         <SelectValue placeholder={tPlugins("selectOption")} />

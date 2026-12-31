@@ -11,7 +11,7 @@ It was drawn for 40 plugins and 250 sections: nothing lists every section unless
 - **Middle**, one of:
   - `Catalog`: every plugin by category, and a search over plugins and sections.
   - `PluginCard`: one plugin, with its account (`PluginAccount`) and its sections (`SectionSticker`).
-  - `SectionPanel`: the options of one section (`SectionOptionsForm`). The `custom` section has its own screen (`custom/PluginDrawing`, see `docs/custom-section.md`).
+  - `SectionPanel`: the options of one section (`SectionOptionsForm`). The `custom` section has its own screen (`custom/PluginDrawing`, see `docs/custom-section.md`), and each site of Websites in Banner or Pill has the same one on top of its fields (`custom/SiteDrawing`).
   - `StyleConfiguration`: style, width, theme and the rest, for the whole card.
 - **Stage** (`Stage`): the live card, always on the screen. Clicking a section on it opens its options.
 

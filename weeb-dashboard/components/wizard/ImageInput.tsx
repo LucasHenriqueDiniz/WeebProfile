@@ -1,13 +1,13 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef } from "react"
 import { ImageOff, Upload, X } from "lucide-react"
 import { validImageDataUri } from "@weeb/weeb-plugins"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useTranslations } from "@/i18n/use-translations"
 import { PICTURE_MAX_BYTES, PICTURE_MAX_SIDE, PICTURE_TYPES, dataUriBytes } from "@/lib/utils/picture"
-import { prepareImage } from "@/lib/utils/prepare-picture"
+import { usePictureUpload } from "./usePictureUpload"
 
 interface ImageInputProps {
   id: string
@@ -33,29 +33,10 @@ export function ImageInput({
 }: ImageInputProps) {
   const t = useTranslations("wizard.imageInput")
   const fileRef = useRef<HTMLInputElement>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { pick, busy, error } = usePictureUpload()
 
   const uploaded = value.startsWith("data:")
   const preview = uploaded ? validImageDataUri(value, maxBytes) : /^https:\/\//i.test(value) ? value : null
-
-  const pick = async (file: File | undefined) => {
-    if (!file) return
-    setBusy(true)
-    setError(null)
-    try {
-      const dataUri = await prepareImage(file, { maxSide, maxBytes })
-      // The generator takes only what validImageDataUri takes: check before saving.
-      if (!validImageDataUri(dataUri, maxBytes)) throw new Error("errorTooBig")
-      onChange(dataUri)
-    } catch (e) {
-      const key = e instanceof Error && e.message.startsWith("error") ? e.message : "errorRead"
-      setError(t(key, { size: Math.round(maxBytes / 1000) }))
-    } finally {
-      setBusy(false)
-      if (fileRef.current) fileRef.current.value = ""
-    }
-  }
 
   return (
     <div className="space-y-2">
@@ -84,7 +65,7 @@ export function ImageInput({
           type="file"
           accept={PICTURE_TYPES.join(",")}
           className="hidden"
-          onChange={(e) => pick(e.target.files?.[0])}
+          onChange={(e) => pick(e.target, { maxSide, maxBytes }, onChange)}
         />
       </div>
       {uploaded ? (

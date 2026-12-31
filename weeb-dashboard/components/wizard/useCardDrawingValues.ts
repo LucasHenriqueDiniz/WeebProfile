@@ -30,7 +30,7 @@ export function drawingRequest(
 }
 
 /** The sites of a Websites card that draws each one, or null. */
-function drawnSites(config: { sections: string[] } | undefined) {
+export function drawnSites(config: { sections: string[] } | undefined) {
   if (!config?.sections.includes("websites")) return null
   const flat = flattenSectionConfigs(config)
   const variant = readOption<string>(flat, "websites_variant", "grid")

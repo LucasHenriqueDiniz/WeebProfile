@@ -7,6 +7,7 @@
  * example into the drawing.
  */
 import type { DrawingItem, DrawingValue, DrawingValues, ListFields } from "@weeb/weeb-plugins/custom"
+import { isPicture } from "./variables"
 
 export interface AiRequest {
   /** As the person reads it: "MyAnimeList". */
@@ -19,8 +20,6 @@ export interface AiRequest {
   /** The language of the labels, in English: "Spanish". */
   language: string
 }
-
-const isPicture = (value: unknown): boolean => typeof value === "string" && /^(data:image\/|https?:)/.test(value)
 
 function today(value: DrawingValue | DrawingItem[]): string {
   if (typeof value === "number") return String(value)
@@ -82,6 +81,39 @@ export function aiRequest({ plugin, values, items, idea, width, language }: AiRe
     section("VARIABLES (write them inside double braces)", writing),
     section(`MY ${plugin.toUpperCase()} VARIABLES, with today's values`, variables),
   ].join("\n\n")
+}
+
+/** For a narrower version of the person's drawing, for a phone. */
+export function phoneRequest(text: string): string {
+  return `Redraw this SVG of mine, narrower, for phones. It is a drawing for my GitHub profile README.
+
+RULES
+- Reply with one SVG code block and nothing else.
+- Start with <svg viewBox="0 0 308 H">, with H as tall as it needs, up to 400. No width or height on <svg>.
+- Same scene, same colors, same texts. What is side by side can go one above the other, and small details can go.
+- Smallest font-size: 13. Nothing passes over a text.
+- What is inside double braces is filled in later: keep it exactly as it is, like {{title}} or {{$color "Color" = @color}}. You can only change the numbers inside it.
+- Keep every address that starts with data: exactly as it is.
+- Only SVG elements and one <style>. No script, no foreignObject, no HTML, no external files or fonts.
+
+MY DRAWING
+${text}`
+}
+
+/**
+ * The text with each embedded picture by a short name, which would make a request huge, and the
+ * way to put them back in the answer.
+ */
+export function withoutPictures(text: string): { text: string; restore: (answer: string) => string } {
+  const pictures: string[] = []
+  const short = text.replace(/data:image\/[\w.+-]+;base64,[A-Za-z0-9+/]+={0,2}/g, (picture) => {
+    const known = pictures.indexOf(picture)
+    return `data:picture-${known < 0 ? pictures.push(picture) : known + 1}`
+  })
+  return {
+    text: short,
+    restore: (answer) => answer.replace(/data:picture-(\d+)/g, (name, at) => pictures[Number(at) - 1] ?? name),
+  }
 }
 
 /** For the same conversation with the AI, when what it answered cannot be drawn. */

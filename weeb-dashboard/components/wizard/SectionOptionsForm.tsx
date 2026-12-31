@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState, type ComponentProps } from "react"
 import { ExternalLink, HelpCircle, Plus, X } from "lucide-react"
 import {
   getSectionConfigOptions,
   type PLUGINS_METADATA,
   type SectionConfigOption,
 } from "@weeb/weeb-plugins/plugins/metadata"
+import { normalizeUrl } from "@weeb/weeb-plugins/plugins/websites/items"
 import { alongside, Later } from "@/components/loading/Later"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,8 @@ import type { ObjectArrayItem, ObjectArrayItemField } from "./ObjectArrayInput"
 // They check a picture with the code that draws the card, which the editor does not wait for.
 const ImageInput = alongside(import("./ImageInput").then((module) => module.ImageInput))
 const ObjectArrayInput = alongside(import("./ObjectArrayInput").then((module) => module.ObjectArrayInput))
+// It brings the plugins' code
+const SiteDrawing = alongside(import("./custom/SiteDrawing").then((module) => module.SiteDrawing))
 const fieldWaiting = <div className="h-[108px] animate-pulse rounded-xl bg-muted" />
 
 type Config = Record<string, any>
@@ -62,11 +65,30 @@ export function SectionOptionsForm({ plugin, section, sectionConfig, onConfigCha
     Object.fromEntries(options.map((option) => [option.key, sectionConfig[option.key] ?? option.defaultValue]))
   )
 
+  // A list writes its last change while it goes away, with the `update` it had
+  const latest = useRef(config)
   const update = (key: string, value: unknown) => {
-    const next = { ...config, [key]: value }
+    const next = { ...latest.current, [key]: value }
+    latest.current = next
     setConfig(next)
     onConfigChange(next)
   }
+
+  // Each site of these two styles is a drawing, shown and changed on top of its fields
+  const drawsSites =
+    plugin === "websites" && (config.websites_variant === "banner" || config.websites_variant === "pill")
+  const above: ComponentProps<typeof ObjectArrayInput>["above"] = drawsSites
+    ? (item, index, change) => {
+        const address = normalizeUrl(item.url)?.toString()
+        if (!address) return null
+        return (
+          // By its address: moving a site never leaves one's open panel on another
+          <Later key={address} waiting={fieldWaiting}>
+            <SiteDrawing item={item} index={index} items={config.websites_items} config={config} change={change} />
+          </Later>
+        )
+      }
+    : undefined
 
   const title = options.filter((option) => titleOptionOf(section, option.key))
   const own = options.filter((option) => !titleOptionOf(section, option.key))
@@ -77,6 +99,7 @@ export function SectionOptionsForm({ plugin, section, sectionConfig, onConfigCha
       id={`${plugin}-${section}-${option.key}`}
       value={config[option.key] ?? option.defaultValue}
       onChange={(value) => update(option.key, value)}
+      above={above}
     />
   )
 
@@ -98,11 +121,13 @@ function OptionRow({
   id,
   value,
   onChange,
+  above,
 }: {
   option: Option
   id: string
   value: any
   onChange: (value: unknown) => void
+  above?: ComponentProps<typeof ObjectArrayInput>["above"]
 }) {
   const t = useTranslations("wizard.sectionConfig")
   const tPlugins = useTranslations("wizard.plugins")
@@ -233,6 +258,7 @@ function OptionRow({
             maxItems={option.maxItems}
             addLabel={t("addItem", { item: label.toLowerCase() })}
             onChange={onChange}
+            above={above}
           />
         </Later>
       )}

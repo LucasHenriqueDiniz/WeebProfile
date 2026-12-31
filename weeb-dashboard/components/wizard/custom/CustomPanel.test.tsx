@@ -6,8 +6,25 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { CustomOptions, DrawingValues } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { readSampleValues } from "@/lib/preview/sample-values"
+import { aiRequest } from "@/lib/custom/ai-request"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { CustomPanel, type CustomPanelProps } from "./CustomPanel"
+import { WhoseData, type ValuesStatus } from "./WhoseData"
+
+// jsdom has no canvas: a picture comes out as `UPLOADED`, and anything else is refused
+vi.mock("@/lib/utils/prepare-picture", () => ({
+  prepareImage: vi.fn(async (file: File) => {
+    if (!file.type.startsWith("image/")) throw new Error("errorType")
+    return UPLOADED
+  }),
+}))
+
+const PIXEL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+const { UPLOADED } = vi.hoisted(() => ({
+  UPLOADED:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmMIQAAAABJRU5ErkJggg==",
+}))
 
 const source = PluginManager.getInstance().get("github")!.custom!
 const designs = source.designs.map(({ id, name, half }) => ({ id, name, picture: half, code: half }))
@@ -43,9 +60,19 @@ afterEach(async () => {
 /** Another scope per card, or one test would find the unsaved code of another. */
 let scopes = 0
 
-function Card({ initial, props }: { initial: CustomOptions; props: Partial<CustomPanelProps> }) {
+/** The panel's props, and whose data the card of a plugin says is on top. */
+type Props = Partial<CustomPanelProps> & {
+  status?: ValuesStatus
+  problem?: string
+  onFillAccount?: () => void
+  onRetry?: () => void
+}
+
+function Card({ initial, props }: { initial: CustomOptions; props: Props }) {
   const [options, setOptions] = useState(initial)
   card = options
+  const { status = "ready", problem, onFillAccount, onRetry = () => {}, ...panel } = props
+  const values = panel.values ?? sample
   return (
     <CustomPanel
       pluginName="GitHub"
@@ -54,14 +81,17 @@ function Card({ initial, props }: { initial: CustomOptions; props: Partial<Custo
       sample={sample}
       values={sample}
       pictureValues={sample}
-      status="ready"
-      onRetry={() => {}}
+      real={status === "ready" && !onFillAccount}
+      notice={<WhoseData status={status} problem={problem} onFillAccount={onFillAccount} onRetry={onRetry} />}
+      request={(idea) =>
+        aiRequest({ plugin: "GitHub", values, items: source.items, idea, width: 415, language: "English" })
+      }
+      memory={`c_test${scopes}`}
       idea="A garden"
       width={415}
       scope={`c_test${scopes}`}
       theme={THEME}
-      language="English"
-      {...props}
+      {...panel}
       options={options}
       onChange={(next) => {
         onChange(next)
@@ -72,7 +102,7 @@ function Card({ initial, props }: { initial: CustomOptions; props: Partial<Custo
 }
 const THEME = {}
 
-const open = async (initial: CustomOptions = {}, props: Partial<CustomPanelProps> = {}) => {
+const open = async (initial: CustomOptions = {}, props: Props = {}) => {
   scopes++
   await act(async () => root.render(<Card initial={initial} props={props} />))
 }
@@ -238,7 +268,7 @@ describe("the settings", () => {
 
   it("has no block for a drawing without settings", async () => {
     await open({ custom_design: "own", custom_svg: '<svg viewBox="0 0 415 100"/>' })
-    expect(page.textContent).not.toContain("Change the colors")
+    expect(page.textContent).not.toContain("Make it yours")
   })
 })
 
@@ -475,7 +505,7 @@ describe("the code", () => {
     const drawing = '<svg viewBox="0 0 415 100"><text>{{bio}}</text></svg>'
     const values = { ...sample, bio: "" }
     await open({ custom_design: "own", custom_svg: drawing }, { values })
-    expect(said()).toContain("{{bio}} is empty in your account")
+    expect(said()).toContain("{{bio}} is empty today")
     await act(async () => root.unmount())
     root = createRoot(page)
     await open({ custom_design: "own", custom_svg: drawing }, { values, status: "sample" })
@@ -504,5 +534,199 @@ describe("whose data", () => {
   it("says the drawing of a design that is gone", async () => {
     await open({ custom_design: "gone" })
     expect(said()).toContain("no longer in the gallery")
+  })
+})
+
+/** A drawing with a setting of each kind that is the card's: a color and a picture. */
+const FACED = `<svg viewBox="0 0 415 200"><rect width="415" height="200" fill="{{$tint "Tint" = @color}}"/><image href="{{$face "Face" = @avatar}}" width="40" height="40"/><text x="10" y="30" fill="{{$paint "Paint" = #000000}}">{{$word "Word" = color}} {{$what "What" = @followers}}</text></svg>`
+const OTHER = `<svg viewBox="0 0 415 200"><rect width="415" height="200" fill="{{$back "Back" = @color}}"/><text fill="{{$paint "Paint" = #000000}}">{{$word "Word" = color}}</text></svg>`
+const TWO = [
+  { id: "faced", name: "Faced", picture: FACED, code: FACED },
+  { id: "other", name: "Other", picture: OTHER, code: OTHER },
+]
+const faced = () => ({ designs: TWO, values: { ...sample, color: "#123456", avatar: PIXEL } })
+
+const named = (label: string) => all("button").find((each) => each.getAttribute("aria-label") === label)!
+const fileInput = () => page.querySelector<HTMLInputElement>('input[type="file"]')!
+const choosePicture = (type = "image/png") =>
+  act(async () => {
+    const input = fileInput()
+    Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], "me", { type })] })
+    input.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+
+describe("the colors and pictures of a setting", () => {
+  it("has a color tile that starts as the variable's, stores a hex and goes back", async () => {
+    await open({}, faced())
+    expect(colorInput("Tint").value).toBe("#123456")
+    expect(named("Back to the original: Tint")).toBeUndefined()
+
+    await type(colorInput("Tint"), "#ff0000")
+    expect(card.custom_fields).toEqual({ tint: "#ff0000" })
+    await press(named("Back to the original: Tint"))
+    expect(card.custom_fields).toEqual({})
+    expect(colorInput("Tint").value).toBe("#123456")
+    // A text that happens to say the variable's name is left alone
+    expect(card.custom_fields).not.toHaveProperty("word")
+  })
+
+  it("has a picture tile that takes an upload, shows it and goes back", async () => {
+    await open({}, faced())
+    const tileImage = () => button("Face").querySelector("img")?.getAttribute("src")
+    expect(tileImage()).toBe(PIXEL)
+
+    await choosePicture()
+    expect(card.custom_fields).toEqual({ face: UPLOADED })
+    expect(tileImage()).toBe(UPLOADED)
+    await press(named("Back to the original: Face"))
+    expect(card.custom_fields).toEqual({})
+  })
+
+  it("says why a file that is not a picture is refused", async () => {
+    await open({}, faced())
+    await choosePicture("text/plain")
+    expect(page.querySelector('[role="alert"]')!.textContent).toContain("PNG")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("is still a picture tile when only the sample has one", async () => {
+    const example = { ...sample, color: "#123456", avatar: PIXEL }
+    await open({}, { designs: TWO, sample: example, values: { ...example, avatar: undefined } })
+    expect(button("Face")).toBeTruthy()
+    expect(button("Face").querySelector("img")).toBeNull()
+  })
+
+  it("leaves colors out of the list of data", async () => {
+    await open({}, faced())
+    await act(
+      async () =>
+        void page
+          .querySelector('[role="combobox"]')!
+          .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+    )
+    const choices = [...document.querySelectorAll('[role="option"]')].map((each) => each.textContent)
+    expect(choices.some((each) => each?.startsWith("Followers"))).toBe(true)
+    expect(choices.some((each) => each?.toLowerCase().startsWith("color"))).toBe(false)
+  })
+
+  it("takes the color along to the next design, and the reset too", async () => {
+    await open({}, faced())
+    await type(colorInput("Tint"), "#ff0000")
+    await type(colorInput("Paint"), "#00ff00")
+    await press(tile("Other"))
+    // The color of the site goes along; a plain color and a text stay with their design
+    expect(card.custom_fields).toEqual({ back: "#ff0000" })
+
+    await press(named("Back to the original: Back"))
+    await press(tile("Faced"))
+    expect(card.custom_fields).toEqual({ paint: "#00ff00" })
+  })
+
+  it("keeps an uploaded picture through a copy, typed code and leaving, never in the text", async () => {
+    vi.useFakeTimers()
+    await open({}, faced())
+    await choosePicture()
+
+    await press(button("See the code"))
+    await press(button("Make a copy"))
+    expect(card.custom_fields).toEqual({ face: UPLOADED })
+    expect(card.custom_svg).toContain("@avatar")
+
+    await type(codeField(), codeField().value.replace("<text", '<text font-size="20"'))
+    await wait()
+    expect(card.custom_svg).toContain('font-size="20"')
+    expect(card.custom_fields).toEqual({ face: UPLOADED })
+
+    await press(tile("Other"))
+    expect(card.custom_fields).toEqual({})
+    await press(tile("Your drawing"))
+    expect(card.custom_fields).toEqual({ face: UPLOADED })
+    expect(card.custom_svg).not.toContain("data:")
+  })
+})
+
+describe("the phone version", () => {
+  const picture = `<image href="${PIXEL}" width="10" height="10"/>`
+  const own = { custom_design: "own", custom_svg: MINE.replace("</svg>", `${picture}</svg>`) }
+  const answer = '<svg viewBox="0 0 308 300"><image href="data:picture-1" width="10" height="10"/></svg>'
+  const stored = `<svg viewBox="0 0 308 300"><image href="${PIXEL}" width="10" height="10"/></svg>`
+
+  const start = async (initial: CustomOptions = own) => {
+    const copied = vi.fn(async (_text: string) => {})
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: copied } })
+    await open(initial, { phone: true })
+    await press(button("Phone version"))
+    return copied
+  }
+
+  it("is not offered for a design of the gallery, a narrow drawing or a card without phones", async () => {
+    await open({}, { phone: true })
+    expect(button("Phone version")).toBeUndefined()
+    await act(async () => root.unmount())
+    root = createRoot(page)
+    await open({ custom_design: "own", custom_svg: '<svg viewBox="0 0 300 100"/>' }, { phone: true })
+    expect(button("Phone version")).toBeUndefined()
+    await act(async () => root.unmount())
+    root = createRoot(page)
+    await open(own)
+    expect(button("Phone version")).toBeUndefined()
+  })
+
+  it("sends the drawing without its pictures and puts them back in the answer", async () => {
+    const copied = await start()
+    expect(page.textContent).toContain("On a phone, the drawing shows at this size.")
+    await press(button("Copy the request"))
+    const request = copied.mock.calls[0]![0]
+    expect(request).toContain("narrower, for phones")
+    expect(request).toContain("{{followers}}")
+    expect(request).toContain('href="data:picture-1"')
+    expect(request).not.toContain("base64")
+
+    await type(answerField(), `\`\`\`svg\n${answer}\n\`\`\``)
+    expect(card.custom_svg_narrow).toBe(stored)
+    expect(card.custom_svg).toBe(own.custom_svg)
+    expect(page.textContent).toContain("On a phone, this version shows.")
+  })
+
+  it("says the line of a broken answer and stores nothing", async () => {
+    await start()
+    await type(answerField(), '<svg viewBox="0 0 308 300">\n<g>\n</svg>')
+    expect(said()).toContain("The drawing came with a mistake.")
+    expect(said()).toContain("Line 2")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("is removed, and comes back with undo", async () => {
+    await start({ ...own, custom_svg_narrow: stored })
+    await press(button("Remove this version"))
+    expect(card.custom_svg_narrow).toBeUndefined()
+    expect(said()).toContain("The phone version is gone.")
+    await press(button("Undo"))
+    expect(card.custom_svg_narrow).toBe(stored)
+    expect(button("Undo")).toBeUndefined()
+  })
+
+  it("goes out with another drawing of the person's, and undo brings it back", async () => {
+    await start({ ...own, custom_svg_narrow: stored })
+    await press(all("button[aria-controls]")[0]!)
+    await type(answerField(), '<svg viewBox="0 0 415 200"></svg>')
+    expect(card.custom_svg_narrow).toBeUndefined()
+    await press(button("Undo"))
+    expect(card.custom_svg_narrow).toBe(stored)
+  })
+
+  it("gets the settings written in it too, on leaving the drawing and on typing", async () => {
+    vi.useFakeTimers()
+    const narrow = MINE.replace("0 0 415 200", "0 0 308 300")
+    const initial = { custom_design: "own", custom_svg: MINE, custom_svg_narrow: narrow }
+    await open({ ...initial, custom_fields: { sky: "#abcdef" } }, { phone: true })
+    await press(button("See the code"))
+    await type(codeField(), codeField().value.replace("Hello", "Hi"))
+    await wait()
+    expect(card.custom_svg_narrow).toContain('{{$sky "Sky" = #abcdef}}')
+
+    await type(colorInput("Sky"), "#111111")
+    await press(tile("City"))
+    for (const each of [card.custom_svg, card.custom_svg_narrow]) expect(each).toContain('{{$sky "Sky" = #111111}}')
   })
 })

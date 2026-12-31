@@ -16,7 +16,7 @@ export interface TriedDrawing {
 /** Throws the `DrawingError` of a drawing that cannot be read or drawn. */
 export function tryDrawing(
   text: string,
-  { values, fields, scope, width }: { values: DrawingValues; fields?: FieldValues; scope: string; width: number }
+  { values, fields, scope, width }: { values: DrawingValues; fields?: FieldValues; scope: string; width?: number }
 ): TriedDrawing {
   const checked = checkDrawing(text)
   drawCustom({ text: checked.text, values, fields, scope, width })
