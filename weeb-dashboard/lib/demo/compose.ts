@@ -4,6 +4,7 @@ import { getDefaultThemeVariables, getTerminalThemeVariables } from "@weeb/weeb-
 import { SECTION_PREVIEWS } from "@/lib/config/section-previews"
 import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
 import { readSampleValues } from "@/lib/preview/sample-values"
+import { demoSitePages } from "./site-pages"
 
 type Style = "default" | "terminal"
 interface Part {
@@ -22,7 +23,8 @@ interface CardPlugin {
 /**
  * One SVG out of the sections of a card, one under the other: what a card made in the
  * demonstration shows, where the real site publishes what the generator drew. A drawing is
- * drawn with the sample data; every other section is its example image.
+ * drawn with the sample data and the sites of Websites with invented pages; every other section
+ * is its example image.
  */
 export async function composeCard(plugins: CardPlugin[], style: Style, size: "half" | "full"): Promise<string> {
   const width = size === "full" ? 830 : 415
@@ -36,6 +38,13 @@ export async function composeCard(plugins: CardPlugin[], style: Style, size: "ha
           if (drawing) {
             drawings = true
             return drawing
+          }
+        }
+        if (plugin === "websites" && section === "websites") {
+          const sites = await drawnSites(config, style, size)
+          if (sites) {
+            drawings = true
+            return sites
           }
         }
         return picture(plugin, section, style, width)
@@ -107,6 +116,59 @@ async function drawn(
     return null
   }
 }
+
+/** The title over the sites and the space under it, as the card has them. */
+const TITLE = { height: 40, gap: 10 }
+
+/** The sites of a card that draws each one, in its rows; `null` in the other styles. */
+async function drawnSites(config: object, style: Style, size: "half" | "full"): Promise<Part | null> {
+  const flat = flattenSectionConfigs(config)
+  if (flat.websites_variant !== "banner" && flat.websites_variant !== "pill") return null
+  try {
+    const { PluginManager } = await import("@weeb/weeb-plugins/plugins/manager")
+    const { drawingRows, drawSites, DRAWING_GAP } = await import("@weeb/weeb-plugins/plugins/websites/drawings")
+    const card = { ...flat, enabled: true, sections: ["websites"] }
+    // Without an address the card shows the sample's sites
+    const sample = await PluginManager.getInstance().get("websites")!.fetchData(card, true)
+    const previewSites = await demoSitePages(flat.websites_items)
+    const sites = drawSites({ ...card, previewSites }, sample as never, size)
+    const width = size === "full" ? 830 : 415
+    const { rows, height } = drawingRows(
+      sites.map((each) => each.shown),
+      width
+    )
+    const title = style === "default" && !flat.websites_hide_title
+    const top = title ? TITLE.height + TITLE.gap : 0
+
+    let body = title
+      ? `<text x="16" y="26" font-size="18" font-weight="600" fill="var(--default-color-highlight)">` +
+        `${escapeText(String(flat.websites_title || "Websites"))}</text>`
+      : ""
+    let y = top
+    for (const row of rows) {
+      const taken = row.drawings.reduce((sum, each) => sum + each.width, 0) + (row.drawings.length - 1) * DRAWING_GAP
+      let x = (width - taken) / 2
+      for (const each of row.drawings) {
+        const down = y + (row.height - each.height) / 2
+        body += `<svg x="${x}" y="${down}" width="${each.width}" height="${each.height}">${each.svg}</svg>`
+        x += each.width + DRAWING_GAP
+      }
+      y += row.height + DRAWING_GAP
+    }
+    const tall = top + height
+    return {
+      height: tall,
+      at: (from) =>
+        `<g transform="translate(0 ${from})" style="${colors(style)};font-family:Poppins,sans-serif">` +
+        `<rect width="${width}" height="${tall}" fill="var(--default-color-background)"/>${body}</g>`,
+    }
+  } catch (error) {
+    console.error("Could not draw the drawings of the sites:", error)
+    return null
+  }
+}
+
+const escapeText = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 /** The drawings' font inside the file, since an image loads nothing; the system's when it cannot be had. */
 async function poppins(): Promise<string> {

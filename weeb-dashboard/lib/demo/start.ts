@@ -1,5 +1,6 @@
-import { demoApi } from "./api"
+import { DEMO_ACCOUNT, demoApi } from "./api"
 import { demoState } from "./session"
+import { DEMO_PAGES } from "./site-pages"
 
 /**
  * Answers this tab's calls to `/api` from memory while the demonstration is on, so nothing in
@@ -13,6 +14,7 @@ export function startDemo(): void {
   localStorage.removeItem("svg-storage")
   if (new URLSearchParams(window.location.search).has("demo")) {
     for (const key of ["wizard-storage", "wizard-ui-state", "weeb:unsaved"]) localStorage.removeItem(key)
+    for (const key of [DEMO_ACCOUNT, DEMO_PAGES]) sessionStorage.removeItem(key)
   }
 
   const answer = demoApi(state)

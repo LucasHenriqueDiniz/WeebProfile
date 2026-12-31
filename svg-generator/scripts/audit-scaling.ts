@@ -89,11 +89,16 @@ const PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QD
 globalThis.fetch = async () =>
   new Response(Buffer.from(PIXEL, "base64"), { headers: { "content-type": "image/png", "content-length": "70" } })
 
-/** The card as the audit draws it: with its pictures inside, and without the rule beside it. */
+/**
+ * The card as the audit draws it: with its pictures inside, and without the rule beside it. A card
+ * made only of drawings is plain SVG, which has no HTML for the rule to work around: it is compared
+ * all the same.
+ */
 function drawable(name: string, svg: string, width: number, height: number, isTile: boolean): Card {
   const whole = svg.replace(/(src|href)="https?:\/\/[^"]+"/g, `$1="data:image/png;base64,${PIXEL}"`)
   const bare = whole.replace(safariScalingCss(width, height), "")
-  if (bare === whole) throw new Error(`${name} does not have the rule of ${width}x${height}`)
+  if (bare === whole && whole.includes("<foreignObject"))
+    throw new Error(`${name} does not have the rule of ${width}x${height}`)
   return { name, svg: withoutRule ? bare : whole, bare, width, height, isTile }
 }
 

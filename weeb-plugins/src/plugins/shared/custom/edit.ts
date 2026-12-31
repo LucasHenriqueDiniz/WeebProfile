@@ -60,14 +60,29 @@ export function setFieldValue(text: string, name: string, value: string): string
   return text.slice(0, start) + written + text.slice(end)
 }
 
-/** The settings written into the drawing itself: what does not fit its field is left out, as when it is drawn. */
+/** An uploaded picture: up to 80 KB of it, which the text has no room for. */
+const isPicture = (value: unknown): boolean => typeof value === "string" && value.startsWith("data:")
+
+/**
+ * The settings written into the drawing itself: what does not fit its field is left out, as when
+ * it is drawn. Uploaded pictures stay apart (`pictureFields`).
+ */
 export function bakeFields(text: string, fields: FieldValues): string {
   return drawingFields(text).reduce((out, field) => {
     if (!Object.hasOwn(fields, field.name)) return out
     const value = fittingValue(field.type, fields[field.name])
-    if (value === undefined) return out
+    if (value === undefined || (field.type === "data" && isPicture(value))) return out
     return setFieldValue(out, field.name, typeof value === "number" ? plainNumber(value) : value)
   }, text)
+}
+
+/** The settings `bakeFields` leaves apart: the pictures the person uploaded for this drawing. */
+export function pictureFields(text: string, fields: FieldValues): FieldValues {
+  const pictures = drawingFields(text).flatMap(({ name, type }) => {
+    const value = type === "data" && Object.hasOwn(fields, name) ? fittingValue(type, fields[name]) : undefined
+    return value !== undefined && isPicture(value) ? [[name, value] as const] : []
+  })
+  return Object.fromEntries(pictures)
 }
 
 /** A real root has attributes: a `<svg>` in a sentence is not one. */

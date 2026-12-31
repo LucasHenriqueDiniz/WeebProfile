@@ -798,10 +798,11 @@
         "askAiNote": "con tu idea"
       },
       "adjust": {
-        "title": "Cambia los colores y los textos",
+        "title": "Déjalo a tu gusto",
         "original": "Volver al original",
         "empty": "vacío",
-        "image": "imagen"
+        "image": "imagen",
+        "backTo": "Volver al original: {{name}}"
       },
       "names": {
         "name": "Nombre",
@@ -834,7 +835,18 @@
         "manga_score": "Nota media de los mangas",
         "games_total": "Juegos",
         "hours_total": "Horas jugadas",
-        "hours_recent": "Horas en las últimas 2 semanas"
+        "hours_recent": "Horas en las últimas 2 semanas",
+        "title": "Título",
+        "description": "Descripción",
+        "domain": "Dominio",
+        "url": "Dirección",
+        "color": "Color",
+        "ink": "Color de las letras",
+        "icon": "Icono",
+        "image": "Foto de la página",
+        "letter": "Primera letra",
+        "title_rows": "Líneas del título",
+        "description_rows": "Líneas de la descripción"
       },
       "ask": {
         "title": "Pide un dibujo solo tuyo",
@@ -851,7 +863,9 @@
         "ideas": {
           "github": "Una pastelería: cada lenguaje es una tarta en el escaparate, más grande cuanto más lo uso.",
           "myanimelist": "Un cine con mis animes favoritos en los carteles de la entrada.",
-          "steam": "Un cohete por juego, más alto cuantas más horas he jugado."
+          "steam": "Un cohete por juego, más alto cuantas más horas he jugado.",
+          "banner": "Un faro de noche: la luz gira e ilumina el nombre del sitio.",
+          "pill": "Un cohetito al lado del nombre, que se balancea un poco."
         }
       },
       "code": {
@@ -871,7 +885,7 @@
         "removed": "Quité del dibujo lo que no puede ir en un README: {{parts}}.",
         "kept": "La tarjeta sigue con el último dibujo que funcionó.",
         "unknown": "{{name}} no existe en {{plugin}}: esa parte no aparece.",
-        "absent": "{{name}} está vacío en tu cuenta: esa parte no aparece."
+        "absent": "{{name}} está vacío hoy: esa parte no aparece."
       },
       "errors": {
         "line": "Línea {{line}}: {{message}}",
@@ -946,7 +960,56 @@
           "title": "Texto del letrero",
           "extra": "Tercer número",
           "extralabel": "Texto del tercer número"
+        },
+        "window": {
+          "color": "Color",
+          "picture": "Foto"
+        },
+        "shop": {
+          "color": "Color",
+          "picture": "Foto"
+        },
+        "balloon": {
+          "color": "Color",
+          "icon": "Icono"
+        },
+        "button": {
+          "color": "Color",
+          "icon": "Icono"
+        },
+        "arrow": {
+          "color": "Color",
+          "icon": "Icono"
         }
+      },
+      "phone": {
+        "show": "Versión para móvil",
+        "hide": "Cerrar la versión para móvil",
+        "today": "En un móvil, el dibujo se ve de este tamaño.",
+        "yours": "En un móvil se ve esta versión.",
+        "broken": "Con estos ajustes, no se puede dibujar la versión para móvil.",
+        "why": "¿Las letras quedaron pequeñas? Pide una versión más estrecha del mismo dibujo.",
+        "copy": "Copiar el pedido",
+        "copyNote": "Pégalo en la IA que usas. El pedido lleva tu dibujo.",
+        "remove": "Quitar esta versión",
+        "removed": "Quité la versión para móvil."
+      },
+      "sites": {
+        "change": "Cambiar el dibujo",
+        "close": "Cerrar los dibujos",
+        "changeOf": "{{action}}: {{site}}",
+        "loading": "Leyendo la página…",
+        "failed": "Ahora no se pudo leer la página.",
+        "screenshot": "La captura de la página entra cuando se genere la tarjeta.",
+        "designs": {
+          "window": "Ventana",
+          "shop": "Tiendita",
+          "balloon": "Globo",
+          "button": "Botón",
+          "arrow": "Flecha"
+        },
+        "repeated": "Esta dirección ya está en la lista. La tarjeta muestra cada sitio una vez.",
+        "beyond": "La tarjeta muestra solo los {{max}} primeros sitios. Para cambiarlo, usa \"Máximo de sitios web\"."
       }
     }
   },
@@ -1315,6 +1378,17 @@
       "toastCopiedDescription": "Snippet con {{count}} tarjetas copiado",
       "toastError": "No se pudo copiar el snippet"
     },
+    "drawings": {
+      "title": "Un enlace por dibujo",
+      "description": "Cada sitio se convierte en su dibujo, en el tamaño en que se hizo, dentro de su propio enlace. Quien visita abre un sitio con un clic, directo desde tu README.",
+      "note": "Los enlaces quedan escritos en tu README. Después de añadir, quitar o reordenar sitios, cópialo de nuevo. Los dibujos se actualizan solos.",
+      "copy": "Copiar",
+      "copied": "¡Copiado!",
+      "toastCopied": "¡Copiado!",
+      "toastCopiedDescription": "Fragmento con {{count}} dibujos copiado",
+      "toastError": "No se pudo copiar el fragmento"
+    },
+    "phone": "En el móvil, el README muestra la versión estrecha.",
     "tiles": {
       "title": "Un enlace por sitio",
       "description": "Cada sitio como una imagen propia dentro de su enlace, tres por fila. Quien visita abre un sitio con un clic, directo desde tu README. En la tarjeta única son dos: primero la imagen, después el sitio.",

@@ -225,6 +225,8 @@ async function handleGenerate(request: Request, env: Env): Promise<Response> {
     }
     // Absent when tiles were not asked for or failed to draw (svg-generator.ts).
     if (result.tiles) response.tiles = result.tiles
+    // With the tiles: the card's phone version, null when it has none.
+    if (result.narrow !== undefined) response.narrow = result.narrow
 
     if (includeDebug && debugInfo) {
       response.debug = {

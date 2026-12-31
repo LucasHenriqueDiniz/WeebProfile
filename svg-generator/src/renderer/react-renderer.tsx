@@ -7,7 +7,7 @@
 import React from "react"
 import { renderToString } from "react-dom/server"
 import { log } from "../utils/log.js"
-import { drawingGap } from "@weeb/weeb-plugins/custom"
+import { drawingGap, mayHavePhoneVersion } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
 import { AnimationsProvider, animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import type { SvgConfig } from "../types/index.js"
@@ -41,6 +41,8 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
   // Fully dynamic - iterates over all available plugins
   const pluginsConfig: Record<string, any> = {}
   const gap = drawingGap(Object.values(config.plugins))
+  // Drawn along with the tiles (svg-generator.ts)
+  const phoneVersion = config.tiles === true && mayHavePhoneVersion(config)
 
   for (const [pluginName, pluginConfig] of Object.entries(config.plugins)) {
     if (pluginConfig) {
@@ -56,7 +58,9 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
         previewImages: false,
         // And only there the person's values stand in for the data's
         previewValues: undefined,
+        previewSites: undefined,
         drawingGap: gap,
+        phoneVersion,
       }
     }
   }

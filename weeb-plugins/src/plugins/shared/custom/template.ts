@@ -1,4 +1,5 @@
 /** The template language: `{{values}}`, `{{#blocks}}…{{/}}` and `{{$fields}}`. Scanned by hand, so no text can stall it. */
+import { MAX_ITEM_IMAGE_BYTES, validImageDataUri } from "../../../utils/image-data-uri"
 import { DrawingError, lineAt } from "./drawing-error"
 import { evaluate, type Expression, formatted, parseExpression, pathsOf } from "./expression"
 import {
@@ -11,6 +12,7 @@ import {
   MAX_READ_CHARS,
   MAX_REPEATS,
   MAX_TEXT_FIELD_CHARS,
+  YEAR_LISTS,
 } from "./limits"
 import { MarkupContext } from "./markup-context"
 
@@ -309,11 +311,17 @@ export function oneLineValue(text: string): string {
   return firstCharacters(line, MAX_TEXT_FIELD_CHARS).join("").trimEnd()
 }
 
+/** What a person puts in place of a variable's value: a color, or a picture they uploaded. */
+function replacementOf(given: unknown): string | undefined {
+  if (typeof given !== "string") return undefined
+  return COLOR.test(given) ? given : (validImageDataUri(given, MAX_ITEM_IMAGE_BYTES) ?? undefined)
+}
+
 /** What the person set, as a field of this type takes it; `undefined` when it does not fit. */
 export function fittingValue(type: DrawingFieldType, theirs: unknown): string | number | undefined {
   if (type === "number") return finiteNumber(theirs)
   if (type === "color") return typeof theirs === "string" && COLOR.test(theirs) ? theirs : undefined
-  if (type === "data") return typeof theirs === "string" && DATA.test(theirs) ? theirs : undefined
+  if (type === "data") return typeof theirs === "string" && DATA.test(theirs) ? theirs : replacementOf(theirs)
   return typeof theirs === "string" || finiteNumber(theirs) !== undefined ? oneLineValue(String(theirs)) : undefined
 }
 
@@ -321,7 +329,7 @@ export function fittingValue(type: DrawingFieldType, theirs: unknown): string | 
 function fieldValue(field: DrawingField, given: FieldValues, values: DrawingValues): string | number | undefined {
   const theirs = fittingValue(field.type, own(given, field.name))
   if (field.type === "data") {
-    const chosen = theirs === undefined ? undefined : scalar(own(values, String(theirs).slice(1)))
+    const chosen = typeof theirs === "string" && DATA.test(theirs) ? scalar(own(values, theirs.slice(1))) : theirs
     return chosen ?? scalar(own(values, field.value.slice(1)))
   }
   if (theirs !== undefined) return theirs
@@ -578,18 +586,19 @@ function constantLimit(
 
 const isLimit = (limit: number) => limit >= 0
 
-/** Refuses, without data, loops that would repeat too much. */
-export function checkRepeats(template: Template): void {
+/** Refuses, without data, loops that would repeat too much with these settings. */
+export function checkRepeats(template: Template, given: FieldValues): void {
   const fields = new Map(template.fields.map((field) => [field.name, field]))
   let total = 0
   const walk = (nodes: TemplateNode[], times: number) => {
     for (const node of nodes) {
       if (node.kind !== "block") continue
       const at = () => ({ line: lineAt(template.source, node.at), detail: node.source })
-      const supposed = node.list === "repeat" ? 1 : ESTIMATED_LIST_ITEMS
-      const limit = node.limit ? (constantLimit(node.limit, fields, {}) ?? supposed) : supposed
+      const isList = node.list !== "repeat"
+      const supposed = isList ? (YEAR_LISTS.get(node.list) ?? ESTIMATED_LIST_ITEMS) : 1
+      const limit = node.limit ? (constantLimit(node.limit, fields, given) ?? supposed) : supposed
       if (!isLimit(limit)) throw new DrawingError("bad_limit", at())
-      const inside = times * Math.floor(limit)
+      const inside = times * Math.floor(isList ? Math.min(limit, supposed) : limit)
       total += inside
       if (total > MAX_REPEATS) throw new DrawingError("too_many_repeats", at())
       walk(node.body, inside)
@@ -647,8 +656,10 @@ export function drawingUse(text: string, fields: FieldValues = {}, lists: ListFi
   }
   for (const field of declared.values()) {
     if (field.type !== "data") continue
-    names.add(field.value.slice(1))
     const theirs = own(fields, field.name)
+    // Their own color or picture takes the variable's place: nothing of it is read
+    if (replacementOf(theirs) !== undefined) continue
+    names.add(field.value.slice(1))
     if (typeof theirs === "string" && DATA.test(theirs)) names.add(theirs.slice(1))
   }
   return { names, fields: (list) => read.get(list) ?? new Set(), items: (list) => most.get(list) ?? 0 }

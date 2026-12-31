@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { CUSTOM_SECTION, type CustomOptions, type DrawingValues } from "@weeb/weeb-plugins/custom"
+import { CUSTOM_SECTION, type CustomOptions, type DrawingValues, mayHavePhoneVersion } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { getSectionConfigOptions, type PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { useTranslations } from "@/i18n/use-translations"
+import { aiRequest } from "@/lib/custom/ai-request"
+import { languageName } from "@/lib/custom/language-name"
 import { knownErrorText } from "@/lib/plugins/generation-error"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
 import { pluginMeta, usePluginText } from "@/lib/plugins/use-plugin-text"
@@ -18,6 +20,7 @@ import { drawingRequest } from "../useCardDrawingValues"
 import type { PluginWorkspace } from "../usePluginWorkspace"
 import { CustomPanel } from "./CustomPanel"
 import { useDrawingTheme } from "./useDrawingTheme"
+import { WhoseData } from "./WhoseData"
 
 /** The sample's values with embedded pictures, as a card shown as an image takes them. */
 function useSample(plugin: string) {
@@ -48,6 +51,7 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
   const sample = useSample(plugin)
   const theme = useDrawingTheme(useThemeStore((state) => state.resolvedTheme))
   const size = useWizardStore((state) => state.size)
+  const phone = useWizardStore(mayHavePhoneVersion)
 
   const option = getSectionConfigOptions(plugin as keyof typeof PLUGINS_METADATA, CUSTOM_SECTION).find(
     (each) => each.key === "custom_design"
@@ -86,26 +90,37 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
       sample={sample}
       values={values}
       pictureValues={person ?? (Object.keys(sample).length ? sample : values)}
-      status={status}
-      // The plugins write in English; the failures a person meets have a translation
-      problem={problem && (knownErrorText(plugin, problem, tRoot) ?? <span lang="en">{problem}</span>)}
-      onFillAccount={missing ? () => workspace.goToField(plugin, missing.field) : undefined}
-      onRetry={retry}
+      real={status === "ready" && !missing}
+      loading={status === "loading"}
+      notice={
+        <WhoseData
+          status={status}
+          // The plugins write in English; the failures a person meets have a translation
+          problem={problem && (knownErrorText(plugin, problem, tRoot) ?? <span lang="en">{problem}</span>)}
+          onFillAccount={missing ? () => workspace.goToField(plugin, missing.field) : undefined}
+          onRetry={retry}
+        />
+      }
       options={(workspace.plugins[plugin]?.sectionConfigs?.[CUSTOM_SECTION] ?? NONE) as CustomOptions}
       onChange={(options) => workspace.setSectionConfig(plugin, CUSTOM_SECTION, { ...options })}
       idea={t(`ask.ideas.${plugin}`)}
+      request={(idea) =>
+        aiRequest({
+          plugin: pluginName(plugin),
+          values,
+          items: source.items,
+          idea,
+          width: 415,
+          language: languageName(i18n.language),
+        })
+      }
       width={415}
       scope={`c_${plugin}`}
+      memory={`${workspace.card}:c_${plugin}`}
+      phone={phone}
       theme={theme}
-      language={languageName(i18n.language)}
     />
   )
-}
-
-/** "Spanish": how the request for an AI calls the reader's language. The site's Portuguese is Brazil's. */
-const languageName = (code: string) => {
-  const language = code.split("-")[0]!
-  return new Intl.DisplayNames(["en"], { type: "language" }).of(language === "pt" ? "pt-BR" : language) ?? "English"
 }
 
 const NONE = {}

@@ -43,6 +43,7 @@ describe("describeSection", () => {
     expect(view.options.map((o) => [o.key, o.kind])).toEqual([
       ["custom_design", "choice"],
       ["custom_svg", "drawing"],
+      ["custom_svg_narrow", "drawing"],
     ])
   })
 

@@ -63,8 +63,13 @@ export interface SvgTile {
   svg: string
   width: number
   height: number
-  /** How the README lays it out (TileLayout in weeb-plugins): "grid" for websites, "inline" for link badges. */
-  layout: "grid" | "inline"
+  /**
+   * How the README lays it out (TileLayout in weeb-plugins): "grid" for websites, "inline" for
+   * link badges, "drawing" for a drawing of its own size.
+   */
+  layout: "grid" | "inline" | "drawing"
+  /** Other versions of the same tile: the one a README shows on a narrow screen. */
+  variants?: { narrow?: string }
 }
 
 export interface SvgGenerationResult {
@@ -73,6 +78,11 @@ export interface SvgGenerationResult {
   width: number
   /** Present when the config asked for tiles; empty when no plugin draws any. */
   tiles?: SvgTile[]
+  /**
+   * The card's phone version, when the config asked for tiles: null when it has none, absent
+   * when drawing it failed.
+   */
+  narrow?: string | null
   debug?: {
     config: SvgConfig // Sanitized configuration (no API keys/tokens)
     pluginsData: Record<string, any> // Plugin data used in generation

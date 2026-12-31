@@ -119,7 +119,8 @@ describe("withCustomData", () => {
     }
     withCustomData({ sections: ["custom"] }, two)
     withCustomData({ sections: ["custom"], size: "full" }, two)
-    expect(names).toEqual([["followers"], ["stars"]])
+    withCustomData({ sections: ["custom"], size: "full", phoneVersion: true }, two)
+    expect(names).toEqual([["followers"], ["stars"], ["stars", "followers"]])
   })
 })
 

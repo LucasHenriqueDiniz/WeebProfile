@@ -7,6 +7,7 @@
  * example into the drawing.
  */
 import type { DrawingItem, DrawingValue, DrawingValues, ListFields } from "@weeb/weeb-plugins/custom"
+import { isPicture } from "./variables"
 
 export interface AiRequest {
   /** As the person reads it: "MyAnimeList". */
@@ -19,8 +20,6 @@ export interface AiRequest {
   /** The language of the labels, in English: "Spanish". */
   language: string
 }
-
-const isPicture = (value: unknown): boolean => typeof value === "string" && /^(data:image\/|https?:)/.test(value)
 
 function today(value: DrawingValue | DrawingItem[]): string {
   if (typeof value === "number") return String(value)
@@ -42,7 +41,8 @@ export function aiRequest({ plugin, values, items, idea, width, language }: AiRe
   const list = lists.find(({ length }) => length > 2) ?? lists.find(({ length }) => length > 0) ?? lists[0]!
   const text = list.fields.find((field) => typeof list.first[field] === "string") ?? list.fields[0]!
   const amount = list.fields.find((field) => typeof list.first[field] === "number") ?? "n"
-  const number = (single.find(([, value]) => typeof value === "number") ?? single[0]!)[0]
+  // Before the sample arrives there is no variable to name
+  const number = (single.find(([, value]) => typeof value === "number") ?? single[0])?.[0] ?? amount
   const picture =
     lists.flatMap(({ fields, first }) => fields.filter((field) => isPicture(first[field])))[0] ??
     single.find(([, value]) => isPicture(value))?.[0]
@@ -82,6 +82,43 @@ export function aiRequest({ plugin, values, items, idea, width, language }: AiRe
     section("VARIABLES (write them inside double braces)", writing),
     section(`MY ${plugin.toUpperCase()} VARIABLES, with today's values`, variables),
   ].join("\n\n")
+}
+
+/** For a narrower version of the person's drawing, for a phone. */
+export function phoneRequest(text: string): string {
+  const rules = [
+    "Reply with one SVG code block and nothing else.",
+    'Start with <svg viewBox="0 0 308 H">, with H as tall as it needs, up to 400. No width or height on <svg>.',
+    "Same scene, same colors, same texts. What is side by side can go one above the other, and small details can go.",
+    "If the background stops some units before the bottom, keep that empty strip: it is the space to the next image.",
+    "Smallest font-size: 13. Nothing passes over a text.",
+    'What is inside double braces is filled in later, like {{title}}, {{$color "Color" = @color}} or {{#title_lines 2}}. Keep every one, with its names, labels and counts. Only the positions and sizes written in a sum, like {{i * 30 + 64}}, are yours to change.',
+    ...(/\bdata:/.test(text) ? ["Keep every address that starts with data: exactly as it is."] : []),
+    "Only SVG elements and one <style>. No script, no foreignObject, no HTML, no external files or fonts.",
+  ]
+  return `Redraw this SVG of mine, narrower, for phones. It is a drawing for my GitHub profile README.
+
+RULES
+${rules.map((rule) => `- ${rule}`).join("\n")}
+
+MY DRAWING
+${text}`
+}
+
+/**
+ * The text with each embedded picture by a short name, which would make a request huge, and the
+ * way to put them back in the answer.
+ */
+export function withoutPictures(text: string): { text: string; restore: (answer: string) => string } {
+  const pictures: string[] = []
+  const short = text.replace(/data:image\/[\w.+-]+;base64,[A-Za-z0-9+/]+={0,2}/g, (picture) => {
+    const known = pictures.indexOf(picture)
+    return `data:picture-${known < 0 ? pictures.push(picture) : known + 1}`
+  })
+  return {
+    text: short,
+    restore: (answer) => answer.replace(/data:picture-(\d+)/g, (name, at) => pictures[Number(at) - 1] ?? name),
+  }
 }
 
 /** For the same conversation with the AI, when what it answered cannot be drawn. */

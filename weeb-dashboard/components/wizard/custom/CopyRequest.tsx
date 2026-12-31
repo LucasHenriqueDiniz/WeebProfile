@@ -5,9 +5,21 @@ import { Check, Copy } from "lucide-react"
 import { BUTTON_COPY_SM } from "@/components/landing/sticker"
 import { Textarea } from "@/components/ui/textarea"
 import { useTranslations } from "@/i18n/use-translations"
+import { cn } from "@/lib/utils"
 
 /** Copies a text for the AI; when the browser refuses, it is there, selected, to be copied by hand. */
-export function CopyRequest({ label, text, note }: { label: string; text: () => string; note: string }) {
+export function CopyRequest({
+  label,
+  text,
+  note,
+  waiting,
+}: {
+  label: string
+  text: () => string
+  note: string
+  /** What the text is made of has not arrived. */
+  waiting?: boolean
+}) {
   const t = useTranslations("wizard.custom.ask")
   const [copied, setCopied] = useState(false)
   const [byHand, setByHand] = useState<string>()
@@ -36,7 +48,7 @@ export function CopyRequest({ label, text, note }: { label: string; text: () => 
 
   return (
     <div className="space-y-2">
-      <button type="button" onClick={copy} className={BUTTON_COPY_SM}>
+      <button type="button" onClick={copy} disabled={waiting} className={cn(BUTTON_COPY_SM, "disabled:opacity-50")}>
         {copied ? <Check aria-hidden className="h-4 w-4" strokeWidth={3} /> : <Copy aria-hidden className="h-4 w-4" />}
         <span aria-live="polite">{copied ? t("copied") : label}</span>
       </button>

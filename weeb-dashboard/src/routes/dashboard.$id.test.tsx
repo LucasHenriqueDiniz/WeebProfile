@@ -9,7 +9,7 @@ import SvgViewPage from "./dashboard.$id"
 
 /** The card page with the server and the session faked. */
 
-const { get, generate } = vi.hoisted(() => ({ get: vi.fn(), generate: vi.fn() }))
+const { get, generate, tiles } = vi.hoisted(() => ({ get: vi.fn(), generate: vi.fn(), tiles: vi.fn() }))
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "u", user_metadata: {} }, loading: false }) }))
 vi.mock("@/src/compat/next-navigation", () => ({
@@ -20,7 +20,7 @@ vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }))
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
-  svgApi: { get, generate, list: async () => ({ svgs: [] }) },
+  svgApi: { get, generate, tiles, list: async () => ({ svgs: [] }) },
 }))
 vi.mock("@/components/dashboard/DashboardLayout", () => ({
   DashboardLayout: ({ description, actions, children }: Record<string, React.ReactNode>) => (
@@ -74,6 +74,7 @@ const regenerate = () => page.querySelector<HTMLButtonElement>('button[aria-labe
 
 beforeAll(setUpEnglish)
 beforeEach(() => {
+  tiles.mockResolvedValue({ tiles: [], narrow: false })
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   page = document.body.appendChild(document.createElement("div"))
   root = createRoot(page)
@@ -83,6 +84,93 @@ afterEach(async () => {
   page.remove()
   get.mockReset()
   generate.mockReset()
+  tiles.mockReset()
+})
+
+/** The snippets on the page, as text. */
+const snippets = () => [...page.querySelectorAll("pre, code")].map((element) => element.textContent ?? "")
+
+describe("what a README gets", () => {
+  const PHONE_LINE = "On a phone, the README shows the narrow version."
+  const address = (path: string) => `${window.location.origin}/svg/${path}`
+
+  it("is the card alone without a phone version", async () => {
+    await open(card({}))
+    expect(snippets()).toContain(
+      `<p align="center"><img align="top" alt="My card" src="${address("svg_1.svg")}" /></p>`
+    )
+    expect(page.textContent).not.toContain(PHONE_LINE)
+  })
+
+  it("is a <picture> with a line about it when the card has one", async () => {
+    tiles.mockResolvedValue({ tiles: [], narrow: true })
+    await open(card({}))
+    expect(snippets()).toContain(
+      `<p align="center"><picture><source media="(max-width: 1011px)" srcset="${address("svg_1-narrow.svg")}" />` +
+        `<img align="top" alt="My card" src="${address("svg_1.svg")}" /></picture></p>`
+    )
+    expect(page.textContent).toContain(PHONE_LINE)
+  })
+
+  it("is copied only once it is known whether the card has one", async () => {
+    let answer!: (stored: { tiles: []; narrow: boolean }) => void
+    tiles.mockReturnValue(new Promise((done) => (answer = done)))
+    const copy = () => [...page.querySelectorAll("button")].find((each) => each.textContent === "Copy the code")!
+    await open(card({}))
+    expect(copy().disabled).toBe(true)
+    await act(async () => answer({ tiles: [], narrow: true }))
+    expect(copy().disabled).toBe(false)
+    expect(snippets().join()).toContain("svg_1-narrow.svg")
+  })
+
+  it("gives no links to copy until it is known which image the last update gave each", async () => {
+    const site = (name: string) => ({ href: `https://${name}.example/`, title: name, layout: "drawing" })
+    const websites = { pluginsOrder: "websites" }
+    const copy = () => [...page.querySelectorAll("button")].find((each) => each.textContent === "Copy")!
+    tiles.mockResolvedValue({ tiles: [site("a"), site("b")], narrow: false })
+    await open(card(websites))
+    expect(copy().disabled).toBe(false)
+
+    let updated!: (result: object) => void
+    generate.mockReturnValue(new Promise((done) => (updated = done)))
+    await act(async () => regenerate().click())
+    // The images change before the page is told
+    expect(copy().disabled).toBe(true)
+
+    let answer!: (stored: object) => void
+    tiles.mockReturnValue(new Promise((done) => (answer = done)))
+    await act(async () =>
+      updated({ success: true, svg: card({ ...websites, lastGeneratedAt: "2026-12-22T12:00:00.000Z" }) })
+    )
+    expect(copy().disabled).toBe(true)
+    await act(async () => answer({ tiles: [site("b"), site("a")], narrow: false }))
+    expect(copy().disabled).toBe(false)
+    expect(snippets().join()).toMatch(/b\.example.*0\.svg.*a\.example.*1\.svg/)
+  })
+
+  it("has a snippet of one link per drawing, apart from the sites in a grid", async () => {
+    tiles.mockResolvedValue({
+      tiles: [
+        { href: "https://a.example/", title: "A", layout: "drawing", variants: ["narrow"] },
+        { href: "https://b.example/", title: "B", layout: "grid" },
+        { href: "https://c.example/", title: "C", layout: "drawing" },
+      ],
+      narrow: false,
+    })
+    await open(card({ pluginsOrder: "websites" }))
+
+    expect(snippets()).toContain(
+      '<p align="center">' +
+        `<a href="https://a.example/"><picture><source media="(max-width: 1011px)" srcset="${address("svg_1/0-narrow.svg")}" />` +
+        `<img align="top" alt="A" src="${address("svg_1/0.svg")}" /></picture></a> ` +
+        `<a href="https://c.example/"><img align="top" alt="C" src="${address("svg_1/2.svg")}" /></a>` +
+        "</p>"
+    )
+    expect(snippets()).toContain(
+      `<p align="center"><a href="https://b.example/"><img align="top" width="33%" alt="B" src="${address("svg_1/1.svg")}" /></a></p>`
+    )
+    expect(page.textContent).toContain("One link per drawing")
+  })
 })
 
 describe("a card that stopped updating", () => {

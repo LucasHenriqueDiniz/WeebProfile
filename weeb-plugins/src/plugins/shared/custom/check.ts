@@ -18,7 +18,14 @@ import {
 } from "./svg-filter"
 import { ANIMATION_VALUES, CSS_VALUE_ATTRIBUTES, ELEMENTS, NOTE_ELEMENTS, OPENED_ELEMENTS } from "./svg-names"
 import { type Piece, readSvg, type XmlAttribute, type XmlDocument, type XmlElement, type XmlText } from "./svg-reader"
-import { checkRepeats, type DrawingField, parseDeclaration, parseTemplate, scanTags } from "./template"
+import {
+  checkRepeats,
+  type DrawingField,
+  type FieldValues,
+  parseDeclaration,
+  parseTemplate,
+  scanTags,
+} from "./template"
 import { viewBoxOf } from "./view-box"
 
 export interface CheckedDrawing {
@@ -250,12 +257,13 @@ function checkViewBox(root: XmlElement, line: number): void {
   if (!size.some((value) => value.includes(MASK_CHARACTER))) viewBoxOf(root, line)
 }
 
-export function checkDrawing(text: string): CheckedDrawing {
+/** `fields`: the settings it will be drawn with, which may ask for more repeats than its own do. */
+export function checkDrawing(text: string, fields: FieldValues = {}): CheckedDrawing {
   let current = templateText(text)
   const removed = new Map<string, RemovedPart>()
   for (let pass = 0; ; pass++) {
     const template = parseTemplate(current)
-    checkRepeats(template)
+    checkRepeats(template, fields)
     const masked = mask(current)
     const lineOf = (offset: number) => lineAt(current, offset)
     const document = readSvg(masked, { masked: true, lineOf })

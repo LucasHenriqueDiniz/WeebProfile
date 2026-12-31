@@ -65,9 +65,11 @@
           "description": "Choose how the websites are laid out",
           "label": "Style",
           "options": {
+            "banner": "Banner (a wide drawing for each site)",
             "featured": "Featured (first site highlighted, rest as a list)",
             "grid": "Grid (cards with a big thumbnail)",
-            "list": "List (compact rows with favicon)"
+            "list": "List (compact rows with favicon)",
+            "pill": "Pill (a small button for each site)"
           }
         }
       },

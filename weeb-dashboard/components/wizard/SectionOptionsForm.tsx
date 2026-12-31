@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState, type ComponentProps } from "react"
 import { ExternalLink, HelpCircle, Plus, X } from "lucide-react"
 import {
   getSectionConfigOptions,
   type PLUGINS_METADATA,
   type SectionConfigOption,
 } from "@weeb/weeb-plugins/plugins/metadata"
+import { cardOptions, normalizeUrl, sanitizeItems } from "@weeb/weeb-plugins/plugins/websites/items"
 import { alongside, Later } from "@/components/loading/Later"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,9 @@ import type { ObjectArrayItem, ObjectArrayItemField } from "./ObjectArrayInput"
 // They check a picture with the code that draws the card, which the editor does not wait for.
 const ImageInput = alongside(import("./ImageInput").then((module) => module.ImageInput))
 const ObjectArrayInput = alongside(import("./ObjectArrayInput").then((module) => module.ObjectArrayInput))
+// It brings the plugins' code
+const SiteDrawing = alongside(import("./custom/SiteDrawing").then((module) => module.SiteDrawing))
+const SITE_NOTE = "text-[13px] leading-snug text-muted-foreground"
 const fieldWaiting = <div className="h-[108px] animate-pulse rounded-xl bg-muted" />
 
 type Config = Record<string, any>
@@ -42,6 +46,8 @@ interface SectionOptionsFormProps {
   section: string
   sectionConfig: Config
   onConfigChange: (config: Config) => void
+  /** Which card this is: what no card stores is remembered under it. */
+  card?: string
 }
 
 /**
@@ -49,8 +55,15 @@ interface SectionOptionsFormProps {
  * and shows in the preview at once. The pair every section has, renaming and hiding its title,
  * comes last, after what is its own. Give it a `key` per section: it reads the config once.
  */
-export function SectionOptionsForm({ plugin, section, sectionConfig, onConfigChange }: SectionOptionsFormProps) {
+export function SectionOptionsForm({
+  plugin,
+  section,
+  sectionConfig,
+  onConfigChange,
+  card = "new",
+}: SectionOptionsFormProps) {
   const t = useTranslations("wizard.sectionConfig")
+  const tSites = useTranslations("wizard.custom.sites")
   const options = optionsOf(plugin, section)
 
   // An unset option starts at the plugin's own default, the text the card already
@@ -62,11 +75,47 @@ export function SectionOptionsForm({ plugin, section, sectionConfig, onConfigCha
     Object.fromEntries(options.map((option) => [option.key, sectionConfig[option.key] ?? option.defaultValue]))
   )
 
+  // A list writes its last change while it goes away, with the `update` it had
+  const latest = useRef(config)
   const update = (key: string, value: unknown) => {
-    const next = { ...config, [key]: value }
+    const next = { ...latest.current, [key]: value }
+    latest.current = next
     setConfig(next)
     onConfigChange(next)
   }
+
+  // Each site of these two styles is a drawing, shown and changed on top of its fields
+  const drawsSites =
+    plugin === "websites" && (config.websites_variant === "banner" || config.websites_variant === "pill")
+  const above: ComponentProps<typeof ObjectArrayInput>["above"] = drawsSites
+    ? (item, index, change) => {
+        const address = normalizeUrl(item.url)?.toString()
+        if (!address) return null
+        // As the card counts them: each address once, and only so many
+        const sites = config.websites_items as Parameters<typeof sanitizeItems>[0]
+        const at = sanitizeItems(sites, sites.length).findIndex((site) => (site.item as unknown) === item)
+        const { max } = cardOptions(config as Parameters<typeof cardOptions>[0])
+        return (
+          // By its address: moving a site never leaves one's open panel on another
+          <div key={address} className="space-y-2">
+            {at < 0 && <p className={SITE_NOTE}>{tSites("repeated")}</p>}
+            {at >= max && <p className={SITE_NOTE}>{tSites("beyond", { max })}</p>}
+            {at >= 0 && (
+              <Later waiting={fieldWaiting}>
+                <SiteDrawing
+                  card={card}
+                  item={item}
+                  index={index}
+                  items={config.websites_items}
+                  config={config}
+                  change={change}
+                />
+              </Later>
+            )}
+          </div>
+        )
+      }
+    : undefined
 
   const title = options.filter((option) => titleOptionOf(section, option.key))
   const own = options.filter((option) => !titleOptionOf(section, option.key))
@@ -77,6 +126,7 @@ export function SectionOptionsForm({ plugin, section, sectionConfig, onConfigCha
       id={`${plugin}-${section}-${option.key}`}
       value={config[option.key] ?? option.defaultValue}
       onChange={(value) => update(option.key, value)}
+      above={above}
     />
   )
 
@@ -98,11 +148,13 @@ function OptionRow({
   id,
   value,
   onChange,
+  above,
 }: {
   option: Option
   id: string
   value: any
   onChange: (value: unknown) => void
+  above?: ComponentProps<typeof ObjectArrayInput>["above"]
 }) {
   const t = useTranslations("wizard.sectionConfig")
   const tPlugins = useTranslations("wizard.plugins")
@@ -233,6 +285,7 @@ function OptionRow({
             maxItems={option.maxItems}
             addLabel={t("addItem", { item: label.toLowerCase() })}
             onChange={onChange}
+            above={above}
           />
         </Later>
       )}

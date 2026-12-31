@@ -50,6 +50,7 @@ export function SectionPanel({
           </Later>
         ) : hasOptions(plugin, section) ? (
           <SectionOptionsForm
+            card={workspace.card}
             key={`${plugin}/${section}`}
             plugin={plugin}
             section={section}

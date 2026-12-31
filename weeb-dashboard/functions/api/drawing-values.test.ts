@@ -30,6 +30,7 @@ const SVG_GENERATOR = {
 }
 
 const CONFIG = { enabled: true, username: "someone", sections: ["custom"] }
+const PICTURE = "data:image/png;base64,iVBORw0KGgo="
 
 describe("POST /api/drawing-values, on a real D1", { timeout: 60_000 }, () => {
   let proxy: Awaited<ReturnType<typeof getPlatformProxy<CloudflareEnv>>>
@@ -94,6 +95,28 @@ describe("POST /api/drawing-values, on a real D1", { timeout: 60_000 }, () => {
     ["a huge config", { plugin: "github", config: { username: "a".repeat(MAX_CONFIG_CHARS) } }],
   ])("answers 400 to %s, without counting it", async (_, body) => {
     expect((await ask(body)).status).toBe(400)
+    expect(generator.calls).toEqual([])
+    expect((await env.DB.prepare("SELECT * FROM preview_hits").all()).results).toEqual([])
+  })
+
+  it("stops reading a body that is too long, without counting it", async () => {
+    const chunk = new Uint8Array(64_000).fill(32)
+    let sent = 0
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(chunk)
+        sent += chunk.length
+        if (sent > 10_000_000) controller.close()
+      },
+    })
+    const request = new Request("http://local/api/drawing-values", {
+      method: "POST",
+      body,
+      duplex: "half",
+    } as RequestInit)
+    const { onRequestPost } = await import("./drawing-values")
+    expect((await onRequestPost({ request, env } as never)).status).toBe(400)
+    expect(sent).toBeLessThan(1_000_000)
     expect(generator.calls).toEqual([])
     expect((await env.DB.prepare("SELECT * FROM preview_hits").all()).results).toEqual([])
   })
@@ -165,5 +188,43 @@ describe("POST /api/drawing-values, on a real D1", { timeout: 60_000 }, () => {
     const { status, body } = await ask(valid)
     expect(status).toBe(502)
     expect(body).toEqual({ error: "The data could not be fetched. Try again shortly." })
+  })
+
+  const sites = (items: unknown) => ({ plugin: "websites", config: { websites_items: items } })
+
+  it("takes the sites of Websites, and sends on only what their pages depend on", async () => {
+    const items = [
+      { url: "one.dev", image_source: "custom", image: "https://one.dev/me.png", title: "Mine", custom_svg: "<svg/>" },
+      { url: "two.dev" },
+    ]
+    expect((await ask(sites(items))).status).toBe(200)
+    expect(generator.calls[0]!.body).toEqual({
+      userId: "user_a",
+      plugin: "websites",
+      config: {
+        websites_items: [
+          { url: "one.dev", image_source: "custom", image: "https://one.dev/me.png" },
+          { url: "two.dev" },
+        ],
+      },
+    })
+  })
+
+  it.each([
+    ["an uploaded picture", sites([{ url: "one.dev", image: PICTURE }])],
+    ["one written in capitals, after a space", sites([{ url: "one.dev", image: ` ${PICTURE.toUpperCase()}` }])],
+    ["no list of sites", { plugin: "websites", config: {} }],
+  ])("answers 400 to Websites with %s, without counting it", async (_, body) => {
+    expect((await ask(body)).status).toBe(400)
+    expect(generator.calls).toEqual([])
+    expect((await env.DB.prepare("SELECT * FROM preview_hits").all()).results).toEqual([])
+  })
+
+  it("counts the calls for sites and for a plugin's data together", async () => {
+    for (let call = 0; call < USER_LIMIT.max; call++) {
+      expect((await ask(call % 2 ? valid : sites([{ url: "one.dev" }]))).status).toBe(200)
+    }
+    expect((await ask(sites([{ url: "one.dev" }]))).status).toBe(429)
+    expect((await ask(valid)).status).toBe(429)
   })
 })

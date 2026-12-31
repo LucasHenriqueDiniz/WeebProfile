@@ -36,8 +36,9 @@ const custom = (options: Record<string, unknown> = {}, sections = ["custom"]) =>
 
 const own = (svg: string) => custom({ custom_design: "own", custom_svg: svg })
 
+/** A plugin's drawing: a card of drawings only is a file of them, without sections. */
 const drawingOf = (svg: string, plugin: string) =>
-  new RegExp(`<section id="${plugin}-custom"[\\s\\S]*?</section>`).exec(svg)![0]
+  new RegExp(`<svg xmlns="[^"]*" class="c_${plugin}[ "][\\s\\S]*?</svg>`).exec(svg)![0]
 
 /** Every id, class and keyframe name a drawing defines. */
 function names(drawing: string): Set<string> {
@@ -74,6 +75,15 @@ describe("generateSvg with a drawing", () => {
     expect(github.size).toBeGreaterThan(5)
     expect(steam.size).toBeGreaterThan(5)
     expect([...github].filter((name) => steam.has(name))).toEqual([])
+  })
+
+  it("draws the same with the settings kept apart for the person's drawing", async () => {
+    const options = { custom_design: "aquarium" }
+    const [without, with_] = await Promise.all([
+      card({ github: custom(options) }),
+      card({ github: custom({ ...options, custom_svg: "<svg/>", custom_own_fields: { water: "#ff0000" } }) }),
+    ])
+    expect(with_.svg).toBe(without.svg)
   })
 
   it("reports a drawing with an error, with its line", async () => {

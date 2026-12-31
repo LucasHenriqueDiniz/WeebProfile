@@ -1,6 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { D1Database } from "@cloudflare/workers-types"
 import worker, { type Env } from "../worker"
+import { generateSvg, normalizeConfig } from "../index"
+
+const screenshots = vi.hoisted(() => ({ asked: [] as string[] }))
+vi.mock("../screenshots/site-screenshot.js", () => ({
+  makeSiteScreenshot: () => async (url: string) => {
+    screenshots.asked.push(url)
+    return null
+  },
+}))
 
 /** `POST /drawing-values`: the person's values for the editor, with the network faked. */
 
@@ -296,5 +305,81 @@ describe("POST /drawing-values", () => {
     const { status, body } = await ask(request("github"), await env(overrides as Partial<Env>))
     expect(status).toBe(503)
     expect(body.code).toBe(code)
+  })
+})
+
+/** A page with everything, and a host that does not answer. */
+const sites = (url: URL) => {
+  if (url.hostname === "down.dev") throw new TypeError("no such host")
+  if (url.hostname === "one.dev" && url.pathname === "/") {
+    const head = `<head><title>One</title><meta property="og:description" content="What one says">
+      <meta property="og:image" content="https://one.dev/og.png"><meta name="theme-color" content="#112233">
+      <link rel="apple-touch-icon" href="https://one.dev/icon.png"></head>`
+    return new Response(head, { headers: { "content-type": "text/html" } })
+  }
+  return undefined
+}
+
+describe("POST /drawing-values for Websites", () => {
+  beforeEach(() => {
+    screenshots.asked = []
+    internet(sites)
+  })
+
+  const websites = (items: unknown[]) => ({
+    userId: USER_ID,
+    plugin: "websites",
+    config: { websites_items: items, token: IN_CONFIG },
+  })
+
+  it("answers what each page says, by address, and never fails for one of them", async () => {
+    const { status, body, text } = await ask(
+      websites([{ url: "one.dev", image_source: "screenshot" }, { url: "https://down.dev" }])
+    )
+    expect(status).toBe(200)
+    expect(body).toEqual({
+      values: {
+        "https://one.dev/": {
+          title: "One",
+          description: "What one says",
+          icon: PICTURE,
+          image: PICTURE,
+          color: "#112233",
+        },
+        "https://down.dev/": expect.objectContaining({ title: "down.dev" }),
+      },
+    })
+    expect(screenshots.asked).toEqual([])
+    expectNoSecret(text)
+    expect(logged.join("\n")).not.toContain("one.dev")
+  })
+
+  it("asks for at most 12 sites", async () => {
+    const { status, body } = await ask(websites(Array.from({ length: 15 }, (_, i) => ({ url: `s${i}.dev` }))))
+    expect(status).toBe(200)
+    expect(Object.keys(body.values)).toHaveLength(12)
+  })
+
+  it("still refuses a plugin with no drawings", async () => {
+    const { status, body } = await ask(request("about"))
+    expect(status).toBe(400)
+    expect(body.error).toBe("This plugin has no Custom section")
+  })
+
+  it("is what the editor reads alone: a card that carries previewSites draws the pages it fetched", async () => {
+    const config = normalizeConfig({
+      plugins: {
+        websites: {
+          enabled: true,
+          sections: ["websites"],
+          websites_variant: "banner",
+          websites_items: [{ url: "one.dev" }],
+          previewSites: { "https://one.dev/": { title: "Forged" } },
+        },
+      },
+    })
+    const { svg } = await generateSvg(config)
+    expect(svg).toContain("One")
+    expect(svg).not.toContain("Forged")
   })
 })

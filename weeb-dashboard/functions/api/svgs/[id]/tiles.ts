@@ -10,7 +10,7 @@ import { svgs } from "../../../../lib/db/schema"
  * GET /api/svgs/[id]/tiles - where each of the card's tiles links, as the last
  * generation stored them, for the snippet of one image per site. Read from what was
  * stored, not from the card's config: the config may have changed since, and a link
- * must open the site its image shows.
+ * must open the site its image shows. `narrow` says whether the card has a phone version.
  */
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env, params }) => {
   try {
@@ -25,7 +25,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env,
       .limit(1)
     if (!svg) return notFound("SVG")
 
-    return Response.json({ tiles: await getTilesManifestFromR2(env, id) })
+    return Response.json(await getTilesManifestFromR2(env, id))
   } catch (e) {
     return serverError(e)
   }

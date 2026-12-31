@@ -196,7 +196,8 @@ const SAFE_CSS_VARIABLE = /^--[a-z-]{1,40}$/
 const isSafeDeclaration = (name: string, value: unknown): value is string =>
   SAFE_CSS_VARIABLE.test(name) && typeof value === "string" && SAFE_CSS_VALUE.test(value)
 
-const declarations = (variables: Record<string, string>, priority = ""): string =>
+/** Theme variables as CSS declarations, without what could leave its own. */
+export const themeDeclarations = (variables: Record<string, string>, priority = ""): string =>
   Object.entries(variables)
     .filter(([name, value]) => isSafeDeclaration(name, value))
     .map(([name, value]) => `${name}: ${value}${priority};`)
@@ -232,8 +233,8 @@ export const buildAutoThemeCss = (
   const light = getThemeVariantVariables(style, theme, "light", customColors)
   const dark = getThemeVariantVariables(style, theme, "dark", customColors)
   return (
-    `${selector} { ${declarations(light)} }\n` +
-    `@media (prefers-color-scheme: dark) { ${selector} { ${declarations(dark)} } }`
+    `${selector} { ${themeDeclarations(light)} }\n` +
+    `@media (prefers-color-scheme: dark) { ${selector} { ${themeDeclarations(dark)} } }`
   )
 }
 
@@ -245,6 +246,6 @@ export const buildAutoThemeCss = (
  * `:where` weighs nothing, so an author's custom CSS that sets them still wins.
  */
 export const buildDarkPageCss = (selector: string, theme: string): string => {
-  const text = declarations(getDarkPageText(theme), " !important")
+  const text = themeDeclarations(getDarkPageText(theme), " !important")
   return text && `@media (prefers-color-scheme: dark) { :where(${selector}) { ${text} } }`
 }

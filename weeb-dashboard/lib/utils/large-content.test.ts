@@ -10,6 +10,7 @@ describe("withoutLargeContent", () => {
       },
       websites: { websites_items: [{ url: "https://a.dev", image: "data:image/png;base64,AAAA" }] },
       odd: { custom_svg: null, count: 3 },
+      phone: { custom_svg_narrow: "<svg/>", items: [{ custom_svg_narrow: "<svg/>" }] },
     }
     const before = structuredClone(config)
 
@@ -20,6 +21,7 @@ describe("withoutLargeContent", () => {
       },
       websites: { websites_items: [{ url: "https://a.dev", image: "" }] },
       odd: { custom_svg: null, count: 3 },
+      phone: { custom_svg_narrow: "", items: [{ custom_svg_narrow: "" }] },
     })
     expect(config).toEqual(before)
   })

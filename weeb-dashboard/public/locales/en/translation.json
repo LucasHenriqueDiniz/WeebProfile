@@ -798,10 +798,11 @@
         "askAiNote": "with your own idea"
       },
       "adjust": {
-        "title": "Change the colors and the words",
+        "title": "Make it yours",
         "original": "Back to the original",
         "empty": "empty",
-        "image": "image"
+        "image": "image",
+        "backTo": "Back to the original: {{name}}"
       },
       "names": {
         "name": "Name",
@@ -834,7 +835,18 @@
         "manga_score": "Average manga score",
         "games_total": "Games",
         "hours_total": "Hours played",
-        "hours_recent": "Hours in the last 2 weeks"
+        "hours_recent": "Hours in the last 2 weeks",
+        "title": "Title",
+        "description": "Description",
+        "domain": "Domain",
+        "url": "Address",
+        "color": "Color",
+        "ink": "Color of the letters",
+        "icon": "Icon",
+        "image": "Picture of the page",
+        "letter": "First letter",
+        "title_rows": "Lines of the title",
+        "description_rows": "Lines of the description"
       },
       "ask": {
         "title": "Ask for a drawing of your own",
@@ -851,7 +863,9 @@
         "ideas": {
           "github": "A bakery: each language is a cake in the window, bigger the more I use it.",
           "myanimelist": "A cinema with my favorite anime on the posters at the entrance.",
-          "steam": "A rocket for each game, taller the more hours I played."
+          "steam": "A rocket for each game, taller the more hours I played.",
+          "banner": "A lighthouse at night: its light turns and shines on the site's name.",
+          "pill": "A little rocket next to the name, swaying gently."
         }
       },
       "code": {
@@ -871,7 +885,7 @@
         "removed": "Taken out of the drawing, as a README cannot have it: {{parts}}.",
         "kept": "The card keeps the last drawing that worked.",
         "unknown": "{{name}} does not exist in {{plugin}}: that part is not drawn.",
-        "absent": "{{name}} is empty in your account: that part does not show."
+        "absent": "{{name}} is empty today: that part does not show."
       },
       "errors": {
         "line": "Line {{line}}: {{message}}",
@@ -946,7 +960,56 @@
           "title": "Marquee text",
           "extra": "Third number",
           "extralabel": "Third caption"
+        },
+        "window": {
+          "color": "Color",
+          "picture": "Picture"
+        },
+        "shop": {
+          "color": "Color",
+          "picture": "Picture"
+        },
+        "balloon": {
+          "color": "Color",
+          "icon": "Icon"
+        },
+        "button": {
+          "color": "Color",
+          "icon": "Icon"
+        },
+        "arrow": {
+          "color": "Color",
+          "icon": "Icon"
         }
+      },
+      "phone": {
+        "show": "Phone version",
+        "hide": "Close the phone version",
+        "today": "On a phone, the drawing shows at this size.",
+        "yours": "On a phone, this version shows.",
+        "broken": "With these settings, the phone version cannot be drawn.",
+        "why": "Are the letters too small? Ask for a narrower version of the same drawing.",
+        "copy": "Copy the request",
+        "copyNote": "Paste it in the AI you use. The request carries your drawing.",
+        "remove": "Remove this version",
+        "removed": "The phone version is gone."
+      },
+      "sites": {
+        "change": "Change the drawing",
+        "close": "Close the drawings",
+        "changeOf": "{{action}}: {{site}}",
+        "loading": "Reading the page…",
+        "failed": "The page could not be read right now.",
+        "screenshot": "The screenshot of the page comes in when the card is generated.",
+        "designs": {
+          "window": "Window",
+          "shop": "Shop",
+          "balloon": "Balloon",
+          "button": "Button",
+          "arrow": "Arrow"
+        },
+        "repeated": "This address is already on the list. The card shows each site once.",
+        "beyond": "The card shows only the first {{max}} sites. To change it, use \"Maximum websites\"."
       }
     }
   },
@@ -1315,6 +1378,17 @@
       "toastCopiedDescription": "Snippet with {{count}} cards copied",
       "toastError": "Could not copy the snippet"
     },
+    "drawings": {
+      "title": "One link per drawing",
+      "description": "Each site becomes its own drawing, at the size it was made, inside its own link. Visitors open a site with one click, straight from your README.",
+      "note": "The links are written in your README. After you add, remove or reorder sites, copy it again. The drawings update by themselves.",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "toastCopied": "Copied!",
+      "toastCopiedDescription": "Snippet with {{count}} drawings copied",
+      "toastError": "Could not copy the snippet"
+    },
+    "phone": "On a phone, the README shows the narrow version.",
     "tiles": {
       "title": "One link per site",
       "description": "Each site as its own image inside its own link, three per row. A visitor opens a site with one click, straight from your README. The single card needs two: the image first, then the site.",

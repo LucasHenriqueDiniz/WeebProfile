@@ -2,7 +2,7 @@ import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../_shared/auth"
 import { serverError } from "../_shared/auth"
 import { getDb } from "../_shared/db"
-import { getSvgFromR2 } from "../_shared/storage"
+import { getNarrowSvgFromR2, getSvgFromR2 } from "../_shared/storage"
 import { svgs } from "../../../lib/db/schema"
 import { eq } from "drizzle-orm"
 
@@ -73,7 +73,8 @@ export function svgHeaders(timing: string): Record<string, string> {
 
 /**
  * GET /api/svg/[id] - Serve generated SVG file from R2. Also at /svg/[id].svg
- * (functions/svg/[id].ts), the address the dashboard gives for READMEs.
+ * (functions/svg/[id].ts), the address the dashboard gives for READMEs. With `-narrow`
+ * after the id, the card's phone version, or the card when it has none.
  *
  * Public route — no auth required.
  *
@@ -84,7 +85,10 @@ export function svgHeaders(timing: string): Record<string, string> {
  */
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, request, waitUntil }) => {
   try {
-    const id = String(params.id).replace(/\.svg$/, "")
+    const name = String(params.id).replace(/\.svg$/, "")
+    // Ids are UUIDs, so none ends like a phone version.
+    const id = name.replace(/-narrow$/, "")
+    const read = id === name ? getSvgFromR2 : getNarrowSvgFromR2
     const db = getDb(env)
 
     // Date.now() only moves across I/O in a Worker, which is what these time.
@@ -104,14 +108,14 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, 
 
     const cache = edgeCache()
     const cacheKey =
-      cache && svg.lastGeneratedAt ? svgEdgeCacheKey(new URL(request.url).origin, id, svg.lastGeneratedAt) : null
+      cache && svg.lastGeneratedAt ? svgEdgeCacheKey(new URL(request.url).origin, name, svg.lastGeneratedAt) : null
     if (cache && cacheKey) {
       const cached = await cache.match(cacheKey)
       if (cached) return respond(cached.body ?? "", `db;dur=${dbMs}, edge;desc=hit`)
     }
 
     const r2StartedAt = Date.now()
-    const svgContent = await getSvgFromR2(env, id)
+    const svgContent = await read(env, id)
     const r2Ms = Date.now() - r2StartedAt
 
     if (svgContent === null) {

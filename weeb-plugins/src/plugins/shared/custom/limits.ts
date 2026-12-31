@@ -36,9 +36,16 @@ export const MAX_CSS_NESTING = 4
 /** Parentheses, brackets and braces inside each other in CSS. */
 export const MAX_CSS_DEPTH = 32
 /**
- * Items `checkDrawing` supposes a list without a limit has. A low guess: the real ones are counted
- * when it is drawn, and to refuse here what the person just saw drawn is worse than to let one more pass.
+ * Items `checkDrawing` supposes a list has, whatever limit asks for more. A low guess: the real ones
+ * are counted when it is drawn, and to refuse here what the person just saw drawn is worse than to
+ * let one more pass.
  */
 export const ESTIMATED_LIST_ITEMS = 10
+/** The lists every account has whole, which need no guess. */
+export const YEAR_LISTS: ReadonlyMap<string, number> = new Map([
+  ["days", 366],
+  ["weeks", 53],
+  ["months", 12],
+])
 /** Entries of the list of what was removed: it is read by a person. */
 export const MAX_REMOVED_PARTS = 100

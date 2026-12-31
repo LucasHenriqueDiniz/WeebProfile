@@ -10,6 +10,7 @@ import { getActivePluginsCSS } from "./plugins"
 import { SHARED_CSS } from "./generated-shared-css.js"
 export { ANIMATIONS_CSS } from "./animations"
 import { getFontCss, getFontsForCard } from "../fonts/index.js"
+export { getFontCss }
 
 /**
  * Get shared CSS (common utilities)

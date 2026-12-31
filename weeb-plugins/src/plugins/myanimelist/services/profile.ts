@@ -158,8 +158,12 @@ async function favoritesOrBest(
     const wanted = (["anime", "manga"] as const).filter((media) => sections.includes(`${media}_favorites`))
     if (wanted.length === 0) throw error
     const lists = await Promise.allSettled(wanted.map((media) => bestOfList(username, media)))
+    const failures = lists.flatMap((list) => (list.status === "rejected" ? [list.reason] : []))
+    if (failures.length === lists.length) throw failures[0]
+    // Only a list kept private may come out empty: another failure may pass, and half an answer is none
+    const passing = failures.find((reason) => !(reason instanceof JikanEdgeError && reason.code === "PRIVATE_PROFILE"))
+    if (passing) throw passing
     const read = lists.map((list) => (list.status === "fulfilled" ? list.value : null))
-    if (read.every((list) => list === null)) throw (lists[0] as PromiseRejectedResult).reason
     return {
       favorites: { ...NO_FAVORITES, ...Object.fromEntries(wanted.map((media, i) => [media, read[i]?.titles ?? []])) },
       details: new Map(read.flatMap((list) => list?.details ?? [])),

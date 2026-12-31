@@ -166,6 +166,12 @@ export const steamPluginMetadata = {
           description: "An SVG where the names of your data, in double braces, become your numbers.",
         },
         {
+          key: "custom_svg_narrow",
+          label: "Your drawing for phones",
+          type: "drawing" as const,
+          description: "Shown in a README on a narrow screen",
+        },
+        {
           key: "custom_fields",
           label: "Settings of the drawing",
           type: "drawing-fields" as const,

@@ -5,7 +5,9 @@
  */
 
 import type React from "react"
+import type { CustomDrawing } from "../custom/draw"
 import type { CustomSource } from "../custom/source"
+import type { DrawingItem } from "../custom/template"
 import type { BasePluginConfig, EssentialPluginConfig } from "./base"
 import type { PluginData } from "../../../types/index"
 
@@ -80,6 +82,16 @@ export interface Plugin<TConfig extends BasePluginConfig = BasePluginConfig, TDa
   custom?: CustomSource<TConfig, TData>
 
   /**
+   * Para um plugin cujos itens têm cada um o seu desenho: o que o editor busca de todos eles.
+   * `fetchConfig` pede tudo o que um desenho pode escrever; `values` devolve, por endereço, o
+   * que cada item diz quando a pessoa não digitou nada.
+   */
+  customItems?: {
+    fetchConfig(config: TConfig): TConfig
+    values(config: TConfig, data: TData): Record<string, DrawingItem>
+  }
+
+  /**
    * CSS opcional específico do plugin
    * Será automaticamente carregado e injetado
    */
@@ -90,11 +102,11 @@ export interface Plugin<TConfig extends BasePluginConfig = BasePluginConfig, TDa
  * How a README lays a plugin's tiles out:
  * - "grid": the same size each, three to a row at a percentage width (websites).
  * - "inline": each at its own natural size, side by side and wrapping like text (link badges).
+ * - "drawing": a drawing of its own size, with a narrower one for phones at times (websites).
  */
-export type TileLayout = "grid" | "inline"
+export type TileLayout = "grid" | "inline" | "drawing"
 
-/** One item of a card drawn on its own, at a fixed size (see Plugin.tiles). */
-export interface PluginTile {
+interface TileBase {
   /**
    * Where the tile's <a> goes in the README: an http(s) URL already through safeHref,
    * or a mailto: through safeLinkHref (utils/external-link.tsx).
@@ -102,6 +114,10 @@ export interface PluginTile {
   href: string
   /** Alt text for the tile's <img>. */
   title: string
+}
+
+/** A piece of the card drawn on its own, inside the card's styles. */
+export interface ElementTile extends TileBase {
   element: React.ReactElement
   /**
    * The SVG's size. A "grid" plugin gives every tile the same, or a row in the README
@@ -110,8 +126,19 @@ export interface PluginTile {
   width: number
   height: number
   /** Absent means "grid". */
-  layout?: TileLayout
+  layout?: "grid" | "inline"
 }
+
+/** A drawing, which is an SVG already and has its own size. */
+export interface DrawingTile extends TileBase {
+  layout: "drawing"
+  drawing: CustomDrawing
+  /** Draws the one a phone is shown. A `DrawingError` from it leaves only that one out. */
+  narrow?: () => CustomDrawing
+}
+
+/** One item of a card drawn on its own, at a fixed size (see Plugin.tiles). */
+export type PluginTile = ElementTile | DrawingTile
 
 /**
  * Resultado de validação de configuração

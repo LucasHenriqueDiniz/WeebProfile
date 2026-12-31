@@ -12,6 +12,7 @@ import { animationTileStyle, animationTimeline } from "@weeb/weeb-plugins/templa
 import type { SvgConfig, SvgTile } from "../types/index.js"
 import { createSvgContainer } from "../renderer/template-renderer.js"
 import { renderSvgMarkup } from "../renderer/svg-markup.js"
+import { drawingFile, phoneFile } from "./drawing-file.js"
 
 /**
  * The terminal style paints its background on the whole container and rounds its
@@ -21,13 +22,13 @@ import { renderSvgMarkup } from "../renderer/svg-markup.js"
  */
 const TILE_CSS = "#svg-main .terminal-container{background-color:transparent !important;border-radius:0 !important}"
 
-export function renderTiles(
+export async function renderTiles(
   config: SvgConfig,
   pluginsConfig: Record<string, any>,
   pluginsData: Record<string, any>,
   pluginsErrors: Record<string, Error>,
   cssDefs: React.ReactElement
-): SvgTile[] {
+): Promise<SvgTile[]> {
   const manager = PluginManager.getInstance()
   const order = config.pluginsOrder && config.pluginsOrder.length > 0 ? config.pluginsOrder : Object.keys(pluginsConfig)
   const tiles: SvgTile[] = []
@@ -45,7 +46,16 @@ export function renderTiles(
     // sections of a card so the last one still ends within the budget.
     const step = config.animations === true ? animationTimeline(config.style, [pluginTiles.length]).step : null
 
-    pluginTiles.forEach((tile, index) => {
+    for (const [index, tile] of pluginTiles.entries()) {
+      // A drawing is an SVG already: it goes into a file of its own, without the card's styles
+      if (tile.layout === "drawing") {
+        const { width, height } = tile.drawing
+        const svg = await drawingFile([tile.drawing], config)
+        const narrow = await phoneFile(() => (tile.narrow ? [tile.narrow()] : null), config)
+        const variants = narrow === null ? {} : { variants: { narrow } }
+        tiles.push({ href: tile.href, title: tile.title, svg, width, height, layout: tile.layout, ...variants })
+        continue
+      }
       const svg = renderSvgMarkup(
         createSvgContainer({
           width: tile.width,
@@ -85,7 +95,7 @@ export function renderTiles(
         height: tile.height,
         layout: tile.layout ?? "grid",
       })
-    })
+    }
   }
 
   return tiles

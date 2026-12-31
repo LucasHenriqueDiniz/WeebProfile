@@ -28,6 +28,20 @@ export const websitesPluginMetadata = {
       description: "A showcase of the websites you add, with page thumbnail, title and description",
       configOptions: [
         {
+          key: "websites_variant",
+          label: "Style",
+          type: "select" as const,
+          defaultValue: "grid",
+          description: "Choose how the websites are laid out",
+          options: [
+            { value: "grid", label: "Grid (cards with a big thumbnail)" },
+            { value: "list", label: "List (compact rows with favicon)" },
+            { value: "featured", label: "Featured (first site highlighted, rest as a list)" },
+            { value: "banner", label: "Banner (a wide drawing for each site)" },
+            { value: "pill", label: "Pill (a small button for each site)" },
+          ],
+        },
+        {
           key: "websites_items",
           label: "Websites",
           type: "object-array" as const,
@@ -76,18 +90,6 @@ export const websitesPluginMetadata = {
               description:
                 "Upload a PNG, JPEG or WebP, or paste an https:// address. Used when the thumbnail is 'My own image'.",
             },
-          ],
-        },
-        {
-          key: "websites_variant",
-          label: "Style",
-          type: "select" as const,
-          defaultValue: "grid",
-          description: "Choose how the websites are laid out",
-          options: [
-            { value: "grid", label: "Grid (cards with a big thumbnail)" },
-            { value: "list", label: "List (compact rows with favicon)" },
-            { value: "featured", label: "Featured (first site highlighted, rest as a list)" },
           ],
         },
         {
