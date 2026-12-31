@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { drawCustom, drawingUse } from "../shared/custom"
 import { chosenDrawing } from "../shared/custom/source"
 import { withoutNetwork } from "../shared/custom/test-helpers"
+import { textWidth } from "../../utils/text-lines"
 import { githubCustom } from "./custom"
 import { githubPlugin } from "./index"
 import { getMockGithubData } from "./services/mock-data"
@@ -161,6 +162,42 @@ describe("GitHub drawing designs", () => {
       expect(drawing.missing).toEqual([])
     }
   )
+})
+
+describe("the aquarium", () => {
+  const drawn = (percents: number[]) => {
+    const names = ["TypeScript", "JavaScript", "CoffeeScript", "TypeScript", "JavaScript"]
+    const languages = percents.map((percent, i) => ({ name: names[i], percent, color: "#3178c6" }))
+    const { half: text } = githubCustom.designs.find((each) => each.id === "aquarium")!
+    const { svg } = drawCustom({ text, values: { languages, contributions: 1 }, scope: "c_github", width: 415 })
+    const places = [...svg.matchAll(/__p(\d):where\([^)]*\)\{transform:translate\((\d+)px,(\d+)px\)/g)]
+    const names5 = [
+      ...svg.matchAll(/__p(\d)"><g [^>]*><text y="([\d.]+)" font-size="13"[^>]*>([^<]*)<tspan[^>]*>([^<]*)/g),
+    ]
+    return {
+      svg,
+      labels: names5.map(([, n, down, name, share]) => {
+        const [, , x, y] = places.find((place) => place[1] === n)!
+        const half = textWidth(Number(n) < 3 ? name! + share! : name!, 13, "poppins", 600) / 2
+        return { from: Number(x) - half, to: Number(x) + half, y: Number(y) + Number(down) }
+      }),
+    }
+  }
+
+  it.each([
+    ["one language ahead", [60, 25, 8, 4, 3]],
+    ["all alike", [20, 20, 20, 20, 20]],
+  ])("writes every name whole, between the edges and over the sand's balloon (%s)", (_, percents) => {
+    const { svg, labels } = drawn(percents)
+    expect(labels).toHaveLength(5)
+    for (const { from, to, y } of labels) {
+      expect(from).toBeGreaterThan(4)
+      expect(to).toBeLessThan(411)
+      expect(y).toBeLessThan(220)
+    }
+    // No fish over a name
+    expect(svg.lastIndexOf("#c_github__fish")).toBeLessThan(svg.indexOf('font-size="13"'))
+  })
 })
 
 describe("GitHub drawing fetch", () => {

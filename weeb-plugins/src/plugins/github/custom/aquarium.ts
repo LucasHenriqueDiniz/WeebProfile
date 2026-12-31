@@ -16,8 +16,9 @@ export const aquarium: CustomDesign = {
   <style>
     text { font-family: Poppins, sans-serif; font-weight: 700 }
     .p1 { transform: translate(108px, 122px) }  .p2 { transform: translate(282px, 100px) }
-    .p3 { transform: translate(375px, 138px) }  .p4 { transform: translate(217px, 178px) }
-    .p5 { transform: translate(309px, 183px) }
+    .p3 { transform: translate(368px, 138px) }  .p4 { transform: translate(213px, 178px) }
+    .p5 { transform: translate(301px, 183px) }
+    .p3 .share, .p4 .share, .p5 .share { display: none }
     .swim { animation: swim 5s ease-in-out infinite alternate }
     .weed { animation: weed 4s ease-in-out infinite alternate }
     .bubble { animation: rise 9s linear infinite }
@@ -68,7 +69,12 @@ export const aquarium: CustomDesign = {
         <circle cx="-16" cy="-5" r="7" fill="#fff"/><circle cx="-17.5" cy="-5" r="3.8" fill="#17132b"/>
         <path d="M-26 7Q-21 11-16 7" fill="none" stroke="#17132b" stroke-width="2.2" stroke-linecap="round"/>
       </g>
-      <text y="{{min(percent * 0.47 + 32, 58)}}" font-size="13" text-anchor="middle" fill="#083a5e" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{{name|16}} {{percent}}%</text>
+    </g></g></g>
+    {{/languages}}
+    <!-- The names again from the first, so that no fish swims over one -->
+    {{#languages min($fish, 5)}}
+    <g transform="translate({{max(0, 2 - total) * 105}} 0)"><g class="p{{n}}"><g class="swim" style="animation-delay:-{{i * 1.3}}s">
+      <text y="{{min(percent * 0.47 + 32, 33 + max(0, 4 - n) * 25, 58)}}" font-size="13" text-anchor="middle" fill="#083a5e" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{{name|12}}<tspan class="share"> {{percent}}%</tspan></text>
     </g></g></g>
     {{/languages}}
 
