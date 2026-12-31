@@ -107,6 +107,13 @@ const open = async (initial: CustomOptions = {}, props: Props = {}) => {
   await act(async () => root.render(<Card initial={initial} props={props} />))
 }
 
+/** The panel is left, and opens again with this on the card. */
+const comeBack = async (initial: CustomOptions, props: Props = {}) => {
+  await act(async () => root.unmount())
+  root = createRoot(page)
+  await act(async () => root.render(<Card initial={initial} props={props} />))
+}
+
 const all = <E extends Element = HTMLElement>(selector: string) => [...page.querySelectorAll<E>(selector)]
 const button = (text: string) => all("button").find((each) => each.textContent?.trim() === text)!
 const press = (element: Element) => act(async () => (element as HTMLElement).click())
@@ -167,6 +174,23 @@ describe("the gallery", () => {
     await press(tile("Your drawing"))
     await press(button("See the code"))
     expect(codeField().value).toBe("<svg>")
+  })
+
+  it("knows what was set in each design after the panel is left, while the card is the same", async () => {
+    await open({}, faced())
+    await type(colorInput("Paint"), "#111111")
+    await press(tile("Other"))
+    await comeBack(JSON.parse(JSON.stringify(card)), faced())
+    await press(tile("Faced"))
+    expect(card.custom_fields).toEqual({ paint: "#111111" })
+
+    // Another card, a new one say, that is remembered under the same name
+    await press(tile("Other"))
+    await comeBack({}, faced())
+    await press(tile("Other"))
+    expect(card.custom_fields).toEqual({})
+    await press(tile("Faced"))
+    expect(card.custom_fields).toEqual({})
   })
 
   it("has no key for a drawing of the person's without settings", async () => {
@@ -301,6 +325,12 @@ describe("asking an AI", () => {
     expect(button("Copied")).toBeTruthy()
   })
 
+  it("waits for the variables it names", async () => {
+    await open({}, { values: {}, sample: {} })
+    await press(all("button[aria-controls]")[0]!)
+    expect((button("Copy the request") as HTMLButtonElement).disabled).toBe(true)
+  })
+
   it("asks for the plugin's idea when none is typed", async () => {
     const copied = await start()
     await press(button("Copy the request"))
@@ -338,6 +368,29 @@ describe("asking an AI", () => {
     expect(said()).toContain("Line 3: {{#languages}} was opened and never closed.")
     await press(button("Copy the request to fix it"))
     expect(copied.mock.calls[0]![0]).toContain("There is a mistake on line 3: {{#languages}} is never closed")
+  })
+
+  it("finds a broken answer again after the panel is left, until a good one", async () => {
+    await start()
+    const broken = '<svg viewBox="0 0 415 200"><g></svg>'
+    await type(answerField(), broken)
+    await comeBack({})
+    await press(all("button[aria-controls]")[0]!)
+    expect(answerField().value).toBe(broken)
+    expect(said()).toContain("The drawing came with a mistake.")
+    expect(onChange).not.toHaveBeenCalled()
+
+    await type(answerField(), good)
+    await comeBack(card)
+    await press(all("button[aria-controls]")[0]!)
+    expect(answerField().value).toBe("")
+    expect(said()).not.toContain("The drawing came with a mistake.")
+
+    // Over another card, remembered under the same name, it is gone
+    await type(answerField(), broken)
+    await comeBack({ custom_design: "city" })
+    await press(all("button[aria-controls]")[0]!)
+    expect(answerField().value).toBe("")
   })
 
   it("says when there is no drawing yet", async () => {
@@ -381,7 +434,10 @@ describe("the code", () => {
     expect(card.custom_fields).toEqual({})
     expect(card.custom_svg).toContain('{{$sky "Sky" = #123456}}')
     expect(codeField().readOnly).toBe(false)
-    expect(button("Undo")).toBeUndefined()
+
+    await press(button("Undo"))
+    expect(card).toEqual({ custom_design: undefined, custom_svg: undefined, custom_fields: { sky: "#123456" } })
+    expect(tile("Your drawing")).toBeUndefined()
   })
 
   it("replaces the person's drawing with a copy, which can be undone", async () => {
@@ -749,6 +805,34 @@ describe("the phone version", () => {
     expect(said()).toContain("The drawing came with a mistake.")
   })
 
+  it("says when the settings of the drawing do not fit it, with the block closed too", async () => {
+    const desktop = '<svg viewBox="0 0 415 100"><text>{{$many "Rows" = 5}}</text></svg>'
+    const narrow =
+      '<svg viewBox="0 0 308 100"><text>{{$many "Rows" = 5}}</text>{{#repeat $many}}{{#repeat $many}}<circle r="1"/>{{/repeat}}{{/repeat}}</svg>'
+    await open({ custom_design: "own", custom_svg: desktop, custom_svg_narrow: narrow }, { phone: true })
+    const rows = page.querySelector('input[inputmode], input[type="number"]')!
+    await type(rows, "50")
+    expect(card.custom_fields).toEqual({ many: 50 })
+    expect(said()).toContain("With these settings, the phone version cannot be drawn.")
+    expect(said()).toContain("repeats too much")
+    await press(button("Phone version"))
+    expect(page.textContent).not.toContain("On a phone, this version shows.")
+
+    await type(rows, "6")
+    expect(said()).not.toContain("the phone version cannot be drawn")
+    expect(page.textContent).toContain("On a phone, this version shows.")
+  })
+
+  it("finds a broken answer again after the panel is left", async () => {
+    await start()
+    const broken = '<svg viewBox="0 0 308 300"><g></svg>'
+    await type(answerField(), broken)
+    await comeBack(own, { phone: true })
+    await press(button("Phone version"))
+    expect(answerField().value).toBe(broken)
+    expect(said()).toContain("The drawing came with a mistake.")
+  })
+
   it("tries the answer with the settings it will be drawn with", async () => {
     const desktop = '<svg viewBox="0 0 415 100"><text>{{$many "Rows" = 5}}</text></svg>'
     const narrow =
@@ -791,6 +875,28 @@ describe("what the card shows is changed while something else waits", () => {
     await finish()
     expect(card).toMatchObject({ custom_design: "other", custom_fields: {}, custom_own_fields: { face: UPLOADED } })
     await press(tile("Your drawing"))
+    expect(card.custom_fields).toEqual({ face: UPLOADED })
+  })
+
+  it("leaves a late upload out of a drawing that took its own's place, and undo has it", async () => {
+    await open({ custom_design: "own", custom_svg: FACED }, faced())
+    const finish = await lateUpload()
+    await press(all("button[aria-controls]")[0]!)
+    // The same name, for something else
+    const other = FACED.replace('{{$face "Face" = @avatar}}', '{{$face "Face" = @color}}')
+    await type(answerField(), other)
+    await finish()
+    expect(card).toMatchObject({ custom_design: "own", custom_svg: other, custom_fields: {} })
+    await press(button("Undo"))
+    expect(card).toMatchObject({ custom_design: "own", custom_svg: FACED, custom_fields: { face: UPLOADED } })
+  })
+
+  it("gives a late upload to an answer that has the same picture", async () => {
+    await open({ custom_design: "own", custom_svg: FACED }, faced())
+    const finish = await lateUpload()
+    await press(all("button[aria-controls]")[0]!)
+    await type(answerField(), FACED.replace('width="40"', 'width="50"'))
+    await finish()
     expect(card.custom_fields).toEqual({ face: UPLOADED })
   })
 

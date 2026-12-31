@@ -115,6 +115,22 @@ export function drawingGap(
   return sections.length > 0 && sections.every((section) => section === CUSTOM_SECTION) ? 0 : GAP
 }
 
+/** What of a card, besides its plugins, says how it looks. */
+interface CardLook {
+  style?: string
+  size?: string
+  customCss?: string | null
+  animations?: boolean
+  plugins: Record<string, { enabled?: boolean; sections?: readonly string[] } | null | undefined>
+}
+
+/** Whether the card is its drawings and nothing else: anything more, the terminal's look included, keeps it a card. */
+export const isOnlyDrawings = ({ style, customCss, animations, plugins }: CardLook): boolean =>
+  style !== "terminal" && !customCss && animations !== true && drawingGap(Object.values(plugins)) === 0
+
+/** Whether a phone may be shown another version of the card: the generator draws one only of these. */
+export const mayHavePhoneVersion = (card: CardLook): boolean => card.size === "full" && isOnlyDrawings(card)
+
 /**
  * What of the card changes the section, besides its options. The generator and the editor's
  * preview set the last ones.

@@ -112,6 +112,24 @@ describe("what a README gets", () => {
     expect(page.textContent).toContain(PHONE_LINE)
   })
 
+  it("is copied only once it is known whether the card has one", async () => {
+    let answer!: (stored: { tiles: []; narrow: boolean }) => void
+    tiles.mockReturnValue(new Promise((done) => (answer = done)))
+    const copy = () => [...page.querySelectorAll("button")].find((each) => each.textContent === "Copy the code")!
+    await open(card({}))
+    expect(copy().disabled).toBe(true)
+    await act(async () => answer({ tiles: [], narrow: true }))
+    expect(copy().disabled).toBe(false)
+    expect(snippets().join()).toContain("svg_1-narrow.svg")
+  })
+
+  it("is copied without it when the server does not say", async () => {
+    tiles.mockRejectedValue(new Error("offline"))
+    await open(card({}))
+    const copy = [...page.querySelectorAll("button")].find((each) => each.textContent === "Copy the code")!
+    expect(copy.disabled).toBe(false)
+  })
+
   it("has a snippet of one link per drawing, apart from the sites in a grid", async () => {
     tiles.mockResolvedValue({
       tiles: [

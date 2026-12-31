@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from "vitest"
 import { demoSiteLinks, demoSitePages } from "./site-pages"
 
@@ -10,6 +11,16 @@ it("gives each address its own page, asked alone as in a list", async () => {
   const alone = { ...(await demoSitePages([{ url: first }])), ...(await demoSitePages([{ url: second }])) }
   expect(alone[first]!.title).not.toBe(alone[second]!.title)
   expect(await demoSitePages([{ url: second }, { url: first }])).toEqual(alone)
+})
+
+it("keeps the page of an address through a reload, whatever was asked before it", async () => {
+  const typed = ["https://e.dev/", "https://ep.dev/", "https://epsilon.dev/"]
+  for (const url of typed) await demoSitePages([{ url }])
+  const last = { url: typed[2] }
+  const before = await demoSitePages([last])
+  vi.resetModules()
+  const reloaded = await import("./site-pages")
+  expect(await reloaded.demoSitePages([last])).toEqual(before)
 })
 
 it("lists the sites of the card for its README, called as the card calls them", async () => {

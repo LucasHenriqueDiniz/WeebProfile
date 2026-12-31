@@ -6,6 +6,7 @@ import { drawCustom, type DrawingValues, type FieldValues } from "@weeb/weeb-plu
 import { BUTTON_SECONDARY_SM } from "@/components/landing/sticker"
 import { useTranslations } from "@/i18n/use-translations"
 import { phoneRequest, withoutPictures } from "@/lib/custom/ai-request"
+import { drawingProblem } from "@/lib/custom/drawing-problem"
 import { tryDrawing, type TriedDrawing } from "@/lib/custom/try-drawing"
 import { CopyRequest } from "./CopyRequest"
 import { PasteStep, Step } from "./PasteDrawing"
@@ -27,6 +28,8 @@ interface PhoneVersionProps {
   pictureValues: DrawingValues
   theme: Record<string, string>
   scope: string
+  /** Under this an answer with a mistake is kept. */
+  memory: string
   /** Stores the phone version; none takes it out. */
   onNarrow: (narrow: string | undefined) => void
   onRemoved: (drawing: TriedDrawing) => void
@@ -50,6 +53,16 @@ export function PhoneVersion(props: PhoneVersionProps) {
       return 0
     }
   }, [own, fields, values, scope])
+  /** What keeps the phone version from being drawn with today's settings: the card goes without it. */
+  const mistake = useMemo((): unknown => {
+    if (!narrow) return undefined
+    try {
+      drawCustom({ text: narrow, fields, values, scope })
+      return undefined
+    } catch (error) {
+      return error
+    }
+  }, [narrow, fields, values, scope])
 
   if (!narrow && undo === undefined && width <= READS_ON_A_PHONE) return null
 
@@ -68,11 +81,17 @@ export function PhoneVersion(props: PhoneVersionProps) {
         <Smartphone aria-hidden className="h-4 w-4" />
         {open ? t("phone.hide") : t("phone.show")}
       </button>
+      <p
+        role="status"
+        className={mistake ? "break-words text-[14px] font-bold leading-snug text-destructive" : "sr-only"}
+      >
+        {mistake ? `${t("phone.broken")} ${drawingProblem(mistake, t).text}` : ""}
+      </p>
       {/* Closed, it still holds what was pasted */}
       <div id={id} hidden={!open}>
         {opened && (
           <div className="space-y-3">
-            <Shown {...props} />
+            {!mistake && <Shown {...props} />}
             <div className={undo === undefined ? "sr-only" : "flex flex-wrap items-center gap-x-3 gap-y-1"}>
               <p role="status" className="text-[14px] leading-snug">
                 {undo === undefined ? "" : t("phone.removed")}
@@ -136,7 +155,7 @@ function Shown({ own, narrow, fields, pictureValues, theme, scope }: PhoneVersio
   )
 }
 
-function Ask({ text, fields, values, scope, onNarrow, onRemoved }: PhoneVersionProps) {
+function Ask({ text, fields, values, scope, memory, onNarrow, onRemoved }: PhoneVersionProps) {
   const t = useTranslations("wizard.custom.phone")
   const sent = useMemo(() => withoutPictures(text), [text])
 
@@ -149,6 +168,7 @@ function Ask({ text, fields, values, scope, onNarrow, onRemoved }: PhoneVersionP
         </Step>
         <PasteStep
           number={2}
+          memory={memory}
           tryIt={(answer) => tryDrawing(sent.restore(answer), { values, fields, scope, width: PHONE })}
           onDrawing={(drawing) => {
             onNarrow(drawing.text)

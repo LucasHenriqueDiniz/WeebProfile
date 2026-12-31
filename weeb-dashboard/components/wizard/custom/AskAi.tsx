@@ -15,17 +15,20 @@ export function AskAi({
   memory,
   example,
   request,
+  waiting,
   tryIt,
   onDrawing,
 }: {
   id: string
   /** It stays there while closed, so that what was typed is not lost. */
   hidden: boolean
-  /** Under this the idea is kept for when the panel opens again. */
+  /** Under this the idea and an answer with a mistake are kept for when the panel opens again. */
   memory: string
   /** An idea of the plugin's, asked for when none is typed. */
   example: string
   request: (idea: string) => string
+  /** The variables the request names have not arrived. */
+  waiting: boolean
   /** Throws for a drawing that cannot be drawn. */
   tryIt: (text: string) => TriedDrawing
   onDrawing: (drawing: TriedDrawing) => void
@@ -62,9 +65,14 @@ export function AskAi({
           />
         </Step>
         <Step number={2}>
-          <CopyRequest label={t("copy")} text={() => request(idea.trim() || example)} note={t("copyNote")} />
+          <CopyRequest
+            label={t("copy")}
+            text={() => request(idea.trim() || example)}
+            note={t("copyNote")}
+            waiting={waiting}
+          />
         </Step>
-        <PasteStep number={3} tryIt={tryIt} onDrawing={onDrawing} />
+        <PasteStep number={3} memory={memory} tryIt={tryIt} onDrawing={onDrawing} />
       </ol>
     </section>
   )

@@ -30,6 +30,8 @@ export {
   drawingGap,
   drawsOwn,
   fieldsOf,
+  isOnlyDrawings,
+  mayHavePhoneVersion,
   phoneDrawing,
   type DrawnSection,
   EVERYTHING,

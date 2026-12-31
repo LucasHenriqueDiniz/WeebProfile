@@ -987,6 +987,7 @@
         "hide": "Close the phone version",
         "today": "On a phone, the drawing shows at this size.",
         "yours": "On a phone, this version shows.",
+        "broken": "With these settings, the phone version cannot be drawn.",
         "why": "Are the letters too small? Ask for a narrower version of the same drawing.",
         "copy": "Copy the request",
         "copyNote": "Paste it in the AI you use. The request carries your drawing.",

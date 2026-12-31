@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { CUSTOM_SECTION, type CustomOptions, type DrawingValues } from "@weeb/weeb-plugins/custom"
+import { CUSTOM_SECTION, type CustomOptions, type DrawingValues, mayHavePhoneVersion } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { getSectionConfigOptions, type PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { useTranslations } from "@/i18n/use-translations"
@@ -51,6 +51,7 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
   const sample = useSample(plugin)
   const theme = useDrawingTheme(useThemeStore((state) => state.resolvedTheme))
   const size = useWizardStore((state) => state.size)
+  const phone = useWizardStore(mayHavePhoneVersion)
 
   const option = getSectionConfigOptions(plugin as keyof typeof PLUGINS_METADATA, CUSTOM_SECTION).find(
     (each) => each.key === "custom_design"
@@ -115,7 +116,7 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
       width={415}
       scope={`c_${plugin}`}
       memory={`${workspace.card}:c_${plugin}`}
-      phone={size === "full"}
+      phone={phone}
       theme={theme}
     />
   )

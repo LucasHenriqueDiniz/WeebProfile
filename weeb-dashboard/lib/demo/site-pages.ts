@@ -37,16 +37,40 @@ async function dataUri(path: string): Promise<string | undefined> {
   }
 }
 
+/** Where the tab keeps which page each address got, for a reload and for the pages it opens. */
+export const DEMO_PAGES = "weeb:demo:pages"
+
+function keptPlaces(): Array<[string, number]> {
+  try {
+    return JSON.parse(sessionStorage.getItem(DEMO_PAGES) ?? "[]")
+  } catch {
+    return []
+  }
+}
+
 /** Which page an address got: always the same one, asked alone or in a list. */
-const places = new Map<string, number>()
+let places: Map<string, number> | undefined
+
+function placeOf(address: string): number {
+  places ??= new Map(keptPlaces())
+  const known = places.get(address)
+  if (known !== undefined) return known
+  const place = places.size
+  places.set(address, place)
+  try {
+    sessionStorage.setItem(DEMO_PAGES, JSON.stringify([...places]))
+  } catch {
+    // Without it, a reload may give the address another page
+  }
+  return place
+}
 
 /** A page for each address of the list. */
 export async function demoSitePages(items: unknown): Promise<Record<string, SitePage>> {
   const sites = Array.isArray(items) ? (items as Parameters<typeof sanitizeItems>[0]) : []
   const pages = sanitizeItems(sites, MAX_WEBSITES).map(async ({ url }) => {
     const address = url.toString()
-    if (!places.has(address)) places.set(address, places.size)
-    const at = places.get(address)!
+    const at = placeOf(address)
     const [icon, image] = await Promise.all([
       dataUri(ICONS[at % ICONS.length]!),
       dataUri(PICTURES[at % PICTURES.length]!),

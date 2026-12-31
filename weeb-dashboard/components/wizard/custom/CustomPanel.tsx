@@ -25,7 +25,7 @@ import { AskAi } from "./AskAi"
 import { DesignGallery, type Tile } from "./DesignGallery"
 import { DrawingCode, type GoTo } from "./DrawingCode"
 import { DrawingFields, withField } from "./DrawingFields"
-import type { Draft } from "./drafts"
+import { type Draft, keepSettings, phoneKey, reopen } from "./drafts"
 import { PhoneVersion } from "./PhoneVersion"
 import { useDrawingDraft } from "./useDrawingDraft"
 
@@ -80,6 +80,9 @@ interface Snapshot {
 
 const fieldsOf = (options: CustomOptions): FieldValues => (options.custom_fields ?? {}) as FieldValues
 const ownFieldsOf = (options: CustomOptions): FieldValues => (options.custom_own_fields ?? {}) as FieldValues
+/** Whether the drawing has this setting, starting as the same variable. */
+const declares = (text: string | undefined, field: DrawingField): boolean =>
+  drawingFields(text ?? "").some(({ name, value }) => name === field.name && value === field.value)
 /** Nothing set leaves the key out. */
 const stored = (fields: FieldValues): FieldValues | undefined => (Object.keys(fields).length ? fields : undefined)
 
@@ -109,9 +112,17 @@ export function CustomPanel({
   // What the card holds now, before the props come back with it
   const latest = useRef(options)
   latest.current = options
+  /** What was set in each design, for coming back to it. */
+  const [keptBefore] = useState(() => reopen(memory, options))
+  const kept = useRef(keptBefore)
   const change = (next: CustomOptions) => {
     latest.current = { ...latest.current, ...next }
+    keepSettings(memory, latest.current, kept.current)
     onChange(next)
+  }
+  const keep = (id: string, given: FieldValues) => {
+    kept.current = { ...kept.current, [id]: given }
+    keepSettings(memory, latest.current, kept.current)
   }
 
   const [asking, setAsking] = useState(false)
@@ -122,8 +133,6 @@ export function CustomPanel({
   const [yoursNow, setYoursNow] = useState(false)
   const [before, setBefore] = useState<Snapshot>()
   const [focusOwn, setFocusOwn] = useState(0)
-  /** What was set in each design, for coming back to it. */
-  const kept = useRef<Record<string, FieldValues>>({})
   const ownTile = useRef<HTMLButtonElement>(null)
 
   const own = options.custom_svg?.trim() ? options.custom_svg : undefined
@@ -208,7 +217,7 @@ export function CustomPanel({
     const next = settingsFor(textOf(id, now.custom_svg), keptOf(id), textOf(current, now.custom_svg), given)
     // The person's drawing outlives the panel, so its settings are stored; a design's are only remembered
     const leaving = current === "own"
-    if (!leaving) kept.current[current] = given
+    if (!leaving) keep(current, given)
     change({
       custom_design: id,
       custom_fields: next,
@@ -234,7 +243,7 @@ export function CustomPanel({
       draft: editor.current.current?.error ? editor.current.current : null,
     }
     const current = shown()
-    if (current !== "own") kept.current[current] = fieldsOf(now)
+    if (current !== "own") keep(current, fieldsOf(now))
     // The phone version and the settings kept apart were of the drawing that goes
     change({
       custom_design: "own",
@@ -260,11 +269,8 @@ export function CustomPanel({
 
   const copy = () => {
     if (!design) return
-    const had = !!latest.current.custom_svg?.trim()
     const given = fieldsOf(latest.current)
-    const drawing = tried(bakeFields(design.code, given))
-    const snapshot = replace(drawing, pictureFields(design.code, given))
-    setBefore(had ? snapshot : undefined)
+    setBefore(replace(tried(bakeFields(design.code, given)), pictureFields(design.code, given)))
   }
 
   const undo = () => {
@@ -312,7 +318,17 @@ export function CustomPanel({
     if (shown() !== chosen) {
       const next = withField(keptOf(chosen), field, value)
       if (chosen === "own") change({ custom_own_fields: stored(next) })
-      else kept.current[chosen] = next
+      else keep(chosen, next)
+      return
+    }
+    if (chosen === "own" && String(value).startsWith("data:") && !declares(latest.current.custom_svg, field)) {
+      // The person's drawing gave place to another meanwhile: the picture goes where undo finds it
+      setBefore((last) => {
+        if (!last) return last
+        const key = chosenOf(last.options) === "own" ? "custom_fields" : "custom_own_fields"
+        const next = withField((last.options[key] ?? {}) as FieldValues, field, value)
+        return { ...last, options: { ...last.options, [key]: next } }
+      })
       return
     }
     const given = fieldsOf(latest.current)
@@ -464,6 +480,7 @@ export function CustomPanel({
             memory={memory}
             example={idea}
             request={request}
+            waiting={!Object.keys(values).length}
             tryIt={tried}
             onDrawing={fromAi}
           />
@@ -507,6 +524,7 @@ export function CustomPanel({
           pictureValues={pictureValues}
           theme={theme}
           scope={scope}
+          memory={phoneKey(memory)}
           onNarrow={setNarrow}
           onRemoved={({ removed }) => setRemoved(removed)}
         />

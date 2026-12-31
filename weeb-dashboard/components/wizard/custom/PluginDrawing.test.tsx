@@ -3,6 +3,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { setUpEnglish } from "@/lib/test-i18n"
+import { useWizardStore } from "@/stores/wizard-store"
 import type { PluginWorkspace } from "../usePluginWorkspace"
 import { PluginDrawing } from "./PluginDrawing"
 
@@ -62,5 +63,32 @@ describe("the drawing of a plugin", () => {
     await leave()
     await show("first")
     expect(field().value).toBe("<svg>")
+  })
+
+  it("offers a phone version only to a card that gets one", async () => {
+    const drawings = { github: { enabled: true, sections: ["custom"] } }
+    const wide = { size: "full", style: "default", customCss: "", animations: false, plugins: drawings }
+    const offered = async (state: object) => {
+      useWizardStore.setState(state as never)
+      await show("wide")
+      const found = [...page.querySelectorAll("button")].some((each) => each.textContent?.trim() === "Phone version")
+      await leave()
+      return found
+    }
+    const before = useWizardStore.getState()
+    try {
+      expect(await offered(wide)).toBe(true)
+      for (const other of [
+        { size: "half" },
+        { style: "terminal" },
+        { customCss: "rect{}" },
+        { animations: true },
+        { plugins: { ...drawings, steam: { enabled: true, sections: ["statistics"] } } },
+      ]) {
+        expect(await offered({ ...wide, ...other })).toBe(false)
+      }
+    } finally {
+      useWizardStore.setState(before)
+    }
   })
 })

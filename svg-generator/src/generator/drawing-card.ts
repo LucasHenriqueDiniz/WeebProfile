@@ -4,7 +4,13 @@
  */
 
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
-import { CUSTOM_SECTION, type CustomDrawing, customDrawing, drawingGap, phoneDrawing } from "@weeb/weeb-plugins/custom"
+import {
+  CUSTOM_SECTION,
+  type CustomDrawing,
+  customDrawing,
+  isOnlyDrawings,
+  phoneDrawing,
+} from "@weeb/weeb-plugins/custom"
 import type { SvgConfig } from "../types/index.js"
 
 type Source = Parameters<typeof customDrawing>[1]
@@ -16,13 +22,12 @@ interface Section {
   data: any
 }
 
-/** The drawings of the card in its order, or null when the card is not made only of them. */
+/** The drawings of a card made only of them, in its order, or null when one of its plugins draws none. */
 function sectionsOf(
   config: SvgConfig,
   pluginsConfig: Record<string, any>,
   pluginsData: Record<string, any>
 ): Section[] | null {
-  if (drawingGap(Object.values(config.plugins)) !== 0) return null
   const manager = PluginManager.getInstance()
   const order = config.pluginsOrder && config.pluginsOrder.length > 0 ? config.pluginsOrder : Object.keys(pluginsConfig)
   const sections: Section[] = []
@@ -39,14 +44,6 @@ function sectionsOf(
   }
   return sections
 }
-
-/** Whether the card's own look lets it be a file of drawings: no other style, CSS of the person's or animations. */
-const isPlain = (config: SvgConfig): boolean =>
-  config.style === "default" && !config.customCss && config.animations !== true
-
-/** Whether the card may be drawn for a phone too, as far as is known before anything is fetched. */
-export const mayHavePhoneVersion = (config: SvgConfig): boolean =>
-  config.tiles === true && config.size === "full" && isPlain(config) && drawingGap(Object.values(config.plugins)) === 0
 
 export interface DrawingCard {
   drawings: CustomDrawing[]
@@ -65,7 +62,7 @@ export function drawingCard(
   pluginsData: Record<string, any>,
   pluginsErrors: Record<string, Error>
 ): DrawingCard | null {
-  if (!isPlain(config) || Object.keys(pluginsErrors).length > 0) return null
+  if (!isOnlyDrawings(config) || Object.keys(pluginsErrors).length > 0) return null
   const sections = sectionsOf(config, pluginsConfig, pluginsData)
   if (!sections?.length) return null
   // Drawn already, by the card: each is kept with its data

@@ -7,12 +7,11 @@
 import React from "react"
 import { renderToString } from "react-dom/server"
 import { log } from "../utils/log.js"
-import { drawingGap } from "@weeb/weeb-plugins/custom"
+import { drawingGap, mayHavePhoneVersion } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
 import { AnimationsProvider, animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import type { SvgConfig } from "../types/index.js"
 import { PluginError } from "../components/PluginError.js"
-import { mayHavePhoneVersion } from "../generator/drawing-card.js"
 import { essentialConfigFor, flattenSectionConfigs } from "./plugin-config.js"
 
 /**
@@ -42,7 +41,8 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
   // Fully dynamic - iterates over all available plugins
   const pluginsConfig: Record<string, any> = {}
   const gap = drawingGap(Object.values(config.plugins))
-  const phoneVersion = mayHavePhoneVersion(config)
+  // Drawn along with the tiles (svg-generator.ts)
+  const phoneVersion = config.tiles === true && mayHavePhoneVersion(config)
 
   for (const [pluginName, pluginConfig] of Object.entries(config.plugins)) {
     if (pluginConfig) {

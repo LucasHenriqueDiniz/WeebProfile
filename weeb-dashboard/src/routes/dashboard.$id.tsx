@@ -478,7 +478,8 @@ export default function SvgViewPage() {
             <button
               type="button"
               onClick={handleCopyMarkdown}
-              disabled={!markdownCode}
+              // The code is another when the card has a phone version
+              disabled={!markdownCode || stored.waiting}
               className={cn(BUTTON_COPY, "flex-1 basis-[210px]")}
             >
               {copied ? (

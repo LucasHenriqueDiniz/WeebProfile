@@ -8,8 +8,7 @@ import { repairRequest } from "@/lib/custom/ai-request"
 import { drawingProblem } from "@/lib/custom/drawing-problem"
 import type { TriedDrawing } from "@/lib/custom/try-drawing"
 import { CopyRequest } from "./CopyRequest"
-
-type Answer = "empty" | "noDrawing" | { error: unknown }
+import { answers, type Pasted } from "./drafts"
 
 export function Step({ number, children }: { number: number; children: ReactNode }) {
   return (
@@ -28,36 +27,40 @@ export function Step({ number, children }: { number: number; children: ReactNode
 /** The step where the AI's answer is pasted: the drawing in it is checked before it is taken. */
 export function PasteStep({
   number,
+  memory,
   tryIt,
   onDrawing,
 }: {
   number: number
+  /** Under this what is not a drawing yet is kept for when the panel opens again. */
+  memory: string
   /** Throws for a drawing that cannot be drawn. */
   tryIt: (text: string) => TriedDrawing
   onDrawing: (drawing: TriedDrawing) => void
 }) {
   const t = useTranslations("wizard.custom.ask")
   const tCustom = useTranslations("wizard.custom")
-  const [pasted, setPasted] = useState("")
-  const [answer, setAnswer] = useState<Answer>("empty")
+  const [pasted, setPasted] = useState<Pasted>(() => answers.get(memory) ?? { text: "" })
   const field = useId()
 
+  const put = (next: Pasted) => {
+    setPasted(next)
+    answers.set(memory, next)
+  }
   const read = (text: string) => {
-    setPasted(text)
     const found = findDrawing(text)
-    if (!found) return setAnswer(text.trim() ? "noDrawing" : "empty")
+    if (!found) return put({ text })
     let drawing: TriedDrawing
     try {
       drawing = tryIt(found)
     } catch (error) {
-      return setAnswer({ error })
+      return put({ text, error })
     }
-    setPasted("")
-    setAnswer("empty")
+    put({ text: "" })
     onDrawing(drawing)
   }
 
-  const problem = typeof answer === "object" ? drawingProblem(answer.error, tCustom) : undefined
+  const problem = pasted.error ? drawingProblem(pasted.error, tCustom) : undefined
 
   return (
     <Step number={number}>
@@ -66,7 +69,7 @@ export function PasteStep({
       </label>
       <Textarea
         id={`${field}-answer`}
-        value={pasted}
+        value={pasted.text}
         placeholder="<svg …"
         rows={4}
         spellCheck={false}
@@ -78,7 +81,7 @@ export function PasteStep({
         className="font-mono text-base md:text-[13px]"
       />
       <div id={`${field}-says`} role="status" className="space-y-1 empty:hidden">
-        {answer === "noDrawing" && <p className="text-[14px] leading-snug">{t("noDrawing")}</p>}
+        {!problem && pasted.text.trim() && <p className="text-[14px] leading-snug">{t("noDrawing")}</p>}
         {problem && (
           <>
             <p className="text-[14px] font-bold leading-snug text-destructive">{t("broken")}</p>
