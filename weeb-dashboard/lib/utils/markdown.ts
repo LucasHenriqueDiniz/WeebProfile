@@ -17,6 +17,8 @@ export interface EmbedImage {
 
 export interface MarkdownOptions extends EmbedImage {
   size: "half" | "full"
+  /** The card's phone version, when it has one. */
+  narrowUrl?: string
 }
 
 /** Quotes and angle brackets would end the attribute or the tag early. */
@@ -39,6 +41,15 @@ function imgTag({ alt, url }: EmbedImage, width?: string): string {
 }
 
 /**
+ * The image, replaced by its phone version in a narrow window. 1011px is where GitHub
+ * drops the profile's sidebar and the README column gets narrow: measured on 30/12/2026.
+ */
+function phonePicture(image: EmbedImage, narrowUrl: string): string {
+  const source = `<source media="(max-width: 1011px)" srcset="${escapeAttribute(narrowUrl)}" />`
+  return `<picture>${source}${imgTag(image)}</picture>`
+}
+
+/**
  * The snippet for one SVG.
  *
  * - full (830px): a plain markdown image. GitHub caps images at `max-width: 100%`, so
@@ -46,8 +57,10 @@ function imgTag({ alt, url }: EmbedImage, width?: string): string {
  * - half (415px): centred at its natural size. It has no `width`: alone, `width="50%"`
  *   only makes it smaller (154px instead of 308px on a 390px phone). Two halves side by
  *   side come from generateMarkdownForMultipleHalf, which does set it.
+ * - with a phone version: a <picture> in a centred paragraph, whatever the size.
  */
-export function generateMarkdown({ alt, url, size }: MarkdownOptions): string {
+export function generateMarkdown({ alt, url, size, narrowUrl }: MarkdownOptions): string {
+  if (narrowUrl) return `<p align="center">${phonePicture({ alt, url }, narrowUrl)}</p>`
   if (size === "full") {
     return `![${escapeMarkdownAlt(alt)}](${url})`
   }
@@ -144,6 +157,26 @@ export function generateBadgesMarkdown(tiles: TileLink[]): string {
     return [
       `<a href="${escapeAttribute(href)}"><img alt="${escapeAttribute(tile.title)}" src="${escapeAttribute(tile.src)}" /></a>`,
     ]
+  })
+  return links.length > 0 ? `<p align="center">${links.join(" ")}</p>` : ""
+}
+
+/** One site's own drawing, with the address of its phone version when it has one. */
+export interface DrawingLink extends TileLink {
+  narrow?: string
+}
+
+/**
+ * One drawing per site, each inside its link, at the size it was made: no width or height.
+ * Separated by a space like the badges, so they wrap like words.
+ */
+export function generateDrawingsMarkdown(tiles: DrawingLink[]): string {
+  const links = tiles.flatMap((tile) => {
+    const href = linkableUrl(tile.href)
+    if (!href) return []
+    const image = { alt: tile.title, url: tile.src }
+    const drawing = tile.narrow ? phonePicture(image, tile.narrow) : imgTag(image)
+    return [`<a href="${escapeAttribute(href)}">${drawing}</a>`]
   })
   return links.length > 0 ? `<p align="center">${links.join(" ")}</p>` : ""
 }

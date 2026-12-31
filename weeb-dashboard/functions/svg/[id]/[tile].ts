@@ -6,6 +6,7 @@ import { getDb } from "../../api/_shared/db"
 import { MAX_TILES, getTileFromR2, getTilesManifestFromR2 } from "../../api/_shared/storage"
 import { SVG_EDGE_CACHE_SECONDS, edgeCache, svgEdgeCacheKey, svgHeaders } from "../../api/svg/[id]"
 import { svgs } from "../../../lib/db/schema"
+import type { TileVariant } from "../../../lib/utils/tiles"
 
 /**
  * What a tile index with nothing stored answers: a transparent strip one pixel tall.
@@ -18,8 +19,8 @@ import { svgs } from "../../../lib/db/schema"
 export const EMPTY_TILE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="270" height="1"></svg>'
 
 /**
- * The same for a link badge. A badge snippet sets no size, so the strip above would
- * be 270px of blank in the middle of the row; one pixel square is all but nothing.
+ * The same for a link badge or a drawing. Their snippets set no size, so the strip above
+ * would be 270px of blank in the middle of the row; one pixel square is all but nothing.
  */
 export const EMPTY_INLINE_TILE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'
 
@@ -29,28 +30,29 @@ export const EMPTY_INLINE_TILE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" wi
  * badge removed from the end leaves a place after the last badge.
  */
 async function emptyTileFor(env: CloudflareEnv, id: string): Promise<string> {
-  const manifest = await getTilesManifestFromR2(env, id)
-  return manifest[manifest.length - 1]?.layout === "inline" ? EMPTY_INLINE_TILE_SVG : EMPTY_TILE_SVG
+  const { tiles } = await getTilesManifestFromR2(env, id)
+  const layout = tiles[tiles.length - 1]?.layout
+  return layout === "inline" || layout === "drawing" ? EMPTY_INLINE_TILE_SVG : EMPTY_TILE_SVG
 }
 
-/** "0.svg" .. "11.svg", as the snippet writes them. */
-function tileIndex(raw: unknown): number | null {
-  const match = /^(\d{1,2})\.svg$/.exec(String(raw))
-  if (!match) return null
-  const index = Number(match[1])
-  return index < MAX_TILES ? index : null
+/** "0.svg", "11.svg" or "3-narrow.svg", as the snippets write them. */
+function askedTile(raw: unknown): { index: number; variant?: TileVariant; name: string } | null {
+  const match = /^((\d{1,2})(?:-(narrow))?)\.svg$/.exec(String(raw))
+  if (!match || Number(match[2]) >= MAX_TILES) return null
+  return { index: Number(match[2]), variant: match[3] as TileVariant | undefined, name: match[1]! }
 }
 
 /**
  * GET /svg/<id>/<n>.svg - one site of a card as its own image, for a README that links
  * every site separately (generateTilesMarkdown). Public, like /svg/<id>.svg, with the
- * same headers, sandbox included: a tile is the same user-authored SVG.
+ * same headers, sandbox included: a tile is the same user-authored SVG. `<n>-narrow.svg` is
+ * its phone version, or the tile when it has none. Also under /api/svg/.
  */
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, request, waitUntil }) => {
   try {
     const id = String(params.id)
-    const index = tileIndex(params.tile)
-    if (index === null) return Response.json({ error: "Tile not found" }, { status: 404 })
+    const asked = askedTile(params.tile)
+    if (asked === null) return Response.json({ error: "Tile not found" }, { status: 404 })
 
     const startedAt = Date.now()
     const [svg] = await getDb(env)
@@ -66,7 +68,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, 
     const cache = edgeCache()
     const cacheKey =
       cache && svg.lastGeneratedAt
-        ? svgEdgeCacheKey(new URL(request.url).origin, `${id}/tiles/${index}`, svg.lastGeneratedAt)
+        ? svgEdgeCacheKey(new URL(request.url).origin, `${id}/tiles/${asked.name}`, svg.lastGeneratedAt)
         : null
     if (cache && cacheKey) {
       const cached = await cache.match(cacheKey)
@@ -74,7 +76,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ env, params, 
     }
 
     const r2StartedAt = Date.now()
-    const tile = await getTileFromR2(env, id, index)
+    const tile = await getTileFromR2(env, id, asked.index, asked.variant)
     const timing = `db;dur=${dbMs}, r2;dur=${Date.now() - r2StartedAt}`
 
     // Not cached at the edge: the place may get a site again at the next generation,

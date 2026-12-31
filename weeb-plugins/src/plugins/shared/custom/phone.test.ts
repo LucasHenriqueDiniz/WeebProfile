@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import type { DrawingUse } from "./template"
+import type { ReadDrawingUse } from "./template"
 import { type CustomSource, phoneDrawing, withCustomData } from "./source"
 
 const svg = (body: string) => `<svg viewBox="0 0 415 100">${body}</svg>`
@@ -44,12 +44,12 @@ describe("the drawing of a phone", () => {
 type Config = { sections?: string[]; size?: string; [key: string]: unknown }
 
 describe("what a full card with a narrower drawing fetches", () => {
-  const asked: DrawingUse[] = []
+  const asked: ReadDrawingUse[] = []
   const source: CustomSource<Config, object> = {
     designs,
     items: { games: ["title", "hours"] },
     values: () => ({}),
-    fetchConfig: vi.fn((config: Config, use: DrawingUse) => {
+    fetchConfig: vi.fn((config: Config, use: ReadDrawingUse) => {
       asked.push(use)
       return config
     }) as never,

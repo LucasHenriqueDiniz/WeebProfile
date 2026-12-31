@@ -15,25 +15,37 @@ interface TemplateRow {
   uiConfig?: unknown
 }
 
+/** Checks the drawing under `key` again, keeping it filtered. False when it fails. */
+function recheck(options: Record<string, unknown>, key: string): boolean {
+  const drawing = options[key]
+  if (typeof drawing !== "string" || !drawing.trim()) return true
+  try {
+    options[key] = checkDrawing(drawing).text
+    return true
+  } catch (error) {
+    if (!(error instanceof DrawingError)) throw error
+    return false
+  }
+}
+
 /**
  * The layout with each drawing checked again: the row may be older than the check on save.
- * One that fails stays behind with its fields and design, so whoever uses the template
- * gets the first design. An empty one, as in a list, has nothing to check.
+ * One that fails stays behind with its phone version, fields and design, so whoever uses
+ * the template gets the first design. A phone version that fails goes alone. An empty one,
+ * as in a list, has nothing to check.
  */
 function checkedLayout(layout: TemplateLayout): TemplateLayout {
   for (const { sectionConfigs } of Object.values(layout)) {
     for (const [sectionId, options] of Object.entries(sectionConfigs)) {
-      const drawing = options.custom_svg
-      if (typeof drawing !== "string" || !drawing.trim()) continue
-      try {
-        options.custom_svg = checkDrawing(drawing).text
-      } catch (error) {
-        if (!(error instanceof DrawingError)) throw error
+      if (!recheck(options, "custom_svg")) {
         delete options.custom_svg
+        delete options.custom_svg_narrow
         delete options.custom_fields
         delete options.custom_design
-        if (Object.keys(options).length === 0) delete sectionConfigs[sectionId]
+      } else if (!recheck(options, "custom_svg_narrow")) {
+        delete options.custom_svg_narrow
       }
+      if (Object.keys(options).length === 0) delete sectionConfigs[sectionId]
     }
   }
   return layout

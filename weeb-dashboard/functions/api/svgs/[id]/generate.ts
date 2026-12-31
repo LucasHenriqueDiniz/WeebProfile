@@ -14,6 +14,7 @@ import {
   convertSvgToPluginsConfig,
   getTerminalConfigs,
   tilesFromResult,
+  narrowFromResult,
   DB_UNREACHABLE_CODE,
 } from "../../_shared/svg-generation"
 
@@ -149,7 +150,8 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
           failCount: 0,
           lastError: null,
         },
-        tilesFromResult(result)
+        tilesFromResult(result),
+        narrowFromResult(result)
       )
       // Deleted while it was being generated; publishGeneratedSvg took the image down.
       if (!updatedSvg) return notFound("SVG")

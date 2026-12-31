@@ -140,4 +140,137 @@ describe("checkDrawings", () => {
     await refused(github({ custom_fields: { ["n".repeat(61)]: 1 } }))
     await refused(github({ custom_fields: { long: "v".repeat(MAX_TEXT_FIELD_CHARS + 1) } }))
   })
+
+  const PNG = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString("base64")}`
+  /** A PNG of this many bytes. */
+  const png = (bytes: number) => {
+    const data = Buffer.alloc(bytes)
+    data.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    return `data:image/png;base64,${data.toString("base64")}`
+  }
+  const websites = (items: unknown[]) => ({
+    websites: { enabled: true, sections: ["websites"], websites_items: items },
+  })
+
+  it("checks a phone version like a drawing, and says it was that one", async () => {
+    const clean = stored(checkDrawings(github({ custom_svg: GOOD, custom_svg_narrow: HOSTILE })))
+    expectClean(clean.github.sectionConfigs.custom.custom_svg_narrow)
+    expect(clean.github.sectionConfigs.custom.custom_svg).toBe(GOOD)
+
+    const body = await refused(github({ custom_svg: GOOD, custom_svg_narrow: BROKEN }))
+    expect(body.drawing).toEqual({
+      plugin: "github",
+      narrow: true,
+      code: "unclosed_block",
+      line: 3,
+      detail: expect.any(String),
+    })
+    expect((await refused(github({ custom_svg_narrow: 1 }))).error).toContain("custom_svg_narrow")
+  })
+
+  it("checks each item of a list, wherever the plugin's keys are looked for", () => {
+    const item = { url: "https://a.example", custom_design: "own", custom_svg: HOSTILE, custom_svg_narrow: HOSTILE }
+    const untouched = { url: "https://b.example" }
+    const list = [untouched, item]
+    const config = {
+      websites: {
+        websites_items: list,
+        sectionConfigs: { websites: { websites_items: list } },
+        fields: { websites_items: list },
+        nonEssential: { websites_items: list, custom_svg: HOSTILE },
+      },
+    }
+    const before = structuredClone(config)
+    const clean = stored(checkDrawings(config))
+    const { websites } = clean
+
+    for (const items of [
+      websites.websites_items,
+      websites.sectionConfigs.websites.websites_items,
+      websites.fields.websites_items,
+      websites.nonEssential.websites_items,
+    ]) {
+      expectClean(items[1].custom_svg)
+      expectClean(items[1].custom_svg_narrow)
+      expect(items[0]).toBe(untouched)
+    }
+    expectClean(websites.nonEssential.custom_svg)
+    expect(config).toEqual(before)
+  })
+
+  it("says which item's drawing is broken, counting from 0", async () => {
+    const body = await refused(websites([{ custom_svg: GOOD }, { custom_svg: BROKEN }]))
+    expect(body.drawing).toEqual({
+      plugin: "websites",
+      item: 1,
+      code: "unclosed_block",
+      line: 3,
+      detail: expect.any(String),
+    })
+    expect(JSON.stringify(body)).not.toContain("NOT-IN-THE-ANSWER")
+
+    const wrong = await refused(websites([{ custom_design: 3 }]))
+    expect(wrong.error).toContain("websites_items[0]")
+    expect(wrong.error).toContain("custom_design")
+  })
+
+  it("leaves a list of drawings that are fine, and of anything else, as the same object", () => {
+    const config = {
+      ...websites([{ url: "https://a.example", custom_svg: GOOD }, "text", null, 3, [HOSTILE]]),
+      github: { sections: ["profile", "custom"] },
+    }
+    expect(stored(checkDrawings(config))).toBe(config)
+  })
+
+  it("takes an uploaded picture as the value of a setting, up to the size of an item's", async () => {
+    for (const config of [
+      github({ custom_fields: { photo: PNG } }),
+      github({ custom_fields: { photo: png(80_000) } }),
+      websites([{ custom_fields: { photo: png(1_000) } }]),
+    ]) {
+      expect(stored(checkDrawings(config))).toBe(config)
+    }
+
+    for (const photo of [
+      png(80_001),
+      `data:image/svg+xml;base64,${Buffer.from(`<svg>${"x".repeat(300)}</svg>`).toString("base64")}`,
+      `data:image/png;base64,${"A".repeat(300)}`,
+    ]) {
+      await refused(github({ custom_fields: { photo } }))
+    }
+  })
+
+  describe("the size of a card", () => {
+    /** As many bytes in JSON as asked, with a drawing in it. */
+    const sized = (bytes: number, drawing: Record<string, unknown> = { custom_svg: GOOD }) => {
+      const config = { github: { ...drawing, filler: "" } }
+      config.github.filler = "x".repeat(bytes - Buffer.byteLength(JSON.stringify(config)))
+      return config
+    }
+
+    it.each([
+      ["a drawing", { custom_svg: GOOD }],
+      ["a phone version", { custom_svg_narrow: GOOD }],
+      ["a picture in a setting", { custom_design: "city", custom_fields: { photo: PNG } }],
+    ])("is up to 1 900 000 bytes in JSON with %s", async (_what, drawing) => {
+      const fits = sized(1_900_000, drawing)
+      expect(stored(checkDrawings(fits))).toBe(fits)
+
+      const body = (await refused(sized(1_900_001, drawing))) as { code?: string; error: string }
+      expect(body.code).toBe("CARD_TOO_LARGE")
+      expect(body.error).toMatch(/smaller pictures or fewer drawings/i)
+    })
+
+    it("counts bytes, not characters, and drawings inside a list", async () => {
+      const config = websites([{ custom_svg: GOOD, title: "é".repeat(1_000_000) }])
+      expect(((await refused(config)) as { code?: string }).code).toBe("CARD_TOO_LARGE")
+    })
+
+    it("is not measured without a drawing", () => {
+      for (const drawing of [{}, { custom_svg: "", custom_design: "city" }]) {
+        const config = sized(1_900_001, drawing)
+        expect(stored(checkDrawings(config))).toBe(config)
+      }
+    })
+  })
 })

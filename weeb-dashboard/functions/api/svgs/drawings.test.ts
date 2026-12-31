@@ -135,4 +135,24 @@ describe("saving a card with a drawing, on a real D1", { timeout: 60_000 }, () =
       spy.mockRestore()
     }
   })
+
+  const sites = (drawing: string) => ({
+    websites: {
+      enabled: true,
+      sections: ["websites"],
+      sectionConfigs: { websites: { websites_items: [{ url: "https://a.example" }, { custom_svg: drawing }] } },
+    },
+  })
+
+  it("stores a site's hostile drawing clean and refuses its broken one, saying which site", async () => {
+    const created = await post({ name: "Sites", pluginsConfig: sites(HOSTILE) })
+    expect(created.status).toBe(201)
+    const { svg } = (await created.json()) as { svg: { id: string } }
+    expect(JSON.parse((await storedRow(svg.id))!.plugins_config)).toEqual(sites(CLEAN))
+
+    const refused = await put(svg.id, { pluginsConfig: sites(BROKEN) })
+    expect(refused.status).toBe(400)
+    expect(await refused.json()).toMatchObject({ drawing: { plugin: "websites", item: 1, code: "unclosed_block" } })
+    expect(JSON.parse((await storedRow(svg.id))!.plugins_config)).toEqual(sites(CLEAN))
+  })
 })

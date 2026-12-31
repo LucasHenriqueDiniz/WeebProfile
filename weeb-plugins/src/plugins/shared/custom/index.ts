@@ -40,3 +40,5 @@ export {
   withCustomData,
 } from "./source"
 export { TERMINAL_COLORS } from "./terminal-colors"
+// A picture given to a setting. From here, so that who checks one does not bring every plugin along
+export { MAX_ITEM_IMAGE_BYTES, validImageDataUri } from "../../../utils/image-data-uri"

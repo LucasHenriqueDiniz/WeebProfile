@@ -15,6 +15,7 @@ import {
   convertSvgToPluginsConfig,
   getTerminalConfigs,
   tilesFromResult,
+  narrowFromResult,
 } from "../_shared/svg-generation"
 
 /**
@@ -149,7 +150,8 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
             failCount: 0,
             lastError: null,
           },
-          tilesFromResult(result)
+          tilesFromResult(result),
+          narrowFromResult(result)
         )
         if (!published) {
           console.warn(`[CRON] SVG ${svg.id} was deleted while it was being generated; not published`)

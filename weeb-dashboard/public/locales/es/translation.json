@@ -1315,6 +1315,17 @@
       "toastCopiedDescription": "Snippet con {{count}} tarjetas copiado",
       "toastError": "No se pudo copiar el snippet"
     },
+    "drawings": {
+      "title": "Un enlace por dibujo",
+      "description": "Cada sitio se convierte en su dibujo, en el tamaño en que se hizo, dentro de su propio enlace. Quien visita abre un sitio con un clic, directo desde tu README.",
+      "note": "Los enlaces quedan escritos en tu README. Después de añadir, quitar o reordenar sitios, cópialo de nuevo. Los dibujos se actualizan solos.",
+      "copy": "Copiar",
+      "copied": "¡Copiado!",
+      "toastCopied": "¡Copiado!",
+      "toastCopiedDescription": "Fragmento con {{count}} dibujos copiado",
+      "toastError": "No se pudo copiar el fragmento"
+    },
+    "phone": "En el móvil, el README muestra la versión estrecha.",
     "tiles": {
       "title": "Un enlace por sitio",
       "description": "Cada sitio como una imagen propia dentro de su enlace, tres por fila. Quien visita abre un sitio con un clic, directo desde tu README. En la tarjeta única son dos: primero la imagen, después el sitio.",

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm"
 import { svgs, type NewSvg, type Svg } from "../../../lib/db/schema"
 import type { CloudflareEnv } from "./auth"
 import type { DB } from "./db"
-import { deleteSvgFromR2, saveSvgToR2, saveTilesToR2, type GeneratedTile } from "./storage"
+import { deleteSvgFromR2, saveSidesToR2, saveSvgToR2, type GeneratedTile } from "./storage"
 
 /**
  * Publishes a freshly generated SVG and records it on its row. Null when the row is
@@ -16,8 +16,9 @@ import { deleteSvgFromR2, saveSvgToR2, saveTilesToR2, type GeneratedTile } from 
  * account/index.ts and svgs/[id].ts).
  *
  * `tiles` is what the generator answered for them: the card's items, one SVG each.
- * Undefined leaves the stored ones as they are, which is what an answer without tiles
- * means (the generator failed to draw them, and kept the card).
+ * `narrow` is the card's phone version, null when it has none. Undefined leaves what is
+ * stored as it is, which is what an answer without the key means (an older generator, or
+ * it failed to draw them, and kept the card).
  */
 export async function publishGeneratedSvg(
   env: CloudflareEnv,
@@ -25,11 +26,13 @@ export async function publishGeneratedSvg(
   id: string,
   svgContent: string,
   fields: Partial<NewSvg>,
-  tiles?: GeneratedTile[]
+  tiles?: GeneratedTile[],
+  narrow?: string | null
 ): Promise<Svg | null> {
   const { path, url } = await saveSvgToR2(env, id, svgContent)
-  // Before the row too: the tile route keys its edge cache on last_generated_at.
-  if (tiles) await saveTilesToR2(env, id, tiles)
+  // Before the row too: the routes of what is next to the card key their edge cache on
+  // last_generated_at.
+  await saveSidesToR2(env, id, tiles, narrow)
   const [row] = await db
     .update(svgs)
     .set({ ...fields, storagePath: path, storageUrl: url })

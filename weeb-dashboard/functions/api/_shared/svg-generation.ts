@@ -184,6 +184,19 @@ export function tilesFromResult(result: { tiles?: unknown }): GeneratedTile[] | 
     typeof tile.svg === "string" &&
     typeof tile.width === "number" &&
     typeof tile.height === "number" &&
-    (tile.layout === undefined || tile.layout === "grid" || tile.layout === "inline")
+    (tile.layout === undefined || tile.layout === "grid" || tile.layout === "inline" || tile.layout === "drawing") &&
+    (tile.variants === undefined ||
+      (tile.variants !== null &&
+        typeof tile.variants === "object" &&
+        Object.values(tile.variants).every((svg) => typeof svg === "string")))
   return result.tiles.every(isTile) ? result.tiles : undefined
+}
+
+/**
+ * The card's phone version in a generator answer: null when it has none, so the stored one
+ * must go, and undefined when the answer does not say, so it stays.
+ */
+export function narrowFromResult(result: { narrow?: unknown }): string | null | undefined {
+  if (result.narrow === null) return null
+  return typeof result.narrow === "string" && result.narrow ? result.narrow : undefined
 }

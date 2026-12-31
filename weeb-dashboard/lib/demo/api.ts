@@ -209,7 +209,7 @@ export function demoApi(
           return json({ svg: created, created: true })
         }
         if (!svg) return json({ error: "Not found" }, 404)
-        if (parts[2] === "tiles") return json({ tiles: TILES })
+        if (parts[2] === "tiles") return json({ tiles: TILES, narrow: false })
         if (parts[2] === "generate") {
           await wait(1200)
           const config = svg.pluginsConfig as PluginsConfig

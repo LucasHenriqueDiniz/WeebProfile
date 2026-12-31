@@ -1315,6 +1315,17 @@
       "toastCopiedDescription": "Snippet with {{count}} cards copied",
       "toastError": "Could not copy the snippet"
     },
+    "drawings": {
+      "title": "One link per drawing",
+      "description": "Each site becomes its own drawing, at the size it was made, inside its own link. Visitors open a site with one click, straight from your README.",
+      "note": "The links are written in your README. After you add, remove or reorder sites, copy it again. The drawings update by themselves.",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "toastCopied": "Copied!",
+      "toastCopiedDescription": "Snippet with {{count}} drawings copied",
+      "toastError": "Could not copy the snippet"
+    },
+    "phone": "On a phone, the README shows the narrow version.",
     "tiles": {
       "title": "One link per site",
       "description": "Each site as its own image inside its own link, three per row. A visitor opens a site with one click, straight from your README. The single card needs two: the image first, then the site.",

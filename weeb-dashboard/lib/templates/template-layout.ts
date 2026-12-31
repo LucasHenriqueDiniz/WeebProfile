@@ -12,10 +12,11 @@ import type { PluginMetadata, SectionConfigOption } from "@weeb/weeb-plugins/plu
  * a closed set of values (boolean, number, select) are layout; anything else is
  * content and stays with the author.
  *
- * The drawing a Custom section shows (`custom_svg`) is the exception: sharing it is what a
- * template is for. One that is only kept, while the section shows a design of the gallery,
- * stays with the author. Of a drawing's settings (`custom_fields`) go the numbers and the
- * colors: a choice of data (`@followers`) stays with the typed caption that names it.
+ * The drawing a Custom section shows (`custom_svg`, and `custom_svg_narrow`, its phone
+ * version) is the exception: sharing it is what a template is for. One that is only kept,
+ * while the section shows a design of the gallery, stays with the author. Of a drawing's
+ * settings (`custom_fields`) go the numbers and the colors: a choice of data (`@followers`)
+ * stays with the typed caption that names it.
  *
  * The API applies this before a template leaves for anyone but its owner
  * (template-for-viewer, which also checks each drawing), and the
@@ -121,7 +122,14 @@ function sectionLayout(
     const value = layoutValue(option, saved[option.key])
     if (value !== undefined) kept[option.key] = value
   }
-  if (kept.custom_design !== "own") delete kept.custom_svg
+  // The phone version goes wherever the drawing does, whether or not the metadata lists it.
+  const drawing = options.find((option) => option.key === "custom_svg")
+  const narrow = drawing && layoutValue(drawing, saved.custom_svg_narrow)
+  if (narrow !== undefined) kept.custom_svg_narrow = narrow
+  if (kept.custom_design !== "own") {
+    delete kept.custom_svg
+    delete kept.custom_svg_narrow
+  }
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 

@@ -1315,6 +1315,17 @@
       "toastCopiedDescription": "Snippet com {{count}} cards copiado",
       "toastError": "Não foi possível copiar o snippet"
     },
+    "drawings": {
+      "title": "Um link por desenho",
+      "description": "Cada site vira o desenho dele, no tamanho em que foi feito, dentro do próprio link. Quem visita abre um site com um clique, direto do seu README.",
+      "note": "Os links ficam escritos no seu README. Depois de adicionar, remover ou reordenar sites, copie de novo. Os desenhos se atualizam sozinhos.",
+      "copy": "Copiar",
+      "copied": "Copiado!",
+      "toastCopied": "Copiado!",
+      "toastCopiedDescription": "Snippet com {{count}} desenhos copiado",
+      "toastError": "Não foi possível copiar o snippet"
+    },
+    "phone": "No celular, o README mostra a versão estreita.",
     "tiles": {
       "title": "Um link por site",
       "description": "Cada site vira uma imagem própria dentro do seu link, três por linha. Quem visita abre um site com um clique, direto do seu README. No card único são dois: primeiro a imagem, depois o site.",

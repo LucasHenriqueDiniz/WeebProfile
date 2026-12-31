@@ -100,6 +100,20 @@ describe("templateLayout", () => {
     }
   })
 
+  it("shares the phone version by the drawing's rule", () => {
+    const own = { custom_design: "own", custom_svg: "<svg/>", custom_svg_narrow: "<svg></svg>" }
+    expect(custom(own)).toEqual(own)
+    expect(custom({ ...own, custom_design: "city" })).toEqual({ custom_design: "city" })
+    for (const custom_svg_narrow of ["x".repeat(MAX_TEMPLATE_CHARS + 1), 1, null]) {
+      expect(custom({ ...own, custom_svg_narrow })).toEqual({ custom_design: "own", custom_svg: "<svg/>" })
+    }
+    // Only where there is a drawing to have a phone version of.
+    const layout = templateLayout({
+      github: { sections: ["profile"], sectionConfigs: { profile: { custom_svg_narrow: "<svg/>" } } },
+    })
+    expect(layout.github.sectionConfigs).toEqual({})
+  })
+
   it("keeps with the author a drawing the section does not show", () => {
     for (const custom_design of ["city", "no-such-design", undefined]) {
       const shared = custom_design === "city" ? { custom_design } : undefined

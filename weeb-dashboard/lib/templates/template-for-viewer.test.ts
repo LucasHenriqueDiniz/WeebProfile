@@ -71,4 +71,22 @@ describe("templateForViewer", () => {
       custom: { custom_design: "own", custom_svg: "", custom_fields: { sky: "#fff" } },
     })
   })
+
+  const withPhone = (drawing: string, narrow: string) => {
+    const template = withDrawing(drawing)
+    Object.assign(template.pluginsConfig.github.sectionConfigs.custom, { custom_svg_narrow: narrow })
+    return template
+  }
+  const HOSTILE = '<svg viewBox="0 0 415 100" onload="steal()"><text>kept</text></svg>'
+  const CLEAN = '<svg viewBox="0 0 415 100"><text>kept</text></svg>'
+
+  it("checks the phone version too, and one that fails goes alone", () => {
+    expect(served(withPhone(CLEAN, HOSTILE))).toEqual({
+      custom: { custom_design: "own", custom_svg: CLEAN, custom_svg_narrow: CLEAN, custom_fields: { sky: "#fff" } },
+    })
+    expect(served(withPhone(CLEAN, "not a drawing"))).toEqual({
+      custom: { custom_design: "own", custom_svg: CLEAN, custom_fields: { sky: "#fff" } },
+    })
+    expect(served(withPhone("not a drawing", CLEAN))).toEqual({})
+  })
 })
