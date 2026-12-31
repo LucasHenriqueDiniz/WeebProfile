@@ -74,6 +74,31 @@
       "description": "Character favorites with different list styles",
       "name": "Character Favorites"
     },
+    "custom": {
+      "config": {
+        "custom_design": {
+          "label": "Drawing",
+          "options": {
+            "clothesline": "Clothesline",
+            "own": "My own drawing",
+            "train": "Night train"
+          }
+        },
+        "custom_fields": {
+          "label": "Settings of the drawing"
+        },
+        "custom_svg": {
+          "description": "An SVG where the names of your data, in double braces, become your numbers.",
+          "label": "Your drawing"
+        },
+        "custom_svg_narrow": {
+          "description": "Shown in a README on a narrow screen",
+          "label": "Your drawing for phones"
+        }
+      },
+      "description": "Your own drawing, filled with your data on every update",
+      "name": "Custom"
+    },
     "last_activity": {
       "config": {
         "last_activity_hide_anime": {

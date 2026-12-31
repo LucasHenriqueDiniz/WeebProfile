@@ -7,6 +7,7 @@ import { PluginManager } from "../manager"
 import { BADGE, badgeRows, badgeWidth, linksHeight, neofetchHeight } from "./layout"
 import { MOCK_LINKS, MOCK_NEOFETCH } from "./services/mock-data"
 import type { AboutData } from "./types"
+import type { ElementTile } from "../shared/types/plugin"
 
 const plugin = () => PluginManager.getInstance().get("about")!
 
@@ -93,7 +94,8 @@ describe("About calculateHeight", () => {
 
 describe("About tiles", () => {
   it("draws one inline badge per link, at its own width and 36px tall", () => {
-    const tiles = plugin().tiles!({ enabled: true, sections: ["links"], style: "terminal" } as never, data as never)
+    const config = { enabled: true, sections: ["links"], style: "terminal" } as never
+    const tiles = plugin().tiles!(config, data as never) as ElementTile[]
     expect(tiles.map((tile) => [tile.href, tile.title, tile.width, tile.height, tile.layout])).toEqual([
       ["https://lucashdo.com/", "lucashdo.com", 153, 36, "inline"],
       ["https://www.linkedin.com/in/someone/", "LinkedIn", 122, 36, "inline"],

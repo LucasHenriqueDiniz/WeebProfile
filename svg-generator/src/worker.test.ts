@@ -1018,6 +1018,23 @@ describe("POST / — tiles, one SVG per site", () => {
     expect(body.svg).not.toContain("background-color:transparent !important")
   })
 
+  it("answers the card's phone version whenever tiles were asked, null when it has none", async () => {
+    expect((await post(validRequest({ plugins: websites, tiles: true }))).body.narrow).toBeNull()
+    expect("narrow" in (await post(validRequest({ plugins: websites }))).body).toBe(false)
+
+    const drawings = {
+      github: {
+        enabled: true,
+        username: "preview",
+        sections: ["custom"],
+        sectionConfigs: { custom: { custom_design: "city" } },
+      },
+    }
+    const essentialConfigs = { github: { pat: "not-a-real-token" } }
+    const full = await post(validRequest({ size: "full", plugins: drawings, tiles: true, essentialConfigs }))
+    expect(full.body.narrow).toMatch(/^<svg [^>]*width="415"/)
+  })
+
   it("marks the websites' tiles as a grid, the snippet's three to a row", async () => {
     const { body } = await post(validRequest({ plugins: websites, tiles: true }))
     expect(body.tiles.map((tile: any) => tile.layout)).toEqual(["grid", "grid", "grid"])

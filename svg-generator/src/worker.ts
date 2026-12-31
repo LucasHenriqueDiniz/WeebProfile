@@ -19,12 +19,13 @@ import type {
 } from "@cloudflare/workers-types"
 import { generateSvg, validateConfig, normalizeConfig } from "./index.js"
 import { sanitizeConfig, sanitizeEssentialConfigs } from "./utils/sanitize.js"
-import { getUserEssentialConfigs, SecretsUnreadableError } from "./db/essential-configs.js"
-import { validateRequiredConfig } from "./validation/validate-required-config.js"
+import { readUserSecrets } from "./db/read-secrets.js"
+import { handleDrawingValues } from "./generator/drawing-values.js"
+import { wireRuntime } from "./runtime.js"
+import { missingConfigBody, validateRequiredConfig } from "./validation/validate-required-config.js"
+import { CORS_HEADERS, json } from "./utils/response.js"
 import { log, hashUserId } from "./utils/log.js"
 import { withAppCredentials, previewCredentials } from "./db/app-credentials.js"
-import { makeSiteScreenshot } from "./screenshots/site-screenshot.js"
-import { makePluginCache } from "./cache/plugin-cache.js"
 import { isAutoColorMode, sanitizeCustomThemeColors } from "@weeb/weeb-plugins/themes/theme-utils"
 
 export interface Env {
@@ -82,34 +83,10 @@ interface GenerateRequest {
   tiles?: boolean
 }
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-}
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-  })
-}
-
 async function handleGenerate(request: Request, env: Env): Promise<Response> {
   let requestData: GenerateRequest
 
-  // The plugin package owns URL construction while the Worker owns transport.
-  // In production this prevents a public workers.dev hop between Workers.
-  const runtime = globalThis as typeof globalThis & {
-    __weebJikanEdgeFetcher?: Fetcher
-    __weebRequireJikanEdgeBinding?: boolean
-    __weebSiteScreenshot?: (url: string) => Promise<string | null>
-    __weebPluginCache?: ReturnType<typeof makePluginCache>
-  }
-  runtime.__weebJikanEdgeFetcher = env.JIKAN_EDGE
-  runtime.__weebRequireJikanEdgeBinding = true
-  runtime.__weebSiteScreenshot = makeSiteScreenshot(env)
-  runtime.__weebPluginCache = makePluginCache(env)
+  wireRuntime(env)
 
   try {
     requestData = await request.json()
@@ -145,38 +122,9 @@ async function handleGenerate(request: Request, env: Env): Promise<Response> {
     // route that preceded the preview forwarded an attacker-supplied userId (b7d0e02).
     essentialConfigs = previewCredentials(requestData.plugins || {}, env)
   } else if (requestData.userId) {
-    // The hash, never the id: this used to log the Clerk user id verbatim on every
-    // authenticated generation. It is stable and joins straight into plugin_secrets.
-    const user = await hashUserId(requestData.userId)
-    try {
-      essentialConfigs = await getUserEssentialConfigs(env.DB, requestData.userId, env.SECRETS_ENCRYPTION_KEY)
-      log.info("secrets.loaded", { user, plugins: Object.keys(essentialConfigs) })
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
-      log.error("secrets.unavailable", { user, reason })
-      // Neither case may read as "no secrets": the plugins would then report them as
-      // missing when they could not be checked at all.
-      if (error instanceof SecretsUnreadableError) {
-        return json(
-          {
-            error: "Generator couldn't decrypt the user's secrets",
-            code: "SECRETS_UNREADABLE",
-            message: "Generator couldn't decrypt the user's secrets.",
-            details: reason,
-          },
-          503
-        )
-      }
-      return json(
-        {
-          error: "DATABASE_UNREACHABLE",
-          code: "D1_UNREACHABLE",
-          message: "Generator couldn't access D1.",
-          details: reason,
-        },
-        503
-      )
-    }
+    const secrets = await readUserSecrets(env, requestData.userId)
+    if (!secrets.ok) return secrets.response
+    essentialConfigs = secrets.configs
   } else if (requestData.essentialConfigs) {
     // Allow essentialConfigs only for tests (test page). In production, always use userId.
     log.warn("secrets.inline", { note: "essentialConfigs provided in request body (test mode)" })
@@ -239,15 +187,7 @@ async function handleGenerate(request: Request, env: Env): Promise<Response> {
   const requiredConfigValidation = validateRequiredConfig(config.plugins, essentialConfigs)
   if (!requiredConfigValidation.isValid) {
     log.warn("generate.missing_config", { missing: requiredConfigValidation.missing })
-    return json(
-      {
-        error: "MISSING_REQUIRED_CONFIG",
-        code: "MISSING_REQUIRED_SECRETS",
-        message: "Missing required secrets or fields for enabled plugins",
-        missing: requiredConfigValidation.missing,
-      },
-      400
-    )
+    return json(missingConfigBody(requiredConfigValidation.missing), 400)
   }
 
   if (!validateConfig(config)) {
@@ -287,6 +227,8 @@ async function handleGenerate(request: Request, env: Env): Promise<Response> {
     }
     // Absent when tiles were not asked for or failed to draw (svg-generator.ts).
     if (result.tiles) response.tiles = result.tiles
+    // With the tiles: the card's phone version, null when it has none.
+    if (result.narrow !== undefined) response.narrow = result.narrow
 
     if (includeDebug && debugInfo) {
       response.debug = {
@@ -448,6 +390,9 @@ export default {
     // Antes do handler genérico, que hoje atende POST em qualquer caminho.
     if (url.pathname === "/steam/resolve-vanity") {
       return handleResolveVanity(request, env)
+    }
+    if (url.pathname === "/drawing-values") {
+      return handleDrawingValues(request, env)
     }
 
     return handleGenerate(request, env)

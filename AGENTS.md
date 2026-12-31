@@ -114,4 +114,5 @@ O detalhe de cada tema fica em `docs/agents/`. Abra o arquivo antes de mexer no 
 - [docs/agents/error-logs.md](docs/agents/error-logs.md) — ler ao investigar erro em produção ou mexer em log (`log.ts`, `error_log`, `serverError`)
 - [docs/agents/pitfalls.md](docs/agents/pitfalls.md) — ler ao mexer em tiles/websites, print de página, star history do `github_repo`, WakaTime, rate limit de regeração, opções de seção, `Cache-Control` do `/svg`, opção tipo `image`, imagens base64 ou `SVG_GENERATOR_URL`
 - [docs/agents/file-reference.md](docs/agents/file-reference.md) — ler para achar o arquivo certo de uma mudança (tabela "o que mudar → arquivo")
+- [docs/custom-section.md](docs/custom-section.md) — ler ao mexer na seção `custom` (desenho em SVG da própria pessoa): variáveis, campos, filtro, limites, desenhos prontos
 - [docs/public-preview.md](docs/public-preview.md) — ler ao mexer no preview público da landing (`/api/preview`, `preview: true` no gerador)

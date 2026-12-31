@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { ChevronRight, Search, X } from "lucide-react"
+import { CUSTOM_SECTION } from "@weeb/weeb-plugins/custom"
 import { PLUGIN_CATEGORIES, type PluginCategory, type PluginMetadata } from "@weeb/weeb-plugins/plugins/metadata"
 import { TILE } from "@/components/landing/sticker"
 import { SuspendedBadge } from "@/components/plugins/SuspendedBadge"
@@ -152,7 +153,12 @@ export function Catalog({ workspace }: { workspace: PluginWorkspace }) {
                     style={style}
                     showPlugin
                     onCard={!!plugins[plugin]?.enabled && !!plugins[plugin]?.sections.includes(section)}
-                    onToggle={() => toggleSection(plugin, section)}
+                    onToggle={() => {
+                      const adding = !plugins[plugin]?.enabled || !plugins[plugin]?.sections.includes(section)
+                      toggleSection(plugin, section)
+                      // A drawing is chosen as it is added
+                      if (section === CUSTOM_SECTION && adding) view.open(plugin, section)
+                    }}
                     onAdjust={hasOptions(plugin, section) ? () => view.open(plugin, section) : undefined}
                   />
                 ))}

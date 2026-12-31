@@ -8,6 +8,7 @@ import { lyftaPlugin } from "./lyfta/index"
 import { myAnimeListPlugin } from "./myanimelist/index"
 import type { Plugin } from "./shared/types/plugin"
 import { withNormalizedOptions } from "./shared/plugin-options"
+import { drawingGap } from "./shared/custom/source"
 import { PLUGINS_METADATA } from "./metadata"
 import { steamPlugin } from "./steam/index"
 import { duolingoPlugin } from "./duolingo/index"
@@ -112,7 +113,8 @@ export class PluginManager {
   /**
    * Computes total SVG height by summing calculateHeight() across all enabled plugins.
    * Replaces Playwright-based height measurement for Cloudflare Worker compatibility.
-   * Adds a 24px safety buffer to absorb minor font-rendering and layout edge cases.
+   * Adds a 24px safety buffer to absorb minor font-rendering and layout edge cases, unless
+   * the card is made of drawings only: a drawing's height is exact, and the file has its size.
    */
   public calculateTotalHeight(
     pluginsConfig: Record<string, Plugin["config"]>,
@@ -131,6 +133,6 @@ export class PluginManager {
       // malformed count) -- that must never propagate into the SVG's overall height.
       if (Number.isFinite(sectionHeight) && sectionHeight > 0) total += sectionHeight
     }
-    return total > 0 ? total + 24 : 0
+    return total > 0 && drawingGap(Object.values(pluginsConfig)) > 0 ? total + 24 : total
   }
 }

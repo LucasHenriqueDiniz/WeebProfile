@@ -1,4 +1,6 @@
-import { jikanEdgeGet } from "./api-client"
+import { MAX_DRAWN_ITEMS } from "../../shared/custom"
+import { jikanEdgeGet, JikanEdgeError } from "./api-client"
+import { detailKey, type EdgeMediaDetail } from "./favorite-details"
 import type { AnimeStatistics, MangaStatistics } from "../types"
 
 /**
@@ -47,6 +49,8 @@ export type EdgeListItem = {
 
 export interface MalProfileResponse {
   favorites: EdgeFavorites
+  /** Given when the titles of the lists stand in for the favorites: their pages need no reading. */
+  details?: Map<string, EdgeMediaDetail>
   statistics: { anime: AnimeStatistics; manga: MangaStatistics }
 }
 
@@ -104,23 +108,95 @@ async function fetchEdgeStatistics(user: string): Promise<MalProfileResponse["st
   return { anime: mapStatistics(data.anime), manga: mapStatistics(data.manga) }
 }
 
+const LIST_PAGE = 300
+/**
+ * Pages of a list that are read to find its best scored titles. jikan-edge allows 30 requests in
+ * 10 s for all of the generator's together. A list comes by title, so of a longer one the pages
+ * are taken evenly, from its first title to its last.
+ */
+const LIST_PAGES = 4
+
+interface Best {
+  titles: EdgeFavorite[]
+  details: Array<[string, EdgeMediaDetail]>
+}
+
+/** The titles the person scored highest, the latest first among equals. */
+async function bestOfList(username: string, media: "anime" | "manga"): Promise<Best> {
+  const first = await fetchMediaList(username, media, 1, LIST_PAGE)
+  const last = Math.ceil((first.meta.pagination?.total ?? 0) / LIST_PAGE)
+  const more = Math.max(0, Math.min(LIST_PAGES, last) - 1)
+  const pages = Array.from({ length: more }, (_, i) => 1 + Math.round(((i + 1) * (last - 1)) / more))
+  const rest = await Promise.all(pages.map((page) => fetchMediaList(username, media, page, LIST_PAGE)))
+  const best = [first, ...rest]
+    .flatMap(({ data }) => data)
+    .filter(({ status }) => !status?.startsWith("plan to"))
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""))
+    .slice(0, MAX_DRAWN_ITEMS)
+  return {
+    titles: best.map(({ malId, title, imageUrl }) => ({ malId, title, imageUrl })),
+    details: best.map(({ malId, score, total }) => [
+      detailKey(media, malId),
+      { score, [media === "anime" ? "episodes" : "chapters"]: total },
+    ]),
+  }
+}
+
+/**
+ * For a drawing: where MyAnimeList refuses the favorites page and jikan-edge has no copy, which
+ * is every account it had not read before 7/12/2026, the best of the lists stand in.
+ */
+async function favoritesOrBest(
+  username: string,
+  sections: string[]
+): Promise<Pick<MalProfileResponse, "favorites" | "details">> {
+  try {
+    return { favorites: await fetchEdgeFavorites(encodeURIComponent(username)) }
+  } catch (error) {
+    // Any other failure may pass by itself, and the card keeps its last image meanwhile
+    if (!(error instanceof JikanEdgeError && error.code === "UPSTREAM_SUSPICIOUS")) throw error
+    const wanted = (["anime", "manga"] as const).filter((media) => sections.includes(`${media}_favorites`))
+    if (wanted.length === 0) throw error
+    const lists = await Promise.allSettled(wanted.map((media) => bestOfList(username, media)))
+    const failures = lists.flatMap((list) => (list.status === "rejected" ? [list.reason] : []))
+    if (failures.length === lists.length) throw failures[0]
+    // Only a list kept private may come out empty: another failure may pass, and half an answer is none
+    const passing = failures.find((reason) => !(reason instanceof JikanEdgeError && reason.code === "PRIVATE_PROFILE"))
+    if (passing) throw passing
+    const read = lists.map((list) => (list.status === "fulfilled" ? list.value : null))
+    return {
+      favorites: { ...NO_FAVORITES, ...Object.fromEntries(wanted.map((media, i) => [media, read[i]?.titles ?? []])) },
+      details: new Map(read.flatMap((list) => list?.details ?? [])),
+    }
+  }
+}
+
 /**
  * Asks only for what the sections draw. Until 12/2026 both were fetched for every card and
  * either one failing refused the whole card, so a bot challenge on the favorites page froze
  * cards that show nothing but statistics. What was not asked for comes back empty.
+ * `orBest`: see `favoritesOrBest`.
  */
-export async function fetchFullProfile(username: string, sections: string[]): Promise<MalProfileResponse> {
+export async function fetchFullProfile(
+  username: string,
+  sections: string[],
+  orBest = false
+): Promise<MalProfileResponse> {
   const user = encodeURIComponent(username)
   const wanted = profileResourcesFor(sections)
   const [favorites, statistics] = await Promise.allSettled([
-    wanted.favorites ? fetchEdgeFavorites(user) : NO_FAVORITES,
+    !wanted.favorites
+      ? { favorites: NO_FAVORITES }
+      : orBest
+        ? favoritesOrBest(username, sections)
+        : fetchEdgeFavorites(user).then((favorites) => ({ favorites })),
     wanted.statistics ? fetchEdgeStatistics(user) : { anime: mapStatistics({}), manga: mapStatistics({}) },
   ])
   // The favorites first: when both fail, theirs is the one that will not pass by itself, and
   // the dashboard tells the person to turn them off.
   if (favorites.status === "rejected") throw favorites.reason
   if (statistics.status === "rejected") throw statistics.reason
-  return { favorites: favorites.value, statistics: statistics.value }
+  return { ...favorites.value, statistics: statistics.value }
 }
 
 /** Reads a single, caller-selected page. The plugin never fans this out into catalog requests. */

@@ -9,6 +9,31 @@
     }
   },
   "sections": {
+    "custom": {
+      "config": {
+        "custom_design": {
+          "label": "Drawing",
+          "options": {
+            "arcade": "Arcade",
+            "own": "My own drawing",
+            "podium": "Podium"
+          }
+        },
+        "custom_fields": {
+          "label": "Settings of the drawing"
+        },
+        "custom_svg": {
+          "description": "An SVG where the names of your data, in double braces, become your numbers.",
+          "label": "Your drawing"
+        },
+        "custom_svg_narrow": {
+          "description": "Shown in a README on a narrow screen",
+          "label": "Your drawing for phones"
+        }
+      },
+      "description": "Your own drawing, filled with your data on every update",
+      "name": "Custom"
+    },
     "recent_games": {
       "config": {
         "recent_games_hide_title": {

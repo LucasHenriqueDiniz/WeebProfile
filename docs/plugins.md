@@ -3,7 +3,7 @@
 # Galeria de plugins e seções
 
 Todos os plugins do WeebProfile e as seções disponíveis para cada um, nos estilos `default` e `terminal`.
-Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 112 seções ao todo.
+Essas imagens são geradas com dados de exemplo (mock) pelo mesmo `svg-generator` usado em produção — 115 seções ao todo.
 
 Pra usar de verdade, acesse o [dashboard](https://weebprofile.lucashdo.com), escolha as seções que quiser e cole o markdown gerado no seu README.
 
@@ -547,6 +547,10 @@ Show your GitHub statistics
       <td><code>repository_contributors</code></td>
       <td><img src="../weeb-dashboard/public/previews/github/default/repository_contributors.svg" width="415"></td>
     </tr>
+    <tr>
+      <td><code>custom</code></td>
+      <td><img src="../weeb-dashboard/public/previews/github/default/custom.svg" width="415"></td>
+    </tr>
   </table>
 
 ### Terminal Style
@@ -647,6 +651,10 @@ Show your GitHub statistics
     <tr>
       <td><code>repository_contributors</code></td>
       <td><img src="../weeb-dashboard/public/previews/github/terminal/repository_contributors.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>custom</code></td>
+      <td><img src="../weeb-dashboard/public/previews/github/terminal/custom.svg" width="415"></td>
     </tr>
   </table>
 
@@ -1128,6 +1136,10 @@ Display your anime and manga statistics from MyAnimeList
       <td><code>people_favorites</code></td>
       <td><img src="../weeb-dashboard/public/previews/myanimelist/default/people_favorites.svg" width="415"></td>
     </tr>
+    <tr>
+      <td><code>custom</code></td>
+      <td><img src="../weeb-dashboard/public/previews/myanimelist/default/custom.svg" width="415"></td>
+    </tr>
   </table>
 
 ### Terminal Style
@@ -1172,6 +1184,10 @@ Display your anime and manga statistics from MyAnimeList
     <tr>
       <td><code>people_favorites</code></td>
       <td><img src="../weeb-dashboard/public/previews/myanimelist/terminal/people_favorites.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>custom</code></td>
+      <td><img src="../weeb-dashboard/public/previews/myanimelist/terminal/custom.svg" width="415"></td>
     </tr>
   </table>
 
@@ -1262,6 +1278,10 @@ Show your Steam gaming statistics
       <td><code>top_games</code></td>
       <td><img src="../weeb-dashboard/public/previews/steam/default/top_games.svg" width="415"></td>
     </tr>
+    <tr>
+      <td><code>custom</code></td>
+      <td><img src="../weeb-dashboard/public/previews/steam/default/custom.svg" width="415"></td>
+    </tr>
   </table>
 
 ### Terminal Style
@@ -1282,6 +1302,10 @@ Show your Steam gaming statistics
     <tr>
       <td><code>top_games</code></td>
       <td><img src="../weeb-dashboard/public/previews/steam/terminal/top_games.svg" width="415"></td>
+    </tr>
+    <tr>
+      <td><code>custom</code></td>
+      <td><img src="../weeb-dashboard/public/previews/steam/terminal/custom.svg" width="415"></td>
     </tr>
   </table>
 

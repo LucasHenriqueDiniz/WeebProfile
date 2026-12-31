@@ -36,12 +36,13 @@ const botChallenge = () =>
 
 let asked: string[]
 
-function fakeJikanEdge(routes: Record<string, () => Response>) {
+function fakeJikanEdge(routes: Record<string, (url: URL) => Response>) {
   asked = []
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    const resource = new URL(input instanceof Request ? input.url : String(input)).pathname.split("/").pop() ?? ""
+    const url = new URL(input instanceof Request ? input.url : String(input))
+    const resource = url.pathname.split("/").pop() ?? ""
     asked.push(resource)
-    return routes[resource]?.() ?? Response.json({ error: { code: "NOT_FOUND", message: "no" } }, { status: 404 })
+    return routes[resource]?.(url) ?? Response.json({ error: { code: "NOT_FOUND", message: "no" } }, { status: 404 })
   })
 }
 
@@ -121,4 +122,104 @@ describe("last_activity", () => {
       expect(height > 0).toBe(sections.includes("statistics"))
     }
   )
+})
+
+/** What a drawing asks for: the favorites, or the best of the lists where MyAnimeList refuses them. */
+describe("a drawing of an account without a copy of its favorites", () => {
+  type Title = [title: string, score: number | null, status?: string, updated?: string]
+  const list =
+    (titles: Title[]) =>
+    ({ searchParams }: URL) => {
+      const [page, limit] = [Number(searchParams.get("page")), Number(searchParams.get("limit"))]
+      const data = titles.map(([title, score, status = "completed", updatedAt = "2020-01-01"], i) => ({
+        malId: i + 1,
+        title,
+        score,
+        status,
+        updatedAt,
+        total: 12,
+        imageUrl: null,
+      }))
+      return Response.json({
+        data: data.slice((page - 1) * limit, page * limit),
+        meta: { ...FRESH, pagination: { page, limit, total: titles.length } },
+      })
+    }
+  const refused = (code: string, status: number) => () => Response.json({ error: { code, message: "no" } }, { status })
+  const fetchDrawing = async (sections: string[]) =>
+    (await myanimelist().fetchData(
+      { ...card(sections), favorites_or_best: true, anime_favorites_list_style: "detailed" } as never,
+      false,
+      {} as never
+    )) as unknown as MyAnimeListData
+  const titles = (data: MyAnimeListData, media: "anime" | "manga" = "anime") =>
+    data.favorites_full[media].map((item) => item.title)
+
+  it("shows the titles the person scored highest, the latest first among equals", async () => {
+    const animelist = list([
+      ["Seven", 7],
+      ["Old ten", 10, "completed", "2011-05-01"],
+      ["Not seen", 10, "plan to watch"],
+      ["New ten", 10, "watching", "2026-05-01"],
+      ["No score", null],
+    ])
+    fakeJikanEdge({ favorites: botChallenge, animelist })
+    const data = await fetchDrawing(["anime_favorites"])
+    expect(titles(data)).toEqual(["New ten", "Old ten", "Seven", "No score"])
+    // With the person's own score, and no request per title
+    expect(data.favorites_full.anime[0]).toMatchObject({ score: 10, episodes: 12 })
+    expect(asked).toEqual(["favorites", "animelist"])
+  })
+
+  it.each([
+    ["all of a list of 4 pages", 1200, [1, 2, 3, 4]],
+    ["4 pages of a longer one, from its first title to its last", 3177, [1, 4, 8, 11]],
+  ])("reads %s", async (_, length, pages) => {
+    const long: Title[] = Array.from({ length }, (_, i) => [`Title ${i}`, i === length - 1 ? 10 : 5])
+    const read: number[] = []
+    const animelist = (url: URL) => {
+      read.push(Number(url.searchParams.get("page")))
+      return list(long)(url)
+    }
+    fakeJikanEdge({ favorites: botChallenge, animelist })
+    expect(titles(await fetchDrawing(["anime_favorites"]))[0]).toBe(`Title ${length - 1}`)
+    expect(read).toEqual(pages)
+  })
+
+  it("shows the favorites when there is a copy, and does not read the list", async () => {
+    fakeJikanEdge({ favorites: answer(FAVORITES, OLD_COPY), animelist: list([["Other", 10]]) })
+    expect(titles(await fetchDrawing(["anime_favorites"]))).toEqual(["Toradora!"])
+    expect(asked).not.toContain("animelist")
+  })
+
+  it("keeps one list when only the other cannot be read", async () => {
+    fakeJikanEdge({
+      favorites: botChallenge,
+      animelist: list([["Seen", 8]]),
+      mangalist: refused("PRIVATE_PROFILE", 403),
+    })
+    const data = await fetchDrawing(["anime_favorites", "manga_favorites"])
+    expect([titles(data), titles(data, "manga")]).toEqual([["Seen"], []])
+  })
+
+  it.each([
+    ["rate limited", refused("RATE_LIMITED", 429), "RATE_LIMITED"],
+    ["unavailable", refused("UPSTREAM_ERROR", 503), "UPSTREAM_ERROR"],
+  ])("does not publish half an answer when one list is %s", async (_, mangalist, reason) => {
+    fakeJikanEdge({ favorites: botChallenge, animelist: list([["Seen", 8]]), mangalist })
+    await expect(fetchDrawing(["anime_favorites", "manga_favorites"])).rejects.toThrow(reason)
+  })
+
+  it.each([
+    ["the list is private", { favorites: botChallenge, animelist: refused("PRIVATE_PROFILE", 403) }, "PRIVATE_PROFILE"],
+    ["the favorites failed some other way", { favorites: refused("UPSTREAM_ERROR", 400) }, "UPSTREAM_ERROR"],
+  ])("fails when %s", async (_, routes, reason) => {
+    fakeJikanEdge(routes)
+    await expect(fetchDrawing(["anime_favorites"])).rejects.toThrow(reason)
+  })
+
+  it("fails for what no list has", async () => {
+    fakeJikanEdge({ favorites: botChallenge })
+    await expect(fetchDrawing(["character_favorites"])).rejects.toThrow("UPSTREAM_SUSPICIOUS")
+  })
 })

@@ -1,12 +1,15 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../_shared/auth"
 import { getAuthUserId, unauthorized, serverError } from "../_shared/auth"
+import { checkDrawings } from "../_shared/custom-drawings"
 import { getDb, queryInChunks } from "../_shared/db"
+import { listedConfig } from "../_shared/listed-config"
 import { likesByTemplate, likesOf, type TemplateLikes } from "../_shared/template-likes"
 import { parseBody, templateCreateSchema } from "../_shared/validation"
 import { templates, svgs } from "../../../lib/db/schema"
-import { templateForViewer } from "../../../lib/templates/template-layout"
-import { eq, and, desc, inArray, ne } from "drizzle-orm"
+import { templateForViewer } from "../../../lib/templates/template-for-viewer"
+import { withoutLargeContent } from "../../../lib/utils/large-content"
+import { eq, and, desc, getTableColumns, inArray, ne } from "drizzle-orm"
 
 async function withPreviewUrls<T extends { svgId: string | null }>(
   db: ReturnType<typeof getDb>,
@@ -49,13 +52,20 @@ function setTerminalConfigs(
  */
 const MAX_PUBLIC_TEMPLATES = 100
 
+/** A template as a list reads it. */
+const LISTED = { ...getTableColumns(templates), pluginsConfig: listedConfig(templates.pluginsConfig) }
+
 /** `?limit=`: what was asked for up to the maximum, and the maximum for anything that is not a count. */
 function publicLimit(param: string | null): number {
   const asked = parseInt(param ?? "", 10)
   return asked > 0 ? Math.min(asked, MAX_PUBLIC_TEMPLATES) : MAX_PUBLIC_TEMPLATES
 }
 
-/** The rows as the viewer may see them, with the preview image and the likes of each. */
+/**
+ * The rows as the viewer may see them, with the preview image and the likes of each. A list
+ * goes without the drawings and uploaded images, taken out first so that none of them is
+ * checked: GET /api/templates/[id] has them.
+ */
 async function listed(db: ReturnType<typeof getDb>, rows: (typeof templates.$inferSelect)[], viewerId: string | null) {
   // The gallery still opens if the likes cannot be read; they only show as zero.
   const likes = await likesByTemplate(
@@ -66,7 +76,10 @@ async function listed(db: ReturnType<typeof getDb>, rows: (typeof templates.$inf
     console.error("Could not read the template likes:", error)
     return new Map<string, TemplateLikes>()
   })
-  return (await withPreviewUrls(db, rows)).map((t) => ({ ...templateForViewer(t, viewerId), ...likesOf(likes, t.id) }))
+  return (await withPreviewUrls(db, rows)).map((t) => ({
+    ...templateForViewer({ ...t, pluginsConfig: withoutLargeContent(t.pluginsConfig) }, viewerId),
+    ...likesOf(likes, t.id),
+  }))
 }
 
 /**
@@ -81,7 +94,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
 
     if (searchParams.get("public") === "true") {
       const publicTemplates = await db
-        .select()
+        .select(LISTED)
         .from(templates)
         .where(eq(templates.isPublic, true))
         .orderBy(desc(templates.createdAt))
@@ -92,9 +105,9 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
 
     if (!userId) return unauthorized()
 
-    const userTemplates = await db.select().from(templates).where(eq(templates.userId, userId))
+    const userTemplates = await db.select(LISTED).from(templates).where(eq(templates.userId, userId))
     const publicTemplates = await db
-      .select()
+      .select(LISTED)
       .from(templates)
       .where(and(eq(templates.isPublic, true), ne(templates.userId, userId)))
       .orderBy(desc(templates.createdAt))
@@ -135,6 +148,9 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
       isPublic,
     } = parsed.data
 
+    const drawings = checkDrawings(pluginsConfig ?? {})
+    if (!drawings.ok) return drawings.response
+
     let finalUiConfig = { ...(uiConfig || {}) }
     if (
       hideTerminalEmojis !== undefined ||
@@ -165,7 +181,7 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
         theme: theme || "default",
         customCss: customCss || null,
         pluginsOrder: pluginsOrder || null,
-        pluginsConfig: pluginsConfig || {},
+        pluginsConfig: drawings.pluginsConfig,
         uiConfig: finalUiConfig,
         isPublic: isPublic || false,
       })

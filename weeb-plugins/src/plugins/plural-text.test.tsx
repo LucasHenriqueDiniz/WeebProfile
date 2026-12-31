@@ -28,10 +28,14 @@ const ONE_IN_THE_PLURAL = /(?<![\w.,:/-])1 (?:[a-z.]+ )?(?!this\b)[a-z]*[a-rt-z]
 
 /** Every way to draw a plugin: all of it in each style and size, and each choice of each option in its own section. */
 function* waysToDraw(name: string): Generator<Record<string, unknown>> {
-  const sections = PLUGINS_METADATA[name as "github"].sections as Array<{
-    id: string
-    configOptions?: Array<{ key: string; options?: Array<{ value: unknown }> }>
-  }>
+  // Not the custom section: what a drawing writes is its author's text, and the template
+  // language has no way to pick a singular.
+  const sections = (
+    PLUGINS_METADATA[name as "github"].sections as Array<{
+      id: string
+      configOptions?: Array<{ key: string; options?: Array<{ value: unknown }> }>
+    }>
+  ).filter(({ id }) => id !== "custom")
   const choices = sections.flatMap(({ id, configOptions = [] }) =>
     configOptions.flatMap(({ key, options = [] }) => options.map(({ value }) => ({ sections: [id], [key]: value })))
   )

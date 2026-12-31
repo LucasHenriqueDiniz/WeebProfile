@@ -65,9 +65,11 @@
           "description": "Escolha como os sites são organizados",
           "label": "Estilo",
           "options": {
+            "banner": "Banner (um desenho largo para cada site)",
             "featured": "Destaque (primeiro site em evidência, o resto em lista)",
             "grid": "Grade (cards com miniatura grande)",
-            "list": "Lista (linhas compactas com favicon)"
+            "list": "Lista (linhas compactas com favicon)",
+            "pill": "Pílula (um botão pequeno para cada site)"
           }
         }
       },

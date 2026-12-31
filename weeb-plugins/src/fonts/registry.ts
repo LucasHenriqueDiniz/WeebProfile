@@ -79,3 +79,32 @@ export function getFontsForStyle(styleName: string): string[] {
   }
   return []
 }
+
+interface CardPlugin {
+  enabled?: boolean
+  sections?: string[]
+  // Websites' style, in any of the shapes a config comes in
+  websites_variant?: unknown
+  nonEssential?: { websites_variant?: unknown }
+  sectionConfigs?: { websites?: { websites_variant?: unknown } }
+}
+
+/** A custom section, or the websites drawn one by one. */
+function hasDrawings(plugin: CardPlugin): boolean {
+  if (plugin.sections?.includes("custom")) return true
+  const variant =
+    plugin.sectionConfigs?.websites?.websites_variant ??
+    plugin.websites_variant ??
+    plugin.nonEssential?.websites_variant
+  return Boolean(plugin.sections?.includes("websites")) && (variant === "banner" || variant === "pill")
+}
+
+/**
+ * The fonts of a card: its style's, plus Poppins in a terminal card with a drawing, which
+ * writes in it too.
+ */
+export function getFontsForCard(styleName: string, plugins?: Record<string, CardPlugin | undefined>): string[] {
+  const drawings =
+    styleName === "terminal" && Object.values(plugins ?? {}).some((plugin) => plugin?.enabled && hasDrawings(plugin))
+  return [...getFontsForStyle(styleName), ...(drawings ? getFontsForStyle("default") : [])]
+}

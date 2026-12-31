@@ -9,6 +9,7 @@
  */
 
 import { decodeHtmlEntities } from "../../../utils/html-entities"
+import { luminance } from "../../shared/custom/color"
 import { assertSafePublicUrl } from "../../../utils/url-guard"
 import { USER_AGENT } from "../../../utils/user-agent"
 
@@ -22,6 +23,8 @@ export interface SiteMeta {
   description: string | null
   imageUrl: string | null
   iconUrl: string | null
+  /** The page's theme-color as #rrggbb, or null (see `themeColor`). */
+  themeColor: string | null
 }
 
 const EMPTY_META = (finalUrl: string): SiteMeta => ({
@@ -30,6 +33,7 @@ const EMPTY_META = (finalUrl: string): SiteMeta => ({
   description: null,
   imageUrl: null,
   iconUrl: null,
+  themeColor: null,
 })
 
 function clean(value: string | null | undefined): string | null {
@@ -103,6 +107,49 @@ function findLinkHref(html: string, rels: string[]): string | null {
       const href = clean(hrefMatch?.[1])
       if (href) return href
     }
+  }
+  return null
+}
+
+const HEX_COLOR = /^#([\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i
+const RGB_COLOR = /^rgba?\(\s*([^)]*)\)$/i
+const CHANNEL = /^-?(?:\d+(?:\.\d+)?|\.\d+)%?$/
+
+/** Above this a color is white to the eye, and no drawing is made of it. */
+const ALMOST_WHITE = 0.9
+
+/** A CSS color as `#rrggbb`, its alpha aside: a hex or `rgb()`, and nothing else. */
+function hexColor(written: string): string | null {
+  const hex = HEX_COLOR.exec(written)?.[1]
+  if (hex) {
+    const full = hex.length < 6 ? [...hex.slice(0, 3)].map((digit) => digit + digit).join("") : hex.slice(0, 6)
+    return `#${full.toLowerCase()}`
+  }
+  const channels = RGB_COLOR.exec(written)?.[1]
+    ?.split(/[\s,/]+/)
+    .filter(Boolean)
+  if (!channels || channels.length < 3 || channels.length > 4) return null
+  const bytes = channels.slice(0, 3).map((channel) => {
+    if (!CHANNEL.test(channel)) return NaN
+    const value = channel.endsWith("%") ? (parseFloat(channel) * 255) / 100 : parseFloat(channel)
+    return Math.round(Math.min(255, Math.max(0, value)))
+  })
+  if (bytes.some(Number.isNaN)) return null
+  return `#${bytes.map((byte) => byte.toString(16).padStart(2, "0")).join("")}`
+}
+
+/**
+ * The color the page says its browser should wear (`<meta name="theme-color">`), the one for
+ * every screen before one for some. Null without a usable one, or when it is almost white.
+ */
+export function themeColor(html: string): string | null {
+  const tags = (html.match(/<meta\b[^>]*>/gi) ?? []).filter((tag) =>
+    /\bname\s*=\s*["']\s*theme-color\s*["']/i.test(tag)
+  )
+  const forSome = (tag: string) => Number(/\bmedia\s*=/i.test(tag))
+  for (const tag of tags.sort((a, b) => forSome(a) - forSome(b))) {
+    const color = hexColor(clean(tag.match(/\bcontent\s*=\s*["']([^"']*)["']/i)?.[1]) ?? "")
+    if (color && luminance(color)! <= ALMOST_WHITE) return color
   }
   return null
 }
@@ -192,5 +239,6 @@ async function readSiteMeta(response: Response, url: URL): Promise<SiteMeta> {
       finalUrl
     ),
     iconUrl: resolveSafe(findLinkHref(html, ["apple-touch-icon", "apple-touch-icon-precomposed"]), finalUrl),
+    themeColor: themeColor(html),
   }
 }

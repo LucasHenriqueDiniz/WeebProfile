@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm"
 import { svgs } from "../../../lib/db/schema"
 import type { getDb } from "./db"
 import { ESSENTIAL_CONFIG_ALIASES } from "./essential-config-aliases"
+import { listedConfig } from "./listed-config"
 
 /**
  * Makes the user's failed cards that read a key of these plugins due in the next nightly run.
@@ -24,7 +25,10 @@ export async function retryFailedCards(
   // The ones being generated too: they may have started with the old key. One that works sets
   // its own date after this.
   const waiting = and(eq(svgs.userId, userId), inArray(svgs.status, ["failed", "generating"]))
-  const cards = await db.select({ id: svgs.id, pluginsConfig: svgs.pluginsConfig }).from(svgs).where(waiting)
+  const cards = await db
+    .select({ id: svgs.id, pluginsConfig: listedConfig(svgs.pluginsConfig) })
+    .from(svgs)
+    .where(waiting)
   const ids = cards
     .filter((card) => Object.entries(card.pluginsConfig ?? {}).some(readsChangedKey))
     .map((card) => card.id)

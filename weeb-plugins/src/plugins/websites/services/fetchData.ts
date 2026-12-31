@@ -7,18 +7,20 @@
  * fora do ar nunca pode derrubar o card inteiro.
  */
 
-import { MAX_ITEM_IMAGE_BYTES, validImageDataUri } from "../../../utils/image-data-uri"
 import { urlToDataUriDirect } from "../../../utils/image-to-base64"
 import { assertSafePublicUrl } from "../../../utils/url-guard"
-import { MAX_WEBSITES } from "../plugin.metadata"
-import type { WebsiteConfigItem, WebsiteEntry, WebsiteImageSource, WebsitesConfig, WebsitesData } from "../types"
+import { drawingStyleOf, type DrawingStyle, forSite, parseSiteDrawing, siteNeeds } from "../custom"
+import type { WebsiteConfigItem, WebsiteEntry, WebsitesConfig, WebsitesData } from "../types"
+import { cardOptions, pictureChoice, readItems, readOption, sanitizeItems, siteTexts, typedTexts } from "./items"
 import { siteScreenshot } from "./screenshot"
-import { fetchSiteMeta } from "./site-meta"
+import { fetchSiteMeta, type SiteMeta } from "./site-meta"
 import { getMockWebsitesData } from "./mock-data"
 
 /** Limites de payload por imagem embutida no SVG. */
 const THUMBNAIL_MAX_BYTES = 300_000
 const FAVICON_MAX_BYTES = 30_000
+/** The icon a drawing shows: the page's own, 180px as a rule, or the favicon service at 128. */
+const ICON_MAX_BYTES = 60_000
 
 /** Timeout por imagem — mais curto que o padrão de 15s, já que são várias por site. */
 const IMAGE_TIMEOUT_MS = 6_000
@@ -51,50 +53,6 @@ function faviconUrl(domain: string, size: number): string {
   return `${FAVICON_SERVICE}?domain=${encodeURIComponent(domain)}&sz=${size}`
 }
 
-/** Aceita "example.com" além de "https://example.com" e valida o resultado. */
-function normalizeUrl(raw: unknown): URL | null {
-  if (typeof raw !== "string") return null
-  const trimmed = raw.trim()
-  if (trimmed === "") return null
-  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-  try {
-    return assertSafePublicUrl(candidate)
-  } catch {
-    return null
-  }
-}
-
-function readItems(config: WebsitesConfig): WebsiteConfigItem[] {
-  const ne = config.nonEssential || {}
-  const raw = ne.websites_items ?? (config.websites_items as WebsiteConfigItem[] | undefined)
-  return Array.isArray(raw) ? raw : []
-}
-
-function readOption<T>(config: WebsitesConfig, key: string, fallback: T): T {
-  const ne = (config.nonEssential || {}) as Record<string, unknown>
-  const value = ne[key] !== undefined ? ne[key] : (config as Record<string, unknown>)[key]
-  return value === undefined ? fallback : (value as T)
-}
-
-/** Descarta URLs inválidas e duplicadas, preservando a ordem do usuário. */
-function sanitizeItems(items: WebsiteConfigItem[], max: number): Array<{ url: URL; item: WebsiteConfigItem }> {
-  const seen = new Set<string>()
-  const result: Array<{ url: URL; item: WebsiteConfigItem }> = []
-
-  for (const item of items) {
-    if (!item || typeof item !== "object") continue
-    const url = normalizeUrl(item.url)
-    if (!url) continue
-    const key = url.toString().replace(/\/$/, "")
-    if (seen.has(key)) continue
-    seen.add(key)
-    result.push({ url, item })
-    if (result.length >= max) break
-  }
-
-  return result
-}
-
 /** Tenta cada candidato em ordem e devolve o primeiro que virar data URI. */
 async function firstEmbeddableImage(
   candidates: Array<string | null>,
@@ -121,37 +79,76 @@ async function firstEmbeddableImage(
   return null
 }
 
-/**
- * The thumbnail source the user picked. A site saved before the option has none, and
- * keeps the rule it had: its own image when it has one, the page's preview otherwise.
- */
-function imageSource(item: WebsiteConfigItem, hasOwnImage: boolean): WebsiteImageSource {
-  const picked = item.image_source
-  if (picked === "auto" || picked === "screenshot" || picked === "custom") return picked
-  return hasOwnImage ? "custom" : "auto"
+interface ResolveOptions {
+  autofill: boolean
+  showThumbnail: boolean
+  showDescription: boolean
+  hasBudget: () => boolean
+  hasImageBudget: () => boolean
 }
 
-async function resolveWebsite(
+/**
+ * A site drawn by a drawing: only what the drawing reads is asked for, and the page itself only
+ * when something of that is still missing. Its picture is never the icon, which has a place of
+ * its own in a drawing.
+ */
+async function resolveDrawnWebsite(
   url: URL,
   item: WebsiteConfigItem,
-  options: {
-    autofill: boolean
-    showThumbnail: boolean
-    showDescription: boolean
-    hasBudget: () => boolean
-    hasImageBudget: () => boolean
-  }
+  style: DrawingStyle,
+  options: ResolveOptions
 ): Promise<WebsiteEntry> {
   const domain = url.hostname.replace(/^www\./, "")
-  const manualTitle = typeof item.title === "string" ? item.title.trim() : ""
-  const manualDescription = typeof item.description === "string" ? item.description.trim() : ""
-  // The own image: a file uploaded in the wizard, kept in the config as a data URI and
-  // embedded as it is, or an address to fetch.
-  const uploadedImage = validImageDataUri(item.image, MAX_ITEM_IMAGE_BYTES)
-  const manualImage = uploadedImage ? null : (normalizeUrl(item.image)?.toString() ?? null)
+  const typed = typedTexts(item)
+  const need = siteNeeds(item, style)
+
+  let page: Promise<SiteMeta | null> | undefined
+  const readPage = () =>
+    (page ??= options.autofill && options.hasBudget() ? fetchSiteMeta(url.toString()) : Promise.resolve(null))
+  const missing =
+    (need.title && !typed.title) ||
+    (need.description && options.showDescription && !typed.description) ||
+    need.color ||
+    need.icon
+  const meta = missing ? await readPage() : null
+
+  // As in the other styles, only a site with a screenshot has the longer limit for its images
+  const hasImageBudget = item.image_source === "screenshot" ? options.hasImageBudget : options.hasBudget
+  const picture = async (): Promise<string | null> => {
+    const { source, uploaded, address } = pictureChoice(item)
+    if (source === "screenshot" && options.hasBudget()) {
+      const screenshot = await siteScreenshot(url.toString())
+      if (screenshot) return screenshot
+    }
+    if (source !== "auto") {
+      const own = uploaded ?? (await firstEmbeddableImage([address], THUMBNAIL_MAX_BYTES, hasImageBudget))
+      if (own) return own
+    }
+    const preview = (await readPage())?.imageUrl ?? null
+    return firstEmbeddableImage([preview], THUMBNAIL_MAX_BYTES, hasImageBudget)
+  }
+  const thumbnail = need.image && options.showThumbnail ? await picture() : null
+  const icon = need.icon
+    ? await firstEmbeddableImage([meta?.iconUrl ?? null, faviconUrl(domain, 128)], ICON_MAX_BYTES, hasImageBudget)
+    : null
+  // The picture may have been what made the page be read
+  const read = page ? await page : null
+
+  return {
+    ...siteTexts(url, item, read, options.showDescription),
+    thumbnail,
+    favicon: null,
+    icon,
+    color: read?.themeColor ?? null,
+  }
+}
+
+async function resolveWebsite(url: URL, item: WebsiteConfigItem, options: ResolveOptions): Promise<WebsiteEntry> {
+  const domain = url.hostname.replace(/^www\./, "")
+  // An uploaded image is embedded as it is; an address is fetched
+  const { source, uploaded: uploadedImage, address: manualImage } = pictureChoice(item)
 
   const meta = options.autofill && options.hasBudget() ? await fetchSiteMeta(url.toString()) : null
-  const source = imageSource(item, uploadedImage !== null || manualImage !== null)
 
   // A screenshot and an upload come as data URIs already; the other sources are URLs to
   // fetch, tried in order. A failed screenshot falls back to the own image, then the
@@ -174,10 +171,7 @@ async function resolveWebsite(
   const favicon = await firstEmbeddableImage([faviconUrl(domain, 64)], FAVICON_MAX_BYTES, hasImageBudget)
 
   return {
-    url: url.toString(),
-    domain,
-    title: manualTitle || meta?.title || domain,
-    description: options.showDescription ? manualDescription || meta?.description || null : null,
+    ...siteTexts(url, item, meta, options.showDescription),
     // Sem thumbnail própria, o favicon ainda dá algo para mostrar no card.
     thumbnail: thumbnail ?? (options.showThumbnail ? favicon : null),
     favicon,
@@ -214,7 +208,7 @@ export async function fetchWebsitesData(
   dev = false,
   previewMode = false
 ): Promise<WebsitesData> {
-  const max = Math.min(Math.max(1, Number(readOption(config, "websites_max", 6)) || 6), MAX_WEBSITES)
+  const { max, ...shown } = cardOptions(config)
 
   // Preview e dev nunca fazem rede: a config de preview vem sem sites cadastrados.
   if (dev || previewMode) return getMockWebsitesData(max)
@@ -222,17 +216,23 @@ export async function fetchWebsitesData(
   const entries = sanitizeItems(readItems(config), max)
   if (entries.length === 0) return { websites: [] }
 
+  const drawingStyle = drawingStyleOf(readOption(config, "websites_variant", "grid"))
+  // Before any request: a drawing that cannot be read draws nothing whatever is fetched
+  if (drawingStyle) {
+    for (const { url, item } of entries) {
+      forSite(url.hostname.replace(/^www\./, ""), () => parseSiteDrawing(item, drawingStyle))
+    }
+  }
+
   const startedAt = Date.now()
   const options = {
-    autofill: readOption<boolean>(config, "websites_autofill", true) !== false,
-    showThumbnail: readOption<boolean>(config, "websites_show_thumbnail", true) !== false,
-    showDescription: readOption<boolean>(config, "websites_show_description", true) !== false,
+    ...shown,
     hasBudget: () => Date.now() - startedAt < NETWORK_BUDGET_MS,
     hasImageBudget: () => Date.now() - startedAt < IMAGES_BUDGET_MS,
   }
 
   const resolved = await mapWithConcurrency(entries, FETCH_CONCURRENCY, ({ url, item }) =>
-    resolveWebsite(url, item, options)
+    drawingStyle ? resolveDrawnWebsite(url, item, drawingStyle, options) : resolveWebsite(url, item, options)
   )
 
   // A site that failed to resolve keeps its place, with what the user typed. Dropping it
@@ -244,14 +244,8 @@ export async function fetchWebsitesData(
 
 /** A site with only what the user typed: no page read, no image. */
 function plainWebsite(url: URL, item: WebsiteConfigItem): WebsiteEntry {
-  const domain = url.hostname.replace(/^www\./, "")
-  const title = typeof item.title === "string" ? item.title.trim() : ""
-  const description = typeof item.description === "string" ? item.description.trim() : ""
   return {
-    url: url.toString(),
-    domain,
-    title: title || domain,
-    description: description || null,
+    ...siteTexts(url, item, null, true),
     thumbnail: null,
     favicon: null,
   }

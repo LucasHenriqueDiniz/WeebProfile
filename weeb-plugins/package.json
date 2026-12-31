@@ -30,6 +30,14 @@
       "types": "./dist/plugins/tags.d.ts",
       "default": "./dist/plugins/tags.js"
     },
+    "./plugins/websites/items": {
+      "types": "./dist/plugins/websites/items.d.ts",
+      "default": "./dist/plugins/websites/items.js"
+    },
+    "./plugins/websites/drawings": {
+      "types": "./dist/plugins/websites/drawings.d.ts",
+      "default": "./dist/plugins/websites/drawings.js"
+    },
     "./styles": {
       "types": "./dist/styles/index.d.ts",
       "default": "./dist/styles/index.js"
@@ -53,6 +61,10 @@
     "./templates": {
       "types": "./dist/templates/index.d.ts",
       "default": "./dist/templates/index.js"
+    },
+    "./custom": {
+      "types": "./dist/custom.d.ts",
+      "default": "./dist/custom.js"
     }
   },
   "dependencies": {

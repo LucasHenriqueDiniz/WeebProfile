@@ -436,6 +436,7 @@
     "lastfmPro": "Desde 1º de dezembro de 2026, o Last.fm só responde a chaves de API cujo dono tem assinatura ativa do Last.fm Pro. Assine com a conta que criou esta chave ou use a chave de uma conta que tenha o Pro. O plugin ListenBrainz tem as mesmas seções e é grátis.",
     "missingFields": "Falta um campo ou uma chave obrigatória de um dos plugins. Abra Editar e preencha.",
     "myanimelistFavorites": "O MyAnimeList bloqueia a página de favoritos para o nosso servidor, e não temos uma cópia guardada dos seus. Edite o card e desligue as seções de favoritos: sem elas, ele volta a atualizar.",
+    "myanimelistPrivate": "A lista de animes ou a de mangás desta conta é privada no MyAnimeList. Deixe as duas públicas nas configurações de lá e tente de novo.",
     "myanimelistRefused": "O MyAnimeList recusou o pedido, então não há dados novos. Você não precisa fazer nada: o card tenta de novo sozinho.",
     "steamPrivate": "Os detalhes dos jogos desta conta Steam são privados. Na Steam, abra Editar perfil > Configurações de privacidade e deixe \"Meu perfil\" e \"Detalhes dos jogos\" como Público."
   },
@@ -765,6 +766,7 @@
       "missingTitle": "Falta para salvar",
       "preview": "Prévia do card",
       "sample": "dados de exemplo",
+      "yours": "os seus dados",
       "page": {
         "label": "Página do GitHub",
         "light": "GitHub no tema claro",
@@ -778,6 +780,237 @@
       "stageEmptyHint": "Adicione uma seção e ela entra na hora.",
       "keyRefused": "Esta chave foi recusada: venceu ou foi revogada. Crie outra e salve aqui.",
       "repositoryCard": "Fazer um card de repositório"
+    },
+    "custom": {
+      "whose": {
+        "ready": "Com os seus dados de hoje",
+        "loading": "Buscando os seus dados…",
+        "sample": "Com dados de exemplo",
+        "needAccount": "Com dados de exemplo, até você preencher a sua conta",
+        "goToAccount": "Preencher",
+        "failed": "Com dados de exemplo: não deu para ler os seus agora",
+        "again": "Tentar de novo"
+      },
+      "gallery": {
+        "title": "Escolha um desenho",
+        "yours": "O seu desenho",
+        "askAi": "Pedir para uma IA",
+        "askAiNote": "com a sua ideia"
+      },
+      "adjust": {
+        "title": "Deixe do seu jeito",
+        "original": "Voltar ao original",
+        "empty": "vazio",
+        "image": "imagem",
+        "backTo": "Voltar ao original: {{name}}"
+      },
+      "names": {
+        "name": "Nome",
+        "login": "Usuário",
+        "followers": "Seguidores",
+        "following": "Seguindo",
+        "contributions": "Contribuições",
+        "bio": "Bio",
+        "company": "Empresa",
+        "location": "Lugar",
+        "stars": "Estrelas",
+        "forks": "Forks",
+        "repos": "Repositórios",
+        "commits": "Commits",
+        "pull_requests": "Pull requests",
+        "issues": "Issues",
+        "reviews": "Revisões",
+        "streak": "Dias seguidos",
+        "best_streak": "Recorde de dias seguidos",
+        "anime_completed": "Animes terminados",
+        "anime_watching": "Animes em andamento",
+        "anime_planned": "Animes para ver",
+        "episodes": "Episódios vistos",
+        "days_watched": "Dias de anime",
+        "anime_score": "Nota média dos animes",
+        "manga_completed": "Mangás terminados",
+        "manga_reading": "Mangás em andamento",
+        "chapters": "Capítulos lidos",
+        "volumes": "Volumes lidos",
+        "manga_score": "Nota média dos mangás",
+        "games_total": "Jogos",
+        "hours_total": "Horas jogadas",
+        "hours_recent": "Horas nas últimas 2 semanas",
+        "title": "Título",
+        "description": "Descrição",
+        "domain": "Domínio",
+        "url": "Endereço",
+        "color": "Cor",
+        "ink": "Cor da letra",
+        "icon": "Ícone",
+        "image": "Foto da página",
+        "letter": "Primeira letra",
+        "title_rows": "Linhas do título",
+        "description_rows": "Linhas da descrição"
+      },
+      "ask": {
+        "title": "Peça um desenho só seu",
+        "idea": "Conte a sua ideia",
+        "copy": "Copiar o pedido",
+        "copied": "Copiado",
+        "copyFailed": "Copie o texto abaixo",
+        "copyNote": "Cole na IA que você usa: ChatGPT, Claude, Gemini ou outra. O pedido leva as suas variáveis com os valores de hoje.",
+        "paste": "Cole a resposta aqui",
+        "noDrawing": "Ainda não achei o desenho: ele começa com <svg> e termina com </svg>.",
+        "broken": "O desenho veio com um erro.",
+        "repair": "Copiar o pedido de conserto",
+        "repairNote": "Mande para a mesma IA e cole a nova resposta aqui.",
+        "ideas": {
+          "github": "Uma confeitaria: cada linguagem é um bolo na vitrine, maior quanto mais eu uso.",
+          "myanimelist": "Um cinema com os meus animes favoritos nos cartazes da entrada.",
+          "steam": "Um foguete por jogo, mais alto quanto mais horas eu joguei.",
+          "banner": "Um farol à noite: a luz gira e ilumina o nome do site.",
+          "pill": "Um foguetinho ao lado do nome, balançando de leve."
+        }
+      },
+      "code": {
+        "show": "Ver o código",
+        "hide": "Fechar o código",
+        "label": "Código do desenho",
+        "galleryNote": "Este desenho é da galeria. Para mudar o código, faça uma cópia: ela vira o seu desenho.",
+        "copy": "Fazer uma cópia",
+        "replace": "Trocar o meu desenho por esta cópia",
+        "variables": "O que você pode usar",
+        "variablesNote": "Toque em um nome para pôr no código.",
+        "goToLine": "Ir para a linha {{line}}"
+      },
+      "status": {
+        "yoursNow": "Este é o seu desenho agora.",
+        "undo": "Desfazer",
+        "removed": "Tirei do desenho o que não pode ir em um README: {{parts}}.",
+        "kept": "O card continua com o último desenho que funcionou.",
+        "unknown": "{{name}} não existe no {{plugin}}: esse pedaço não aparece.",
+        "absent": "{{name}} está vazio hoje: esse pedaço não aparece."
+      },
+      "errors": {
+        "line": "Linha {{line}}: {{message}}",
+        "not_svg": "O desenho precisa começar com <svg> e terminar com </svg>.",
+        "no_viewbox": "Falta o tamanho no <svg>. Exemplo: viewBox=\"0 0 415 200\".",
+        "too_tall": "O desenho é alto demais: a altura pode ter até 5 vezes a largura.",
+        "bad_tag": "Não entendi este pedaço: {{detail}} Veja se falta fechar aspas ou um sinal de maior.",
+        "unclosed_tag": "{{detail}} foi aberto e não foi fechado.",
+        "unopened_tag": "{{detail}} fecha algo que não foi aberto.",
+        "unclosed_block": "{{detail}} foi aberto e não foi fechado.",
+        "unopened_block": "{{detail}} fecha algo que não foi aberto.",
+        "bad_expression": "Não entendi {{detail}}.",
+        "bad_limit": "Em {{detail}}, a quantidade precisa ser um número de 0 para cima.",
+        "too_long": "O desenho passou de 250 mil letras. Quase sempre é uma imagem grande dentro dele.",
+        "too_deep": "O desenho tem grupos demais, um dentro do outro.",
+        "too_many_fields": "O desenho tem ajustes demais: o máximo é 40.",
+        "too_many_repeats": "{{detail}} repete partes demais: o máximo é 2 mil no desenho inteiro.",
+        "too_many_shapes": "O desenho tem formas demais para o navegador pintar.",
+        "too_large": "Com os seus dados, o desenho fica grande demais.",
+        "unknown_design": "Este desenho não está mais na galeria. Escolha outro."
+      },
+      "designs": {
+        "city": {
+          "sky": "Céu",
+          "car": "Carro",
+          "number": "Número grande",
+          "caption": "Texto do número",
+          "line": "Segunda linha",
+          "banner": "Faixa do avião"
+        },
+        "aquarium": {
+          "water": "Água",
+          "sand": "Areia",
+          "fish": "Peixes, até 5",
+          "title": "Título",
+          "number": "O que o polvo conta",
+          "says": "O que ele diz"
+        },
+        "garden": {
+          "sky": "Céu",
+          "grass": "Grama",
+          "bee": "Abelha",
+          "title": "Título",
+          "stat": "Número grande",
+          "statLabel": "Texto do número"
+        },
+        "clothesline": {
+          "sky": "Céu",
+          "hill": "Morro",
+          "pegs": "Prendedores",
+          "title": "Título"
+        },
+        "train": {
+          "sky": "Céu",
+          "glow": "Luz das janelas",
+          "train": "Trem",
+          "title": "Título",
+          "count": "Número grande",
+          "label": "Texto do número"
+        },
+        "podium": {
+          "stage": "Palco",
+          "first": "Primeiro lugar",
+          "second": "Segundo lugar",
+          "third": "Terceiro lugar",
+          "title": "Título"
+        },
+        "arcade": {
+          "cabinet": "Máquina",
+          "accent": "Letreiro",
+          "screen": "Tela",
+          "title": "Texto do letreiro",
+          "extra": "Terceiro número",
+          "extralabel": "Texto do terceiro número"
+        },
+        "window": {
+          "color": "Cor",
+          "picture": "Foto"
+        },
+        "shop": {
+          "color": "Cor",
+          "picture": "Foto"
+        },
+        "balloon": {
+          "color": "Cor",
+          "icon": "Ícone"
+        },
+        "button": {
+          "color": "Cor",
+          "icon": "Ícone"
+        },
+        "arrow": {
+          "color": "Cor",
+          "icon": "Ícone"
+        }
+      },
+      "phone": {
+        "show": "Versão para celular",
+        "hide": "Fechar a versão para celular",
+        "today": "Em um celular, o desenho aparece deste tamanho.",
+        "yours": "Em um celular aparece esta versão.",
+        "broken": "Com estes ajustes, não dá para desenhar a versão para celular.",
+        "why": "As letras ficaram pequenas? Peça uma versão mais estreita do mesmo desenho.",
+        "copy": "Copiar o pedido",
+        "copyNote": "Cole na IA que você usa. O pedido leva o seu desenho.",
+        "remove": "Tirar esta versão",
+        "removed": "Tirei a versão para celular."
+      },
+      "sites": {
+        "change": "Mudar o desenho",
+        "close": "Fechar os desenhos",
+        "changeOf": "{{action}}: {{site}}",
+        "loading": "Lendo a página…",
+        "failed": "Não deu para ler a página agora.",
+        "screenshot": "A captura da página entra quando o card for gerado.",
+        "designs": {
+          "window": "Janela",
+          "shop": "Lojinha",
+          "balloon": "Balão",
+          "button": "Botão",
+          "arrow": "Seta"
+        },
+        "repeated": "Este endereço já está na lista. O card mostra cada site uma vez.",
+        "beyond": "O card mostra só os {{max}} primeiros sites. Para mudar, use \"Máximo de sites\"."
+      }
     }
   },
   "templatesPage": {
@@ -1124,7 +1357,8 @@
         "upTo_other": "até {{count}} itens",
         "list": "uma lista que você preenche",
         "text": "seu texto",
-        "image": "envie ou cole um link"
+        "image": "envie ou cole um link",
+        "drawing": "seu desenho SVG"
       },
       "style": "Estilo dos cards",
       "all": "{{count}} plugins",
@@ -1145,6 +1379,17 @@
       "toastCopiedDescription": "Snippet com {{count}} cards copiado",
       "toastError": "Não foi possível copiar o snippet"
     },
+    "drawings": {
+      "title": "Um link por desenho",
+      "description": "Cada site vira o desenho dele, no tamanho em que foi feito, dentro do próprio link. Quem visita abre um site com um clique, direto do seu README.",
+      "note": "Os links ficam escritos no seu README. Depois de adicionar, remover ou reordenar sites, copie de novo. Os desenhos se atualizam sozinhos.",
+      "copy": "Copiar",
+      "copied": "Copiado!",
+      "toastCopied": "Copiado!",
+      "toastCopiedDescription": "Snippet com {{count}} desenhos copiado",
+      "toastError": "Não foi possível copiar o snippet"
+    },
+    "phone": "No celular, o README mostra a versão estreita.",
     "tiles": {
       "title": "Um link por site",
       "description": "Cada site vira uma imagem própria dentro do seu link, três por linha. Quem visita abre um site com um clique, direto do seu README. No card único são dois: primeiro a imagem, depois o site.",

@@ -27,6 +27,19 @@ const tile = (n: number): GeneratedTile => ({
 })
 const tiles = (count: number) => Array.from({ length: count }, (_, n) => tile(n))
 
+const drawingSvg = (text: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="90"><text>${text}</text></svg>`
+
+/** A site with a drawing of its own, with a phone version unless `phone` is false. */
+const drawn = (n: number, phone = true): GeneratedTile => ({
+  ...tile(n),
+  svg: drawingSvg(`wide ${n}`),
+  layout: "drawing",
+  ...(phone && { variants: { narrow: drawingSvg(`narrow ${n}`) } }),
+})
+
+const EMPTY_SQUARE = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'
+
 /** A link badge of the About plugin: its own width, laid inline in the README. */
 const badge = (n: number, href = `https://badge${n}.example/`): GeneratedTile => ({
   href,
@@ -79,7 +92,11 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
   }
 
   /** The generator binding, answering a card and, unless `answer` is "absent", these tiles. */
-  const generator = (answer: GeneratedTile[] | "absent", requests: Array<Record<string, unknown>> = []) =>
+  const generator = (
+    answer: GeneratedTile[] | "absent",
+    requests: Array<Record<string, unknown>> = [],
+    card: Record<string, unknown> = {}
+  ) =>
     ({
       fetch: async (_url: string, init: RequestInit) => {
         requests.push(JSON.parse(String(init.body)))
@@ -89,11 +106,19 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
           pluginErrors: {},
           hasErrors: false,
           ...(answer === "absent" ? {} : { tiles: answer }),
+          ...card,
         })
       },
     }) as unknown as Fetcher
 
-  async function generate(userId: string, id: string, answer: GeneratedTile[] | "absent") {
+  /** `card` is what else the generator answers, such as `narrow`, the card's phone version. */
+  async function generate(
+    userId: string,
+    id: string,
+    answer: GeneratedTile[] | "absent",
+    card: Record<string, unknown> = {},
+    bucket: R2Bucket = env.SVGS_BUCKET
+  ) {
     auth.userId = userId
     const requests: Array<Record<string, unknown>> = []
     const { onRequestPost } = await import("./[id]/generate")
@@ -105,7 +130,7 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
     await env.DB.prepare("DELETE FROM generation_starts").run()
     const response = await onRequestPost({
       request,
-      env: { ...env, SVG_GENERATOR: generator(answer, requests) },
+      env: { ...env, SVGS_BUCKET: bucket, SVG_GENERATOR: generator(answer, requests, card) },
       params: { id },
     } as never)
     expect(response.status).toBe(200)
@@ -146,6 +171,7 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
     // A generator answer without a layout is a website's, from before link badges.
     expect(await manifest.json()).toEqual({
       tiles: tiles(3).map(({ href, title }) => ({ href, title, layout: "grid" })),
+      narrow: false,
     })
 
     const second = await getTile(id, "1.svg")
@@ -178,6 +204,7 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
         { href: "https://badge1.example/", title: "Badge 1", layout: "inline" },
         { href: "mailto:someone@example.com", title: "Badge 2", layout: "inline" },
       ],
+      narrow: false,
     })
     expect(await (await getTile(id, "2.svg")).text()).toBe(badge(2).svg)
   })
@@ -207,6 +234,7 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
 
     expect(await (await getManifest("user_old_manifest", id)).json()).toEqual({
       tiles: [{ href: "https://site0.example/", title: "Site 0", layout: "grid" }],
+      narrow: false,
     })
     expect(await (await getTile(id, "3.svg")).text()).toContain('width="270" height="1"')
   })
@@ -248,7 +276,7 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
     await generate("user_none", id, [])
 
     expect(await stored(id)).toEqual([])
-    expect(await (await getManifest("user_none", id)).json()).toEqual({ tiles: [] })
+    expect(await (await getManifest("user_none", id)).json()).toEqual({ tiles: [], narrow: false })
   })
 
   it("stores them from the nightly cron too", async () => {
@@ -298,6 +326,226 @@ describe("a card's tiles, on a real D1 and R2", { timeout: 30_000 }, () => {
     await generate("user_owner", id, tiles(1))
 
     expect((await getManifest("user_someone_else", id)).status).toBe(404)
+  })
+
+  /** The card's own phone version, stored next to the card. */
+  const storedNarrow = async (id: string) => (await env.SVGS_BUCKET.get(`svgs/${id}-narrow.svg`))?.text() ?? null
+
+  const manifestBody = async (userId: string, id: string) => (await getManifest(userId, id)).json()
+
+  const entry = (n: number) => ({ href: tile(n).href, title: tile(n).title, layout: "drawing" })
+
+  async function serve(path: string, params: Record<string, string>, method: "GET" | "HEAD" = "GET") {
+    const route = params.tile ? await import("../../svg/[id]/[tile]") : await import("../../svg/[id]")
+    const handler = method === "GET" ? route.onRequestGet : route.onRequestHead
+    const pending: Promise<unknown>[] = []
+    const response = await handler({
+      request: new Request(`http://local${path}`, { method }),
+      env,
+      params,
+      waitUntil: (promise: Promise<unknown>) => void pending.push(promise),
+    } as never)
+    await Promise.all(pending)
+    return response
+  }
+  const getCard = (id: string, suffix = "", method?: "GET" | "HEAD") =>
+    serve(`/svg/${id}${suffix}.svg`, { id: `${id}${suffix}.svg` }, method)
+
+  it("stores each drawing's phone version and the card's, and lists them", async () => {
+    const id = await seedSvg("user_drawings")
+
+    await generate("user_drawings", id, [drawn(0), drawn(1, false)], { narrow: drawingSvg("card narrow") })
+
+    expect(await stored(id)).toEqual(["0", "1", "manifest", "tiles/0-narrow.svg"])
+    expect(await storedNarrow(id)).toBe(drawingSvg("card narrow"))
+    expect(await manifestBody("user_drawings", id)).toEqual({
+      tiles: [{ ...entry(0), variants: ["narrow"] }, entry(1)],
+      narrow: true,
+    })
+  })
+
+  it("serves the phone versions, with the headers of the drawing and on HEAD too", async () => {
+    const id = await seedSvg("user_serve_narrow")
+    await generate("user_serve_narrow", id, [drawn(0)], { narrow: drawingSvg("card narrow") })
+
+    for (const [response, body] of [
+      [await getCard(id, "-narrow"), drawingSvg("card narrow")],
+      [await getTile(id, "0-narrow.svg"), drawingSvg("narrow 0")],
+    ] as const) {
+      expect(response.status).toBe(200)
+      expect(await response.text()).toBe(body)
+      expect(response.headers.get("Content-Type")).toBe("image/svg+xml")
+      expect(response.headers.get("Content-Security-Policy")).toMatch(/(^|;\s*)sandbox(;|$)/)
+      expect(response.headers.get("Cache-Control")).toBe("no-cache, s-maxage=60")
+    }
+    expect(await (await getCard(id)).text()).toBe("<svg>card</svg>")
+
+    for (const response of [
+      await getCard(id, "-narrow", "HEAD"),
+      await serve(`/svg/${id}/0-narrow.svg`, { id, tile: "0-narrow.svg" }, "HEAD"),
+    ]) {
+      expect(response.status).toBe(200)
+      expect(response.headers.get("Content-Type")).toBe("image/svg+xml")
+      expect(response.body).toBeNull()
+    }
+  })
+
+  // A README goes on asking for it after the person takes the phone version out.
+  it("answers the normal drawing for a phone version that is not stored", async () => {
+    const id = await seedSvg("user_fallback")
+    await generate("user_fallback", id, [drawn(0, false)], { narrow: null })
+
+    expect(await (await getCard(id, "-narrow")).text()).toBe("<svg>card</svg>")
+    expect(await (await getTile(id, "0-narrow.svg")).text()).toBe(drawingSvg("wide 0"))
+  })
+
+  it("answers a one-pixel square for an empty place among drawings", async () => {
+    const id = await seedSvg("user_drawing_removed")
+    await generate("user_drawing_removed", id, [drawn(0), drawn(1)])
+    await generate("user_drawing_removed", id, [drawn(0)])
+
+    expect(await stored(id)).toEqual(["0", "manifest", "tiles/0-narrow.svg"])
+    for (const file of ["1.svg", "1-narrow.svg"]) {
+      expect(await (await getTile(id, file)).text()).toBe(EMPTY_SQUARE)
+    }
+  })
+
+  it.each(["0-dark.svg", "0-narrow", "narrow.svg", "20-narrow.svg", "0-narrow-narrow.svg"])(
+    "answers 404 for the tile %j",
+    async (file) => {
+      const id = await seedSvg(`user_variant_${file.replace(/\W/g, "_")}`)
+      expect((await getTile(id, file)).status).toBe(404)
+    }
+  )
+
+  it("answers 404 for the phone version of a card that does not exist", async () => {
+    expect((await getCard("svg-nobody", "-narrow")).status).toBe(404)
+  })
+
+  it("is the same handlers under /api/svg/", async () => {
+    const tileRoute = await import("../../svg/[id]/[tile]")
+    const alias = await import("../svg/[id]/[tile]")
+    expect(alias.onRequestGet).toBe(tileRoute.onRequestGet)
+    expect(alias.onRequestHead).toBe(tileRoute.onRequestHead)
+  })
+
+  it("keeps each phone version at the edge under its own key", async () => {
+    const id = await seedSvg("user_edge_narrow")
+    await generate("user_edge_narrow", id, [drawn(0)], { narrow: drawingSvg("card narrow") })
+    const store = new Map<string, Response>()
+    vi.stubGlobal("caches", {
+      default: {
+        match: async (key: string) => store.get(key)?.clone(),
+        put: async (key: string, response: Response) => void store.set(key, response),
+      },
+    })
+    try {
+      const asked = [
+        [() => getCard(id), "<svg>card</svg>"],
+        [() => getCard(id, "-narrow"), drawingSvg("card narrow")],
+        [() => getTile(id, "0.svg"), drawingSvg("wide 0")],
+        [() => serve(`/svg/${id}/0-narrow.svg`, { id, tile: "0-narrow.svg" }), drawingSvg("narrow 0")],
+      ] as const
+      for (const round of ["miss", "hit"]) {
+        for (const [ask, body] of asked) {
+          const response = await ask()
+          expect(await response.text()).toBe(body)
+          expect(response.headers.get("Server-Timing")).toContain(`edge;desc=${round}`)
+        }
+      }
+      expect(store.size).toBe(4)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("keeps what is stored when the generator answers without the key, or with something else in it", async () => {
+    const id = await seedSvg("user_keep_narrow")
+    await generate("user_keep_narrow", id, [drawn(0)], { narrow: drawingSvg("first") })
+
+    // Neither key: an older generator, or it failed to draw them.
+    await generate("user_keep_narrow", id, "absent")
+    await generate("user_keep_narrow", id, "absent", { narrow: 5 })
+    await generate("user_keep_narrow", id, [{ ...drawn(0), variants: { narrow: 5 } } as never])
+    expect(await storedNarrow(id)).toBe(drawingSvg("first"))
+    expect(await (await getTile(id, "0-narrow.svg")).text()).toBe(drawingSvg("narrow 0"))
+
+    // Tiles without the card's phone version, and the other way around.
+    await generate("user_keep_narrow", id, [drawn(0), drawn(1)])
+    expect(await storedNarrow(id)).toBe(drawingSvg("first"))
+    expect(await manifestBody("user_keep_narrow", id)).toMatchObject({ narrow: true, tiles: [{}, {}] })
+
+    await generate("user_keep_narrow", id, "absent", { narrow: drawingSvg("second") })
+    expect(await storedNarrow(id)).toBe(drawingSvg("second"))
+    expect(await stored(id)).toEqual(["0", "1", "manifest", "tiles/0-narrow.svg", "tiles/1-narrow.svg"])
+    expect(await manifestBody("user_keep_narrow", id)).toMatchObject({
+      narrow: true,
+      tiles: [{ variants: ["narrow"] }, { variants: ["narrow"] }],
+    })
+  })
+
+  it("deletes the card's phone version when the card has none, in a single call with the rest", async () => {
+    const id = await seedSvg("user_narrow_gone")
+    await generate("user_narrow_gone", id, [drawn(0), drawn(1)], { narrow: drawingSvg("card narrow") })
+    const deletes: unknown[] = []
+    const bucket = {
+      get: env.SVGS_BUCKET.get.bind(env.SVGS_BUCKET),
+      put: env.SVGS_BUCKET.put.bind(env.SVGS_BUCKET),
+      delete: (keys: string[]) => {
+        deletes.push(keys)
+        return env.SVGS_BUCKET.delete(keys)
+      },
+    } as unknown as R2Bucket
+
+    await generate("user_narrow_gone", id, [drawn(0, false)], { narrow: null }, bucket)
+
+    expect(deletes).toHaveLength(1)
+    expect(await stored(id)).toEqual(["0", "manifest"])
+    expect(await storedNarrow(id)).toBeNull()
+    expect(await manifestBody("user_narrow_gone", id)).toEqual({ tiles: [entry(0)], narrow: false })
+  })
+
+  it("lists a card that has only a phone version, and drops the manifest when that goes too", async () => {
+    const id = await seedSvg("user_card_only")
+    await generate("user_card_only", id, [], { narrow: drawingSvg("card narrow") })
+
+    expect(await stored(id)).toEqual(["manifest"])
+    expect(await manifestBody("user_card_only", id)).toEqual({ tiles: [], narrow: true })
+
+    await generate("user_card_only", id, "absent", { narrow: null })
+    expect(await stored(id)).toEqual([])
+    expect(await storedNarrow(id)).toBeNull()
+  })
+
+  it("stores the phone versions from the nightly cron too", async () => {
+    const id = await seedSvg("user_cron_narrow")
+    const { onRequestPost } = await import("../cron/generate-svgs")
+    const request = new Request("http://local/api/cron/generate-svgs", {
+      method: "POST",
+      headers: { authorization: `Bearer ${CRON_SECRET}` },
+    })
+
+    await onRequestPost({
+      request,
+      env: { ...env, CRON_SECRET, SVG_GENERATOR: generator([drawn(0)], [], { narrow: drawingSvg("card narrow") }) },
+      waitUntil: () => {},
+    } as never)
+
+    expect(await storedNarrow(id)).toBe(drawingSvg("card narrow"))
+    expect(await stored(id)).toEqual(["0", "manifest", "tiles/0-narrow.svg"])
+  })
+
+  it("takes the phone versions down with the card", async () => {
+    const id = await seedSvg("user_delete_narrow")
+    await generate("user_delete_narrow", id, [drawn(0)], { narrow: drawingSvg("card narrow") })
+
+    auth.userId = "user_delete_narrow"
+    const { onRequestDelete } = await import("./[id]")
+    const request = new Request(`http://local/api/svgs/${id}`, { method: "DELETE" })
+    expect((await onRequestDelete({ request, env, params: { id } } as never)).status).toBe(200)
+
+    expect(await stored(id)).toEqual([])
+    expect(await storedNarrow(id)).toBeNull()
   })
 
   // Every tile a card can draw has a place: the websites' sites and the About plugin's

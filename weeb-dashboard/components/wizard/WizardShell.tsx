@@ -199,7 +199,11 @@ export function WizardShell({
   )
 }
 
-/** One page of the editor: scrolls on its own, so each keeps its place while hidden. */
+/**
+ * One page of the editor: scrolls on its own, so each keeps its place while hidden. It is
+ * positioned to hold what is taken out of the flow inside it: an `sr-only` text far down the
+ * page would stretch the whole document.
+ */
 export function Scroll({
   children,
   hidden,
@@ -217,7 +221,7 @@ export function Scroll({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
-    <div ref={ref} className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain", hidden && "hidden")}>
+    <div ref={ref} className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain", hidden && "hidden")}>
       {children}
     </div>
   )

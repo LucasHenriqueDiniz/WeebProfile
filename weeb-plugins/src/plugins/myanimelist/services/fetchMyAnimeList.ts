@@ -84,7 +84,7 @@ export async function fetchMyAnimeListData(
     // Buscar dados reais da API
     // Buscar do perfil só o que as seções ativas desenham
     const sections = config.sections || []
-    const profile = await fetchFullProfile(config.username, sections)
+    const profile = await fetchFullProfile(config.username, sections, config.favorites_or_best === true)
 
     // Buscar favoritos (básicos e completos)
     const favorites = await fetchFavorites(profile, config)

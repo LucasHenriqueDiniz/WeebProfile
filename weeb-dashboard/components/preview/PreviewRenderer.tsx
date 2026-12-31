@@ -2,6 +2,8 @@
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
 import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
+import { drawingGap, type DrawingValues } from "@weeb/weeb-plugins/custom"
+import type { SitePage } from "@weeb/weeb-plugins/plugins/websites/items"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
@@ -40,6 +42,10 @@ interface PreviewRendererProps {
   // them. Never in previewMode, which shows cards at rest. Bumping the key replays them.
   animations?: boolean
   animationsReplayKey?: number
+  /** In the editor, the person's data for the Custom drawings, by plugin; the rest is sample data. */
+  previewValues?: Record<string, DrawingValues>
+  /** In the editor, what the pages of the person's sites say, by address: Websites draws their sites. */
+  previewSites?: Record<string, SitePage>
 }
 
 /**
@@ -66,6 +72,8 @@ export function PreviewRenderer({
   sectionTransition = "fade",
   animations = false,
   animationsReplayKey = 0,
+  previewValues,
+  previewSites,
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
   const { data, loading } = useMockPluginData({ plugins, style })
@@ -79,6 +87,7 @@ export function PreviewRenderer({
   // Memoizar preparação de configs de plugins
   const preparedPluginsConfig = useMemo(() => {
     const configs: Record<string, any> = {}
+    const gap = drawingGap(Object.values(plugins))
     // Preparar configs para TODOS os plugins habilitados, não apenas os que estão em pluginsOrder
     for (const [pluginName, pluginConfig] of Object.entries(plugins)) {
       if (pluginConfig?.enabled && pluginConfig.sections && pluginConfig.sections.length > 0) {
@@ -92,12 +101,17 @@ export function PreviewRenderer({
           ...flattenedConfig,
           enabled: pluginConfig.enabled,
           sections: pluginConfig.sections,
+          // A drawing may show the https images of the sample data, and keeps away from its neighbours
+          previewImages: true,
+          drawingGap: gap,
+          previewValues: previewValues?.[pluginName],
+          previewSites: pluginName === "websites" ? previewSites : undefined,
         }
       }
     }
 
     return configs
-  }, [plugins, style, size, theme, hideTerminalEmojis])
+  }, [plugins, style, size, theme, hideTerminalEmojis, previewValues, previewSites])
 
   // Carregar plugins ativos
   useEffect(() => {

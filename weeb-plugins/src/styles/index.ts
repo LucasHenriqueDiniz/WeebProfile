@@ -28,4 +28,4 @@ export { ANIMATIONS_CSS } from "./animations"
 // than ../fonts/index.js, which is the server entry and drags the ~120KB embedded
 // font table along with it -- the whole point of the URL form is not shipping that.
 export { getFontCssClient } from "../fonts/getFontCssClient.js"
-export { getFontsForStyle } from "../fonts/registry.js"
+export { getFontsForCard, getFontsForStyle } from "../fonts/registry.js"

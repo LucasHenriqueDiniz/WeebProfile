@@ -1,7 +1,9 @@
 "use client"
 
 import { Check, Plus, Trash2 } from "lucide-react"
+import { CUSTOM_SECTION } from "@weeb/weeb-plugins/custom"
 import { BUTTON_PRIMARY_SM, BUTTON_SECONDARY_SM } from "@/components/landing/sticker"
+import { alongside, Later } from "@/components/loading/Later"
 import { useTranslations } from "@/i18n/use-translations"
 import { SECTION_NOTICES } from "@/lib/plugins/suspended"
 import { usePluginText } from "@/lib/plugins/use-plugin-text"
@@ -9,6 +11,9 @@ import { BackLink } from "./PluginCard"
 import { hasOptions, SectionOptionsForm } from "./SectionOptionsForm"
 import type { PluginWorkspace } from "./usePluginWorkspace"
 import { WizardNotice } from "./WizardNotice"
+
+// It needs the plugins' code, which the editor does not wait for.
+const PluginDrawing = alongside(import("./custom/PluginDrawing").then((module) => module.PluginDrawing))
 
 /** What one section on the card lets the person change, with the way back to its plugin. */
 export function SectionPanel({
@@ -39,8 +44,13 @@ export function SectionPanel({
           <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{sectionDescription(plugin, section)}</p>
         </header>
         {notice && <WizardNotice title={tNotice(`${notice}.title`)}>{tNotice(`${notice}.text`)}</WizardNotice>}
-        {hasOptions(plugin, section) ? (
+        {section === CUSTOM_SECTION ? (
+          <Later key={plugin} waiting={<div className="h-[420px] animate-pulse rounded-2xl bg-muted" />}>
+            <PluginDrawing workspace={workspace} plugin={plugin} />
+          </Later>
+        ) : hasOptions(plugin, section) ? (
           <SectionOptionsForm
+            card={workspace.card}
             key={`${plugin}/${section}`}
             plugin={plugin}
             section={section}

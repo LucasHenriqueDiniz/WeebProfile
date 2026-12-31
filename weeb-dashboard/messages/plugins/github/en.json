@@ -107,6 +107,32 @@
       "description": "Code habits (hours, days of the week)",
       "name": "Code Habits"
     },
+    "custom": {
+      "config": {
+        "custom_design": {
+          "label": "Drawing",
+          "options": {
+            "aquarium": "Aquarium",
+            "city": "City",
+            "garden": "Garden",
+            "own": "My own drawing"
+          }
+        },
+        "custom_fields": {
+          "label": "Settings of the drawing"
+        },
+        "custom_svg": {
+          "description": "An SVG where the names of your data, in double braces, become your numbers.",
+          "label": "Your drawing"
+        },
+        "custom_svg_narrow": {
+          "description": "Shown in a README on a narrow screen",
+          "label": "Your drawing for phones"
+        }
+      },
+      "description": "Your own drawing, filled with your data on every update",
+      "name": "Custom"
+    },
     "favorite_languages": {
       "config": {
         "favorite_languages_hide_title": {

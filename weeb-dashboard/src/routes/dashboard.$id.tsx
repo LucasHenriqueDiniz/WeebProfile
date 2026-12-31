@@ -31,6 +31,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/useAuth"
 import { useCutOffCheck } from "@/hooks/useCutOffCheck"
 import { useGenerationErrorText } from "@/hooks/useGenerationErrorText"
+import { useStoredTiles } from "@/hooks/useStoredTiles"
 import { useRouter } from "@/i18n/navigation"
 import { useLocale, useTranslations } from "@/i18n/use-translations"
 import { ApiException, svgApi } from "@/lib/api"
@@ -44,7 +45,7 @@ import { generateMarkdown } from "@/lib/utils/markdown"
 import { nextRefreshAt } from "@/lib/utils/nightly-run"
 import { formatRelative } from "@/lib/utils/relative-time"
 import { asShown, generationStuckAt } from "@/lib/utils/stuck-generation"
-import { publicSvgUrl } from "@/lib/utils/svg-url"
+import { publicNarrowSvgUrl, publicSvgUrl } from "@/lib/utils/svg-url"
 import { useParams, useSearchParams } from "@/src/compat/next-navigation"
 import { couldNotRead, useSvgStore } from "@/stores/svg-store"
 import { useThemeStore } from "@/stores/theme-store"
@@ -165,6 +166,8 @@ export default function SvgViewPage() {
   }, [waitUntil, svgId]) // Só re-executar se for outra geração
 
   const altText = typedAlt?.trim() || svg?.name || "Profile"
+  const stored = useStoredTiles(user && savedSvg ? svgId : null, savedSvg?.lastGeneratedAt ?? null)
+  const narrowUrl = stored.narrow ? publicNarrowSvgUrl(svgId) : undefined
 
   const handleCopyMarkdown = async () => {
     if (!svg || !(svg.storageUrl || urlFromQuery)) return
@@ -172,6 +175,7 @@ export default function SvgViewPage() {
       alt: altText,
       url: publicSvgUrl(svgId),
       size: (svg.size as "half" | "full") || "half",
+      narrowUrl,
     })
 
     try {
@@ -370,6 +374,7 @@ export default function SvgViewPage() {
           alt: altText,
           url: publicUrl,
           size: (svg.size as "half" | "full") || "half",
+          narrowUrl,
         })
       : ""
 
@@ -473,7 +478,8 @@ export default function SvgViewPage() {
             <button
               type="button"
               onClick={handleCopyMarkdown}
-              disabled={!markdownCode}
+              // The code is another when the card has a phone version
+              disabled={!markdownCode || stored.waiting}
               className={cn(BUTTON_COPY, "flex-1 basis-[210px]")}
             >
               {copied ? (
@@ -487,6 +493,7 @@ export default function SvgViewPage() {
           {markdownCode && (
             <div className="mt-4">
               <Snippet>{markdownCode}</Snippet>
+              {narrowUrl && <p className="mt-2 text-[13px] text-muted-foreground">{tEmbed("phone")}</p>}
             </div>
           )}
           {svg && (
@@ -597,7 +604,11 @@ export default function SvgViewPage() {
             )}
 
             {svg && TILE_PLUGINS.some((plugin) => plugins.includes(plugin)) && (
-              <TilesPanel svgId={svgId} generatedAt={svg.lastGeneratedAt ?? null} />
+              <TilesPanel
+                svgId={svgId}
+                tiles={stored.tiles}
+                waiting={stored.waiting || generating || status === "generating"}
+              />
             )}
 
             {publicUrl && (

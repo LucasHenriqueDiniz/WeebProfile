@@ -1,8 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { CUSTOM_SECTION } from "@weeb/weeb-plugins/custom"
+import { normalizeUrl } from "@weeb/weeb-plugins/plugins/websites/items"
 import { useCardTitle } from "@/lib/plugins/card-title"
 import { useTranslations } from "@/i18n/use-translations"
+import { usePersonValues } from "@/stores/drawing-values-store"
 import { selectPluginsWithSections } from "@/stores/wizard-selectors"
 import { useWizardStore } from "@/stores/wizard-store"
 import { CardOutline } from "./CardOutline"
@@ -13,6 +16,7 @@ import { SectionPanel } from "./SectionPanel"
 import { hasOptions } from "./SectionOptionsForm"
 import { Stage } from "./Stage"
 import { StyleConfiguration } from "./StyleConfiguration"
+import { drawnSites, useCardDrawingValues } from "./useCardDrawingValues"
 import { UnlockKeyDialog } from "./UnlockKeyDialog"
 import { usePluginWorkspace } from "./usePluginWorkspace"
 import { useWizardController } from "./useWizardController"
@@ -44,7 +48,14 @@ export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = 
   const { plugins, pluginsOrder, style, size, animations } = store
 
   const onCard = selectPluginsWithSections({ plugins, pluginsOrder })
+  useCardDrawingValues(onCard)
   const sections = onCard.flatMap((plugin) => plugins[plugin]!.sections.map((section) => ({ plugin, section })))
+  // Only a drawing is drawn with the person's data here
+  const person = usePersonValues()
+  const sites = !!drawnSites(plugins.websites)?.some((site) => normalizeUrl(site.url))
+  const yours = sections.every(
+    ({ plugin, section }) => (section === CUSTOM_SECTION && person[plugin]) || (plugin === "websites" && sites)
+  )
   const { selectedPlugin, selectedSection } = view
   // Over once another key is saved, for the plugin's page opened again too.
   const [refusal, setRefusal] = useState(openAt?.problem)
@@ -155,6 +166,7 @@ export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = 
             className={className}
             size={size}
             sections={sections}
+            yours={yours}
             current={selectedPlugin && selectedSection ? { plugin: selectedPlugin, section: selectedSection } : null}
             onPick={({ plugin, section }) => view.open(plugin, hasOptions(plugin, section) ? section : null)}
           >

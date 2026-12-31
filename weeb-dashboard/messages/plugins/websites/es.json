@@ -65,9 +65,11 @@
           "description": "Elige cómo se organizan los sitios web",
           "label": "Estilo",
           "options": {
+            "banner": "Banner (un dibujo ancho para cada sitio)",
             "featured": "Destacado (primer sitio resaltado, el resto en lista)",
             "grid": "Cuadrícula (tarjetas con miniatura grande)",
-            "list": "Lista (filas compactas con favicon)"
+            "list": "Lista (filas compactas con favicon)",
+            "pill": "Píldora (un botón pequeño para cada sitio)"
           }
         }
       },

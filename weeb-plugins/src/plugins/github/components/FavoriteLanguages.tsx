@@ -10,6 +10,7 @@ import { TerminalLineWithDots } from "../../../templates/Terminal/TerminalLineWi
 import { abbreviateNumber, nounFor } from "../../../utils/number"
 import { getPseudoCommands } from "../../../utils/pseudo-commands"
 import { randomColorWithString } from "../../../utils/string"
+import { withoutIgnoredLanguages } from "../languages"
 import type { GithubConfig, GithubData } from "../types"
 
 interface FavoriteLanguagesProps {
@@ -104,14 +105,7 @@ export function FavoriteLanguages({ languageData, config, style, size }: Favorit
     return <></>
   }
 
-  // Filtrar linguagens ignoradas (case-insensitive)
-  let filteredLanguages = [...languageData]
-  if (config.favorite_languages_ignore_languages) {
-    const ignoreLanguagesArray = config.favorite_languages_ignore_languages
-      .split(",")
-      .map((lang) => lang.trim().toLowerCase())
-    filteredLanguages = filteredLanguages.filter((lang) => !ignoreLanguagesArray.includes(lang.name.toLowerCase()))
-  }
+  const filteredLanguages = withoutIgnoredLanguages(languageData, config.favorite_languages_ignore_languages)
 
   if (filteredLanguages.length === 0) {
     return <></>

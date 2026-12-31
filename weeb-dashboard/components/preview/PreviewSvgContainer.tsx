@@ -9,7 +9,7 @@ import {
   getActivePluginsCSS as getPluginsCSS,
   SHARED_CSS,
   getFontCssClient,
-  getFontsForStyle,
+  getFontsForCard,
 } from "@weeb/weeb-plugins/styles"
 import {
   getDefaultThemeVariables,
@@ -105,7 +105,7 @@ export function PreviewSvgContainer({
         // it in. The URL form is right for a browser document: /api/fonts serves
         // the woff2 with an immutable cache header, so it is fetched once rather
         // than re-parsed as a ~120KB data URI on every render.
-        const fontIds = getFontsForStyle(style)
+        const fontIds = getFontsForCard(style, plugins)
         const fontCSS = fontIds.length > 0 ? getFontCssClient(fontIds, "/api/fonts") : ""
 
         // SHARED_CSS carries the Tailwind utilities the plugin markup is written

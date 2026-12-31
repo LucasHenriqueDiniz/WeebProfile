@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { PluginManager } from "../../manager"
 import type { WebsiteEntry } from "../types"
+import type { ElementTile } from "../../shared/types/plugin"
 
 function site(url: string, domain: string, description: string | null = null): WebsiteEntry {
   return { url, domain, title: domain, description, thumbnail: null, favicon: null }
@@ -19,7 +20,7 @@ const tiles = (options: Record<string, unknown> = {}, style = "default") =>
   PluginManager.getInstance().get("websites")!.tiles!(
     { enabled: true, sections: ["websites"], style, ...options } as never,
     { websites } as never
-  )
+  ) as ElementTile[]
 
 describe("websites tiles", () => {
   it("draws one tile per linkable site, linking it with target _top", () => {

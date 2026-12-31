@@ -50,6 +50,14 @@ describe("svgCreateSchema", () => {
     expect(accepts(svgCreateSchema, { name: "x", customCss: ".a{color:red}" })).toBe(true)
     expect(accepts(svgCreateSchema, { name: "x", customCss: "a".repeat(30_000) })).toBe(false)
   })
+
+  it("bounds the presentation, which goes in the same row as the plugins", () => {
+    const uiConfig = (length: number) => ({ customThemeColors: { a: "x".repeat(length) } })
+    for (const schema of [svgCreateSchema, svgUpdateSchema, templateCreateSchema, templateUpdateSchema]) {
+      expect(accepts(schema, { name: "x", uiConfig: uiConfig(19_000) })).toBe(true)
+      expect(accepts(schema, { name: "x", uiConfig: uiConfig(20_000) })).toBe(false)
+    }
+  })
 })
 
 describe("svgUpdateSchema", () => {

@@ -67,7 +67,7 @@ export interface ObjectArrayItemField {
 export interface SectionConfigOption {
   key: string
   label: string
-  type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image"
+  type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image" | "drawing" | "drawing-fields"
   defaultValue?: any
   min?: number
   max?: number
@@ -2728,6 +2728,66 @@ export const PLUGINS_METADATA = {
             label: "plugins.github.sections.repository_contributors.config.repository_contributors_max.label",
             description: "plugins.github.sections.repository_contributors.config.repository_contributors_max.description",
             tooltip: "plugins.github.sections.repository_contributors.config.repository_contributors_max.tooltip"
+          }
+        }
+        ]
+      },
+      {
+        id: "custom",
+        name: "Custom",
+        description: "Your own drawing, filled with your data on every update",
+        i18nKey: {
+          name: "plugins.github.sections.custom.name",
+          description: "plugins.github.sections.custom.description"
+        },
+        configOptions: [
+        {
+          key: "custom_design",
+          label: "Drawing",
+          type: "select",
+          defaultValue: "city",
+          options: [
+            { value: "city", label: "City" },
+            { value: "aquarium", label: "Aquarium" },
+            { value: "garden", label: "Garden" },
+            { value: "own", label: "My own drawing" }
+          ],
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_design.label",
+            options: {
+              "city": "plugins.github.sections.custom.config.custom_design.options.city",
+              "aquarium": "plugins.github.sections.custom.config.custom_design.options.aquarium",
+              "garden": "plugins.github.sections.custom.config.custom_design.options.garden",
+              "own": "plugins.github.sections.custom.config.custom_design.options.own"
+            }
+          }
+        },
+        {
+          key: "custom_svg",
+          label: "Your drawing",
+          type: "drawing",
+          description: "An SVG where the names of your data, in double braces, become your numbers.",
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_svg.label",
+            description: "plugins.github.sections.custom.config.custom_svg.description"
+          }
+        },
+        {
+          key: "custom_svg_narrow",
+          label: "Your drawing for phones",
+          type: "drawing",
+          description: "Shown in a README on a narrow screen",
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_svg_narrow.label",
+            description: "plugins.github.sections.custom.config.custom_svg_narrow.description"
+          }
+        },
+        {
+          key: "custom_fields",
+          label: "Settings of the drawing",
+          type: "drawing-fields",
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_fields.label"
           }
         }
         ]
@@ -5914,6 +5974,64 @@ export const PLUGINS_METADATA = {
           }
         }
         ]
+      },
+      {
+        id: "custom",
+        name: "Custom",
+        description: "Your own drawing, filled with your data on every update",
+        i18nKey: {
+          name: "plugins.myanimelist.sections.custom.name",
+          description: "plugins.myanimelist.sections.custom.description"
+        },
+        configOptions: [
+        {
+          key: "custom_design",
+          label: "Drawing",
+          type: "select",
+          defaultValue: "clothesline",
+          options: [
+            { value: "clothesline", label: "Clothesline" },
+            { value: "train", label: "Night train" },
+            { value: "own", label: "My own drawing" }
+          ],
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_design.label",
+            options: {
+              "clothesline": "plugins.myanimelist.sections.custom.config.custom_design.options.clothesline",
+              "train": "plugins.myanimelist.sections.custom.config.custom_design.options.train",
+              "own": "plugins.myanimelist.sections.custom.config.custom_design.options.own"
+            }
+          }
+        },
+        {
+          key: "custom_svg",
+          label: "Your drawing",
+          type: "drawing",
+          description: "An SVG where the names of your data, in double braces, become your numbers.",
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_svg.label",
+            description: "plugins.myanimelist.sections.custom.config.custom_svg.description"
+          }
+        },
+        {
+          key: "custom_svg_narrow",
+          label: "Your drawing for phones",
+          type: "drawing",
+          description: "Shown in a README on a narrow screen",
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_svg_narrow.label",
+            description: "plugins.myanimelist.sections.custom.config.custom_svg_narrow.description"
+          }
+        },
+        {
+          key: "custom_fields",
+          label: "Settings of the drawing",
+          type: "drawing-fields",
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_fields.label"
+          }
+        }
+        ]
       }
     ],
     globalConfigOptions: [
@@ -6307,6 +6425,64 @@ export const PLUGINS_METADATA = {
               "list": "plugins.steam.sections.top_games.config.top_games_style.options.list",
               "compact": "plugins.steam.sections.top_games.config.top_games_style.options.compact"
             }
+          }
+        }
+        ]
+      },
+      {
+        id: "custom",
+        name: "Custom",
+        description: "Your own drawing, filled with your data on every update",
+        i18nKey: {
+          name: "plugins.steam.sections.custom.name",
+          description: "plugins.steam.sections.custom.description"
+        },
+        configOptions: [
+        {
+          key: "custom_design",
+          label: "Drawing",
+          type: "select",
+          defaultValue: "podium",
+          options: [
+            { value: "podium", label: "Podium" },
+            { value: "arcade", label: "Arcade" },
+            { value: "own", label: "My own drawing" }
+          ],
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_design.label",
+            options: {
+              "podium": "plugins.steam.sections.custom.config.custom_design.options.podium",
+              "arcade": "plugins.steam.sections.custom.config.custom_design.options.arcade",
+              "own": "plugins.steam.sections.custom.config.custom_design.options.own"
+            }
+          }
+        },
+        {
+          key: "custom_svg",
+          label: "Your drawing",
+          type: "drawing",
+          description: "An SVG where the names of your data, in double braces, become your numbers.",
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_svg.label",
+            description: "plugins.steam.sections.custom.config.custom_svg.description"
+          }
+        },
+        {
+          key: "custom_svg_narrow",
+          label: "Your drawing for phones",
+          type: "drawing",
+          description: "Shown in a README on a narrow screen",
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_svg_narrow.label",
+            description: "plugins.steam.sections.custom.config.custom_svg_narrow.description"
+          }
+        },
+        {
+          key: "custom_fields",
+          label: "Settings of the drawing",
+          type: "drawing-fields",
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_fields.label"
           }
         }
         ]
@@ -6749,6 +6925,31 @@ export const PLUGINS_METADATA = {
         },
         configOptions: [
         {
+          key: "websites_variant",
+          label: "Style",
+          type: "select",
+          defaultValue: "grid",
+          description: "Choose how the websites are laid out",
+          options: [
+            { value: "grid", label: "Grid (cards with a big thumbnail)" },
+            { value: "list", label: "List (compact rows with favicon)" },
+            { value: "featured", label: "Featured (first site highlighted, rest as a list)" },
+            { value: "banner", label: "Banner (a wide drawing for each site)" },
+            { value: "pill", label: "Pill (a small button for each site)" }
+          ],
+          i18nKey: {
+            label: "plugins.websites.sections.websites.config.websites_variant.label",
+            description: "plugins.websites.sections.websites.config.websites_variant.description",
+            options: {
+              "grid": "plugins.websites.sections.websites.config.websites_variant.options.grid",
+              "list": "plugins.websites.sections.websites.config.websites_variant.options.list",
+              "featured": "plugins.websites.sections.websites.config.websites_variant.options.featured",
+              "banner": "plugins.websites.sections.websites.config.websites_variant.options.banner",
+              "pill": "plugins.websites.sections.websites.config.websites_variant.options.pill"
+            }
+          }
+        },
+        {
           key: "websites_items",
           label: "Websites",
           type: "object-array",
@@ -6825,27 +7026,6 @@ export const PLUGINS_METADATA = {
             label: "plugins.websites.sections.websites.config.websites_items.label",
             description: "plugins.websites.sections.websites.config.websites_items.description",
             tooltip: "plugins.websites.sections.websites.config.websites_items.tooltip"
-          }
-        },
-        {
-          key: "websites_variant",
-          label: "Style",
-          type: "select",
-          defaultValue: "grid",
-          description: "Choose how the websites are laid out",
-          options: [
-            { value: "grid", label: "Grid (cards with a big thumbnail)" },
-            { value: "list", label: "List (compact rows with favicon)" },
-            { value: "featured", label: "Featured (first site highlighted, rest as a list)" }
-          ],
-          i18nKey: {
-            label: "plugins.websites.sections.websites.config.websites_variant.label",
-            description: "plugins.websites.sections.websites.config.websites_variant.description",
-            options: {
-              "grid": "plugins.websites.sections.websites.config.websites_variant.options.grid",
-              "list": "plugins.websites.sections.websites.config.websites_variant.options.list",
-              "featured": "plugins.websites.sections.websites.config.websites_variant.options.featured"
-            }
           }
         },
         {

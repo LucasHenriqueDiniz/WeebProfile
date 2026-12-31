@@ -107,6 +107,32 @@
       "description": "Hábitos de código (horas, días de la semana)",
       "name": "Hábitos de Código"
     },
+    "custom": {
+      "config": {
+        "custom_design": {
+          "label": "Dibujo",
+          "options": {
+            "aquarium": "Acuario",
+            "city": "Ciudad",
+            "garden": "Jardín",
+            "own": "Mi propio dibujo"
+          }
+        },
+        "custom_fields": {
+          "label": "Ajustes del dibujo"
+        },
+        "custom_svg": {
+          "description": "Un SVG en el que los nombres de tus datos, entre llaves dobles, se convierten en tus números.",
+          "label": "Tu dibujo"
+        },
+        "custom_svg_narrow": {
+          "description": "Se muestra en el README en pantallas estrechas",
+          "label": "Tu dibujo para móvil"
+        }
+      },
+      "description": "Tu propio dibujo, con tus datos en cada actualización",
+      "name": "Personalizado"
+    },
     "favorite_languages": {
       "config": {
         "favorite_languages_hide_title": {

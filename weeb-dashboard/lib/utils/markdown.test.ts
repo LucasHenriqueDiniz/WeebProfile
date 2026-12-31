@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   generateBadgesMarkdown,
+  generateDrawingsMarkdown,
   generateMarkdown,
   generateMarkdownForMultipleHalf,
   generateTilesMarkdown,
@@ -173,6 +174,77 @@ describe("generateBadgesMarkdown", () => {
 
   it("answers nothing when there is no badge", () => {
     expect(generateBadgesMarkdown([])).toBe("")
+  })
+})
+
+describe("a phone version", () => {
+  const narrowUrl = "https://weebprofile-dashboard.pages.dev/svg/abc-narrow.svg"
+  const source = (src: string) => `<source media="(max-width: 1011px)" srcset="${src}" />`
+
+  it.each(["half", "full"] as const)("makes a %s card a <picture> in a centred paragraph", (size) => {
+    expect(generateMarkdown({ alt: "My stats", url, size, narrowUrl })).toBe(
+      `<p align="center"><picture>${source(narrowUrl)}<img align="top" alt="My stats" src="${url}" /></picture></p>`
+    )
+  })
+
+  it("escapes the alt text and the address", () => {
+    const snippet = generateMarkdown({ alt: `"<b>"`, url, size: "full", narrowUrl: `${narrowUrl}?a="><script>` })
+    expect(snippet).not.toContain("<script>")
+    expect(snippet).not.toContain("<b>")
+    expect(snippet).toContain('alt="&quot;&lt;b&gt;&quot;"')
+  })
+
+  it.each(["half", "full"] as const)("leaves a %s card without one as it was", (size) => {
+    expect(generateMarkdown({ alt: "My stats", url, size, narrowUrl: undefined })).toBe(
+      size === "full" ? `![My stats](${url})` : `<p align="center"><img align="top" alt="My stats" src="${url}" /></p>`
+    )
+  })
+})
+
+describe("generateDrawingsMarkdown", () => {
+  const src = (name: string) => `https://weebprofile-dashboard.pages.dev/svg/abc/${name}.svg`
+
+  // Each at its own size, wrapping like words: no width, a space between them.
+  it("links each drawing at its own size, with its phone version when it has one", () => {
+    expect(
+      generateDrawingsMarkdown([
+        { href: "https://one.example/", title: "One", src: src("0"), narrow: src("0-narrow") },
+        { href: "https://two.example/blog", title: "Two", src: src("1") },
+      ])
+    ).toBe(
+      '<p align="center">' +
+        `<a href="https://one.example/"><picture><source media="(max-width: 1011px)" srcset="${src("0-narrow")}" />` +
+        `<img align="top" alt="One" src="${src("0")}" /></picture></a> ` +
+        `<a href="https://two.example/blog"><img align="top" alt="Two" src="${src("1")}" /></a>` +
+        "</p>"
+    )
+  })
+
+  it("escapes what would end the attribute or the tag", () => {
+    const snippet = generateDrawingsMarkdown([
+      { href: 'https://one.example/?q="><script>', title: 'A "quoted" <b>title</b>', src: src("0"), narrow: '"><i>' },
+    ])
+    expect(snippet).not.toContain("<script>")
+    expect(snippet).not.toContain("<b>")
+    expect(snippet).not.toContain("<i>")
+    expect(snippet).toContain('alt="A &quot;quoted&quot; &lt;b&gt;title&lt;/b&gt;"')
+  })
+
+  it.each(["javascript:alert(1)", "data:text/html,x", "https://github.com@evil.example/"])(
+    "leaves out a drawing whose link would be %j",
+    (href) => {
+      const snippet = generateDrawingsMarkdown([
+        { href, title: "Bad", src: src("0"), narrow: src("0-narrow") },
+        { href: "https://good.example/", title: "Good", src: src("1") },
+      ])
+      expect(snippet).not.toContain("Bad")
+      expect(snippet).not.toContain(src("0-narrow"))
+      expect(snippet.match(/<a /g)).toHaveLength(1)
+    }
+  )
+
+  it("answers nothing when there is no drawing", () => {
+    expect(generateDrawingsMarkdown([])).toBe("")
   })
 })
 

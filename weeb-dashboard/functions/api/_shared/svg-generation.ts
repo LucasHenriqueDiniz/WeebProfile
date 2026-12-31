@@ -58,31 +58,37 @@ async function retryWithBackoff<T>(fn: () => Promise<T>, attempt = 1): Promise<T
 }
 
 /**
- * Calls the generator, preferring the SVG_GENERATOR service binding over a public
+ * One POST to the generator, preferring the SVG_GENERATOR service binding over a public
  * HTTP hop. The URL fallback exists for local dev (`wrangler pages dev` against a
  * separate `wrangler dev` generator on :3001), and lets this land before the
  * binding is configured -- see the ordering notes on the "close the generator" task.
  *
  * The hostname below is ignored when the service binding is used; only the method,
- * headers and body reach the target Worker.
+ * path, headers and body reach the target Worker.
  */
+export async function postToGenerator(env: CloudflareEnv, path: "/" | "/drawing-values", body: unknown) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), RETRY_CONFIG.timeoutMs)
+  try {
+    const init: RequestInit = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    }
+    if (env.SVG_GENERATOR) return await env.SVG_GENERATOR.fetch(`https://svg-generator${path}`, init as any)
+    const url = env.SVG_GENERATOR_URL || "http://localhost:3001"
+    return await fetch(path === "/" ? url : url.replace(/\/$/, "") + path, init)
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
+/** A generation, tried again when the generator cannot be reached or fails. */
 export async function generateSvgViaService(config: Record<string, any>, env: CloudflareEnv) {
   return retryWithBackoff(async () => {
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), RETRY_CONFIG.timeoutMs)
     try {
-      const init: RequestInit = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(config),
-        signal: controller.signal,
-      }
-
-      const response = env.SVG_GENERATOR
-        ? await env.SVG_GENERATOR.fetch("https://svg-generator/", init as any)
-        : await fetch(env.SVG_GENERATOR_URL || "http://localhost:3001", init)
-
-      clearTimeout(timeoutId)
+      const response = await postToGenerator(env, "/", config)
 
       if (!response.ok) {
         const error = (await response.json().catch(() => ({ error: "Unknown error" }))) as any
@@ -109,7 +115,6 @@ export async function generateSvgViaService(config: Record<string, any>, env: Cl
 
       return await response.json()
     } catch (error) {
-      clearTimeout(timeoutId)
       if (error instanceof Error && error.name === "AbortError") {
         const timeoutError = new Error("Request timeout - service may be starting up")
         ;(timeoutError as any).code = "ETIMEDOUT"
@@ -179,6 +184,19 @@ export function tilesFromResult(result: { tiles?: unknown }): GeneratedTile[] | 
     typeof tile.svg === "string" &&
     typeof tile.width === "number" &&
     typeof tile.height === "number" &&
-    (tile.layout === undefined || tile.layout === "grid" || tile.layout === "inline")
+    (tile.layout === undefined || tile.layout === "grid" || tile.layout === "inline" || tile.layout === "drawing") &&
+    (tile.variants === undefined ||
+      (tile.variants !== null &&
+        typeof tile.variants === "object" &&
+        Object.values(tile.variants).every((svg) => typeof svg === "string")))
   return result.tiles.every(isTile) ? result.tiles : undefined
+}
+
+/**
+ * The card's phone version in a generator answer: null when it has none, so the stored one
+ * must go, and undefined when the answer does not say, so it stays.
+ */
+export function narrowFromResult(result: { narrow?: unknown }): string | null | undefined {
+  if (result.narrow === null) return null
+  return typeof result.narrow === "string" && result.narrow ? result.narrow : undefined
 }
