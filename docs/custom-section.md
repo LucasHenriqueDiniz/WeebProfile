@@ -50,6 +50,11 @@ measured in Chrome, Safari and Firefox.
 
 The same engine runs in the generator, in the editor and in the routes that save a card.
 
+MyAnimeList refuses the favorites page of every account that had not been read before 7/12/2026.
+A drawing then gets in `favorites` and `manga_favorites` the titles the person scored highest, with
+their own score (`favoritesOrBest`), unless the card also has a favorites section, which says that
+they are refused.
+
 ## What a card keeps
 
 In `sectionConfigs.custom`:
@@ -58,6 +63,64 @@ In `sectionConfigs.custom`:
   taken out, because the cards that use it would fail. Improving a design improves those cards.
 - `custom_svg`: the person's own drawing.
 - `custom_fields`: what they set, by the setting's name.
+
+## Helpers for the editor
+
+`shared/custom/edit.ts`, exported like the rest of the engine. Text in, text out.
+
+- `setFieldValue(text, name, value)` rewrites the value of the first declaration of `$name`.
+  Name, label and spacing stay. A text field stays a text field when the value looks like a
+  number, a color or `@name`: an invisible mark (U+2060) goes before it and is never drawn.
+- `bakeFields(text, fields)` writes the settings into the drawing. What does not fit its field
+  is left out. The result draws like the drawing with `fields` apart. The one exception: a
+  choice of data the account does not have draws nothing, instead of the declared one.
+- `findDrawing(answer)` takes the drawing out of what an AI answered, or gives `null`.
+- `drawingTags(text)` says where each `{{ }}` is and whether it is a value, a block or a field.
+
+A text setting is one line, without braces and at most 200 letters, typed or baked.
+
+## The person's values in the editor
+
+The editor draws with sample data. For drawings it draws with the person's own values.
+
+- `POST /api/drawing-values` with `{ plugin, config }`, signed in only. `config` is at most
+  50 000 characters and needs no drawing. It answers `{ values }`; 400 with `code` and
+  `missing`; 502 with the plugin's message; 429 with `Retry-After`.
+- An account has 20 calls in 10 minutes, counted in `preview_hits` under a hash of the id. The
+  daily prune deletes the rows.
+- The id comes from the session, never from the body. The generator (`POST /drawing-values`)
+  reads the secrets by that id and fetches everything a drawing can write (`EVERYTHING`).
+- The answer is what `custom.values` gives. It never holds a secret, a token or the id, and
+  secrets are taken out of a plugin's message. Nothing is stored.
+- `stores/drawing-values-store.ts` keeps them in memory. It asks once per plugin and account:
+  the required fields, `favorite_languages_ignore_languages`, `repositories_use_private` and
+  when each key was saved. A new account is asked for 800 ms after the last key.
+- The preview gets them as `previewValues` in the plugin's config: `customDrawing` draws with
+  them instead of `values(config, data)`. The generator always sets it to `undefined`.
+
+The demonstration answers the route with the sample's values and draws the drawing itself.
+
+## The panel
+
+The screen of the section in the editor, in `weeb-dashboard/components/wizard/custom/`.
+
+- `PluginDrawing` reads the plugin and the stores. `CustomPanel` and what is under it know no
+  plugin and read no store: everything comes by props, so another place with drawings can use them.
+- From the top: whose data, the gallery, the settings, the request for an AI and the code.
+- One press puts a design on the card. What was set in another one is kept while the panel is open.
+  The person's drawing takes its settings into its text when it is left (`bakeFields`), so a card
+  saved with a design on it does not lose them.
+- A pasted answer or an edited code is checked (`checkDrawing` and `drawCustom` with today's
+  values) before it is stored. With a mistake the card keeps the last drawing that worked, and
+  the text stays on the screen, also after the panel is closed.
+- A design's code can only be read. A copy of it, with its settings written in, is the person's
+  drawing. A pasted answer and a copy can be undone once.
+- Pictures of drawings are `<img>`, standing still, with the font and the theme inside
+  (`lib/custom/drawing-image.ts`). A drawing never goes into the page itself.
+- `lib/custom/ai-request.ts` writes what is copied for the AI. It holds only the variables.
+- A setting's name in a design of the gallery is `wizard.custom.designs.<design>.<setting>`, and a
+  variable's is `wizard.custom.names.<variable>`. A text setting that only says the name of the
+  variable shown goes along when another one is chosen.
 
 ## A drawing is a stranger's code
 

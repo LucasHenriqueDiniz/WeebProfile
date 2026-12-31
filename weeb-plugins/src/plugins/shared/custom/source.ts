@@ -77,8 +77,17 @@ export function drawingGap(
   return sections.length > 0 && sections.every((section) => section === CUSTOM_SECTION) ? 0 : GAP
 }
 
-/** What of the card changes the section, besides its options. The generator and the editor's preview set the last two. */
-type CardConfig = CustomOptions & { size?: unknown; previewImages?: unknown; drawingGap?: unknown }
+/**
+ * What of the card changes the section, besides its options. The generator and the editor's
+ * preview set the last three.
+ */
+type CardConfig = CustomOptions & {
+  size?: unknown
+  previewImages?: unknown
+  drawingGap?: unknown
+  /** The person's values, in the editor only: the data there is a sample. */
+  previewValues?: unknown
+}
 
 const sizeOf = (config: object): "half" | "full" => ((config as CardConfig).size === "full" ? "full" : "half")
 
@@ -98,6 +107,13 @@ export function withCustomData<TConfig extends { sections?: string[] }, TData>(
 /** The most items of a list a drawing is given. */
 export const MAX_DRAWN_ITEMS = 10
 
+/** Every variable, every field of every list and as many items as are drawn: for the person's data in the editor. */
+export const EVERYTHING: DrawingUse = {
+  names: { has: () => true },
+  fields: () => ({ has: () => true }),
+  items: () => MAX_DRAWN_ITEMS,
+}
+
 /**
  * How many items fetchData should bring for a list: what the drawing draws, or the limit of the
  * card's own section of that list when the card shows it (`ownLimit`) and it is larger.
@@ -116,7 +132,10 @@ export interface DrawnSection extends CustomDrawing {
 
 const drawn = new WeakMap<object, { key: string; drawing: DrawnSection }>()
 
-/** The drawing of this card, drawn once per data object (render and calculateHeight both ask for it). */
+/**
+ * The drawing of this card, drawn once per data object (render and calculateHeight both ask for
+ * it), or once per `previewValues`.
+ */
 export function customDrawing<TConfig extends object, TData>(
   plugin: string,
   source: CustomSource<TConfig, TData>,
@@ -125,17 +144,19 @@ export function customDrawing<TConfig extends object, TData>(
 ): DrawnSection {
   const size = sizeOf(config)
   const { text, fields } = chosenDrawing(config as CustomOptions, source.designs, size)
-  const { previewImages, drawingGap: gap } = config as CardConfig
+  const { previewImages, drawingGap: gap, previewValues } = config as CardConfig
   const remoteImages = previewImages === true
   const space = typeof gap === "number" ? gap : 0
-  const memo = data !== null && typeof data === "object" ? (data as object) : undefined
+  const given =
+    previewValues !== null && typeof previewValues === "object" ? (previewValues as DrawingValues) : undefined
+  const memo: object | undefined = given ?? (data !== null && typeof data === "object" ? (data as object) : undefined)
   const key = JSON.stringify([plugin, size, remoteImages, space, fields, text])
   const known = memo && drawn.get(memo)
   if (known && known.key === key) return known.drawing
   const custom = drawCustom({
     text,
     fields,
-    values: source.values(config, data),
+    values: given ?? source.values(config, data),
     scope: `c_${plugin}`,
     width: size === "full" ? 830 : 415,
     remoteImages,

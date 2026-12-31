@@ -7,6 +7,7 @@ export type { RemovedPart } from "./css-filter"
 export { type CustomDrawing, drawCustom, type DrawInput } from "./draw"
 export { DrawingError, type DrawingErrorCode } from "./drawing-error"
 export * from "./limits"
+export { bakeFields, type DrawingTag, drawingTags, findDrawing, setFieldValue } from "./edit"
 export {
   type DrawingField,
   type DrawingFieldType,
@@ -14,6 +15,7 @@ export {
   type DrawingItem,
   type DrawingUse,
   drawingUse,
+  type ReadDrawingUse,
   type DrawingValue,
   type DrawingValues,
   type FieldValues,
@@ -26,6 +28,7 @@ export {
   customDrawing,
   drawingGap,
   type DrawnSection,
+  EVERYTHING,
   itemsToFetch,
   MAX_DRAWN_ITEMS,
   type CustomOptions,

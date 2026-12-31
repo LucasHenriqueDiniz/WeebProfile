@@ -23,6 +23,8 @@ interface StageProps {
   size: "half" | "full"
   /** The sections of the card, in the order they are drawn. Empty shows where the card will be. */
   sections: CardSection[]
+  /** The card shows the person's own data, not the sample's. */
+  yours?: boolean
   /** The one open in the editor: the card scrolls to it and outlines it. */
   current?: CardSection | null
   /** A section pressed on the card. */
@@ -35,7 +37,7 @@ interface StageProps {
  * or dark page, scaled to the column. On a phone it is a strip over the editor that can be
  * hidden or opened to the whole screen; the same element all along, so the card never reloads.
  */
-export function Stage({ children, size, sections, current, onPick, className }: StageProps) {
+export function Stage({ children, size, sections, yours, current, onPick, className }: StageProps) {
   const t = useTranslations("wizard.editor")
   const siteTheme = useThemeStore((state) => state.resolvedTheme)
   const [page, setPage] = useState<GithubPage>(siteTheme)
@@ -75,7 +77,7 @@ export function Stage({ children, size, sections, current, onPick, className }: 
       <header className="flex h-12 flex-none items-center md:h-[52px] gap-2 border-b-2 border-foreground bg-card pl-4 pr-1.5">
         <p className="min-w-0 flex-1 truncate text-[14px] text-muted-foreground">
           <span className="font-mono font-medium text-foreground">README.md</span>
-          <span className="max-md:sr-only"> · {t("sample")}</span>
+          <span className="max-md:sr-only"> · {t(yours && !empty ? "yours" : "sample")}</span>
         </p>
         <span className="hidden font-mono text-[13px] text-muted-foreground lg:inline">
           {width} px{!empty && Math.round(scale * 100) !== 100 && ` · ${Math.round(scale * 100)}%`}

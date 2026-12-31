@@ -1,0 +1,79 @@
+import type { PagesFunction } from "@cloudflare/workers-types"
+import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
+import { CUSTOM_SECTION } from "@weeb/weeb-plugins/custom"
+import type { CloudflareEnv } from "./_shared/auth"
+import { badRequest, getAuthUserId, serverError, unauthorized } from "./_shared/auth"
+import { getDb } from "./_shared/db"
+import { attachError } from "./_shared/error-log"
+import { claimUserSlot } from "./_shared/preview-rate-limit"
+import { postToGenerator } from "./_shared/svg-generation"
+
+/**
+ * POST /api/drawing-values `{ plugin, config }` -- the signed-in person's values for the
+ * Custom drawings of one plugin, as the editor draws them. The generator reads their secrets
+ * by the session's id and fetches; nothing is stored. See docs/custom-section.md.
+ */
+
+/** A plugin's config without its drawing is a few hundred characters. */
+export const MAX_CONFIG_CHARS = 50_000
+
+const hasCustomSection = (plugin: string): boolean =>
+  Object.prototype.hasOwnProperty.call(PLUGINS_METADATA, plugin) &&
+  PLUGINS_METADATA[plugin as keyof typeof PLUGINS_METADATA].sections.some(({ id }) => id === CUSTOM_SECTION)
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value)
+
+const noAnswer = (cause: unknown) =>
+  attachError(Response.json({ error: "The data could not be fetched. Try again shortly." }, { status: 502 }), cause)
+
+export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env }) => {
+  try {
+    const userId = await getAuthUserId(request, env)
+    if (!userId) return unauthorized()
+
+    const body: unknown = await request.json().catch(() => null)
+    const { plugin, config } = isRecord(body) ? body : {}
+    if (typeof plugin !== "string" || !hasCustomSection(plugin)) {
+      return badRequest("This plugin has no Custom section")
+    }
+    if (!isRecord(config) || JSON.stringify(config).length > MAX_CONFIG_CHARS) {
+      return badRequest("config is required, at most 50000 characters")
+    }
+
+    // Every call reads the person's accounts on other sites
+    const slot = await claimUserSlot(getDb(env), userId, new Date())
+    if (!slot.claimed) {
+      return Response.json(
+        {
+          error: `Too many requests for your data. Try again in ${slot.retryAfterSeconds} second(s).`,
+          code: "RATE_LIMITED",
+        },
+        { status: 429, headers: { "Retry-After": String(slot.retryAfterSeconds) } }
+      )
+    }
+
+    let response: Response
+    try {
+      // Once: a retry would ask the other sites again, and the editor offers one
+      response = await postToGenerator(env, "/drawing-values", { userId, plugin, config })
+    } catch (error) {
+      return noAnswer(error)
+    }
+    const answer = (await response.json().catch(() => null)) as Record<string, unknown> | null
+
+    if (response.ok && isRecord(answer?.values)) return Response.json({ values: answer.values })
+    if (response.status === 400 && answer) {
+      return Response.json({ error: answer.error, code: answer.code, missing: answer.missing }, { status: 400 })
+    }
+    // The plugin's own message, which the person can act on
+    if (response.status === 502 && typeof answer?.error === "string") {
+      return Response.json({ error: answer.error }, { status: 502 })
+    }
+    return noAnswer(
+      new Error(`drawing-values: the generator answered ${response.status} ${String(answer?.code ?? "")}`)
+    )
+  } catch (e) {
+    return serverError(e)
+  }
+}

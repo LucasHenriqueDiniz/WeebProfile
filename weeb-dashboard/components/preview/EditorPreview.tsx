@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react"
 import { alongside, Later } from "@/components/loading/Later"
+import { usePersonValues } from "@/stores/drawing-values-store"
 import type { PreviewRenderer } from "./PreviewRenderer"
 import { PreviewWaiting } from "./PreviewWaiting"
 
@@ -16,12 +17,13 @@ const Renderer = alongside(import("./PreviewRenderer").then((module) => module.P
  * edited, and saved, while its preview is on the way.
  */
 export function EditorPreview(props: ComponentProps<typeof PreviewRenderer>) {
+  const previewValues = usePersonValues()
   return (
     <Later
       waiting={<PreviewWaiting width={props.size === "half" ? 415 : 830} hold={HOLD_MS} />}
       className={`px-6 py-14 text-center text-[17px] ${props.colorVariant === "dark" ? "text-[#e6edf3]" : "text-[#1f2328]"}`}
     >
-      <Renderer {...props} />
+      <Renderer {...props} previewValues={previewValues} />
     </Later>
   )
 }

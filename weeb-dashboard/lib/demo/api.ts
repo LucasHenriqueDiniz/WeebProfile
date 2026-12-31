@@ -1,6 +1,7 @@
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import type { Svg } from "@/lib/db/schema"
 import { ESSENTIAL_CONFIG_ALIASES } from "@/functions/api/_shared/essential-config-aliases"
+import { readSampleValues } from "@/lib/preview/sample-values"
 import { composeCard } from "./compose"
 import type { DemoState } from "./session"
 
@@ -121,7 +122,7 @@ export function demoApi(
     const config = svg.pluginsConfig as PluginsConfig
     const order = (svg.pluginsOrder || Object.keys(config).join(",")).split(",").filter(Boolean)
     svg.storageUrl = await composeCard(
-      order.map((plugin) => ({ plugin, sections: config[plugin]?.sections ?? [] })),
+      order.map((plugin) => ({ plugin, sections: config[plugin]?.sections ?? [], config: config[plugin] ?? {} })),
       svg.style as "default" | "terminal",
       svg.size as "half" | "full"
     )
@@ -151,6 +152,10 @@ export function demoApi(
       case "preview":
       case "health":
         return null
+      // The person of the demonstration has no accounts: theirs are the sample's
+      case "drawing-values":
+        // Pictures embedded, as the route answers them
+        return json({ values: await readSampleValues(data.plugin, data.config, { embedded: true }) })
       case "profile": {
         for (const [plugin, values] of Object.entries((data.essentialConfigs ?? {}) as Keys)) {
           for (const key of Object.keys(values)) (keys[plugin] ??= {})[key] = new Date().toISOString()
