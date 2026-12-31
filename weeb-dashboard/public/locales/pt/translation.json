@@ -436,6 +436,7 @@
     "lastfmPro": "Desde 1º de dezembro de 2026, o Last.fm só responde a chaves de API cujo dono tem assinatura ativa do Last.fm Pro. Assine com a conta que criou esta chave ou use a chave de uma conta que tenha o Pro. O plugin ListenBrainz tem as mesmas seções e é grátis.",
     "missingFields": "Falta um campo ou uma chave obrigatória de um dos plugins. Abra Editar e preencha.",
     "myanimelistFavorites": "O MyAnimeList bloqueia a página de favoritos para o nosso servidor, e não temos uma cópia guardada dos seus. Edite o card e desligue as seções de favoritos: sem elas, ele volta a atualizar.",
+    "myanimelistPrivate": "A lista de animes ou a de mangás desta conta é privada no MyAnimeList. Deixe as duas públicas nas configurações de lá e tente de novo.",
     "myanimelistRefused": "O MyAnimeList recusou o pedido, então não há dados novos. Você não precisa fazer nada: o card tenta de novo sozinho.",
     "steamPrivate": "Os detalhes dos jogos desta conta Steam são privados. Na Steam, abra Editar perfil > Configurações de privacidade e deixe \"Meu perfil\" e \"Detalhes dos jogos\" como Público."
   },

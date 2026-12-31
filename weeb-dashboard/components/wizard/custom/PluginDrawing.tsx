@@ -6,6 +6,7 @@ import { CUSTOM_SECTION, type CustomOptions, type DrawingValues } from "@weeb/we
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { getSectionConfigOptions, type PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { useTranslations } from "@/i18n/use-translations"
+import { knownErrorText } from "@/lib/plugins/generation-error"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
 import { pluginMeta, usePluginText } from "@/lib/plugins/use-plugin-text"
 import { readSampleValues } from "@/lib/preview/sample-values"
@@ -38,7 +39,7 @@ function useSample(plugin: string) {
 /** The Custom section of one plugin: reads the plugin and the card, and gives them to the panel. */
 export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspace; plugin: string }) {
   const t = useTranslations("wizard.custom")
-  const { i18n } = useTranslation()
+  const { i18n, t: tRoot } = useTranslation()
   const { pluginName } = usePluginText()
   const { tWithFallback } = usePluginI18n()
   const source = PluginManager.getInstance().get(plugin)!.custom!
@@ -86,7 +87,8 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
       values={values}
       pictureValues={person ?? (Object.keys(sample).length ? sample : values)}
       status={status}
-      problem={problem}
+      // The plugins write in English; the failures a person meets have a translation
+      problem={problem && (knownErrorText(plugin, problem, tRoot) ?? <span lang="en">{problem}</span>)}
       onFillAccount={missing ? () => workspace.goToField(plugin, missing.field) : undefined}
       onRetry={retry}
       options={(workspace.plugins[plugin]?.sectionConfigs?.[CUSTOM_SECTION] ?? NONE) as CustomOptions}

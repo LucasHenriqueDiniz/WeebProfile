@@ -488,7 +488,7 @@ describe("whose data", () => {
     const onRetry = vi.fn()
     await open({}, { status: "failed", problem: "User not found", onRetry })
     expect(said()).toContain("yours could not be read")
-    expect(page.querySelector('[lang="en"]')!.textContent).toBe("User not found")
+    expect(page.textContent).toContain("User not found")
     await press(button("Try again"))
     expect(onRetry).toHaveBeenCalled()
   })

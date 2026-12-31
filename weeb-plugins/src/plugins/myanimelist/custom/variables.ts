@@ -38,14 +38,14 @@ export function myAnimeListValues(config: MyAnimeListConfig, data: Partial<MyAni
     favorites: first(full?.anime)?.map((item) => ({
       title: item.title,
       cover: item.image,
-      year: year(item.start_year),
+      year: year(item.start_year ?? item.year),
       score: item.score,
       episodes: item.episodes,
     })),
     manga_favorites: first(full?.manga)?.map((item) => ({
       title: item.title,
       cover: item.image,
-      year: year(item.start_year),
+      year: year(item.start_year ?? item.year),
       score: item.score,
       chapters: item.chapters,
     })),
@@ -105,8 +105,12 @@ export function myAnimeListFetchConfig<T extends MyAnimeListConfig>(config: T, u
   if (STATISTICS.some((name) => use.names.has(name))) sections.add("statistics")
   if (use.names.has("last")) sections.add("last_activity")
 
+  // A card with its own favorites says that they are refused, as it did without a drawing
+  const cardHasFavorites = FAVORITES.some(({ section }) => config.sections.includes(section))
+
   for (const { list, section, max } of FAVORITES) {
     if (!use.names.has(list)) continue
+    if (!cardHasFavorites) next.favorites_or_best = true
     const shown = config.sections.includes(section)
     sections.add(section)
     next[max] = itemsToFetch(

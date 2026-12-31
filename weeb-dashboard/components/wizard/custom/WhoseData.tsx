@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { CircleCheck, Info, LoaderCircle, TriangleAlert } from "lucide-react"
 import { BUTTON_SECONDARY_SM } from "@/components/landing/sticker"
 import { useTranslations } from "@/i18n/use-translations"
@@ -14,8 +15,8 @@ export function WhoseData({
   onRetry,
 }: {
   status: ValuesStatus
-  /** The plugin's own message, in English. */
-  problem?: string
+  /** What the plugin said of it. */
+  problem?: ReactNode
   /** Given when something of the account is missing: goes to that field. */
   onFillAccount?: () => void
   onRetry: () => void
@@ -46,9 +47,7 @@ export function WhoseData({
         )}
       </div>
       {status === "failed" && !onFillAccount && problem && (
-        <p lang="en" className="mt-1 pl-7 text-[13px] leading-snug text-muted-foreground">
-          {problem}
-        </p>
+        <p className="mt-1 pl-7 text-[13px] leading-snug text-muted-foreground">{problem}</p>
       )}
     </div>
   )

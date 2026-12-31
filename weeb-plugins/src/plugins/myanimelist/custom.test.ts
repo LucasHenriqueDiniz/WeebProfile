@@ -69,6 +69,11 @@ describe("MyAnimeList drawing values", () => {
     })
   })
 
+  it("takes the year from a title's page when the list does not say it", () => {
+    const anime = [{ title: "A", image: null, start_year: null, year: 2009 }]
+    expect((values({ favorites_full: { anime } } as never).favorites as { year?: string }[])[0]!.year).toBe("2009")
+  })
+
   it("gives at most 10 of a list, whatever the card shows", () => {
     const many = Array.from({ length: 30 }, (_, i) => ({ mal_id: i, name: `c${i}`, image: null }))
     expect(values({ favorites: { characters: many } } as never).characters).toHaveLength(10)
@@ -198,6 +203,14 @@ describe("MyAnimeList drawing fetch", () => {
     const shown = { sections: ["anime_favorites"], anime_favorites_list_style: "compact" }
     expect(fetched("{{#favorites}}{{title}}{{/favorites}}", shown).anime_favorites_list_style).toBe("compact")
     expect(fetched("{{#favorites}}{{score}}{{/favorites}}", shown).anime_favorites_list_style).toBe("detailed")
+  })
+
+  it("takes the best of the lists for favorites that are refused, unless the card shows its own", () => {
+    const svg = "{{#favorites}}{{title}}{{/favorites}}"
+    expect(fetched(svg).favorites_or_best).toBe(true)
+    expect(fetched(svg, { sections: ["statistics"] }).favorites_or_best).toBe(true)
+    expect(fetched(svg, { sections: ["people_favorites"] })).not.toHaveProperty("favorites_or_best")
+    expect(fetched("{{anime_score}}")).not.toHaveProperty("favorites_or_best")
   })
 
   it("does not touch a list the drawing does not use", () => {

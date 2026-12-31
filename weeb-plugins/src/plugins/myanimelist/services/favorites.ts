@@ -221,9 +221,10 @@ export async function fetchFavorites(
           )
         : Promise.resolve(none),
     ]),
-    requests.length > 0
-      ? fetchFavoriteDetails(requests).catch(() => new Map<string, EdgeMediaDetail>())
-      : Promise.resolve(new Map<string, EdgeMediaDetail>()),
+    profile.details ??
+      (requests.length > 0
+        ? fetchFavoriteDetails(requests).catch(() => new Map<string, EdgeMediaDetail>())
+        : new Map<string, EdgeMediaDetail>()),
   ])
   const unwrap = <T>(result: PromiseSettledResult<{ items: T[]; status: FavoriteCategoryStatus }>) =>
     result.status === "fulfilled" ? result.value : { items: [], status: "unavailable" as FavoriteCategoryStatus }

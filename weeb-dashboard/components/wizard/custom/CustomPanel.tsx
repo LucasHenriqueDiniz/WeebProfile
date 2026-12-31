@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react"
 import {
   bakeFields,
   type CustomOptions,
@@ -51,7 +51,7 @@ export interface CustomPanelProps {
   /** The same with the pictures embedded, for the gallery: an `<img>` loads none from outside. */
   pictureValues: DrawingValues
   status: ValuesStatus
-  problem?: string
+  problem?: ReactNode
   onFillAccount?: () => void
   onRetry: () => void
   options: CustomOptions

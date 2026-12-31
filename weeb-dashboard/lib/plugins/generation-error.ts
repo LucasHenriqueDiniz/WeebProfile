@@ -44,6 +44,7 @@ const TRANSLATED: KnownError[] = [
   // Before the general refusal, and only while MyAnimeList blocks them for good.
   ...(SECTION_NOTICES.myanimelist ? [BLOCKED_FAVORITES] : []),
   { plugins: ["myanimelist"], phrase: /refreshFailed|UPSTREAM_SUSPICIOUS/, key: "myanimelistRefused" },
+  { plugins: ["myanimelist"], phrase: /PRIVATE_PROFILE/, key: "myanimelistPrivate" },
   { plugins: ["steam"], phrase: /game details of this Steam account are private/, key: "steamPrivate" },
   { plugins: null, phrase: /^The card came out empty/, key: "emptyCard" },
   { plugins: null, phrase: /^Missing required (secrets|config)/i, key: "missingFields" },
@@ -76,6 +77,12 @@ const known = ({ plugin, message }: GenerationErrorLine) =>
   TRANSLATED.find(
     ({ plugins, phrase }) => (plugin ? plugins?.includes(plugin) : plugins === null) && phrase.test(message)
   )
+
+/** What one plugin said, in the reader's language; null when the message is not a known one. */
+export function knownErrorText(plugin: string, message: string, t: (key: string) => string): string | null {
+  const error = known({ plugin, message })
+  return error ? t(`generationErrors.${error.key}`) : null
+}
 
 /** Whether only an edit gets the card going again, so "try again" would be bad advice. */
 export function generationErrorNeedsEdit(raw: string): boolean {

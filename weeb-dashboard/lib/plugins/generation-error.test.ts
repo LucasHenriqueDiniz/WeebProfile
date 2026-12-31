@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
-import { generationErrorNeedsEdit, generationErrorText } from "./generation-error"
+import { generationErrorNeedsEdit, generationErrorText, knownErrorText } from "./generation-error"
 
 const TEXTS: Record<string, string> = {
   "plugins.lastfm.displayName": "LastFM",
@@ -12,6 +12,7 @@ const TEXTS: Record<string, string> = {
   "generationErrors.githubStargazers": "O GitHub só mostra quem deu estrela a quem administra o repositório.",
   "generationErrors.myanimelistRefused": "O MyAnimeList recusou o pedido.",
   "generationErrors.myanimelistFavorites": "Desligue as seções de favoritos.",
+  "generationErrors.myanimelistPrivate": "A lista é privada.",
   "generationErrors.emptyCard": "O card saiu vazio.",
 }
 const t = (key: string, options?: { defaultValue: string }) => TEXTS[key] ?? options?.defaultValue ?? key
@@ -40,6 +41,15 @@ describe("generationErrorText", () => {
     expect(
       generationErrorText("[EMPTY_CARD] The card came out empty: none of its sections had anything to show.", t)
     ).toBe("O card saiu vazio.")
+  })
+
+  it("says that a list is private, on a card and by itself, as the editor asks", () => {
+    const message =
+      "GET https://jikan-edge/v1/users/someone/statistics HTTP 403 PRIVATE_PROFILE: This user's list is private"
+    expect(generationErrorText(failed({ myanimelist: message }), t)).toBe("myanimelist: A lista é privada.")
+    expect(knownErrorText("myanimelist", message, t)).toBe("A lista é privada.")
+    expect(knownErrorText("github", message, t)).toBeNull()
+    expect(knownErrorText("myanimelist", "Something else", t)).toBeNull()
   })
 
   // The plugins' own message, not a copy: a change of words there would lose the translation

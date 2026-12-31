@@ -50,6 +50,11 @@ measured in Chrome, Safari and Firefox.
 
 The same engine runs in the generator, in the editor and in the routes that save a card.
 
+MyAnimeList refuses the favorites page of every account that had not been read before 7/12/2026.
+A drawing then gets in `favorites` and `manga_favorites` the titles the person scored highest, with
+their own score (`favoritesOrBest`), unless the card also has a favorites section, which says that
+they are refused.
+
 ## What a card keeps
 
 In `sectionConfigs.custom`:

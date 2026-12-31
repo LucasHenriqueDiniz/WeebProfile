@@ -154,6 +154,8 @@ export interface MyAnimeListConfig {
   sections: string[]
   username: string
   favorites_max?: number
+  /** Set for a drawing: titles of the lists may stand in for favorites that MyAnimeList refuses. */
+  favorites_or_best?: boolean
   statistics_hide_title?: boolean
   statistics_media?: "anime" | "manga" | "both"
   statistics_anime_title?: string
