@@ -308,6 +308,7 @@ describe("errors", () => {
       "Custom drawing, line 2: <g> is never closed"
     )
     expect(errorOf("a\n{{#langs}}").message).toBe("Custom drawing, line 2: {{#langs}} is never closed")
+    expect(errorOf("a\n{{#langs}}")).toMatchObject({ line: 2, reason: "{{#langs}} is never closed" })
   })
 
   it("say the line also after a block of several lines was filled", () => {

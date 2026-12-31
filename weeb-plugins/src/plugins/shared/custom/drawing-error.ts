@@ -44,15 +44,19 @@ export class DrawingError extends Error {
   /** In the text the author wrote, 1-based. */
   readonly line?: number
   readonly detail?: string
+  /** The message without where it is, for whoever says the line in another way. */
+  readonly reason: string
 
   constructor(code: DrawingErrorCode, at: { line?: number; detail?: string } = {}) {
     const detail = at.detail?.slice(0, MAX_DETAIL)
     const where = at.line === undefined ? "" : `, line ${at.line}`
-    super(`Custom drawing${where}: ${MESSAGES[code](detail ?? "")}`)
+    const reason = MESSAGES[code](detail ?? "")
+    super(`Custom drawing${where}: ${reason}`)
     this.name = "DrawingError"
     this.code = code
     this.line = at.line
     this.detail = detail
+    this.reason = reason
   }
 }
 
