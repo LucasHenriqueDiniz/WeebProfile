@@ -1,6 +1,7 @@
 "use client"
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
+import { drawingGap } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
@@ -107,6 +108,7 @@ export function PreviewRenderer({
   // Memoizar preparação de configs de plugins
   const preparedPluginsConfig = useMemo(() => {
     const configs: Record<string, any> = {}
+    const gap = drawingGap(Object.values(plugins))
     // Preparar configs para TODOS os plugins habilitados, não apenas os que estão em pluginsOrder
     for (const [pluginName, pluginConfig] of Object.entries(plugins)) {
       if (pluginConfig?.enabled && pluginConfig.sections && pluginConfig.sections.length > 0) {
@@ -120,6 +122,9 @@ export function PreviewRenderer({
           ...flattenedConfig,
           enabled: pluginConfig.enabled,
           sections: pluginConfig.sections,
+          // A drawing may show the https images of the sample data, and keeps away from its neighbours
+          previewImages: true,
+          drawingGap: gap,
         }
       }
     }
@@ -208,8 +213,7 @@ export function PreviewRenderer({
 
       try {
         // Adicionar previewMode ao pluginConfig para que componentes saibam que estão em preview
-        // previewImages: a drawing may show the https images of the sample data
-        const configWithPreviewMode = { ...pluginConfig, previewMode: previewMode || false, previewImages: true }
+        const configWithPreviewMode = { ...pluginConfig, previewMode: previewMode || false }
         const rendered = (plugin as any).render(configWithPreviewMode, pluginData)
 
         // Check if rendered is a function (which would cause the error)

@@ -8,8 +8,8 @@ export const city: CustomDesign = {
   <!-- Settings:
     {{$sky "Sky" = #1d1160}}
     {{$car "Car" = #ffc61f}}
-    {{$number "Number" = @contributions}}
-    {{$caption "Number caption" = contributions}}
+    {{$number "Big number" = @contributions}}
+    {{$caption "Caption" = contributions}}
     {{$line "Second line" = in the last year}}
     {{$banner "Plane banner" = one building per month}}
   -->
@@ -104,8 +104,8 @@ export const city: CustomDesign = {
   <!-- Settings:
     {{$sky "Sky" = #1d1160}}
     {{$car "Car" = #ffc61f}}
-    {{$number "Number" = @contributions}}
-    {{$caption "Number caption" = contributions}}
+    {{$number "Big number" = @contributions}}
+    {{$caption "Caption" = contributions}}
     {{$line "Second line" = in the last year}}
     {{$banner "Plane banner" = one building per month}}
   -->

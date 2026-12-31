@@ -71,6 +71,16 @@ describe("values", () => {
     expect(show("<text>{{followers + 1|3}}</text>")).toBe("<text>1,…</text>")
   })
 
+  it("writes one word for one and another for many", () => {
+    const stars = (count: unknown) =>
+      inside("<text>{{stars}} {{stars|star | stars}}</text>", { values: { stars: count as number } })
+    expect(stars(1)).toBe("<text>1 star</text>")
+    expect(stars(2)).toBe("<text>2 stars</text>")
+    expect(stars(0)).toBe("<text>0 stars</text>")
+    expect(stars(undefined)).toBe("<text> stars</text>")
+    expect(show("<text>{{followers - 1233|<b>|b}}{{followers|a|}}</text>")).toBe("<text>&lt;b&gt;</text>")
+  })
+
   it("repeats without a list, and inner names win", () => {
     expect(show('{{#repeat 3}}<circle cx="{{i * 7 % 10}}"/>{{/repeat}}')).toBe(
       '<circle cx="0"/><circle cx="7"/><circle cx="4"/>'
@@ -230,6 +240,7 @@ describe("the root", () => {
     ["bad_expression", wrap("{{1 +}}")],
     ["bad_expression", wrap("{{sqrt(4}}")],
     ["bad_expression", wrap("{{a|b}}")],
+    ["bad_expression", wrap("{{a|b|c|d}}")],
     ["bad_limit", wrap("{{#repeat}}{{/}}")],
     ["bad_limit", wrap("{{#repeat -1}}{{/}}")],
     ["bad_limit", wrap("<text>{{$a = x}}</text>{{#repeat $a}}{{/}}")],

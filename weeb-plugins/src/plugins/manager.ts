@@ -8,7 +8,7 @@ import { lyftaPlugin } from "./lyfta/index"
 import { myAnimeListPlugin } from "./myanimelist/index"
 import type { Plugin } from "./shared/types/plugin"
 import { withNormalizedOptions } from "./shared/plugin-options"
-import { CUSTOM_SECTION } from "./shared/custom/source"
+import { drawingGap } from "./shared/custom/source"
 import { PLUGINS_METADATA } from "./metadata"
 import { steamPlugin } from "./steam/index"
 import { duolingoPlugin } from "./duolingo/index"
@@ -112,8 +112,7 @@ export class PluginManager {
    * Computes total SVG height by summing calculateHeight() across all enabled plugins.
    * Replaces Playwright-based height measurement for Cloudflare Worker compatibility.
    * Adds a 24px safety buffer to absorb minor font-rendering and layout edge cases, unless
-   * every plugin that draws something draws only its custom section: a drawing's height is
-   * exact, and the file has the drawing's size.
+   * the card is made of drawings only: a drawing's height is exact, and the file has its size.
    */
   public calculateTotalHeight(
     pluginsConfig: Record<string, Plugin["config"]>,
@@ -121,7 +120,6 @@ export class PluginManager {
     size: "half" | "full" = "half"
   ): number {
     let total = 0
-    let onlyDrawings = true
     for (const [name, config] of Object.entries(pluginsConfig)) {
       if (!config.enabled) continue
       const plugin = this.get(name)
@@ -131,11 +129,8 @@ export class PluginManager {
       const sectionHeight = plugin.calculateHeight(config, data, size)
       // Defend against a plugin's calculateHeight() returning NaN/negative (e.g. from a
       // malformed count) -- that must never propagate into the SVG's overall height.
-      if (!Number.isFinite(sectionHeight) || sectionHeight <= 0) continue
-      total += sectionHeight
-      const sections = (config as { sections?: string[] }).sections ?? []
-      onlyDrawings &&= sections.length > 0 && sections.every((section) => section === CUSTOM_SECTION)
+      if (Number.isFinite(sectionHeight) && sectionHeight > 0) total += sectionHeight
     }
-    return total > 0 && !onlyDrawings ? total + 24 : total
+    return total > 0 && drawingGap(Object.values(pluginsConfig)) > 0 ? total + 24 : total
   }
 }

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { drawCustom, drawingUse } from "../shared/custom"
 import { chosenDrawing } from "../shared/custom/source"
+import { withoutNetwork } from "../shared/custom/test-helpers"
 import { githubCustom } from "./custom"
 import { githubPlugin } from "./index"
 import { getMockGithubData } from "./services/mock-data"
 import type { GithubConfig, GithubData } from "./types"
+
+withoutNetwork()
 
 const config = (extra: Partial<GithubConfig> & Record<string, unknown> = {}): GithubConfig => ({
   enabled: true,
@@ -17,7 +20,7 @@ const values = (data: Partial<GithubData>, extra: Record<string, unknown> = {}) 
   githubCustom.values(config(extra), data as GithubData)
 
 const sectionsFor = (svg: string, sections: string[] = []) =>
-  githubCustom.fetchConfig(config({ sections }), drawingUse(svg)).sections
+  githubCustom.fetchConfig(config({ sections }), drawingUse(svg, {}, githubCustom.items)).sections
 
 const day = (date: string, contributionCount: number) => ({ date, contributionCount, color: "#000" })
 
@@ -126,6 +129,15 @@ describe("GitHub drawing values", () => {
   })
 })
 
+describe("GitHub drawing lists", () => {
+  it("have the fields they are said to have", async () => {
+    const lists = Object.entries(values(await getMockGithubData())).filter(([, value]) => Array.isArray(value))
+    expect(Object.fromEntries(lists.map(([name, items]) => [name, Object.keys((items as object[])[0]!)]))).toEqual(
+      githubCustom.items
+    )
+  })
+})
+
 describe("GitHub drawing designs", () => {
   it("are the ones the metadata offers", async () => {
     const { githubPluginMetadata } = await import("./plugin.metadata")
@@ -143,7 +155,7 @@ describe("GitHub drawing designs", () => {
         text,
         fields,
         values: values(await getMockGithubData()),
-        scope: "c-github",
+        scope: "c_github",
         width: size === "full" ? 830 : 415,
       })
       expect(drawing.missing).toEqual([])
@@ -161,6 +173,8 @@ describe("GitHub drawing fetch", () => {
     ["{{reviews}}", ["activity"]],
     ["{{languages.1.percent}}", ["favorite_languages"]],
     ["{{#top_repos 3}}{{/top_repos}}", ["top_repositories"]],
+    ["{{#languages}}{{name}}{{/languages}}", ["favorite_languages"]],
+    ["{{#languages}}{{login}}{{/languages}}", ["profile", "favorite_languages"]],
     ["{{$title = hi}}", []],
   ])("asks for what %s reads", (svg, sections) => {
     expect(sectionsFor(svg)).toEqual(sections)

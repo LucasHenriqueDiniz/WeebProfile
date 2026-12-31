@@ -19,8 +19,10 @@ describe("drawingUse", () => {
 
   it("names everything it reads", () => {
     expect([...use.names].sort()).toEqual(
-      ["contributions", "favorites", "games", "langs", "languages", "name", "percent", "score", "title", "top"].sort()
+      ["contributions", "favorites", "games", "langs", "languages", "name", "percent", "title", "top"].sort()
     )
+    expect([...use.fields("langs")]).toEqual(["score"])
+    expect([...use.fields("favorites")]).toEqual([])
   })
 
   it("says how many items of a list it draws", () => {
@@ -30,6 +32,27 @@ describe("drawingUse", () => {
     expect(use.items("games")).toBe(7)
     expect(use.items("favorites")).toBe(Infinity)
     expect(use.items("unused")).toBe(0)
+  })
+
+  it("tells a field of an item from a variable of the same name", () => {
+    const items = { favorites: ["title", "episodes"], languages: ["name", "percent"] }
+    const read = (text: string) => {
+      const { names, fields } = drawingUse(text, {}, items)
+      return [[...names].sort(), [...fields("favorites")].sort()]
+    }
+    expect(read("{{episodes}}{{#favorites}}{{title}}{{/}}")).toEqual([["episodes", "favorites"], ["title"]])
+    expect(read("{{#favorites}}{{episodes}}{{/}}")).toEqual([["favorites"], ["episodes"]])
+    expect(read("{{#favorites}}{{#repeat episodes}}{{login}}{{/}}{{/}}")).toEqual([
+      ["favorites", "login"],
+      ["episodes"],
+    ])
+    expect(read("{{#favorites}}{{#languages}}{{episodes}}{{name}}{{/}}{{/}}")).toEqual([
+      ["favorites", "languages"],
+      ["episodes"],
+    ])
+    expect(read("{{favorites.2.episodes}}{{favorites.1.title}}")).toEqual([["favorites"], ["episodes", "title"]])
+    expect(read("{{#favorites}}{{/}}{{title}}")).toEqual([["favorites", "title"], []])
+    expect(read("{{#favorites}}{{$n = @episodes}}{{/}}")).toEqual([["episodes", "favorites"], []])
   })
 
   it("takes the person's number and data choices", () => {

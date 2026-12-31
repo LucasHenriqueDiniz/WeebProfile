@@ -17,6 +17,7 @@ const source = (
   fetchConfig: (config: Config, use: DrawingUse) => Config = (config) => config
 ): CustomSource<Config, Data> => ({
   designs,
+  items: { games: ["followers"] },
   values: (_config, data) => ({ followers: data.followers }),
   fetchConfig: fetchConfig as unknown as CustomSource<Config, Data>["fetchConfig"],
 })
@@ -96,6 +97,13 @@ describe("withCustomData", () => {
     expect(fetchConfig).not.toHaveBeenCalled()
   })
 
+  it("knows a field of the plugin's lists from a variable", () => {
+    const fetchConfig = vi.fn((config: Config, use: DrawingUse) => ({ ...config, names: [...use.names] }))
+    const own = svg("{{#games}}{{followers}}{{/games}}")
+    const out = withCustomData({ sections: ["custom"], custom_design: "own", custom_svg: own }, source(fetchConfig))
+    expect(out).toHaveProperty("names", ["games"])
+  })
+
   it("asks for what the drawing of this size uses", () => {
     const names: string[][] = []
     const fetchConfig = vi.fn((config: Config, use: DrawingUse) => {
@@ -118,7 +126,7 @@ describe("customDrawing", () => {
   it("draws 415 wide, or 830 in a full card, scoped to the plugin", () => {
     const half = customDrawing("github", source(), config, { followers: 7 })
     expect([half.width, half.height]).toEqual([415, 100])
-    expect(half.svg).toContain('class="c-github"')
+    expect(half.svg).toContain('class="c_github"')
     expect(half.svg).toContain("<text>7</text>")
     const full = customDrawing("github", source(), { ...config, size: "full" }, { followers: 7 })
     expect([full.width, full.height]).toEqual([830, 200])
@@ -148,8 +156,8 @@ describe("customDrawing", () => {
 
   it("keeps the drawings of two plugins apart", () => {
     const data = { followers: 1 }
-    expect(customDrawing("github", source(), config, data).svg).toContain("c-github")
-    expect(customDrawing("steam", source(), config, data).svg).toContain("c-steam")
+    expect(customDrawing("github", source(), config, data).svg).toContain("c_github")
+    expect(customDrawing("steam", source(), config, data).svg).toContain("c_steam")
   })
 
   it("draws data that is not an object", () => {

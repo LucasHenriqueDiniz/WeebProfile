@@ -6,12 +6,12 @@ export const arcade: CustomDesign = {
   name: "Arcade",
   half: `<svg viewBox="0 0 415 320">
   <!-- Settings:
-    {{$cabinet "Cabinet color" = #ff3d81}}
-    {{$accent "Marquee color" = #ffd23f}}
-    {{$screen "Screen color" = #23185c}}
-    {{$title "Marquee title" = HIGH SCORES}}
+    {{$cabinet "Cabinet" = #ff3d81}}
+    {{$accent "Marquee" = #ffd23f}}
+    {{$screen "Screen" = #23185c}}
+    {{$title "Marquee text" = HIGH SCORES}}
     {{$extra "Third number" = @hours_recent}}
-    {{$extralabel "Third label" = recent hrs}}
+    {{$extralabel "Third caption" = recent hrs}}
   -->
 <style>
 text { font-family: Poppins, sans-serif; }
@@ -77,10 +77,10 @@ text { font-family: Poppins, sans-serif; }
 <g text-anchor="middle">
 <rect x="79" y="256" width="82" height="45" rx="14" fill="#6ff7e8"/>
 <text x="120" y="276" font-size="17" font-weight="700" fill="#241150">{{games_total}}</text>
-<text x="120" y="293" font-size="13" font-weight="500" fill="#241150">games</text>
+<text x="120" y="293" font-size="13" font-weight="500" fill="#241150">{{games_total|game|games}}</text>
 <rect x="166" y="256" width="82" height="45" rx="14" fill="{{$accent}}"/>
 <text x="207" y="276" font-size="17" font-weight="700" fill="#241150">{{hours_total}}</text>
-<text x="207" y="293" font-size="13" font-weight="500" fill="#241150">hours</text>
+<text x="207" y="293" font-size="13" font-weight="500" fill="#241150">{{hours_total|hour|hours}}</text>
 <rect x="253" y="256" width="82" height="45" rx="14" fill="#c9b6ff"/>
 <text x="294" y="276" font-size="17" font-weight="700" fill="#241150">{{$extra}}</text>
 <text x="294" y="293" font-size="13" font-weight="500" fill="#241150">{{$extralabel}}</text>

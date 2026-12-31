@@ -120,7 +120,7 @@ export const steamPlugin: Plugin<PluginConfig & SteamConfig, PluginData & SteamD
           h += gamesH(recentGames, ne.recent_games_hide_title, ne.recent_games_style)
         }
       } else if (s === "custom") {
-        h += customDrawing("steam", steamCustom, { ...(config as SteamConfig), size }, steamData).height
+        h += customDrawing("steam", steamCustom, { ...(config as SteamConfig), size }, steamData).sectionHeight
       } else if (s === "top_games") {
         const max = ne.top_games_max ?? 5
         // Ranked by total playtime: with it private, the section draws nothing

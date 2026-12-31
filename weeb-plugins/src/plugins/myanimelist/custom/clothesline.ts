@@ -8,7 +8,7 @@ export const clothesline: CustomDesign = {
   <!-- Settings:
     {{$sky "Sky" = #ffd0e0}}
     {{$hill "Hill" = #c4275f}}
-    {{$pegs "Clothes pegs" = #ffc61f}}
+    {{$pegs "Pegs" = #ffc61f}}
     {{$title "Title" = Favorite anime}}
   -->
   <style>
@@ -44,7 +44,7 @@ export const clothesline: CustomDesign = {
     </g></g>
     {{/favorites}}
 
-    <text x="22" y="254" font-size="15" fill="#fff">{{anime_completed}} anime finished, {{episodes}} episodes</text>
+    <text x="22" y="254" font-size="15" fill="#fff">{{anime_completed}} anime finished, {{episodes}} {{episodes|episode|episodes}}</text>
   </g>
 </svg>`,
 }

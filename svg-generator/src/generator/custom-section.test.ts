@@ -1,7 +1,17 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { generateSvg } from "./svg-generator"
 
 /** The "Custom" section through the generator, as a stored card is drawn. */
+
+const PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+// The sample data has pictures on the network: here every one of them is this pixel
+beforeEach(() => {
+  vi.spyOn(globalThis, "fetch").mockImplementation(
+    async () => new Response(Buffer.from(PIXEL, "base64"), { headers: { "content-type": "image/png" } })
+  )
+})
+afterEach(() => vi.restoreAllMocks())
 
 const card = (
   plugins: Record<string, Record<string, unknown>>,
@@ -46,10 +56,14 @@ describe("generateSvg with a drawing", () => {
     expect((await card({ github: custom({ custom_design: "city" }) }, "default", "full")).height).toBe(350)
   })
 
-  it("has the 24px of margin with any other section", async () => {
-    const both = await card({ github: custom({ custom_design: "aquarium" }, ["custom", "activity"]) })
+  it("has the card's margin and 8px on each side with any other section", async () => {
     const other = await card({ github: custom({}, ["activity"]) })
-    expect(both.height).toBe(281 + other.height)
+    const same = await card({ github: custom({ custom_design: "aquarium", drawingGap: 999 }, ["custom", "activity"]) })
+    expect(same.height).toBe(281 + 16 + other.height)
+    const steam = { enabled: true, sections: ["statistics"] }
+    const alone = await card({ steam })
+    const apart = await card({ github: custom({ custom_design: "aquarium" }), steam })
+    expect(apart.height).toBe(281 + 16 + alone.height)
   })
 
   it("keeps the names of two drawings apart", async () => {

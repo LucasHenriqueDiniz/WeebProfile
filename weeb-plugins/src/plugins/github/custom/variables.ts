@@ -3,7 +3,7 @@
  * own sections fetch: nothing of essentialConfig comes here.
  */
 import { randomColorWithString } from "../../../utils/string"
-import type { DrawingUse, DrawingValues } from "../../shared/custom"
+import type { DrawingUse, DrawingValues, ListFields } from "../../shared/custom"
 import { isocalendarStats } from "../isocalendar"
 import { withoutIgnoredLanguages } from "../languages"
 import type { GithubConfig, GithubData } from "../types"
@@ -106,6 +106,14 @@ export function githubValues(config: GithubConfig, data: Partial<GithubData>): D
   }
 }
 
+export const githubItems: ListFields = {
+  languages: ["name", "color", "percent"],
+  top_repos: ["name", "stars", "forks", "language", "color", "description"],
+  weeks: ["count", "percent"],
+  months: ["name", "letter", "count", "percent"],
+  days: ["date", "count", "percent", "week", "weekday"],
+}
+
 /** The section each variable's data comes from. */
 const SOURCES: Record<string, readonly string[]> = {
   profile: [
@@ -129,8 +137,6 @@ const SOURCES: Record<string, readonly string[]> = {
 }
 
 export function githubFetchConfig<T extends GithubConfig>(config: T, use: DrawingUse): T {
-  // `use.names` does not say whose field a name is (a language's `name`): asking for more is
-  // the safe side
   const wanted = Object.entries(SOURCES)
     .filter(([, names]) => names.some((name) => use.names.has(name)))
     .map(([section]) => section)

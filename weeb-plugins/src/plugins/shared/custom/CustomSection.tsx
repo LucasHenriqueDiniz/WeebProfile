@@ -1,5 +1,5 @@
 import React from "react"
-import type { CustomDrawing } from "./draw"
+import type { DrawnSection } from "./source"
 
 /** The theme colors a drawing reads, by the names of the default style. */
 const THEME_COLORS = ["default", "highlight", "muted", "muted-light", "raw", "success", "surface", "background"]
@@ -11,7 +11,7 @@ const TERMINAL_COLORS = Object.fromEntries(
 interface CustomSectionProps {
   plugin: string
   /** The engine's output: nothing else may go into this section's markup. */
-  drawing: CustomDrawing
+  drawing: DrawnSection
   style: "default" | "terminal"
 }
 
@@ -26,7 +26,14 @@ export function CustomSection({ plugin, drawing, style }: CustomSectionProps): R
   return (
     <section
       id={`${plugin}-custom`}
-      style={{ display: "block", padding: 0, height: drawing.height, lineHeight: 0, ...colors }}
+      style={{
+        display: "block",
+        boxSizing: "border-box",
+        padding: drawing.gap ? `${drawing.gap}px 0` : 0,
+        height: drawing.sectionHeight,
+        lineHeight: 0,
+        ...colors,
+      }}
     >
       <div
         style={{
@@ -37,6 +44,7 @@ export function CustomSection({ plugin, drawing, style }: CustomSectionProps): R
           margin: terminal ? "0 -8px" : 0,
           padding: 0,
           overflow: "hidden",
+          isolation: "isolate",
           position: "relative",
           // What a drawing writes in without a font of its own, in the terminal too
           fontFamily: "Poppins, sans-serif",

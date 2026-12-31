@@ -6,12 +6,12 @@ export const garden: CustomDesign = {
   name: "Garden",
   half: `<svg viewBox="0 0 415 320" font-family="Poppins, sans-serif">
   <!-- Settings:
-    {{$sky "Sky color" = #c9ecff}}
-    {{$grass "Grass color" = #27704a}}
-    {{$bee "Bee color" = #ffc31f}}
+    {{$sky "Sky" = #c9ecff}}
+    {{$grass "Grass" = #27704a}}
+    {{$bee "Bee" = #ffc31f}}
     {{$title "Title" = My code garden}}
     {{$stat "Big number" = @contributions}}
-    {{$statLabel "Number label" = contributions}}
+    {{$statLabel "Caption" = contributions}}
   -->
 <style>
 .sway{animation:sway 5s ease-in-out infinite alternate}

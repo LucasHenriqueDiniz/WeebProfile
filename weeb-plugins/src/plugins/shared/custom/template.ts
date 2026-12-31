@@ -27,8 +27,15 @@ export interface DrawingField {
 }
 export type FieldValues = Record<string, string | number>
 
+/** What each list's items have, by the list's name. */
+export type ListFields = Readonly<Record<string, readonly string[]>>
+
 export interface DrawingUse {
+  /** The plugin's variables it reads, lists included. */
   names: ReadonlySet<string>
+  /** What it reads of the items of a list. */
+  fields(list: string): ReadonlySet<string>
+  /** How many items of a list it draws. */
   items(list: string): number
 }
 
@@ -126,9 +133,16 @@ export interface Block {
   source: string
 }
 
+/** How a value is written: whole, cut at so many letters, or as one of two words. */
+interface Written {
+  cut?: number
+  /** For one thing, and for any other number of them. */
+  words?: readonly [string, string]
+}
+
 export type TemplateNode =
   | { kind: "text"; text: string; at: number; imageChars: number }
-  | { kind: "value"; expression: Expression; cut?: number; at: number; source: string }
+  | ({ kind: "value"; expression: Expression; at: number; source: string } & Written)
   | Block
 
 export interface Template {
@@ -160,14 +174,15 @@ function blockHead(body: string): BlockHead {
   return { list, limit: rest.slice(list.length).trim() }
 }
 
-function valueSource(body: string): { source: string; cut?: number } | null {
+/** `value`, `value|16` or `value|star|stars`. */
+function valueSource(body: string): ({ source: string } & Written) | null {
   const declaration = parseDeclaration(body)
   if (declaration === "bad") return null
   if (declaration) return { source: `$${declaration.name}` }
-  const bar = body.lastIndexOf("|")
-  if (bar < 0) return { source: body }
-  const cut = body.slice(bar + 1).trim()
-  return CUT.test(cut) ? { source: body.slice(0, bar).trim(), cut: Number(cut) } : null
+  const [source = "", first, second, ...more] = body.split("|").map((part) => part.trim())
+  if (first === undefined) return { source }
+  if (second !== undefined) return more.length ? null : { source, words: [first, second] }
+  return CUT.test(first) ? { source, cut: Number(first) } : null
 }
 
 export function parseTemplate(text: string): Template {
@@ -213,8 +228,8 @@ export function parseTemplate(text: string): Template {
     } else {
       const value = valueSource(tag.body)
       if (!value) throw fail("bad_expression", tag)
-      const expression = expressionOf(value.source, tag)
-      target.push({ kind: "value", expression, cut: value.cut, at: tag.start, source })
+      const { source: written, ...how } = value
+      target.push({ kind: "value", expression: expressionOf(written, tag), ...how, at: tag.start, source })
     }
   }
   const unclosed = open.at(-1)
@@ -404,7 +419,8 @@ class Filling {
   }
 
   private value(node: Extract<TemplateNode, { kind: "value" }>): void {
-    const result = evaluate(node.expression, (path) => this.read(path, node.at))
+    const value = evaluate(node.expression, (path) => this.read(path, node.at))
+    const result = node.words ? node.words[Number(value) === 1 ? 0 : 1] : value
     const where = this.context.where
     let text = formatted(result, where === "text")
     if (node.cut !== undefined) text = cutTo(text, node.cut)
@@ -529,48 +545,56 @@ export function checkRepeats(template: Template): void {
 
 const NOT_DATA = new Set(["i", "n", "total", "repeat"])
 
-/** What a drawing reads, so that a plugin fetches only that. */
-export function drawingUse(text: string, fields: FieldValues = {}): DrawingUse {
+/**
+ * What a drawing reads, so that a plugin fetches only that. `lists` tells a field of an item from
+ * a variable of the same name: without it, every name inside a block may be either.
+ */
+export function drawingUse(text: string, fields: FieldValues = {}, lists: ListFields = {}): DrawingUse {
   const tags = scanTags(text)
   const declared = declaredFields(tags)
   const names = new Set<string>()
   const most = new Map<string, number>()
+  const read = new Map<string, Set<string>>()
+  /** The lists whose blocks are open, the innermost last. */
+  const open: string[] = []
 
   const atLeast = (list: string, count: number) => most.set(list, Math.max(most.get(list) ?? 0, count))
-  const use = (path: string) => {
+  const readOf = (list: string, field: string) => read.set(list, (read.get(list) ?? new Set()).add(field))
+  /** The name is looked for where the drawing would find it: the item, the loop, the plugin. */
+  const see = (path: string) => {
     if (path.startsWith("$")) return
-    const steps = path.split(".")
-    steps.forEach((step, i) => {
-      if (INDEX.test(step) || NOT_DATA.has(step)) return
-      names.add(step)
-      const next = steps[i + 1]
-      if (next !== undefined && INDEX.test(next)) atLeast(step, Number(next))
-    })
+    const [name = "", index, field] = path.split(".")
+    const owner = [...open].reverse().find((list) => Object.hasOwn(lists, list) && lists[list]!.includes(name))
+    if (owner !== undefined) return void readOf(owner, name)
+    if (NOT_DATA.has(name)) return
+    names.add(name)
+    if (index === undefined || !INDEX.test(index)) return
+    atLeast(name, Number(index))
+    if (field !== undefined) readOf(name, field)
   }
+  const seeAll = (expression: Expression | null) => expression && pathsOf(expression).forEach(see)
 
   for (const tag of tags) {
-    if (tag.body.startsWith("/")) continue
-    if (tag.body.startsWith("#")) {
+    if (tag.body.startsWith("/")) open.pop()
+    else if (tag.body.startsWith("#")) {
       const { list, limit } = blockHead(tag.body)
       const expression = limit ? parseExpression(limit) : null
-      if (expression) pathsOf(expression).forEach(use)
+      seeAll(expression)
+      open.push(list)
       if (list === "repeat" || !BLOCK_NAME.test(list)) continue
-      use(list)
+      see(list)
       const count = expression ? constantLimit(expression, declared, fields) : undefined
-      const items = count === undefined ? Infinity : isLimit(count) ? Math.floor(count) : 0
-      atLeast(list, items)
-      atLeast(list.slice(list.lastIndexOf(".") + 1), items)
-      continue
+      atLeast(list, count === undefined ? Infinity : isLimit(count) ? Math.floor(count) : 0)
+    } else {
+      const value = valueSource(tag.body)
+      seeAll(value && parseExpression(value.source))
     }
-    const value = valueSource(tag.body)
-    const expression = value ? parseExpression(value.source) : null
-    if (expression) pathsOf(expression).forEach(use)
   }
   for (const field of declared.values()) {
     if (field.type !== "data") continue
+    names.add(field.value.slice(1))
     const theirs = own(fields, field.name)
-    use(field.value.slice(1))
-    if (typeof theirs === "string" && DATA.test(theirs)) use(theirs.slice(1))
+    if (typeof theirs === "string" && DATA.test(theirs)) names.add(theirs.slice(1))
   }
-  return { names, items: (list) => most.get(list) ?? 0 }
+  return { names, fields: (list) => read.get(list) ?? new Set(), items: (list) => most.get(list) ?? 0 }
 }

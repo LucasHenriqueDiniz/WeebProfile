@@ -2,7 +2,13 @@
  * What a MyAnimeList drawing can write, and what is asked for it: the sections the data comes
  * from, how many favorites, and whether their title pages are read.
  */
-import { type DrawingUse, type DrawingValues, itemsToFetch, MAX_DRAWN_ITEMS } from "../../shared/custom"
+import {
+  type DrawingUse,
+  type DrawingValues,
+  itemsToFetch,
+  type ListFields,
+  MAX_DRAWN_ITEMS,
+} from "../../shared/custom"
 import { DEFAULT_FAVORITES_MAX } from "../constants"
 import type { MyAnimeListConfig, MyAnimeListData } from "../types"
 
@@ -55,6 +61,14 @@ export function myAnimeListValues(config: MyAnimeListConfig, data: Partial<MyAni
   }
 }
 
+export const myAnimeListItems: ListFields = {
+  favorites: ["title", "cover", "year", "score", "episodes"],
+  manga_favorites: ["title", "cover", "year", "score", "chapters"],
+  characters: ["name", "image"],
+  people: ["name", "image"],
+  last: ["title", "cover", "status", "seen", "total"],
+}
+
 const STATISTICS = [
   "anime_completed",
   "anime_watching",
@@ -87,7 +101,6 @@ const LIST_STYLES = {
 export function myAnimeListFetchConfig<T extends MyAnimeListConfig>(config: T, use: DrawingUse): T {
   const next: MyAnimeListConfig = { ...config }
   const sections = new Set(config.sections)
-  const details = DETAILS.some((name) => use.names.has(name))
 
   if (STATISTICS.some((name) => use.names.has(name))) sections.add("statistics")
   if (use.names.has("last")) sections.add("last_activity")
@@ -102,7 +115,7 @@ export function myAnimeListFetchConfig<T extends MyAnimeListConfig>(config: T, u
     )
     if (section === "anime_favorites" || section === "manga_favorites") {
       // The card's own list keeps its style when the drawing needs nothing from the pages
-      if (details) next[LIST_STYLES[section]] = "detailed"
+      if (DETAILS.some((field) => use.fields(list).has(field))) next[LIST_STYLES[section]] = "detailed"
       else if (!shown) next[LIST_STYLES[section]] = "simple"
     }
   }

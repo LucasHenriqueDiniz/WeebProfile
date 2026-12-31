@@ -6,12 +6,12 @@ export const train: CustomDesign = {
   name: "Night train",
   half: `<svg viewBox="0 0 415 260" font-family="Poppins, sans-serif">
   <!-- Settings:
-    {{$sky "Night sky" = #2b2367}}
+    {{$sky "Sky" = #2b2367}}
     {{$glow "Window light" = #ffd166}}
-    {{$train "Train color" = #ff5d73}}
+    {{$train "Train" = #ff5d73}}
     {{$title "Title" = Night Train}}
-    {{$count "Headline number" = @anime_completed}}
-    {{$label "Headline label" = anime completed}}
+    {{$count "Big number" = @anime_completed}}
+    {{$label "Caption" = anime completed}}
   -->
 <style>
 .star{animation:tw 3s ease-in-out infinite}
@@ -80,7 +80,7 @@ export const train: CustomDesign = {
 {{/repeat}}
 
 <g font-size="14" font-weight="600" fill="#ffffff">
-<text x="22" y="248">{{episodes}} episodes</text>
+<text x="22" y="248">{{episodes}} {{episodes|episode|episodes}}</text>
 <text x="208" y="248" text-anchor="middle" fill="{{$glow}}">★ {{anime_score}} score</text>
 <text x="393" y="248" text-anchor="end">{{manga_completed}} manga</text>
 </g>

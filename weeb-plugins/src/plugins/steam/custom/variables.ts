@@ -2,7 +2,13 @@
  * What a Steam drawing can write, and what is asked for it. The Steam ID and the API key are
  * in essentialConfig, which never comes here.
  */
-import { type DrawingUse, type DrawingValues, itemsToFetch, MAX_DRAWN_ITEMS } from "../../shared/custom"
+import {
+  type DrawingUse,
+  type DrawingValues,
+  itemsToFetch,
+  type ListFields,
+  MAX_DRAWN_ITEMS,
+} from "../../shared/custom"
 import { hidesTotalPlaytime } from "../format-playtime"
 import type { SteamConfig, SteamData, SteamGame } from "../types"
 
@@ -36,6 +42,11 @@ export function steamValues(_config: SteamConfig, data: Partial<SteamData>): Dra
     ),
     recent: ranked(games, (game) => game.playtime_2weeks ?? 0, oneDecimal),
   }
+}
+
+export const steamItems: ListFields = {
+  top: ["name", "cover", "hours"],
+  recent: ["name", "cover", "hours"],
 }
 
 const STATISTICS = ["name", "avatar", "games_total", "hours_total", "hours_recent"]

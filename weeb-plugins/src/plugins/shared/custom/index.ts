@@ -17,12 +17,15 @@ export {
   type DrawingValue,
   type DrawingValues,
   type FieldValues,
+  type ListFields,
 } from "./template"
 export {
   chosenDrawing,
   CUSTOM_SECTION,
   type CustomDesign,
   customDrawing,
+  drawingGap,
+  type DrawnSection,
   itemsToFetch,
   MAX_DRAWN_ITEMS,
   type CustomOptions,

@@ -57,6 +57,12 @@ describe("GitHub with only a drawing", () => {
     expect(asked[0]).toMatch(/language/i)
   })
 
+  it("does not ask for the profile for the name of a language", async () => {
+    await fetchCard("{{#languages 3}}<text>{{name}}</text>{{/languages}}")
+    expect(asked).toHaveLength(1)
+    expect(asked[0]).toMatch(/language/i)
+  })
+
   it("asks for nothing when the drawing writes no data", async () => {
     await fetchCard("<text>{{$title = hi}}</text>")
     expect(asked).toEqual([])

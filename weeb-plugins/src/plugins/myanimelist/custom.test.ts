@@ -17,7 +17,7 @@ const values = (data: Partial<MyAnimeListData>, extra: Record<string, unknown> =
   myAnimeListCustom.values(config(extra), data as MyAnimeListData)
 
 const fetched = (svg: string, extra: Record<string, unknown> = {}) =>
-  myAnimeListCustom.fetchConfig(config({ sections: [], ...extra }), drawingUse(svg))
+  myAnimeListCustom.fetchConfig(config({ sections: [], ...extra }), drawingUse(svg, {}, myAnimeListCustom.items))
 
 describe("MyAnimeList drawing values", () => {
   it("has every variable with the mock data", () => {
@@ -78,7 +78,7 @@ describe("MyAnimeList drawing values", () => {
     const drawing = drawCustom({
       text: '<svg viewBox="0 0 10 5"><text>{{#characters}}[{{name}}]{{/characters}}</text></svg>',
       values: values({ favorites: { characters: [{ name: undefined, image: null }] } } as never),
-      scope: "c-x",
+      scope: "c_x",
       width: 415,
     })
     expect(drawing.svg).toContain("<text>[]</text>")
@@ -105,6 +105,15 @@ describe("MyAnimeList drawing values", () => {
   })
 })
 
+describe("MyAnimeList drawing lists", () => {
+  it("have the fields they are said to have", () => {
+    const lists = Object.entries(values(getMockMyAnimeListData())).filter(([, value]) => Array.isArray(value))
+    expect(Object.fromEntries(lists.map(([name, items]) => [name, Object.keys((items as object[])[0]!)]))).toEqual(
+      myAnimeListCustom.items
+    )
+  })
+})
+
 describe("MyAnimeList drawing designs", () => {
   it("are the ones the metadata offers", () => {
     const section = myanimelistPluginMetadata.sections.find((each) => each.id === "custom")!
@@ -122,7 +131,7 @@ describe("MyAnimeList drawing designs", () => {
         text,
         fields,
         values: values(getMockMyAnimeListData()),
-        scope: "c-myanimelist",
+        scope: "c_myanimelist",
         width: size === "full" ? 830 : 415,
       })
       expect(drawing.missing).toEqual([])
@@ -168,9 +177,21 @@ describe("MyAnimeList drawing fetch", () => {
       anime_favorites_list_style: "simple",
       manga_favorites_list_style: "simple",
     })
-    for (const name of ["score", "episodes", "chapters"]) {
+    for (const name of ["score", "episodes"]) {
       expect(fetched(`{{#favorites}}{{${name}}}{{/favorites}}`).anime_favorites_list_style).toBe("detailed")
     }
+    for (const name of ["score", "chapters"]) {
+      expect(fetched(`{{manga_favorites.1.${name}}}`).manga_favorites_list_style).toBe("detailed")
+    }
+  })
+
+  it("does not read them for a total of the same name, nor those of the other list", () => {
+    expect(fetched("{{episodes}}{{#favorites}}{{title}}{{/favorites}}").anime_favorites_list_style).toBe("simple")
+    const both = "{{#favorites}}{{title}}{{/favorites}}{{#manga_favorites}}{{score}}{{/manga_favorites}}"
+    expect(fetched(both)).toMatchObject({
+      anime_favorites_list_style: "simple",
+      manga_favorites_list_style: "detailed",
+    })
   })
 
   it("leaves the style of a list the card shows, unless the drawing needs its pages", () => {

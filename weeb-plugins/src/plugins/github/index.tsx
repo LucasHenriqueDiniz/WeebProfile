@@ -215,7 +215,7 @@ export const githubPlugin: Plugin<PluginConfig & GithubConfig, PluginData & Gith
           break
         case "custom":
           h +=
-            customDrawing("github", githubCustom, { ...cfg, size }, gh).height +
+            customDrawing("github", githubCustom, { ...cfg, size }, gh).sectionHeight +
             (isTerminal ? TERMINAL_BODY_PADDING : 0)
           break
         default:

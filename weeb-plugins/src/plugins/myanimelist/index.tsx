@@ -194,7 +194,8 @@ export const myAnimeListPlugin: Plugin<PluginConfig & MyAnimeListConfig, PluginD
         }
         case "custom":
           // Counted with the body's 8px like the others, taken back off below
-          h += customDrawing("myanimelist", myAnimeListCustom, { ...cfg, size }, mal).height + (isTerminal ? 8 : 0)
+          h +=
+            customDrawing("myanimelist", myAnimeListCustom, { ...cfg, size }, mal).sectionHeight + (isTerminal ? 8 : 0)
           break
         default:
           break

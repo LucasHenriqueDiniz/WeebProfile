@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { drawCustom, drawingUse } from "../shared/custom"
 import { chosenDrawing } from "../shared/custom/source"
+import { withoutNetwork } from "../shared/custom/test-helpers"
 import { steamCustom } from "./custom"
 import { steamPluginMetadata } from "./plugin.metadata"
 import { getMockSteamData } from "./services/mock-data"
 import type { SteamConfig, SteamData, SteamGame } from "./types"
+
+withoutNetwork()
 
 const config = (extra: Record<string, unknown> = {}): SteamConfig => ({
   enabled: true,
@@ -16,7 +19,7 @@ const values = (data: Partial<SteamData>, extra: Record<string, unknown> = {}) =
   steamCustom.values(config(extra), data as SteamData)
 
 const fetched = (svg: string, extra: Record<string, unknown> = {}) =>
-  steamCustom.fetchConfig(config({ sections: [], ...extra }), drawingUse(svg))
+  steamCustom.fetchConfig(config({ sections: [], ...extra }), drawingUse(svg, {}, steamCustom.items))
 
 const game = (appid: number, forever: number, recent = 0): SteamGame => ({
   appid,
@@ -80,6 +83,15 @@ describe("Steam drawing values", () => {
   })
 })
 
+describe("Steam drawing lists", () => {
+  it("have the fields they are said to have", async () => {
+    const lists = Object.entries(values(await getMockSteamData())).filter(([, value]) => Array.isArray(value))
+    expect(Object.fromEntries(lists.map(([name, items]) => [name, Object.keys((items as object[])[0]!)]))).toEqual(
+      steamCustom.items
+    )
+  })
+})
+
 describe("Steam drawing designs", () => {
   it("are the ones the metadata offers", () => {
     const section = steamPluginMetadata.sections.find((each) => each.id === "custom")!
@@ -97,7 +109,7 @@ describe("Steam drawing designs", () => {
         text,
         fields,
         values: values(await getMockSteamData()),
-        scope: "c-steam",
+        scope: "c_steam",
         width: size === "full" ? 830 : 415,
       })
       expect(drawing.missing).toEqual([])
@@ -111,6 +123,7 @@ describe("Steam drawing fetch", () => {
     ["{{hours_total}}", ["statistics"]],
     ["{{#top}}{{/top}}", ["top_games"]],
     ["{{#recent}}{{/recent}}", ["recent_games"]],
+    ["{{#top}}{{name}}{{/top}}", ["top_games"]],
     ["{{$title = hi}}", []],
   ])("asks for what %s reads", (svg, sections) => {
     expect(fetched(svg).sections).toEqual(sections)
