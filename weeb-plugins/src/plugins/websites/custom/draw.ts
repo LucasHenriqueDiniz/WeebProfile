@@ -1,7 +1,14 @@
 /** The drawings of a card's sites, and the rows the card lays them in. */
 import { type CustomDrawing, drawCustom } from "../../shared/custom/draw"
-import { MAX_WEBSITES } from "../plugin.metadata"
-import { readItems, readOption, sanitizeItems } from "../services/items"
+import {
+  cardOptions,
+  MAX_WEBSITES,
+  pictureChoice,
+  readItems,
+  readOption,
+  sanitizeItems,
+  siteTexts,
+} from "../services/items"
 import type { WebsiteConfigItem, WebsiteEntry, WebsitesConfig, WebsitesData } from "../types"
 import { drawingStyleOf, forSite, siteDrawing, websitesDrawings } from "./index"
 
@@ -18,7 +25,46 @@ export interface DrawnSite {
 
 const drawn = new WeakMap<object, { key: string; sites: DrawnSite[] }>()
 
-/** Each site's drawing, drawn once per data object (render, calculateHeight and tiles ask for it). */
+/** Enough to tell one picture from another without writing it in the key. */
+const short = (picture: string) => `${picture.length}:${picture.slice(0, 64)}${picture.slice(-64)}`
+
+/**
+ * In the editor, the person's sites with what their pages say (`previewSites`); null elsewhere,
+ * and while no address is written, which leaves the data's sites. `typed` is what of them is
+ * not in `previewSites`.
+ */
+function personSites(config: WebsitesConfig): { sites: WebsiteEntry[]; typed: unknown[] } | null {
+  const pages = config.previewSites
+  if (!pages || typeof pages !== "object") return null
+  const options = cardOptions(config)
+  const entries = sanitizeItems(readItems(config), options.max)
+  if (entries.length === 0) return null
+
+  const typed: unknown[] = []
+  const sites = entries.map(({ url, item }): WebsiteEntry => {
+    const page = pages[url.toString()] ?? {}
+    // Without autofill a card reads no page, only the address of an image of the person's own
+    const read = options.autofill ? page : {}
+    const { source, uploaded, address } = pictureChoice(item)
+    const own = source === "custom" ? uploaded : null
+    const fetched = options.autofill || source !== "auto" ? page.image : undefined
+    const texts = siteTexts(url, item, read, options.showDescription)
+    typed.push([texts, source, address, options.showThumbnail, options.autofill, own && short(own)])
+    return {
+      ...texts,
+      thumbnail: options.showThumbnail ? (own ?? fetched ?? null) : null,
+      favicon: null,
+      icon: page.icon ?? null,
+      color: read.color ?? null,
+    }
+  })
+  return { sites, typed }
+}
+
+/**
+ * Each site's drawing, drawn once per data object, or once per `previewSites` in the editor
+ * (render, calculateHeight and tiles ask for it).
+ */
 export function drawSites(config: WebsitesConfig, data: WebsitesData, size: unknown): DrawnSite[] {
   const style = drawingStyleOf(readOption(config, "websites_variant", "grid")) ?? "banner"
   const cardWidth = cardWidthOf(size)
@@ -26,10 +72,12 @@ export function drawSites(config: WebsitesConfig, data: WebsitesData, size: unkn
   const items = new Map<string, WebsiteConfigItem>(
     sanitizeItems(readItems(config), MAX_WEBSITES).map(({ url, item }) => [url.toString(), item])
   )
-  const sites = data.websites ?? []
+  const person = personSites(config)
+  const sites = person?.sites ?? data.websites ?? []
+  const memo: object = person ? config.previewSites! : data
   const chosen = sites.map((site) => siteDrawing(items.get(site.url) ?? { url: site.url }, style))
-  const key = JSON.stringify([cardWidth, remoteImages, chosen])
-  const known = drawn.get(data)
+  const key = JSON.stringify([cardWidth, remoteImages, chosen, person?.typed])
+  const known = drawn.get(memo)
   if (known && known.key === key) return known.sites
 
   const result = sites.map((site, index) =>
@@ -47,7 +95,7 @@ export function drawSites(config: WebsitesConfig, data: WebsitesData, size: unkn
       }
     })
   )
-  drawn.set(data, { key, sites: result })
+  drawn.set(memo, { key, sites: result })
   return result
 }
 

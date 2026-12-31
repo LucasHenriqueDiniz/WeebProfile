@@ -25,6 +25,18 @@ export interface WebsiteConfigItem extends CustomOptions {
   image_source?: WebsiteImageSource | ""
 }
 
+/** What a site's page says, for when the person typed nothing. */
+export interface SitePage {
+  title?: string
+  description?: string
+  /** Data URI. */
+  icon?: string
+  /** Data URI: the page's preview, or the fetched image of an item that gives its address. */
+  image?: string
+  /** #rrggbb */
+  color?: string
+}
+
 /** Um item já resolvido, com metadados e imagens embutidas. */
 export interface WebsiteEntry {
   url: string
@@ -56,6 +68,8 @@ export interface WebsitesNonEssentialConfig extends NonEssentialPluginConfig {
 
 export interface WebsitesConfig extends BasePluginConfig {
   nonEssential?: WebsitesNonEssentialConfig
+  /** In the editor only: the person's sites are drawn with these, by address. */
+  previewSites?: Record<string, SitePage>
   [key: string]: unknown // Index signature para compatibilidade com PluginConfig
 }
 

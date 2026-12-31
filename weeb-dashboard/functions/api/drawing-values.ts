@@ -10,8 +10,9 @@ import { postToGenerator } from "./_shared/svg-generation"
 
 /**
  * POST /api/drawing-values `{ plugin, config }` -- the signed-in person's values for the
- * Custom drawings of one plugin, as the editor draws them. The generator reads their secrets
- * by the session's id and fetches; nothing is stored. See docs/custom-section.md.
+ * drawings of one plugin, as the editor draws them: its Custom section, or, for Websites, what
+ * each site's page says. The generator reads their secrets by the session's id and fetches;
+ * nothing is stored. See docs/custom-section.md.
  */
 
 /** A plugin's config without its drawing is a few hundred characters. */
@@ -24,6 +25,18 @@ const hasCustomSection = (plugin: string): boolean =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value)
 
+/**
+ * What the generator is asked about Websites: of each site, what its page's answer depends on.
+ * Null without a list, or with an uploaded picture, which the browser has already.
+ */
+function sitesConfig(config: Record<string, unknown>) {
+  const items = config.websites_items
+  if (!Array.isArray(items)) return null
+  const sites = items.filter(isRecord).map(({ url, image_source, image }) => ({ url, image_source, image }))
+  const uploaded = sites.some(({ image }) => typeof image === "string" && /^\s*data:/i.test(image))
+  return uploaded ? null : { websites_items: sites }
+}
+
 const noAnswer = (cause: unknown) =>
   attachError(Response.json({ error: "The data could not be fetched. Try again shortly." }, { status: 502 }), cause)
 
@@ -34,12 +47,14 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
 
     const body: unknown = await request.json().catch(() => null)
     const { plugin, config } = isRecord(body) ? body : {}
-    if (typeof plugin !== "string" || !hasCustomSection(plugin)) {
+    if (typeof plugin !== "string" || !(plugin === "websites" || hasCustomSection(plugin))) {
       return badRequest("This plugin has no Custom section")
     }
     if (!isRecord(config) || JSON.stringify(config).length > MAX_CONFIG_CHARS) {
       return badRequest("config is required, at most 50000 characters")
     }
+    const asked = plugin === "websites" ? sitesConfig(config) : config
+    if (!asked) return badRequest("config needs websites_items, with no uploaded picture")
 
     // Every call reads the person's accounts on other sites
     const slot = await claimUserSlot(getDb(env), userId, new Date())
@@ -56,7 +71,7 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
     let response: Response
     try {
       // Once: a retry would ask the other sites again, and the editor offers one
-      response = await postToGenerator(env, "/drawing-values", { userId, plugin, config })
+      response = await postToGenerator(env, "/drawing-values", { userId, plugin, config: asked })
     } catch (error) {
       return noAnswer(error)
     }

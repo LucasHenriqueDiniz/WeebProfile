@@ -2,6 +2,7 @@ import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import type { Svg } from "@/lib/db/schema"
 import { ESSENTIAL_CONFIG_ALIASES } from "@/functions/api/_shared/essential-config-aliases"
 import { readSampleValues } from "@/lib/preview/sample-values"
+import { demoSitePages } from "./site-pages"
 import { composeCard } from "./compose"
 import type { DemoState } from "./session"
 
@@ -154,6 +155,7 @@ export function demoApi(
         return null
       // The person of the demonstration has no accounts: theirs are the sample's
       case "drawing-values":
+        if (data.plugin === "websites") return json({ values: await demoSitePages(data.config?.websites_items) })
         // Pictures embedded, as the route answers them
         return json({ values: await readSampleValues(data.plugin, data.config, { embedded: true }) })
       case "profile": {

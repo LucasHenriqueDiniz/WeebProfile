@@ -56,6 +56,7 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
         previewImages: false,
         // And only there the person's values stand in for the data's
         previewValues: undefined,
+        previewSites: undefined,
         drawingGap: gap,
       }
     }

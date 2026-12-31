@@ -156,6 +156,24 @@ The editor draws with sample data. For drawings it draws with the person's own v
 
 The demonstration answers the route with the sample's values and draws the drawing itself.
 
+The sites of Websites, in `banner` and `pill`, come by the same route:
+
+- `POST /api/drawing-values` with `plugin: "websites"`. The config is `websites_items`, each
+  with `url`, `image_source` and `image`, an address. An uploaded picture is a 400: the browser
+  has it. The calls count in the same 20 as the others.
+- The generator asks `customItems` for everything a drawing can write, for at most 12 sites,
+  and answers `{ values }` by address: `title`, `description`, `icon`, `image`, `color`. A
+  site that does not answer gives its domain. No screenshot is taken: `screenshot` reads as
+  `auto`.
+- `stores/site-pages-store.ts` keeps the answers in memory, by address and picture source. It
+  asks in one request for the unknown ones, 1 s after the last change. A failed request is
+  asked again only by `loadSitePages(items, { again: true })`.
+- The preview gets them as `previewSites`. With an address written, `drawSites` draws the
+  person's sites: typed, else the page's, else the domain, under the card's switches. The
+  generator always sets it to `undefined`.
+- The demonstration invents a page for each address and draws the sites with the plugin's
+  functions.
+
 ## The panel
 
 The screen of the section in the editor, in `weeb-dashboard/components/wizard/custom/`.

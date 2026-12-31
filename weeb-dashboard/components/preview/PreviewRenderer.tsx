@@ -3,6 +3,7 @@
 import { useMockPluginData } from "@/hooks/useMockPluginData"
 import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
 import { drawingGap, type DrawingValues } from "@weeb/weeb-plugins/custom"
+import type { SitePage } from "@weeb/weeb-plugins/plugins/websites/items"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
@@ -43,6 +44,8 @@ interface PreviewRendererProps {
   animationsReplayKey?: number
   /** In the editor, the person's data for the Custom drawings, by plugin; the rest is sample data. */
   previewValues?: Record<string, DrawingValues>
+  /** In the editor, what the pages of the person's sites say, by address: Websites draws their sites. */
+  previewSites?: Record<string, SitePage>
 }
 
 /**
@@ -70,6 +73,7 @@ export function PreviewRenderer({
   animations = false,
   animationsReplayKey = 0,
   previewValues,
+  previewSites,
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
   const { data, loading } = useMockPluginData({ plugins })
@@ -101,12 +105,13 @@ export function PreviewRenderer({
           previewImages: true,
           drawingGap: gap,
           previewValues: previewValues?.[pluginName],
+          previewSites: pluginName === "websites" ? previewSites : undefined,
         }
       }
     }
 
     return configs
-  }, [plugins, style, size, theme, hideTerminalEmojis, previewValues])
+  }, [plugins, style, size, theme, hideTerminalEmojis, previewValues, previewSites])
 
   // Carregar plugins ativos
   useEffect(() => {

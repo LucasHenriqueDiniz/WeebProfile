@@ -40,7 +40,13 @@ export function Websites({
 
   const command = (
     <TerminalCommand
-      command={getPseudoCommands({ plugin: "websites", section: "websites", limit: websites.length, size })}
+      command={getPseudoCommands({
+        plugin: "websites",
+        section: "websites",
+        // In the editor the drawings are the person's sites, and the data a sample
+        limit: drawings?.length ?? websites.length,
+        size,
+      })}
     />
   )
 

@@ -1,6 +1,7 @@
 /**
- * `POST /drawing-values`: what a plugin's Custom drawing can write, filled with one account's
- * data, for the editor to draw with. Only what `custom.values` gives: never a secret.
+ * `POST /drawing-values`: what a plugin's drawings can write, filled with one account's data,
+ * for the editor to draw with. Only what `custom.values` or `customItems.values` give: never
+ * a secret.
  */
 
 import { EVERYTHING } from "@weeb/weeb-plugins/custom"
@@ -35,8 +36,9 @@ export async function handleDrawingValues(request: Request, env: Env): Promise<R
 
   const { userId, plugin: name } = body
   const plugin = typeof name === "string" ? PluginManager.getInstance().get(name) : undefined
-  const source = plugin?.custom
-  if (!plugin || !source) return json({ error: "This plugin has no Custom section" }, 400)
+  const custom = plugin?.custom
+  const items = plugin?.customItems
+  if (!plugin || !(custom || items)) return json({ error: "This plugin has no Custom section" }, 400)
   if (!isRecord(body.config)) return json({ error: "config is required" }, 400)
 
   let stored: EssentialConfigs = {}
@@ -51,7 +53,7 @@ export async function handleDrawingValues(request: Request, env: Env): Promise<R
   let essentialConfig: unknown
   try {
     // The config that makes the plugin fetch everything a drawing can write: every section,
-    // as many items as are drawn and the pages of the favorites
+    // as many items as are drawn and the pages of the favorites, or every one of its items
     const asked = {
       ...flattenSectionConfigs(body.config),
       enabled: true,
@@ -61,7 +63,8 @@ export async function handleDrawingValues(request: Request, env: Env): Promise<R
       previewImages: false,
     }
     // `nonEssential` is the root as it was before, and would win over what fetchConfig set
-    const { nonEssential: _before, ...config } = source.fetchConfig(asked, EVERYTHING) as Record<string, any>
+    const widened = custom ? custom.fetchConfig(asked, EVERYTHING) : items!.fetchConfig(asked as never)
+    const { nonEssential: _before, ...config } = widened as Record<string, any>
 
     const required = validateRequiredConfig({ [plugin.name]: config }, essentialConfigs)
     if (!required.isValid) {
@@ -75,7 +78,8 @@ export async function handleDrawingValues(request: Request, env: Env): Promise<R
     const reported = (data as { _error?: unknown } | null | undefined)?._error
     if (typeof reported === "string" && reported) throw new Error(reported)
 
-    return json({ values: source.values(config as never, data) })
+    const values = custom ? custom.values(config as never, data) : items!.values(config as never, data)
+    return json({ values })
   } catch (error) {
     const reason = withoutSecrets(error instanceof Error ? error.message : String(error), essentialConfig)
     log.error("plugin.fetch_failed", { plugin: plugin.name, reason })

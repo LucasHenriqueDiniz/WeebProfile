@@ -7,6 +7,7 @@
 import type React from "react"
 import type { CustomDrawing } from "../custom/draw"
 import type { CustomSource } from "../custom/source"
+import type { DrawingItem } from "../custom/template"
 import type { BasePluginConfig, EssentialPluginConfig } from "./base"
 import type { PluginData } from "../../../types/index"
 
@@ -79,6 +80,16 @@ export interface Plugin<TConfig extends BasePluginConfig = BasePluginConfig, TDa
 
   /** The "Custom" section: a drawing filled with this plugin's data (see shared/custom). */
   custom?: CustomSource<TConfig, TData>
+
+  /**
+   * Para um plugin cujos itens têm cada um o seu desenho: o que o editor busca de todos eles.
+   * `fetchConfig` pede tudo o que um desenho pode escrever; `values` devolve, por endereço, o
+   * que cada item diz quando a pessoa não digitou nada.
+   */
+  customItems?: {
+    fetchConfig(config: TConfig): TConfig
+    values(config: TConfig, data: TData): Record<string, DrawingItem>
+  }
 
   /**
    * CSS opcional específico do plugin

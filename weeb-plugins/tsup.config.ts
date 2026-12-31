@@ -7,6 +7,8 @@ export default defineConfig({
     "plugins/metadata": "src/plugins/metadata.ts",
     "plugins/manager": "src/plugins/manager.ts",
     "plugins/tags": "src/plugins/tags.ts",
+    "plugins/websites/items": "src/plugins/websites/services/items.ts",
+    "plugins/websites/drawings": "src/plugins/websites/custom/draw.ts",
     "styles/index": "src/styles/index.ts",
     "styles/server": "src/styles/server.ts",
     "fonts/server": "src/fonts/index.ts",

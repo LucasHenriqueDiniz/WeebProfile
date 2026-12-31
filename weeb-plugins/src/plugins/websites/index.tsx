@@ -14,11 +14,13 @@ import { WEBSITE_TILE_WIDTH, WebsiteTile, websiteTileHeight } from "./components
 import { safeHref } from "../../utils/external-link"
 import { fetchWebsitesData } from "./services/fetchData"
 import { drawingStyleOf } from "./custom"
+import { websitesItems } from "./custom/pages"
 import { cardWidthOf, drawingRows, drawSites } from "./custom/draw"
 
 export const websitesPlugin: Plugin<PluginConfig & WebsitesConfig, PluginData & WebsitesData> = {
   name: "websites",
   essentialConfigKeys: [],
+  customItems: websitesItems,
   config: {
     enabled: false,
     sections: [],
