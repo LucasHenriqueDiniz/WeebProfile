@@ -5,6 +5,7 @@ export default defineConfig({
     index: "src/index.ts",
     "plugins/index": "src/plugins/index.ts",
     "plugins/metadata": "src/plugins/metadata.ts",
+    "plugins/flatten-config": "src/plugins/flatten-config.ts",
     "plugins/manager": "src/plugins/manager.ts",
     "plugins/tags": "src/plugins/tags.ts",
     "plugins/websites/items": "src/plugins/websites/services/items.ts",
@@ -18,6 +19,10 @@ export default defineConfig({
     custom: "src/custom.ts",
   },
   format: ["esm"],
+  // The declarations take some 2.2 GB of heap with 21 plugins. Node's default limit is lower on
+  // a machine with little memory, and the macOS runner of the CI stopped there with
+  // ERR_WORKER_OUT_OF_MEMORY. Hence the --max-old-space-size of the build script, which reaches
+  // the worker that writes them.
   dts: true,
   bundle: true, // Explicitly enable bundling
   // Code shared between entry points goes into one chunk instead of being copied

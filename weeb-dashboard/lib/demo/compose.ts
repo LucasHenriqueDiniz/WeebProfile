@@ -2,7 +2,7 @@ import { chosenDrawing, CUSTOM_SECTION, drawCustom, drawingGap } from "@weeb/wee
 import { getFontCssClient } from "@weeb/weeb-plugins/styles"
 import { getDefaultThemeVariables, getTerminalThemeVariables } from "@weeb/weeb-plugins/themes/theme-utils"
 import { SECTION_PREVIEWS } from "@/lib/config/section-previews"
-import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { readSampleValues } from "@/lib/preview/sample-values"
 import { demoSitePages } from "./site-pages"
 
@@ -99,7 +99,7 @@ async function drawn(
     const { PluginManager } = await import("@weeb/weeb-plugins/plugins/manager")
     const source = PluginManager.getInstance().get(plugin)?.custom
     if (!source) return null
-    const { text, fields } = chosenDrawing(flattenSectionConfigs(config), source.designs, size)
+    const { text, fields } = chosenDrawing(flattenSectionConfigs(plugin, config), source.designs, size)
     const values = await readSampleValues(plugin, config, { embedded: true })
     const width = size === "full" ? 830 : 415
     const { svg, height } = drawCustom({ text, fields, values, scope: `c_${plugin}`, width })
@@ -122,7 +122,7 @@ const TITLE = { height: 40, gap: 10 }
 
 /** The sites of a card that draws each one, in its rows; `null` in the other styles. */
 async function drawnSites(config: object, style: Style, size: "half" | "full"): Promise<Part | null> {
-  const flat = flattenSectionConfigs(config)
+  const flat = flattenSectionConfigs("websites", config)
   if (flat.websites_variant !== "banner" && flat.websites_variant !== "pill") return null
   try {
     const { PluginManager } = await import("@weeb/weeb-plugins/plugins/manager")

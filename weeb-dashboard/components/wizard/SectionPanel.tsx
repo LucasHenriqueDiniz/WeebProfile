@@ -5,7 +5,7 @@ import { CUSTOM_SECTION } from "@weeb/weeb-plugins/custom"
 import { BUTTON_PRIMARY_SM, BUTTON_SECONDARY_SM } from "@/components/landing/sticker"
 import { alongside, Later } from "@/components/loading/Later"
 import { useTranslations } from "@/i18n/use-translations"
-import { SECTION_NOTICES } from "@/lib/plugins/suspended"
+import { isComingSoon, SECTION_NOTICES } from "@/lib/plugins/suspended"
 import { usePluginText } from "@/lib/plugins/use-plugin-text"
 import { BackLink } from "./PluginCard"
 import { hasOptions, SectionOptionsForm } from "./SectionOptionsForm"
@@ -80,7 +80,12 @@ export function SectionPanel({
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => toggleSection(plugin, section)} className={BUTTON_PRIMARY_SM}>
+            <button
+              type="button"
+              onClick={() => toggleSection(plugin, section)}
+              disabled={isComingSoon(plugin)}
+              className={BUTTON_PRIMARY_SM}
+            >
               <Plus className="h-4 w-4" strokeWidth={3} aria-hidden />
               {t("addToCard")}
             </button>

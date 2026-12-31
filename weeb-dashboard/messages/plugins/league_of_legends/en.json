@@ -1,0 +1,301 @@
+{
+  "description": "Show your League of Legends rank, champions and latest matches, with the champions' art",
+  "displayName": "League of Legends",
+  "sections": {
+    "best_champions": {
+      "config": {
+        "best_champions_hide_title": {
+          "label": "Hide title"
+        },
+        "best_champions_matches": {
+          "description": "How many of the latest games the numbers are counted over",
+          "label": "Games",
+          "options": {
+            "10": "Last 10",
+            "20": "Last 20",
+            "50": "Last 50"
+          }
+        },
+        "best_champions_max": {
+          "label": "Maximum champions",
+          "tooltip": "The podium always shows three."
+        },
+        "best_champions_min_games": {
+          "description": "Champions with fewer games are left out, unless none has that many",
+          "label": "Minimum games"
+        },
+        "best_champions_queue": {
+          "description": "Which games count",
+          "label": "Queue",
+          "options": {
+            "all": "All",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranked",
+            "solo": "Solo/Duo"
+          }
+        },
+        "best_champions_sort": {
+          "label": "Order by",
+          "options": {
+            "games": "Games played",
+            "kda": "KDA",
+            "winrate": "Win rate"
+          }
+        },
+        "best_champions_style": {
+          "label": "Style",
+          "options": {
+            "cards": "Cards",
+            "list": "List",
+            "podium": "Podium"
+          },
+          "tooltip": "Has no effect in the terminal style."
+        },
+        "best_champions_title": {
+          "defaultValue": "Best Win Rates",
+          "label": "Title"
+        }
+      },
+      "description": "The champions you win with most in your latest games",
+      "name": "Best Win Rates"
+    },
+    "last_match": {
+      "config": {
+        "last_match_hide_title": {
+          "label": "Hide title"
+        },
+        "last_match_queue": {
+          "description": "Which games count as the last one",
+          "label": "Queue",
+          "options": {
+            "all": "All",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranked",
+            "solo": "Solo/Duo"
+          }
+        },
+        "last_match_style": {
+          "label": "Style",
+          "options": {
+            "banner": "Banner",
+            "compact": "Compact"
+          },
+          "tooltip": "Has no effect in the terminal style."
+        },
+        "last_match_title": {
+          "defaultValue": "Last Match",
+          "label": "Title"
+        }
+      },
+      "description": "Your latest game: result, KDA, champion and items",
+      "name": "Last Match"
+    },
+    "mastery": {
+      "config": {
+        "mastery_hide_title": {
+          "label": "Hide title"
+        },
+        "mastery_max": {
+          "label": "Maximum champions",
+          "tooltip": "The podium always shows three."
+        },
+        "mastery_style": {
+          "label": "Style",
+          "options": {
+            "cards": "Cards",
+            "list": "List",
+            "podium": "Podium"
+          },
+          "tooltip": "Has no effect in the terminal style."
+        },
+        "mastery_title": {
+          "defaultValue": "Champion Mastery",
+          "label": "Title"
+        }
+      },
+      "description": "Your champions with the most mastery",
+      "name": "Champion Mastery"
+    },
+    "match_history": {
+      "config": {
+        "match_history_hide_title": {
+          "label": "Hide title"
+        },
+        "match_history_max": {
+          "label": "Maximum games"
+        },
+        "match_history_queue": {
+          "description": "Which games count",
+          "label": "Queue",
+          "options": {
+            "all": "All",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranked",
+            "solo": "Solo/Duo"
+          }
+        },
+        "match_history_style": {
+          "label": "Style",
+          "options": {
+            "icons": "Icons",
+            "list": "List"
+          },
+          "tooltip": "Has no effect in the terminal style."
+        },
+        "match_history_title": {
+          "defaultValue": "Recent Matches",
+          "label": "Title"
+        }
+      },
+      "description": "Your latest games, as rows or icons",
+      "name": "Recent Matches"
+    },
+    "ranked": {
+      "config": {
+        "ranked_champion": {
+          "description": "The champion behind the banner. Empty: the one with the most mastery.",
+          "label": "Banner champion",
+          "placeholder": "Ahri",
+          "tooltip": "Only the banner style draws it."
+        },
+        "ranked_hide_title": {
+          "label": "Hide title"
+        },
+        "ranked_queue": {
+          "description": "Automatic shows Solo/Duo, or Flex when only Flex is ranked",
+          "label": "Queue",
+          "options": {
+            "auto": "Solo/Duo, or Flex",
+            "flex": "Flex",
+            "solo": "Solo/Duo"
+          },
+          "tooltip": "Has no effect on the two-queue style, which shows both."
+        },
+        "ranked_show_form": {
+          "description": "The last 10 games of that queue as dots",
+          "label": "Show last results",
+          "tooltip": "Has no effect on the two-queue style."
+        },
+        "ranked_show_level": {
+          "label": "Show level"
+        },
+        "ranked_style": {
+          "label": "Style",
+          "options": {
+            "banner": "Banner",
+            "emblem": "Emblem",
+            "queues": "Both queues"
+          },
+          "tooltip": "Has no effect in the terminal style. There, Both queues still prints the two ranks."
+        },
+        "ranked_title": {
+          "defaultValue": "Rank",
+          "label": "Title"
+        },
+        "region": {
+          "description": "The server you play on. Automatic asks your account.",
+          "label": "Server",
+          "options": {
+            "auto": "Automatic",
+            "br1": "Brazil (BR)",
+            "eun1": "Europe Nordic & East (EUNE)",
+            "euw1": "Europe West (EUW)",
+            "jp1": "Japan (JP)",
+            "kr": "Korea (KR)",
+            "la1": "Latin America North (LAN)",
+            "la2": "Latin America South (LAS)",
+            "me1": "Middle East (ME)",
+            "na1": "North America (NA)",
+            "oc1": "Oceania (OCE)",
+            "ru": "Russia (RU)",
+            "sg2": "Southeast Asia (SEA)",
+            "tr1": "Turkey (TR)",
+            "tw2": "Taiwan (TW)",
+            "vn2": "Vietnam (VN)"
+          }
+        },
+        "riot_id": {
+          "description": "Name#TAG, as the League client shows it",
+          "label": "Riot ID",
+          "placeholder": "Player#BR1"
+        }
+      },
+      "description": "Your tier over your champion's art, with LP, record and last results",
+      "name": "Rank"
+    },
+    "roles": {
+      "config": {
+        "roles_hide_title": {
+          "label": "Hide title"
+        },
+        "roles_matches": {
+          "description": "How many of the latest games the numbers are counted over",
+          "label": "Games",
+          "options": {
+            "10": "Last 10",
+            "20": "Last 20",
+            "50": "Last 50"
+          }
+        },
+        "roles_queue": {
+          "description": "Which games count",
+          "label": "Queue",
+          "options": {
+            "all": "All",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranked",
+            "solo": "Solo/Duo"
+          }
+        },
+        "roles_title": {
+          "defaultValue": "Roles",
+          "label": "Title"
+        }
+      },
+      "description": "The lanes you play and how you do on each",
+      "name": "Roles"
+    },
+    "stats": {
+      "config": {
+        "stats_hide_title": {
+          "label": "Hide title"
+        },
+        "stats_matches": {
+          "description": "How many of the latest games the numbers are counted over",
+          "label": "Games",
+          "options": {
+            "10": "Last 10",
+            "20": "Last 20",
+            "50": "Last 50"
+          }
+        },
+        "stats_queue": {
+          "description": "Which games count",
+          "label": "Queue",
+          "options": {
+            "all": "All",
+            "aram": "ARAM",
+            "flex": "Flex",
+            "normal": "Normal",
+            "ranked": "Ranked",
+            "solo": "Solo/Duo"
+          }
+        },
+        "stats_title": {
+          "defaultValue": "Averages",
+          "label": "Title"
+        }
+      },
+      "description": "Win rate, KDA, CS, kill participation, vision and damage",
+      "name": "Averages"
+    }
+  }
+}

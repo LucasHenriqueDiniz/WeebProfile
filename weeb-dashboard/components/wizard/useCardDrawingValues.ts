@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react"
 import { CUSTOM_SECTION } from "@weeb/weeb-plugins/custom"
 import { readItems, readOption } from "@weeb/weeb-plugins/plugins/websites/items"
-import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { loadDrawingValues, requestKey, useDrawingValuesStore } from "@/stores/drawing-values-store"
 import { loadSitePages, siteKeys } from "@/stores/site-pages-store"
 import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
@@ -32,7 +32,7 @@ export function drawingRequest(
 /** The sites of a Websites card that draws each one, or null. */
 export function drawnSites(config: { sections: string[] } | undefined) {
   if (!config?.sections.includes("websites")) return null
-  const flat = flattenSectionConfigs(config)
+  const flat = flattenSectionConfigs("websites", config)
   const variant = readOption<string>(flat, "websites_variant", "grid")
   return variant === "banner" || variant === "pill" ? readItems(flat) : null
 }

@@ -1238,7 +1238,8 @@
         "anilist": "Estadísticas de anime y manga, favoritos y lo que estás viendo.",
         "devto": "Tu perfil, artículos recientes y las etiquetas que más usas.",
         "about": "Una presentación al estilo neofetch y badges de enlace, a partir de lo que escribes.",
-        "wow_forever": "Tu personaje de WoW Forever: render, equipo y atributos."
+        "wow_forever": "Tu personaje de WoW Forever: render, equipo y atributos.",
+        "league_of_legends": "Tu rango de League of Legends, maestría de campeones, mejores porcentajes de victoria y partidas recientes."
       },
       "all": "Todos",
       "filter": "Filtrar por categoría"
@@ -1433,8 +1434,10 @@
   },
   "pluginStatus": {
     "suspended": "Suspendido",
+    "comingSoon": "Próximamente",
     "reasons": {
-      "anilist": "Suspendido por ahora: AniList está rechazando las llamadas de nuestro servidor. Las tarjetas de AniList no se generan hasta que se resuelva."
+      "anilist": "Suspendido por ahora: AniList está rechazando las llamadas de nuestro servidor. Las tarjetas de AniList no se generan hasta que se resuelva.",
+      "league_of_legends": "Próximamente: las secciones están listas y esperan a que Riot Games apruebe nuestro acceso a los datos del juego. Hasta entonces no se pueden añadir a la tarjeta."
     },
     "notices": {
       "myanimelistActivity": {

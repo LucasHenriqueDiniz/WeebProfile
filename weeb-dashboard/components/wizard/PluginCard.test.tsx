@@ -50,6 +50,42 @@ describe("the notices about what MyAnimeList blocks", () => {
   })
 })
 
+describe("a plugin that is coming soon", () => {
+  const buttons = (plugin: string, onCard: string[] = []) => {
+    const page = document.createElement("div")
+    const card = props(plugin)
+    page.innerHTML = renderToStaticMarkup(
+      <PluginCard {...card} state={{ ...card.state, enabled: onCard.length > 0, sections: onCard }} />
+    )
+    return { page, sections: [...page.querySelectorAll<HTMLButtonElement>("li button[aria-pressed]")] }
+  }
+
+  it("says why, and lets no section onto a card nor asks for the account", () => {
+    const { page, sections } = buttons("league_of_legends")
+    expect(page.textContent).toContain("Coming soon: ")
+    expect(sections.length).toBeGreaterThan(5)
+    expect(sections.filter((button) => !button.disabled)).toEqual([])
+    expect(page.textContent).not.toContain("Add all")
+    expect(page.querySelector("input")).toBeNull()
+  })
+
+  it("lets what is already on a card leave it", () => {
+    const { page, sections } = buttons("league_of_legends", ["ranked"])
+    const free = sections.filter((button) => !button.disabled)
+    expect(free.map((button) => button.getAttribute("aria-pressed"))).toEqual(["true"])
+    expect(page.textContent).toContain("Take League of Legends off the card")
+  })
+
+  it("is not what happens to a plugin that is only suspended, or to any other", () => {
+    for (const plugin of ["anilist", "steam"]) {
+      const { page, sections } = buttons(plugin)
+      expect(sections.filter((button) => button.disabled)).toEqual([])
+      expect(page.textContent).toContain("Add all")
+      expect(page.textContent).not.toContain("Coming soon")
+    }
+  })
+})
+
 describe("the key field of a plugin that is off", () => {
   afterEach(() => void vi.unstubAllGlobals())
 

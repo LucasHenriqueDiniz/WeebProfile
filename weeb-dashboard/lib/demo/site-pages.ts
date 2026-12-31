@@ -6,7 +6,7 @@ import {
   siteTexts,
   type SitePage,
 } from "@weeb/weeb-plugins/plugins/websites/items"
-import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import type { TileManifestEntry } from "@/lib/utils/tiles"
 
 /** What the pages of the sites say in the demonstration, which reads no page: invented. */
@@ -82,7 +82,7 @@ export async function demoSitePages(items: unknown): Promise<Record<string, Site
 
 /** What a README links to: each site of the card. None while the card has no site of its own. */
 export async function demoSiteLinks(websites: object | undefined): Promise<TileManifestEntry[]> {
-  const config: Parameters<typeof readItems>[0] = flattenSectionConfigs(websites) ?? {}
+  const config: Parameters<typeof readItems>[0] = flattenSectionConfigs("websites", websites) ?? {}
   const { max, autofill, showDescription } = cardOptions(config)
   const pages = autofill ? await demoSitePages(readItems(config)) : {}
   const drawn = config.websites_variant === "banner" || config.websites_variant === "pill"

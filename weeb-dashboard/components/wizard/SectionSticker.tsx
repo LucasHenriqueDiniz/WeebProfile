@@ -1,11 +1,13 @@
 "use client"
 
 import { memo } from "react"
-import { Check, Plus, SlidersHorizontal } from "lucide-react"
+import { Check, Clock, Plus, SlidersHorizontal } from "lucide-react"
+import { SuspendedBadge } from "@/components/plugins/SuspendedBadge"
 import { SECTION_PREVIEWS } from "@/lib/config/section-previews"
 import { useTranslations } from "@/i18n/use-translations"
 import { cn } from "@/lib/utils"
 import { CATEGORY_STYLE } from "@/lib/landing/category-style"
+import { isComingSoon } from "@/lib/plugins/suspended"
 import { pluginMeta, usePluginText } from "@/lib/plugins/use-plugin-text"
 
 interface SectionStickerProps {
@@ -23,7 +25,8 @@ interface SectionStickerProps {
 /**
  * A section in the catalogue: its real example, cut at the same height for all so that 23 of
  * them can be compared, its name and what it shows. Pressing it puts it on the card or takes
- * it off; "adjust" opens its options once it is there.
+ * it off; "adjust" opens its options once it is there. One of a plugin that is coming soon can
+ * only be looked at, or taken off.
  */
 export const SectionSticker = memo(function SectionSticker({
   plugin,
@@ -41,12 +44,15 @@ export const SectionSticker = memo(function SectionSticker({
   const size = sizes?.[shown]
   const name = sectionName(plugin, section)
   const category = pluginMeta(plugin)?.category
+  const locked = isComingSoon(plugin) && !onCard
+  const Mark = onCard ? Check : locked ? Clock : Plus
 
   return (
     <li
       className={cn(
         "relative flex flex-col overflow-hidden rounded-2xl border-2 bg-card transition-[border-color,box-shadow] duration-150",
-        onCard ? "border-foreground shadow-ledge-sm" : "border-border hover:border-foreground"
+        onCard ? "border-foreground shadow-ledge-sm" : "border-border",
+        !onCard && (locked ? "border-dashed" : "hover:border-foreground")
       )}
     >
       <button
@@ -54,6 +60,7 @@ export const SectionSticker = memo(function SectionSticker({
         aria-pressed={onCard}
         aria-label={t(onCard ? "removeSection" : "addSection", { name })}
         onClick={onToggle}
+        disabled={locked}
         className="group flex flex-1 flex-col text-left"
       >
         <span
@@ -80,16 +87,20 @@ export const SectionSticker = memo(function SectionSticker({
             aria-hidden
             className={cn(
               "absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-[10px] border-2 border-foreground",
-              onCard
-                ? "stick bg-cyan-400 text-[#14142b]"
-                : "bg-card text-foreground group-hover:bg-primary group-hover:text-primary-foreground"
+              onCard ? "stick bg-cyan-400 text-[#14142b]" : "bg-card text-foreground",
+              !onCard && !locked && "group-hover:bg-primary group-hover:text-primary-foreground"
             )}
           >
-            {onCard ? <Check className="h-4 w-4" strokeWidth={3} /> : <Plus className="h-4 w-4" strokeWidth={3} />}
+            <Mark className="h-4 w-4" strokeWidth={3} />
           </span>
         </span>
         <span className="block flex-1 px-3 py-2.5">
-          {showPlugin && <span className="block text-[13px] text-muted-foreground">{pluginName(plugin)}</span>}
+          {showPlugin && (
+            <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
+              {pluginName(plugin)}
+              <SuspendedBadge pluginId={plugin} />
+            </span>
+          )}
           <span className="block text-[15px] font-extrabold leading-tight text-foreground">{name}</span>
           <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted-foreground">
             {sectionDescription(plugin, section)}

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
-import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { drawingGap, type DrawingValues } from "@weeb/weeb-plugins/custom"
 import type { SitePage } from "@weeb/weeb-plugins/plugins/websites/items"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
@@ -76,7 +76,7 @@ export function PreviewRenderer({
   previewSites,
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
-  const { data, loading } = useMockPluginData({ plugins })
+  const { data, loading } = useMockPluginData({ plugins, style })
 
   // Calcular largura: usar propWidth se fornecido, senão baseado no size
   const width = propWidth ?? (size === "half" ? 415 : 830)
@@ -92,7 +92,7 @@ export function PreviewRenderer({
     for (const [pluginName, pluginConfig] of Object.entries(plugins)) {
       if (pluginConfig?.enabled && pluginConfig.sections && pluginConfig.sections.length > 0) {
         // Achatamento de sectionConfigs para o formato esperado pelos plugins
-        const flattenedConfig = flattenSectionConfigs(pluginConfig)
+        const flattenedConfig = flattenSectionConfigs(pluginName, pluginConfig)
         configs[pluginName] = {
           style,
           size,

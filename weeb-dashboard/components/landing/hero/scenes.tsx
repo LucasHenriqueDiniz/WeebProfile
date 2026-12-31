@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react"
 import { Check, ChevronRight, RefreshCw, Search } from "lucide-react"
 import { FaGithub } from "react-icons/fa"
-import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { GITHUB_PAGE } from "@/components/preview/GithubPage"
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
@@ -11,6 +10,7 @@ import { useCardTitle } from "@/lib/plugins/card-title"
 import { pluginMeta } from "@/lib/plugins/use-plugin-text"
 import { cn } from "@/lib/utils"
 import { useThemeStore } from "@/stores/theme-store"
+import { USABLE_PLUGINS } from "@/lib/landing/landing-plugins"
 import { BUTTON_PRIMARY_SM, TILE } from "../sticker"
 import { LiveCard } from "./LiveCard"
 import { platformName, stickerColour } from "./platforms"
@@ -18,7 +18,6 @@ import type { Film } from "./useFilm"
 
 /** The plugins listed in the small editor: those with a drawn example, the film's first. */
 const LISTED: readonly LiveCardId[] = ["github", "myanimelist", "duolingo", "listenbrainz", "steam", "chess"]
-const TOTAL = Object.keys(PLUGINS_METADATA).length
 const LINE = "https://weebprofile.lucashdo.com/svg/sora.svg"
 
 /** One place of the film. The others stay laid out underneath, so nothing jumps when it changes. */
@@ -171,7 +170,7 @@ export function EditorScene({ film, hrefFor }: { film: Film; hrefFor: (id?: Live
               aria-label={t("film.moreLabel")}
               className="flex min-h-9 items-center justify-center text-[14px] font-extrabold text-link underline decoration-2 underline-offset-4"
             >
-              {t("film.more", { count: TOTAL - LISTED.length })}
+              {t("film.more", { count: USABLE_PLUGINS.length - LISTED.length })}
             </Link>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import type { DrawingValues } from "@weeb/weeb-plugins/custom"
-import { flattenSectionConfigs } from "./flatten-section-configs"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 
 /**
  * What a plugin's drawing can write, filled with its mock data as the preview reads it. The
@@ -14,6 +14,6 @@ export async function readSampleValues(
   const { PluginManager } = await import("@weeb/weeb-plugins/plugins/manager")
   const found = PluginManager.getInstance().get(plugin)
   if (!found?.custom) return {}
-  const full = { ...flattenSectionConfigs(config), enabled: true, sections: [] }
+  const full = { ...flattenSectionConfigs(plugin, config), enabled: true, sections: [] }
   return found.custom.values(full, await found.fetchData(full, true, undefined, !embedded))
 }

@@ -9,7 +9,7 @@ import { useShallow } from "zustand/react/shallow"
 import type { DrawingValues } from "@weeb/weeb-plugins/custom"
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import { apiPost } from "@/lib/api/client"
-import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { readSampleValues } from "@/lib/preview/sample-values"
 
 export type Status = "sample" | "loading" | "ready" | "failed"
@@ -52,7 +52,7 @@ const metadataOf = (plugin: string) => PLUGINS_METADATA[plugin as keyof typeof P
 
 /** What decides whose data it is and what is in it. Anything else only changes how a card looks. */
 export function requestKey(plugin: string, config: Config): string {
-  const flat = flattenSectionConfigs(config) as Record<string, unknown>
+  const flat = flattenSectionConfigs(plugin, config) as Record<string, unknown>
   const decides: string[] = [...(metadataOf(plugin)?.requiredFields ?? []), ...COUNTED]
   return JSON.stringify([
     plugin,

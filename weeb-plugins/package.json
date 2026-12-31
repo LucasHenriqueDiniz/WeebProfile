@@ -18,6 +18,10 @@
       "types": "./dist/plugins/metadata.d.ts",
       "default": "./dist/plugins/metadata.js"
     },
+    "./plugins/flatten-config": {
+      "types": "./dist/plugins/flatten-config.d.ts",
+      "default": "./dist/plugins/flatten-config.js"
+    },
     "./plugins/manager": {
       "types": "./dist/plugins/manager.d.ts",
       "default": "./dist/plugins/manager.js"
@@ -88,7 +92,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "build": "pnpm validate && pnpm generate-metadata && pnpm generate-types && pnpm generate-section-previews && pnpm generate-tailwind-css && pnpm generate-style-index && pnpm generate-embedded-assets && tsup && pnpm verify-no-relative-imports",
+    "build": "pnpm validate && pnpm generate-metadata && pnpm generate-types && pnpm generate-section-previews && pnpm generate-tailwind-css && pnpm generate-style-index && pnpm generate-embedded-assets && node --max-old-space-size=4096 node_modules/tsup/dist/cli-default.js && pnpm verify-no-relative-imports",
     "clean": "tsx scripts/clean-compiled-files.ts",
     "validate": "tsx scripts/validate-plugins.ts",
     "validate-previews": "tsx scripts/validate-previews.ts --warn-only",

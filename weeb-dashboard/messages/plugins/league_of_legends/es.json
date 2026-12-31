@@ -1,0 +1,301 @@
+{
+  "description": "Muestra tu rango, tus campeones y las últimas partidas de League of Legends, con el arte de los campeones",
+  "displayName": "League of Legends",
+  "sections": {
+    "best_champions": {
+      "config": {
+        "best_champions_hide_title": {
+          "label": "Ocultar título"
+        },
+        "best_champions_matches": {
+          "description": "Cuántas de las últimas partidas entran en el cálculo",
+          "label": "Partidas",
+          "options": {
+            "10": "Últimas 10",
+            "20": "Últimas 20",
+            "50": "Últimas 50"
+          }
+        },
+        "best_champions_max": {
+          "label": "Máximo de campeones",
+          "tooltip": "El podio siempre muestra tres."
+        },
+        "best_champions_min_games": {
+          "description": "Los campeones con menos partidas quedan fuera, salvo que ninguno llegue a esa cantidad",
+          "label": "Mínimo de partidas"
+        },
+        "best_champions_queue": {
+          "description": "Qué partidas cuentan",
+          "label": "Cola",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flexible",
+            "normal": "Normal",
+            "ranked": "Clasificatorias",
+            "solo": "Solo/Dúo"
+          }
+        },
+        "best_champions_sort": {
+          "label": "Ordenar por",
+          "options": {
+            "games": "Partidas jugadas",
+            "kda": "KDA",
+            "winrate": "Porcentaje de victorias"
+          }
+        },
+        "best_champions_style": {
+          "label": "Estilo",
+          "options": {
+            "cards": "Cartas",
+            "list": "Lista",
+            "podium": "Podio"
+          },
+          "tooltip": "No cambia nada en el estilo terminal."
+        },
+        "best_champions_title": {
+          "defaultValue": "Mejores porcentajes de victoria",
+          "label": "Título"
+        }
+      },
+      "description": "Los campeones con los que más ganas en tus últimas partidas",
+      "name": "Mejores porcentajes de victoria"
+    },
+    "last_match": {
+      "config": {
+        "last_match_hide_title": {
+          "label": "Ocultar título"
+        },
+        "last_match_queue": {
+          "description": "Qué partidas cuentan como la última",
+          "label": "Cola",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flexible",
+            "normal": "Normal",
+            "ranked": "Clasificatorias",
+            "solo": "Solo/Dúo"
+          }
+        },
+        "last_match_style": {
+          "label": "Estilo",
+          "options": {
+            "banner": "Banner",
+            "compact": "Compacto"
+          },
+          "tooltip": "No cambia nada en el estilo terminal."
+        },
+        "last_match_title": {
+          "defaultValue": "Última partida",
+          "label": "Título"
+        }
+      },
+      "description": "Tu última partida: resultado, KDA, campeón y objetos",
+      "name": "Última partida"
+    },
+    "mastery": {
+      "config": {
+        "mastery_hide_title": {
+          "label": "Ocultar título"
+        },
+        "mastery_max": {
+          "label": "Máximo de campeones",
+          "tooltip": "El podio siempre muestra tres."
+        },
+        "mastery_style": {
+          "label": "Estilo",
+          "options": {
+            "cards": "Cartas",
+            "list": "Lista",
+            "podium": "Podio"
+          },
+          "tooltip": "No cambia nada en el estilo terminal."
+        },
+        "mastery_title": {
+          "defaultValue": "Maestría de campeones",
+          "label": "Título"
+        }
+      },
+      "description": "Tus campeones con más maestría",
+      "name": "Maestría de campeones"
+    },
+    "match_history": {
+      "config": {
+        "match_history_hide_title": {
+          "label": "Ocultar título"
+        },
+        "match_history_max": {
+          "label": "Máximo de partidas"
+        },
+        "match_history_queue": {
+          "description": "Qué partidas cuentan",
+          "label": "Cola",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flexible",
+            "normal": "Normal",
+            "ranked": "Clasificatorias",
+            "solo": "Solo/Dúo"
+          }
+        },
+        "match_history_style": {
+          "label": "Estilo",
+          "options": {
+            "icons": "Iconos",
+            "list": "Lista"
+          },
+          "tooltip": "No cambia nada en el estilo terminal."
+        },
+        "match_history_title": {
+          "defaultValue": "Partidas recientes",
+          "label": "Título"
+        }
+      },
+      "description": "Tus últimas partidas, en filas o iconos",
+      "name": "Partidas recientes"
+    },
+    "ranked": {
+      "config": {
+        "ranked_champion": {
+          "description": "El campeón detrás del banner. Vacío: el de mayor maestría.",
+          "label": "Campeón del banner",
+          "placeholder": "Ahri",
+          "tooltip": "Solo lo dibuja el estilo banner."
+        },
+        "ranked_hide_title": {
+          "label": "Ocultar título"
+        },
+        "ranked_queue": {
+          "description": "Automático muestra Solo/Dúo, o Flexible cuando solo esa tiene rango",
+          "label": "Cola",
+          "options": {
+            "auto": "Solo/Dúo o Flexible",
+            "flex": "Flexible",
+            "solo": "Solo/Dúo"
+          },
+          "tooltip": "No cambia nada en el estilo de dos colas, que muestra ambas."
+        },
+        "ranked_show_form": {
+          "description": "Las 10 últimas partidas de esa cola, en puntos",
+          "label": "Mostrar últimos resultados",
+          "tooltip": "No cambia nada en el estilo de dos colas."
+        },
+        "ranked_show_level": {
+          "label": "Mostrar nivel"
+        },
+        "ranked_style": {
+          "label": "Estilo",
+          "options": {
+            "banner": "Banner",
+            "emblem": "Emblema",
+            "queues": "Las dos colas"
+          },
+          "tooltip": "No cambia nada en el estilo terminal. Allí, Las dos colas sigue mostrando los dos rangos."
+        },
+        "ranked_title": {
+          "defaultValue": "Rango",
+          "label": "Título"
+        },
+        "region": {
+          "description": "El servidor en el que juegas. Automático se lo pregunta a tu cuenta.",
+          "label": "Servidor",
+          "options": {
+            "auto": "Automático",
+            "br1": "Brasil (BR)",
+            "eun1": "Europa Nórdica y del Este (EUNE)",
+            "euw1": "Europa Occidental (EUW)",
+            "jp1": "Japón (JP)",
+            "kr": "Corea (KR)",
+            "la1": "Latinoamérica Norte (LAN)",
+            "la2": "Latinoamérica Sur (LAS)",
+            "me1": "Oriente Medio (ME)",
+            "na1": "Norteamérica (NA)",
+            "oc1": "Oceanía (OCE)",
+            "ru": "Rusia (RU)",
+            "sg2": "Sudeste Asiático (SEA)",
+            "tr1": "Turquía (TR)",
+            "tw2": "Taiwán (TW)",
+            "vn2": "Vietnam (VN)"
+          }
+        },
+        "riot_id": {
+          "description": "Nombre#TAG, como lo muestra el cliente de League",
+          "label": "Riot ID",
+          "placeholder": "Jugador#LAS"
+        }
+      },
+      "description": "Tu rango sobre el arte del campeón, con PL, victorias y derrotas y últimos resultados",
+      "name": "Rango"
+    },
+    "roles": {
+      "config": {
+        "roles_hide_title": {
+          "label": "Ocultar título"
+        },
+        "roles_matches": {
+          "description": "Cuántas de las últimas partidas entran en el cálculo",
+          "label": "Partidas",
+          "options": {
+            "10": "Últimas 10",
+            "20": "Últimas 20",
+            "50": "Últimas 50"
+          }
+        },
+        "roles_queue": {
+          "description": "Qué partidas cuentan",
+          "label": "Cola",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flexible",
+            "normal": "Normal",
+            "ranked": "Clasificatorias",
+            "solo": "Solo/Dúo"
+          }
+        },
+        "roles_title": {
+          "defaultValue": "Roles",
+          "label": "Título"
+        }
+      },
+      "description": "Las líneas que juegas y cómo te va en cada una",
+      "name": "Roles"
+    },
+    "stats": {
+      "config": {
+        "stats_hide_title": {
+          "label": "Ocultar título"
+        },
+        "stats_matches": {
+          "description": "Cuántas de las últimas partidas entran en el cálculo",
+          "label": "Partidas",
+          "options": {
+            "10": "Últimas 10",
+            "20": "Últimas 20",
+            "50": "Últimas 50"
+          }
+        },
+        "stats_queue": {
+          "description": "Qué partidas cuentan",
+          "label": "Cola",
+          "options": {
+            "all": "Todas",
+            "aram": "ARAM",
+            "flex": "Flexible",
+            "normal": "Normal",
+            "ranked": "Clasificatorias",
+            "solo": "Solo/Dúo"
+          }
+        },
+        "stats_title": {
+          "defaultValue": "Promedios",
+          "label": "Título"
+        }
+      },
+      "description": "Porcentaje de victorias, KDA, súbditos, participación en asesinatos, visión y daño",
+      "name": "Promedios"
+    }
+  }
+}

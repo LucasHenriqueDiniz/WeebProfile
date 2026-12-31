@@ -6,10 +6,11 @@
 
 import { EVERYTHING } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { withAppCredentials } from "../db/app-credentials.js"
 import type { EssentialConfigs } from "../db/essential-configs.js"
 import { readUserSecrets } from "../db/read-secrets.js"
-import { essentialConfigFor, flattenSectionConfigs } from "../renderer/plugin-config.js"
+import { essentialConfigFor } from "../renderer/plugin-config.js"
 import { wireRuntime } from "../runtime.js"
 import { log, scrubText } from "../utils/log.js"
 import { json } from "../utils/response.js"
@@ -55,7 +56,7 @@ export async function handleDrawingValues(request: Request, env: Env): Promise<R
     // The config that makes the plugin fetch everything a drawing can write: every section,
     // as many items as are drawn and the pages of the favorites, or every one of its items
     const asked = {
-      ...flattenSectionConfigs(body.config),
+      ...flattenSectionConfigs(plugin.name, body.config),
       enabled: true,
       style: "default",
       size: "half",

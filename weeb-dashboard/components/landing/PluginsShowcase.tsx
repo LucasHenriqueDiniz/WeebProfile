@@ -11,6 +11,7 @@ import { CATEGORY_STYLE } from "@/lib/landing/category-style"
 import { LANDING_PLUGINS } from "@/lib/landing/landing-plugins"
 import { getPluginIcon } from "@/lib/plugin-icons"
 import { groupByCategory } from "@/lib/plugins/catalog"
+import { isComingSoon } from "@/lib/plugins/suspended"
 import { pluginMeta } from "@/lib/plugins/use-plugin-text"
 import { cn } from "@/lib/utils"
 import { SectionHeading } from "./SectionHeading"
@@ -18,11 +19,14 @@ import { BUTTON_SECONDARY, TILE } from "./sticker"
 
 const GITHUB_REPO_URL = "https://github.com/LucasHenriqueDiniz/WeebProfile"
 
-// By category, so that each colour of the album comes together.
+// By category, so that each colour of the album comes together. What is coming soon goes last:
+// the album stops at SHOWN, and it would take the place of a plugin that works.
 const PLUGINS = groupByCategory(
   LANDING_PLUGINS.map(pluginMeta).filter((plugin): plugin is PluginMetadata => !!plugin),
   PLUGIN_CATEGORIES
-).flatMap((group) => group.plugins)
+)
+  .flatMap((group) => group.plugins)
+  .sort((a, b) => Number(isComingSoon(a.name)) - Number(isComingSoon(b.name)))
 
 /** Five rows of four. A phone shows eight: its two columns made the album ten rows long. */
 const SHOWN = 20

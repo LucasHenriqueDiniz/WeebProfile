@@ -3,30 +3,6 @@
 import type { EssentialConfigs } from "../db/essential-configs.js"
 import { log } from "../utils/log.js"
 
-/** `sectionConfigs.exercises.exercises_max` becomes `exercises_max`, and `fields` go to the root too. */
-export function flattenSectionConfigs(pluginConfig: any): any {
-  if (!pluginConfig?.sectionConfigs) {
-    return pluginConfig
-  }
-
-  const { sectionConfigs, fields, ...rest } = pluginConfig
-  const flattened: any = { ...rest }
-
-  if (sectionConfigs && typeof sectionConfigs === "object") {
-    Object.values(sectionConfigs).forEach((sectionConfig: any) => {
-      if (sectionConfig && typeof sectionConfig === "object") {
-        Object.assign(flattened, sectionConfig)
-      }
-    })
-  }
-
-  if (fields && typeof fields === "object") {
-    Object.assign(flattened, fields)
-  }
-
-  return flattened
-}
-
 // getUserEssentialConfigs lowercases the keys, and the plugins expect camelCase
 const CAMEL_KEYS: Record<string, string> = {
   apikey: "apiKey",

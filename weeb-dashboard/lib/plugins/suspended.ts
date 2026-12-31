@@ -7,8 +7,16 @@
  *   Worker (the same request answers 200 from a laptop), so no AniList card generates:
  *   4 of 4 previews failed. Remove the entry when a preview for an existing account
  *   answers 200 again.
+ * - league_of_legends, 31/12/2026: Riot lets a public product run only on a production key,
+ *   and ours is still to be approved. How to open it: "Estado" in docs/apis/riot.md.
  */
-export const SUSPENDED_PLUGINS: ReadonlySet<string> = new Set(["anilist"])
+export const SUSPENDED_PLUGINS: ReadonlySet<string> = new Set(["anilist", "league_of_legends"])
+
+/**
+ * The suspended ones that nobody could use yet. They say "Coming soon" instead, and no section
+ * of theirs goes on a card: a person would add it for the first time only to get an error.
+ */
+const COMING_SOON: ReadonlySet<string> = new Set(["league_of_legends"])
 
 /**
  * Notices in the editor about sections whose source refuses us while the rest of the plugin
@@ -26,3 +34,5 @@ export const SECTION_NOTICES: Readonly<Record<string, Readonly<Record<string, st
 }
 
 export const isSuspended = (pluginId: string): boolean => SUSPENDED_PLUGINS.has(pluginId)
+
+export const isComingSoon = (pluginId: string): boolean => COMING_SOON.has(pluginId)

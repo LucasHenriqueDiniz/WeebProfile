@@ -9,10 +9,11 @@ import { renderToString } from "react-dom/server"
 import { log } from "../utils/log.js"
 import { drawingGap, mayHavePhoneVersion } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { AnimationsProvider, animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import type { SvgConfig } from "../types/index.js"
 import { PluginError } from "../components/PluginError.js"
-import { essentialConfigFor, flattenSectionConfigs } from "./plugin-config.js"
+import { essentialConfigFor } from "./plugin-config.js"
 
 /**
  * Plugin rendering result
@@ -47,7 +48,7 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
   for (const [pluginName, pluginConfig] of Object.entries(config.plugins)) {
     if (pluginConfig) {
       // CRITICAL: Flattening sectionConfigs before passing to plugins
-      const flattenedConfig = flattenSectionConfigs(pluginConfig)
+      const flattenedConfig = flattenSectionConfigs(pluginName, pluginConfig)
       pluginsConfig[pluginName] = {
         style: config.style,
         size: config.size,

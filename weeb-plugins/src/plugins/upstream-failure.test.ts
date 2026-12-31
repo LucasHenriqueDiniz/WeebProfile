@@ -9,6 +9,7 @@ import { fetchWakaTimeData } from "./wakatime/services/fetchData"
 import { fetchLeetCodeData } from "./leetcode/services/fetchData"
 import { fetchChessData } from "./chess/services/fetchData"
 import { fetchListenBrainzData } from "./listenbrainz/services/fetchData"
+import { fetchLeagueOfLegendsData } from "./league_of_legends/services/fetchData"
 
 /**
  * A provider failure must reach the generator as a throw. These six used to catch
@@ -48,6 +49,13 @@ const cases = [
   {
     provider: "ListenBrainz",
     run: () => fetchListenBrainzData({ enabled: true, username: "someone", sections: ["recent_tracks"] }),
+  },
+  {
+    provider: "League of Legends",
+    run: () =>
+      fetchLeagueOfLegendsData({ riot_id: "Someone#BR1", sections: ["mastery"] } as never, false, {
+        apiKey: "app-key",
+      }),
   },
 ]
 

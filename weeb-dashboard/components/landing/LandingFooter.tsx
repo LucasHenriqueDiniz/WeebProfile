@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/navigation"
 import { useTranslations } from "@/i18n/use-translations"
 import { Logo } from "@/components/layout/Logo"
+import { RIOT_NOTICE } from "@/lib/legal/riot-notice"
 import { SectionLink, type LandingSection } from "./SectionLink"
 
 const GITHUB_REPO_URL = "https://github.com/LucasHenriqueDiniz/WeebProfile"
@@ -76,6 +77,9 @@ export function LandingFooter() {
           ))}
         </div>
       </div>
+      <p lang="en" className="mx-auto max-w-6xl px-5 pb-6 text-[12px] leading-relaxed text-muted-foreground sm:px-6">
+        {RIOT_NOTICE}
+      </p>
     </footer>
   )
 }

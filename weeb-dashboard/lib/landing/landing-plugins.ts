@@ -1,4 +1,5 @@
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
+import { isComingSoon } from "../plugins/suspended"
 
 /** Display order on the landing grid — profile plugins first, repository mode last. */
 const PLUGIN_ORDER = [
@@ -9,6 +10,7 @@ const PLUGIN_ORDER = [
   "anilist",
   "steam",
   "wow_forever",
+  "league_of_legends",
   "codeforces",
   "codewars",
   "stackoverflow",
@@ -33,6 +35,9 @@ export const LANDING_PLUGINS = [
     .sort(),
   "github_repo",
 ]
+
+/** What a person can use today: the numbers of the landing page leave out what is coming soon. */
+export const USABLE_PLUGINS = Object.keys(PLUGINS_METADATA).filter((id) => !isComingSoon(id))
 
 /**
  * Plugins that are not a platform of their own, so the "pulls data from" strip leaves

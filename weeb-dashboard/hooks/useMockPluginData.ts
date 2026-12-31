@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 
 interface PluginConfig {
@@ -12,6 +13,8 @@ interface PluginConfig {
 
 interface UseMockPluginDataProps {
   plugins: Record<string, PluginConfig | undefined>
+  /** The card's style: the terminal reads other pictures. */
+  style?: "default" | "terminal"
 }
 
 interface MockPluginData {
@@ -20,7 +23,7 @@ interface MockPluginData {
 
 const NOTHING_YET: MockPluginData = {}
 
-async function readMockData(pluginName: string, pluginConfig: PluginConfig): Promise<any> {
+async function readMockData(pluginName: string, pluginConfig: PluginConfig, style?: string): Promise<any> {
   try {
     const plugin = PluginManager.getInstance().get(pluginName)
     if (!plugin) {
@@ -28,7 +31,9 @@ async function readMockData(pluginName: string, pluginConfig: PluginConfig): Pro
       return
     }
     // dev=true para dados mock + previewMode=true
-    const pluginData = await plugin.fetchData(pluginConfig as any, true, undefined, true)
+    // As the generator hands it over: a section option may change what is read.
+    const config = { style, ...flattenSectionConfigs(pluginName, pluginConfig) }
+    const pluginData = await plugin.fetchData(config, true, undefined, true)
     if (!pluginData) console.warn(`[useMockPluginData] No data returned for ${pluginName}`)
     return pluginData
   } catch (error) {
@@ -47,7 +52,7 @@ async function readMockData(pluginName: string, pluginConfig: PluginConfig): Pro
  * `loading` já é true no primeiro render com uma config nova, e `data` troca de uma vez
  * quando todos chegam: quem desenha nunca junta a config nova com os dados da anterior.
  */
-export function useMockPluginData({ plugins }: UseMockPluginDataProps): {
+export function useMockPluginData({ plugins, style }: UseMockPluginDataProps): {
   data: MockPluginData
   loading: boolean
 } {
@@ -63,17 +68,17 @@ export function useMockPluginData({ plugins }: UseMockPluginDataProps): {
     }
     // A drawing's settings change nothing of the data. Read anew for each of them, the card
     // would stand still for as long as a color is being dragged.
-    return JSON.stringify(enabledPlugins, (key, value) => (key === "custom_fields" ? undefined : value))
-  }, [plugins])
+    return JSON.stringify([style, enabledPlugins], (key, value) => (key === "custom_fields" ? undefined : value))
+  }, [plugins, style])
 
   useEffect(() => {
     let current = true
     const enabled = Object.entries(plugins).filter((entry): entry is [string, PluginConfig] => !!entry[1]?.enabled)
-    void Promise.all(enabled.map(async ([name, config]) => [name, await readMockData(name, config)] as const)).then(
-      (entries) => {
-        if (current) setLoaded({ key: pluginsKey, data: Object.fromEntries(entries.filter(([, data]) => data)) })
-      }
-    )
+    void Promise.all(
+      enabled.map(async ([name, config]) => [name, await readMockData(name, config, style)] as const)
+    ).then((entries) => {
+      if (current) setLoaded({ key: pluginsKey, data: Object.fromEntries(entries.filter(([, data]) => data)) })
+    })
     return () => {
       current = false
     }

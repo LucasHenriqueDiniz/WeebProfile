@@ -19,6 +19,7 @@ interface AppCredentialEnv {
   STEAM_API_KEY?: string
   BATTLENET_CLIENT_ID?: string
   BATTLENET_CLIENT_SECRET?: string
+  RIOT_API_KEY?: string
   GITHUB_PREVIEW_TOKEN?: string
 }
 
@@ -36,6 +37,8 @@ const APP_CREDENTIALS: Array<{
   // (client credentials grant). The pair is the application's; no user has one to give.
   { plugin: "wow_forever", key: "clientid", read: (env) => env.BATTLENET_CLIENT_ID },
   { plugin: "wow_forever", key: "clientsecret", read: (env) => env.BATTLENET_CLIENT_SECRET },
+  // League of Legends reads public profiles with the application's Riot API key.
+  { plugin: "league_of_legends", key: "apikey", read: (env) => env.RIOT_API_KEY },
 ]
 
 export function withAppCredentials(configs: EssentialConfigs, env: AppCredentialEnv): EssentialConfigs {
@@ -73,7 +76,7 @@ const STEAM_ID64 = /^7656\d{13}$/
  *   config. It is an identifier anyone can look up, not a secret, so it travels in the
  *   plugin's public config and is moved here.
  *
- * The application's own credentials (Steam's key, the Battle.net client) are applied on top, as for any render.
+ * The application's own credentials (Steam's key, the Battle.net client, Riot's key) are applied on top, as for any render.
  */
 export function previewCredentials(
   plugins: Record<string, Record<string, unknown> | undefined>,

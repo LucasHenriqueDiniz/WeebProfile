@@ -137,8 +137,12 @@ async function build(sections, file) {
         image.src = await picture(image.src, Number(image.width) >= 200 || plugin === "steam" ? PICTURE : SMALL_PICTURE)
     }
     for (const element of document.querySelectorAll("[style*='base64']")) {
-      const source = element.getAttribute("style").match(/data:[^"')]+/)[0]
-      element.setAttribute("style", element.getAttribute("style").replace(source, await picture(source, SMALL_PICTURE)))
+      // A section may hold several, as CSS variables.
+      let style = element.getAttribute("style")
+      for (const [source] of style.matchAll(/data:[^"')]+/g)) {
+        style = style.replace(source, await picture(source, SMALL_PICTURE))
+      }
+      element.setAttribute("style", style)
     }
     // A year of days is 371 pieces to move one by one: by week it is 53.
     if (plugin === "github") {

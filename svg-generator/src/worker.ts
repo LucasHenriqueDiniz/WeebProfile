@@ -43,6 +43,8 @@ export interface Env {
   // Battle.net client for WoW Forever (client credentials), same model as STEAM_API_KEY.
   BATTLENET_CLIENT_ID?: string
   BATTLENET_CLIENT_SECRET?: string
+  // Riot API key for League of Legends, same model as STEAM_API_KEY.
+  RIOT_API_KEY?: string
   // Read-only token used only for public previews -- see previewCredentials in
   // db/app-credentials.ts. Without it a GitHub preview reports the PAT as missing.
   GITHUB_PREVIEW_TOKEN?: string

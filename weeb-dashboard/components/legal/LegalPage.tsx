@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/config"
 import { Link } from "@/i18n/navigation"
 import { useLocale, useTranslations } from "@/i18n/use-translations"
 import { LEGAL_TEXTS, LEGAL_UPDATED_AT } from "@/lib/legal"
+import { RIOT_NOTICE } from "@/lib/legal/riot-notice"
 
 const CONTACT_URL = "https://github.com/LucasHenriqueDiniz/WeebProfile/issues"
 const LINK = "font-extrabold text-link underline decoration-2 underline-offset-4"
@@ -27,6 +28,11 @@ export function LegalPage({ page }: { page: "terms" | "privacy" }) {
       indexLabel={t("index")}
       sections={text.sections}
     >
+      {page === "terms" && (
+        <p lang="en" className="mb-6 text-[16px] leading-[1.7]">
+          {RIOT_NOTICE}
+        </p>
+      )}
       <h2 className="font-display text-[22px] leading-tight">{t("contact")}</h2>
       <p className="mt-3 text-[16px] leading-[1.7]">
         {t("contactText")}{" "}
