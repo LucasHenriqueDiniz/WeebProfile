@@ -59,6 +59,42 @@ In `sectionConfigs.custom`:
 - `custom_svg`: the person's own drawing.
 - `custom_fields`: what they set, by the setting's name.
 
+## Helpers for the editor
+
+`shared/custom/edit.ts`, exported like the rest of the engine. Text in, text out.
+
+- `setFieldValue(text, name, value)` rewrites the value of the first declaration of `$name`.
+  Name, label and spacing stay. A text field stays a text field when the value looks like a
+  number, a color or `@name`: an invisible mark (U+2060) goes before it and is never drawn.
+- `bakeFields(text, fields)` writes the settings into the drawing. What does not fit its field
+  is left out. The result draws like the drawing with `fields` apart. The one exception: a
+  choice of data the account does not have draws nothing, instead of the declared one.
+- `findDrawing(answer)` takes the drawing out of what an AI answered, or gives `null`.
+- `drawingTags(text)` says where each `{{ }}` is and whether it is a value, a block or a field.
+
+A text setting is one line, without braces and at most 200 letters, typed or baked.
+
+## The person's values in the editor
+
+The editor draws with sample data. For drawings it draws with the person's own values.
+
+- `POST /api/drawing-values` with `{ plugin, config }`, signed in only. `config` is at most
+  50 000 characters and needs no drawing. It answers `{ values }`; 400 with `code` and
+  `missing`; 502 with the plugin's message; 429 with `Retry-After`.
+- An account has 20 calls in 10 minutes, counted in `preview_hits` under a hash of the id. The
+  daily prune deletes the rows.
+- The id comes from the session, never from the body. The generator (`POST /drawing-values`)
+  reads the secrets by that id and fetches everything a drawing can write (`EVERYTHING`).
+- The answer is what `custom.values` gives. It never holds a secret, a token or the id, and
+  secrets are taken out of a plugin's message. Nothing is stored.
+- `stores/drawing-values-store.ts` keeps them in memory. It asks once per plugin and account:
+  the required fields, `favorite_languages_ignore_languages`, `repositories_use_private` and
+  when each key was saved. A new account is asked for 800 ms after the last key.
+- The preview gets them as `previewValues` in the plugin's config: `customDrawing` draws with
+  them instead of `values(config, data)`. The generator always sets it to `undefined`.
+
+The demonstration answers the route with the sample's values and draws the drawing itself.
+
 ## A drawing is a stranger's code
 
 A public template hands its author's drawing to whoever uses it, so a drawing is treated as

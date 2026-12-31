@@ -56,9 +56,12 @@ export function addressKey(ip: string): string {
  * table, and rows live for a day at most.
  */
 export async function ipBucket(ip: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(addressKey(ip)))
-  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")
-  return `ip:${hex}`
+  return `ip:${await sha256(addressKey(ip))}`
+}
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")
 }
 
 /**
@@ -132,6 +135,14 @@ export async function claimPreviewSlot(db: Db, ip: string, now: Date): Promise<P
   if (!shared.claimed) return { claimed: false, scope: "global", retryAfterSeconds: shared.retryAfterSeconds }
 
   return { claimed: true }
+}
+
+/** Calls an account may make for its own data in the editor (POST /api/drawing-values). */
+export const USER_LIMIT = { max: 20, windowSeconds: 10 * 60 } as const
+
+/** Takes a slot of the account, in the same table and with the same statement as the previews. */
+export async function claimUserSlot(db: Db, userId: string, now: Date) {
+  return claimBucket(db, `user:${await sha256(userId)}`, USER_LIMIT, now)
 }
 
 /** Never throws: called from the cron, which must not stop over a missing table. */

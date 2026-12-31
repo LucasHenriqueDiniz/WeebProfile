@@ -103,3 +103,13 @@ export function validateRequiredConfig(
     missing,
   }
 }
+
+/** What a request that lacks a required secret or field is answered, with status 400. */
+export function missingConfigBody(missing: MissingRequiredConfig[]) {
+  return {
+    error: "MISSING_REQUIRED_CONFIG",
+    code: "MISSING_REQUIRED_SECRETS",
+    message: "Missing required secrets or fields for enabled plugins",
+    missing,
+  }
+}

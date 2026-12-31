@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { DrawingError } from "./drawing-error"
-import type { DrawingUse } from "./template"
-import { chosenDrawing, type CustomSource, customDrawing, withCustomData } from "./source"
+import type { DrawingUse, ReadDrawingUse } from "./template"
+import { chosenDrawing, type CustomSource, customDrawing, EVERYTHING, MAX_DRAWN_ITEMS, withCustomData } from "./source"
 
 const svg = (body: string, height = 100) => `<svg viewBox="0 0 415 ${height}">${body}</svg>`
 
@@ -98,7 +98,10 @@ describe("withCustomData", () => {
   })
 
   it("knows a field of the plugin's lists from a variable", () => {
-    const fetchConfig = vi.fn((config: Config, use: DrawingUse) => ({ ...config, names: [...use.names] }))
+    const fetchConfig = vi.fn((config: Config, use: DrawingUse) => ({
+      ...config,
+      names: [...(use as ReadDrawingUse).names],
+    }))
     const own = svg("{{#games}}{{followers}}{{/games}}")
     const out = withCustomData({ sections: ["custom"], custom_design: "own", custom_svg: own }, source(fetchConfig))
     expect(out).toHaveProperty("names", ["games"])
@@ -107,7 +110,7 @@ describe("withCustomData", () => {
   it("asks for what the drawing of this size uses", () => {
     const names: string[][] = []
     const fetchConfig = vi.fn((config: Config, use: DrawingUse) => {
-      names.push([...use.names])
+      names.push([...(use as ReadDrawingUse).names])
       return config
     })
     const two = {
@@ -160,8 +163,33 @@ describe("customDrawing", () => {
     expect(customDrawing("steam", source(), config, data).svg).toContain("c_steam")
   })
 
+  it("draws with the person's values when the config has them", () => {
+    const values = vi.fn(() => ({ followers: 1 }))
+    const spied = { ...source(), values }
+    const previewValues = { followers: 42 }
+    const first = customDrawing("github", spied, { ...config, previewValues }, { followers: 1 })
+    expect(first.svg).toContain("<text>42</text>")
+    expect(values).not.toHaveBeenCalled()
+    // Kept by the values, not by the sample data
+    expect(customDrawing("github", spied, { ...config, previewValues }, { followers: 2 })).toBe(first)
+    const other = customDrawing("github", spied, { ...config, previewValues: { followers: 43 } }, { followers: 1 })
+    expect(other.svg).toContain("<text>43</text>")
+  })
+
+  it.each([undefined, null, "x"])("draws the data when previewValues is %j", (previewValues) => {
+    expect(customDrawing("github", source(), { ...config, previewValues }, { followers: 7 }).svg).toContain(">7<")
+  })
+
   it("draws data that is not an object", () => {
     const tolerant = { ...source(), values: () => ({ followers: 2 }) }
     expect(customDrawing("github", tolerant, config, undefined as never).svg).toContain(">2<")
+  })
+})
+
+describe("EVERYTHING", () => {
+  it("has every name and every field, and as many items as are drawn", () => {
+    expect(EVERYTHING.names.has("anything")).toBe(true)
+    expect(EVERYTHING.fields("any").has("field")).toBe(true)
+    expect(EVERYTHING.items("any")).toBe(MAX_DRAWN_ITEMS)
   })
 })

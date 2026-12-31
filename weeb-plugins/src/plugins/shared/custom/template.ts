@@ -30,13 +30,20 @@ export type FieldValues = Record<string, string | number>
 /** What each list's items have, by the list's name. */
 export type ListFields = Readonly<Record<string, readonly string[]>>
 
+/** What a plugin has to fetch: only ever asked whether it has a name. */
 export interface DrawingUse {
   /** The plugin's variables it reads, lists included. */
-  names: ReadonlySet<string>
+  names: { has(name: string): boolean }
   /** What it reads of the items of a list. */
-  fields(list: string): ReadonlySet<string>
+  fields(list: string): { has(name: string): boolean }
   /** How many items of a list it draws. */
   items(list: string): number
+}
+
+/** What one drawing reads: the same, with names that can be listed. */
+export interface ReadDrawingUse extends DrawingUse {
+  names: ReadonlySet<string>
+  fields(list: string): ReadonlySet<string>
 }
 
 export interface Tag {
@@ -67,6 +74,8 @@ interface Declaration {
   name: string
   label?: string
   value: string
+  /** Where in the tag's body the value starts, spaces included. */
+  valueAt: number
 }
 
 const FIELD_NAME = /\$([A-Za-z_]\w*)\s*/y
@@ -93,16 +102,26 @@ export function parseDeclaration(body: string): Declaration | "bad" | null {
     at = SPACES.lastIndex
   }
   if (body[at] !== "=") return label === undefined ? null : "bad"
-  return { name: head[1]!, label, value: body.slice(at + 1).trim() }
+  return { name: head[1]!, label, value: body.slice(at + 1).trim(), valueAt: at + 1 }
 }
 
 const COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
 const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/
 const DATA = /^@[A-Za-z_]\w*$/
 
+/**
+ * An invisible mark before a text that reads as something else, like "2024" or "@me": it stays
+ * a text. It is never drawn.
+ */
+export const AS_TEXT = "\u2060"
+
+export function typeOfValue(value: string): DrawingFieldType {
+  return COLOR.test(value) ? "color" : NUMBER.test(value) ? "number" : DATA.test(value) ? "data" : "text"
+}
+
 function fieldOf({ name, label, value }: Declaration): DrawingField {
-  const type = COLOR.test(value) ? "color" : NUMBER.test(value) ? "number" : DATA.test(value) ? "data" : "text"
-  return { name, label: label || name.replaceAll("_", " "), type, value }
+  const written = value.startsWith(AS_TEXT) ? value.slice(AS_TEXT.length) : value
+  return { name, label: label || name.replaceAll("_", " "), type: typeOfValue(value), value: written }
 }
 
 function declaredIn(tag: Tag): Declaration | null {
@@ -282,17 +301,32 @@ function scalar(value: unknown): string | number | undefined {
   return typeof value === "string" || typeof value === "number" ? value : undefined
 }
 
+const LINE_BREAKS = /\r\n|[\n\r\u2028\u2029]/g
+
+/** A typed value as a declaration can hold it: one line, no braces, at most so many letters. */
+export function oneLineValue(text: string): string {
+  const line = text.replace(LINE_BREAKS, " ").replace(/[{}]/g, "").trim()
+  return firstCharacters(line, MAX_TEXT_FIELD_CHARS).join("").trimEnd()
+}
+
+/** What the person set, as a field of this type takes it; `undefined` when it does not fit. */
+export function fittingValue(type: DrawingFieldType, theirs: unknown): string | number | undefined {
+  if (type === "number") return finiteNumber(theirs)
+  if (type === "color") return typeof theirs === "string" && COLOR.test(theirs) ? theirs : undefined
+  if (type === "data") return typeof theirs === "string" && DATA.test(theirs) ? theirs : undefined
+  return typeof theirs === "string" || finiteNumber(theirs) !== undefined ? oneLineValue(String(theirs)) : undefined
+}
+
 /** The value of each field: the person's when it fits the declared type, else the declared one. */
 function fieldValue(field: DrawingField, given: FieldValues, values: DrawingValues): string | number | undefined {
-  const theirs = own(given, field.name)
-  if (field.type === "color") return typeof theirs === "string" && COLOR.test(theirs) ? theirs : field.value
-  if (field.type === "number") return finiteNumber(theirs) ?? Number(field.value)
+  const theirs = fittingValue(field.type, own(given, field.name))
   if (field.type === "data") {
-    const chosen = typeof theirs === "string" && DATA.test(theirs) ? scalar(own(values, theirs.slice(1))) : undefined
+    const chosen = theirs === undefined ? undefined : scalar(own(values, String(theirs).slice(1)))
     return chosen ?? scalar(own(values, field.value.slice(1)))
   }
-  const text = typeof theirs === "string" || finiteNumber(theirs) !== undefined ? String(theirs) : field.value
-  return firstCharacters(text, MAX_TEXT_FIELD_CHARS).join("")
+  if (theirs !== undefined) return theirs
+  if (field.type === "number") return Number(field.value)
+  return firstCharacters(field.value, MAX_TEXT_FIELD_CHARS).join("")
 }
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }
@@ -570,7 +604,7 @@ const NOT_DATA = new Set(["i", "n", "total", "repeat"])
  * What a drawing reads, so that a plugin fetches only that. `lists` tells a field of an item from
  * a variable of the same name: without it, every name inside a block may be either.
  */
-export function drawingUse(text: string, fields: FieldValues = {}, lists: ListFields = {}): DrawingUse {
+export function drawingUse(text: string, fields: FieldValues = {}, lists: ListFields = {}): ReadDrawingUse {
   const tags = scanTags(text)
   const declared = declaredFields(tags)
   const names = new Set<string>()

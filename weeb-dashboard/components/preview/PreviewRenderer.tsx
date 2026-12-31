@@ -1,7 +1,8 @@
 "use client"
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
-import { drawingGap } from "@weeb/weeb-plugins/custom"
+import { flattenSectionConfigs } from "@/lib/preview/flatten-section-configs"
+import { drawingGap, type DrawingValues } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
@@ -40,35 +41,8 @@ interface PreviewRendererProps {
   // them. Never in previewMode, which shows cards at rest. Bumping the key replays them.
   animations?: boolean
   animationsReplayKey?: number
-}
-
-/**
- * Achatamento de sectionConfigs para o formato esperado pelos plugins
- * Transforma sectionConfigs[sectionId][optionKey] em optionKey no nível raiz
- */
-function flattenSectionConfigs(pluginConfig: any): any {
-  if (!pluginConfig?.sectionConfigs) {
-    return pluginConfig
-  }
-
-  const { sectionConfigs, fields, ...rest } = pluginConfig
-  const flattened: any = { ...rest }
-
-  // Achatamento de sectionConfigs: sectionConfigs[sectionId][optionKey] -> optionKey
-  if (sectionConfigs && typeof sectionConfigs === "object") {
-    Object.values(sectionConfigs).forEach((sectionConfig: any) => {
-      if (sectionConfig && typeof sectionConfig === "object") {
-        Object.assign(flattened, sectionConfig)
-      }
-    })
-  }
-
-  // Adicionar fields também no nível raiz
-  if (fields && typeof fields === "object") {
-    Object.assign(flattened, fields)
-  }
-
-  return flattened
+  /** In the editor, the person's data for the Custom drawings, by plugin; the rest is sample data. */
+  previewValues?: Record<string, DrawingValues>
 }
 
 /**
@@ -95,6 +69,7 @@ export function PreviewRenderer({
   sectionTransition = "fade",
   animations = false,
   animationsReplayKey = 0,
+  previewValues,
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
   const { data, loading } = useMockPluginData({ plugins })
@@ -125,12 +100,13 @@ export function PreviewRenderer({
           // A drawing may show the https images of the sample data, and keeps away from its neighbours
           previewImages: true,
           drawingGap: gap,
+          previewValues: previewValues?.[pluginName],
         }
       }
     }
 
     return configs
-  }, [plugins, style, size, theme, hideTerminalEmojis])
+  }, [plugins, style, size, theme, hideTerminalEmojis, previewValues])
 
   // Carregar plugins ativos
   useEffect(() => {

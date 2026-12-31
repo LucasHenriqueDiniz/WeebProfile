@@ -13,6 +13,7 @@ import { SectionPanel } from "./SectionPanel"
 import { hasOptions } from "./SectionOptionsForm"
 import { Stage } from "./Stage"
 import { StyleConfiguration } from "./StyleConfiguration"
+import { useCardDrawingValues } from "./useCardDrawingValues"
 import { UnlockKeyDialog } from "./UnlockKeyDialog"
 import { usePluginWorkspace } from "./usePluginWorkspace"
 import { useWizardController } from "./useWizardController"
@@ -44,6 +45,7 @@ export function Wizard({ isEditMode = false, editSvgId, openAt }: WizardProps = 
   const { plugins, pluginsOrder, style, size, animations } = store
 
   const onCard = selectPluginsWithSections({ plugins, pluginsOrder })
+  useCardDrawingValues(onCard)
   const sections = onCard.flatMap((plugin) => plugins[plugin]!.sections.map((section) => ({ plugin, section })))
   const { selectedPlugin, selectedSection } = view
   // Over once another key is saved, for the plugin's page opened again too.
