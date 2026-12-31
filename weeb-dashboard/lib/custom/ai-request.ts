@@ -85,16 +85,20 @@ export function aiRequest({ plugin, values, items, idea, width, language }: AiRe
 
 /** For a narrower version of the person's drawing, for a phone. */
 export function phoneRequest(text: string): string {
+  const rules = [
+    "Reply with one SVG code block and nothing else.",
+    'Start with <svg viewBox="0 0 308 H">, with H as tall as it needs, up to 400. No width or height on <svg>.',
+    "Same scene, same colors, same texts. What is side by side can go one above the other, and small details can go.",
+    "If the background stops some units before the bottom, keep that empty strip: it is the space to the next image.",
+    "Smallest font-size: 13. Nothing passes over a text.",
+    'What is inside double braces is filled in later, like {{title}}, {{$color "Color" = @color}} or {{#title_lines 2}}. Keep every one, with its names, labels and counts. Only the positions and sizes written in a sum, like {{i * 30 + 64}}, are yours to change.',
+    ...(/\bdata:/.test(text) ? ["Keep every address that starts with data: exactly as it is."] : []),
+    "Only SVG elements and one <style>. No script, no foreignObject, no HTML, no external files or fonts.",
+  ]
   return `Redraw this SVG of mine, narrower, for phones. It is a drawing for my GitHub profile README.
 
 RULES
-- Reply with one SVG code block and nothing else.
-- Start with <svg viewBox="0 0 308 H">, with H as tall as it needs, up to 400. No width or height on <svg>.
-- Same scene, same colors, same texts. What is side by side can go one above the other, and small details can go.
-- Smallest font-size: 13. Nothing passes over a text.
-- What is inside double braces is filled in later: keep it exactly as it is, like {{title}} or {{$color "Color" = @color}}. You can only change the numbers inside it.
-- Keep every address that starts with data: exactly as it is.
-- Only SVG elements and one <style>. No script, no foreignObject, no HTML, no external files or fonts.
+${rules.map((rule) => `- ${rule}`).join("\n")}
 
 MY DRAWING
 ${text}`
