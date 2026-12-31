@@ -1,6 +1,5 @@
 import { PLUGINS_METADATA } from "@weeb/weeb-plugins/plugins/metadata"
 import type { PluginMetadata, SectionConfigOption } from "@weeb/weeb-plugins/plugins/metadata"
-import { selfContainedCss } from "./template-css"
 
 /**
  * What a template shares with whoever uses it: which plugins and sections are on, and
@@ -13,7 +12,13 @@ import { selfContainedCss } from "./template-css"
  * a closed set of values (boolean, number, select) are layout; anything else is
  * content and stays with the author.
  *
- * The API applies this before a template leaves for anyone but its owner, and the
+ * The drawing a Custom section shows (`custom_svg`) is the exception: sharing it is what a
+ * template is for. One that is only kept, while the section shows a design of the gallery,
+ * stays with the author. Of a drawing's settings (`custom_fields`) go the numbers and the
+ * colors: a choice of data (`@followers`) stays with the typed caption that names it.
+ *
+ * The API applies this before a template leaves for anyone but its owner
+ * (template-for-viewer, which also checks each drawing), and the
  * wizard applies it again on load, so "Use template" always starts from the layout
  * with the identity fields empty, the same as a fresh wizard, whoever made it.
  */
@@ -63,16 +68,40 @@ function asRecord(value: unknown): Record<string, unknown> {
   return isRecord(value) ? value : {}
 }
 
-function isLayoutValue(option: SectionConfigOption, value: unknown): boolean {
+/**
+ * The engine's MAX_TEMPLATE_CHARS, repeated: this file is in the wizard's store, and even a
+ * constant taken from the engine brings the whole filter there. Its test holds the two equal.
+ */
+const MAX_DRAWING_CHARS = 250_000
+
+/** As the drawing engine reads a color: any other text was typed. */
+const COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
+
+function settingsLayout(value: unknown): Record<string, unknown> | undefined {
+  if (!isRecord(value)) return undefined
+  const kept = Object.entries(value).filter(
+    ([, setting]) => Number.isFinite(setting) || (typeof setting === "string" && COLOR.test(setting))
+  )
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined
+}
+
+/** What of a saved value the layout carries, or undefined for nothing. */
+function layoutValue(option: SectionConfigOption, value: unknown): unknown {
   switch (option.type) {
     case "boolean":
-      return typeof value === "boolean"
+      return typeof value === "boolean" ? value : undefined
     case "number":
-      return typeof value === "number" && Number.isFinite(value)
+      return typeof value === "number" && Number.isFinite(value) ? value : undefined
     case "select":
       return typeof value === "string" && (option.options ?? []).some((choice) => choice.value === value)
+        ? value
+        : undefined
+    case "drawing":
+      return typeof value === "string" && value.length <= MAX_DRAWING_CHARS ? value : undefined
+    case "drawing-fields":
+      return settingsLayout(value)
     default:
-      return false
+      return undefined
   }
 }
 
@@ -88,10 +117,11 @@ function sectionLayout(
   const kept: Record<string, unknown> = {}
   for (const option of options) {
     if (PRIVACY_OPTIONS.has(option.key)) continue
-    if (option.key in saved && isLayoutValue(option, saved[option.key])) {
-      kept[option.key] = saved[option.key]
-    }
+    if (!(option.key in saved)) continue
+    const value = layoutValue(option, saved[option.key])
+    if (value !== undefined) kept[option.key] = value
   }
+  if (kept.custom_design !== "own") delete kept.custom_svg
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
@@ -139,32 +169,4 @@ export function templateUiLayout(uiConfig: unknown): TemplateUiLayout {
   }
 
   return ui
-}
-
-interface TemplateRow {
-  userId: string
-  svgId?: string | null
-  customCss?: string | null
-  pluginsConfig?: unknown
-  uiConfig?: unknown
-}
-
-/**
- * A template row as the given viewer may see it. Its owner gets it whole; anyone else
- * gets the layout, without the author's Clerk id, the id of the SVG it was made from,
- * or anything typed into it. The CSS goes along only when it fetches nothing.
- */
-export function templateForViewer<T extends TemplateRow>(
-  template: T,
-  viewerId: string | null
-): T | Omit<T, "userId" | "svgId"> {
-  if (viewerId !== null && template.userId === viewerId) return template
-
-  const { userId: _author, svgId: _sourceSvg, ...shared } = template
-  return {
-    ...shared,
-    customCss: selfContainedCss(template.customCss),
-    pluginsConfig: templateLayout(template.pluginsConfig),
-    uiConfig: templateUiLayout(template.uiConfig),
-  }
 }

@@ -45,6 +45,8 @@ measured in Chrome, Safari and Firefox.
 | The engine: variables, settings, filter, limits. No DOM and no `eval` | `weeb-plugins/src/plugins/shared/custom/`, imported as `@weeb/weeb-plugins/custom` |
 | A plugin's variables, what it fetches for them, and its designs       | `weeb-plugins/src/plugins/<plugin>/custom/`                                        |
 | `Plugin.custom` (`CustomSource`), where the two meet                  | `shared/types/plugin.ts`, `shared/custom/source.ts`                                |
+| The check on save, of cards and of templates                          | `weeb-dashboard/functions/api/_shared/custom-drawings.ts`                          |
+| What of a drawing a public template hands on                          | `weeb-dashboard/lib/templates/`: `template-layout.ts`, `template-for-viewer.ts`    |
 
 The same engine runs in the generator, in the editor and in the routes that save a card.
 
@@ -80,9 +82,15 @@ hostile **every time it is drawn**, not only when it is saved.
 A drawing that cannot be read is an error of its plugin: the generation fails with the reason
 and the line, and the stored card stays as it was.
 
-`checkDrawing` is the same filter for a text that still has its variables. What is stored is
-what the person wrote minus the dangerous parts. It is a courtesy, so they see what was taken
-out: the guarantee is the filter that runs when the card is drawn.
+`checkDrawing` is the same filter for a text that still has its variables. The four routes that
+save a card or a template run it: what is stored is what the person wrote minus the dangerous
+parts, and a drawing with an error is a 400 with the plugin, the reason and the line. It is a
+courtesy, so they see it before the card is drawn: the guarantee is the filter that runs then.
+
+A public template hands on the drawing it shows, checked again on the way out because a row may
+be older than the check, with the numbers and colors of its settings. Typed texts stay with the
+author, and a choice of data stays with the caption that names it. Lists of cards and of
+templates never carry a drawing.
 
 The prefix is `c_<plugin>`, with no dash. A browser reads a dash in the id of a SMIL time as a
 minus, so `begin="c-x-a.end"` never starts.

@@ -2,7 +2,7 @@ import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { Svg } from "@/lib/db/schema"
 import { ApiException, svgApi } from "@/lib/api"
-import { withoutUploadedImages } from "@/lib/utils/uploaded-images"
+import { withoutLargeContent } from "@/lib/utils/large-content"
 
 interface SvgStore {
   // Lista de SVGs
@@ -191,11 +191,11 @@ export const useSvgStore = create<SvgStore>()(
     }),
     {
       name: "svg-storage",
-      // Só a lista, sem as imagens enviadas. O svgCache fica na memória: ele precisa das
-      // imagens (é dele que o wizard abre o card), e com elas passava dos ~5 MB do
+      // Só a lista, sem as imagens enviadas nem os desenhos. O svgCache fica na memória: ele
+      // precisa deles (é dele que o wizard abre o card), e com eles passava dos ~5 MB do
       // localStorage. Aí a gravação lançava erro dentro do getSvg e o card não abria.
       partialize: (state) => ({
-        svgs: withoutUploadedImages(state.svgs),
+        svgs: withoutLargeContent(state.svgs),
         lastFetchTime: state.lastFetchTime,
         // _hasHydrated NÃO deve ser persistido - é apenas flag de runtime
       }),

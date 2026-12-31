@@ -1,11 +1,12 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../_shared/auth"
 import { getAuthUserId, unauthorized, notFound, serverError } from "../_shared/auth"
+import { checkDrawings } from "../_shared/custom-drawings"
 import { getDb } from "../_shared/db"
 import { likesByTemplate, likesOf } from "../_shared/template-likes"
 import { parseBody, templateUpdateSchema } from "../_shared/validation"
 import { templates, svgs } from "../../../lib/db/schema"
-import { templateForViewer } from "../../../lib/templates/template-layout"
+import { templateForViewer } from "../../../lib/templates/template-for-viewer"
 import { eq, and } from "drizzle-orm"
 
 function setTerminalConfigs(
@@ -110,6 +111,9 @@ export const onRequestPut: PagesFunction<CloudflareEnv> = async ({ request, env,
       isPublic,
     } = parsed.data
 
+    const drawings = pluginsConfig !== undefined ? checkDrawings(pluginsConfig) : undefined
+    if (drawings && !drawings.ok) return drawings.response
+
     const existingUiConfig =
       (typeof (existingTemplate as any).uiConfig === "string"
         ? JSON.parse((existingTemplate as any).uiConfig)
@@ -141,7 +145,7 @@ export const onRequestPut: PagesFunction<CloudflareEnv> = async ({ request, env,
         theme: theme !== undefined ? theme : existingTemplate.theme,
         customCss: customCss !== undefined ? customCss : existingTemplate.customCss,
         pluginsOrder: pluginsOrder !== undefined ? pluginsOrder : existingTemplate.pluginsOrder,
-        pluginsConfig: pluginsConfig !== undefined ? pluginsConfig : existingTemplate.pluginsConfig,
+        pluginsConfig: drawings ? drawings.pluginsConfig : existingTemplate.pluginsConfig,
         uiConfig: finalUiConfig,
         isPublic: isPublic !== undefined ? isPublic : existingTemplate.isPublic,
       })
