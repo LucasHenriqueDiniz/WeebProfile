@@ -57,11 +57,11 @@ function Items({
 }
 
 function Splash({ data, match, style }: { data: LeagueOfLegendsData; match: LolMatch; style: React.CSSProperties }) {
-  const pan = useMotion("lol-pan")
+  const zoom = useMotion("lol-zoom")
   if (!data.images[artKey("centered", match.champion.id)]) return null
   return (
     <div
-      className={pan}
+      className={zoom}
       role="img"
       aria-label={match.champion.name}
       style={{
@@ -118,7 +118,7 @@ function Banner({ data, match, size }: { data: LeagueOfLegendsData; match: LolMa
   if (full) {
     return (
       <Panel height={lastMatchHeight("banner", size)} radius={26} color={background}>
-        <Splash data={data} match={match} style={{ top: 0, bottom: 0, left: "320px", right: "-24px" }} />
+        <Splash data={data} match={match} style={{ top: 0, bottom: 0, left: "320px", right: 0 }} />
         <div
           style={{
             position: "absolute",
@@ -152,14 +152,19 @@ function Banner({ data, match, size }: { data: LeagueOfLegendsData; match: LolMa
   }
   return (
     <Panel height={lastMatchHeight("banner", size)} radius={26} color={background}>
-      <Splash data={data} match={match} style={{ top: 0, height: "178px", left: 0, right: "-24px" }} />
+      <Splash
+        data={data}
+        match={match}
+        style={{ top: 0, height: "178px", left: 0, right: 0, backgroundPosition: "center 0" }}
+      />
       <div
         style={{
           position: "absolute",
           left: 0,
           right: 0,
           top: 0,
-          height: "178px",
+          // Past the art's edge, which would show as a line where the card is scaled.
+          height: "180px",
           background: `linear-gradient(180deg, transparent 44%, ${soft(color, 72)} 76%, ${color} 97%, ${color})`,
         }}
       />

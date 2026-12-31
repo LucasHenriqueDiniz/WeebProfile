@@ -32,7 +32,7 @@ interface Props {
 }
 
 /** The banner's own color, set on its panel: the veil and the halo follow the rank's. */
-const BANNER = "var(--lol-panel)"
+const BANNER = "var(--lol-zoomel)"
 /** Keeps text over the art legible: a soft edge of the panel's own color. */
 const HALO = `0 0 6px ${BANNER}, 0 0 10px ${BANNER}`
 
@@ -314,14 +314,14 @@ function Pills({ data, options, view, size = 13 }: PillsProps) {
   )
 }
 
-/** A champion's splash, drawn wider than its frame so that it has room to drift. */
+/** A champion's splash. */
 function Splash({ data, style }: { data: LeagueOfLegendsData; style: React.CSSProperties }) {
-  const pan = useMotion("lol-pan")
+  const zoom = useMotion("lol-zoom")
   const champion = data.rankedChampion
   if (!champion || !data.images[artKey("centered", champion.id)]) return null
   return (
     <div
-      className={pan}
+      className={zoom}
       role="img"
       aria-label={champion.name}
       style={{ position: "absolute", background: `${picture("centered", champion.id)} center 22% / cover`, ...style }}
@@ -335,7 +335,7 @@ const bannerColor = (data: LeagueOfLegendsData, rank: LolRank | null): string =>
     ? BANNER
     : `linear-gradient(120deg, ${BANNER} 40%, color-mix(in srgb, ${tierColor(rank)} 34%, var(--default-color-surface)))`
 
-const bannerVars = (rank: LolRank | null) => ({ "--lol-panel": tierPanel(rank?.tier) }) as React.CSSProperties
+const bannerVars = (rank: LolRank | null) => ({ "--lol-zoomel": tierPanel(rank?.tier) }) as React.CSSProperties
 
 const fade = (direction: string, stops: string): React.CSSProperties => ({
   position: "absolute",
@@ -351,7 +351,7 @@ function BannerFull({ data, options, size }: Props) {
   const emblem = options.ranked.showForm ? 232 : 216
   return (
     <Panel height={height} radius={26} color={bannerColor(data, view.rank)} style={bannerVars(view.rank)}>
-      <Splash data={data} style={{ top: 0, bottom: 0, left: "330px", right: "-24px" }} />
+      <Splash data={data} style={{ top: 0, bottom: 0, left: "330px", right: 0 }} />
       <div style={fade("90deg", `${BANNER} 46%, ${soft(90)} 60%, ${soft(55)} 72%, transparent 90%`)} />
       <Emblem
         data={data}
@@ -396,9 +396,10 @@ function BannerHalf({ data, options, size }: Props) {
       color={bannerColor(data, view.rank)}
       style={bannerVars(view.rank)}
     >
-      <Splash data={data} style={{ top: 0, height: "232px", left: 0, right: "-24px" }} />
+      <Splash data={data} style={{ top: 0, height: "232px", left: 0, right: 0 }} />
+      {/* Past the art's edge, which would show as a line where the card is scaled. */}
       <div
-        style={{ ...fade("180deg", `transparent 30%, ${soft(62)} 62%, ${BANNER} 92%, ${BANNER}`), height: "232px" }}
+        style={{ ...fade("180deg", `transparent 30%, ${soft(62)} 62%, ${BANNER} 92%, ${BANNER}`), height: "234px" }}
       />
       <div style={{ position: "absolute", left: "14px", right: "14px", top: "14px", display: "flex", gap: "6px" }}>
         <Pills data={data} options={options} view={view} />
