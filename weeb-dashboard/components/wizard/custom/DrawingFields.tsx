@@ -98,7 +98,7 @@ export function DrawingFields({
       )}
 
       {others.map((field) => {
-        const control = `${id}-${field.name}`
+        const control = `${id}-field-${field.name}`
         const declared = Number(field.value)
         return (
           <div key={field.name} className="space-y-1.5">

@@ -172,6 +172,18 @@ describe("the settings", () => {
     expect(card.custom_fields).toEqual({ sky: "#abcdef", title: "My year", n: 6, what: "@following" })
   })
 
+  it("ties each setting to its name, whatever the drawing calls it", async () => {
+    await open(own)
+    const names = all<HTMLLabelElement>("label[for]").filter((label) =>
+      ["Title", "Count", "What"].includes(label.textContent!)
+    )
+    expect(names.map((label) => [label.textContent, !!label.control])).toEqual([
+      ["Title", true],
+      ["Count", true],
+      ["What", true],
+    ])
+  })
+
   const choose = async (label: string) => {
     await act(
       async () =>
