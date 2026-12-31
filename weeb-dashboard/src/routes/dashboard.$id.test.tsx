@@ -131,13 +131,17 @@ describe("what a README gets", () => {
     await open(card(websites))
     expect(copy().disabled).toBe(false)
 
+    let updated!: (result: object) => void
+    generate.mockReturnValue(new Promise((done) => (updated = done)))
+    await act(async () => regenerate().click())
+    // The images change before the page is told
+    expect(copy().disabled).toBe(true)
+
     let answer!: (stored: object) => void
     tiles.mockReturnValue(new Promise((done) => (answer = done)))
-    generate.mockResolvedValue({
-      success: true,
-      svg: card({ ...websites, lastGeneratedAt: "2026-12-22T12:00:00.000Z" }),
-    })
-    await act(async () => regenerate().click())
+    await act(async () =>
+      updated({ success: true, svg: card({ ...websites, lastGeneratedAt: "2026-12-22T12:00:00.000Z" }) })
+    )
     expect(copy().disabled).toBe(true)
     await act(async () => answer({ tiles: [site("b"), site("a")], narrow: false }))
     expect(copy().disabled).toBe(false)

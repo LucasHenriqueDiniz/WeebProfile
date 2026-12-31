@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { apiPost } from "@/lib/api/client"
 import { setUpEnglish } from "@/lib/test-i18n"
 import { loadSitePages, resetSitePages } from "@/stores/site-pages-store"
+import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { SectionOptionsForm } from "../SectionOptionsForm"
 
 vi.mock("@/lib/api/client", async (actual) => ({
@@ -117,6 +118,20 @@ describe("the drawing of a site", () => {
     expect(copy().disabled).toBe(true)
     await act(async () => answer({ values: { "https://alpha.dev/": { title: "From the page" } } }))
     expect(copy().disabled).toBe(false)
+  })
+
+  it("does not wait for a page nobody asks for, as with the section out of the card", async () => {
+    useWizardBootstrapStore.setState({ initialized: true })
+    try {
+      const items = [{ url: "https://alpha.dev" }]
+      await act(async () => root.render(<Form initial={{ websites_variant: "banner", websites_items: items }} />))
+      await act(() => vi.waitFor(() => expect(panels()).toHaveLength(1)))
+      await press(panel("alpha.dev"))
+      await press(all("button[aria-controls]").find((each) => each.textContent?.includes("Ask an AI"))!)
+      expect((button("Copy the request") as HTMLButtonElement).disabled).toBe(false)
+    } finally {
+      useWizardBootstrapStore.setState({ initialized: false })
+    }
   })
 
   it("has what was typed over what the page says", async () => {

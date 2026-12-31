@@ -21,6 +21,7 @@ import { languageName } from "@/lib/custom/language-name"
 import { siteRequest } from "@/lib/custom/site-request"
 import { loadSitePages, useSitePage } from "@/stores/site-pages-store"
 import { useThemeStore } from "@/stores/theme-store"
+import { useWizardBootstrapStore } from "@/stores/wizard-bootstrap-store"
 import { CustomPanel, type PanelDesign } from "./CustomPanel"
 import { useDrawingFonts, useDrawingPicture } from "./useDrawingPicture"
 import { useDrawingTheme } from "./useDrawingTheme"
@@ -76,6 +77,8 @@ export function SiteDrawing({ card, item, index, items, config, change }: SiteDr
   const url = normalizeUrl(item.url)!
   const address = url.toString()
   const state = useSitePage(address)
+  // Before that no page is asked for, and after it only the ones of a section on the card
+  const started = useWizardBootstrapStore((store) => store.initialized)
   const style = drawingStyleOf(config.websites_variant) ?? "banner"
   const scope = `c_websites_${index}`
 
@@ -176,7 +179,7 @@ export function SiteDrawing({ card, item, index, items, config, change }: SiteDr
               values={values}
               pictureValues={values}
               real={state?.status === "ready"}
-              loading={!state || state.status === "loading"}
+              loading={state ? state.status === "loading" : !started}
               options={options}
               onChange={(next) => change({ ...next })}
               idea={t(`ask.ideas.${kind}`)}
