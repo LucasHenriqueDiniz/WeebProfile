@@ -45,8 +45,8 @@ export const train: CustomDesign = {
 <path d="M0 138 Q70 66 160 120 T330 100 Q380 70 415 96 V260 H0 Z" fill="#6b46b8" opacity=".6"/>
 <path d="M0 190 Q100 140 220 188 T415 172 V260 H0 Z" fill="#1d7f86"/>
 
-<text x="22" y="38" font-size="22" font-weight="700" fill="#ffffff">{{$title}}</text>
-<text x="22" y="62" font-size="15" font-weight="600" fill="{{$glow}}">{{$count}} {{$label}}</text>
+<text x="22" y="38" font-size="{{fit(22, 310, $title)}}" font-weight="700" fill="#ffffff">{{$title}}</text>
+<text x="22" y="62" font-size="{{fit(15, 310, $count, $label)}}" font-weight="600" fill="{{$glow}}">{{$count}} {{$label}}</text>
 
 <rect y="217" width="415" height="43" fill="#171336"/>
 <g class="ties" fill="#6d5a8c">
@@ -61,10 +61,14 @@ export const train: CustomDesign = {
 <path d="M378 100 Q397 108 402 136 H378 Z" fill="{{$glow}}"/>
 <circle class="beam" cx="403" cy="175" r="12" fill="#fff3c4" opacity=".4"/>
 <circle cx="403" cy="175" r="7" fill="#fff3c4"/>
-{{#favorites 5}}
+{{#repeat 5}}
 <g transform="translate({{i * 71 + 15}} 96)">
 <rect x="-4" y="-4" width="70" height="98" rx="15" fill="{{$glow}}"/>
 <rect width="62" height="90" rx="12" fill="#3b2f6b"/>
+</g>
+{{/repeat}}
+{{#favorites 5}}
+<g transform="translate({{i * 71 + 15}} 96)">
 <image href="{{cover}}" width="62" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#win)"/>
 </g>
 {{/favorites}}

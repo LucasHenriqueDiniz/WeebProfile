@@ -56,11 +56,11 @@ export const aquarium: CustomDesign = {
     <circle class="bubble" cx="{{i * 97 % 390 + 14}}" cy="244" r="{{i % 3 * 2 + 3}}" fill="#fff" opacity=".6" style="animation-delay:-{{i * 1.7}}s"/>
     {{/repeat}}
 
-    <text x="22" y="50" font-size="20" fill="#083a5e">{{$title}}</text>
+    <text x="22" y="50" font-size="{{fit(20, 370, $title)}}" fill="#083a5e">{{$title}}</text>
 
     {{#languages min($fish, 5)}}
-    <g class="p{{n}}"><g class="swim" style="animation-delay:-{{i * 1.3}}s">
-      <g transform="scale({{percent / 45 + 0.68}})">
+    <g transform="translate({{max(0, 2 - total) * 105}} 0)"><g class="p{{n}}"><g class="swim" style="animation-delay:-{{i * 1.3}}s">
+      <g transform="scale({{min(percent / 45 + 0.68, 1.9)}})">
         <use href="#fish" fill="#fff" stroke="#fff" stroke-width="6"/>
         <use href="#fish" fill="{{color}}"/>
         <ellipse cx="-3" cy="9" rx="21" ry="8" fill="#fff" opacity=".28"/>
@@ -68,15 +68,15 @@ export const aquarium: CustomDesign = {
         <circle cx="-16" cy="-5" r="7" fill="#fff"/><circle cx="-17.5" cy="-5" r="3.8" fill="#17132b"/>
         <path d="M-26 7Q-21 11-16 7" fill="none" stroke="#17132b" stroke-width="2.2" stroke-linecap="round"/>
       </g>
-      <text y="{{percent * 0.47 + 32}}" font-size="13" text-anchor="middle" fill="#083a5e" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{{name}} {{percent}}%</text>
-    </g></g>
+      <text y="{{min(percent * 0.47 + 32, 58)}}" font-size="13" text-anchor="middle" fill="#083a5e" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{{name|16}} {{percent}}%</text>
+    </g></g></g>
     {{/languages}}
 
     <g transform="translate(48 204)"><g class="hop"><g transform="scale(1.9)" stroke-linecap="round" stroke-linejoin="round">
       <path d="M8 24C7 28 4.5 29 2 28M13 25C13 29 11 31 8.5 31M19 25C19 29 21 31 23.5 31M24 24C25 28 27.5 29 30 28" fill="none" stroke="#e8559b" stroke-width="4.2"/><path d="M7 20C2 20 1.5 14 5.5 13M25 20C30 20 30.5 14 26.5 13" fill="none" stroke="#e8559b" stroke-width="3.4"/><path d="M16 4C23.5 4 27.5 9 27.5 16C27.5 20 26 22.5 25 26H7C6 22.5 4.5 20 4.5 16C4.5 9 8.5 4 16 4Z" fill="#ff7ab8"/><circle cx="21.5" cy="8.6" r="1.7" fill="#ffb0d6"/><circle cx="24" cy="12" r="1.1" fill="#ffb0d6"/><circle cx="11.8" cy="17" r="3.7" fill="#fff"/><circle cx="20.2" cy="17" r="3.7" fill="#fff"/><circle cx="11.8" cy="17.2" r="2.3" fill="#2a1430"/><circle cx="20.2" cy="17.2" r="2.3" fill="#2a1430"/><path d="M14.2 21.8Q16 23.5 17.8 21.8" fill="none" stroke="#2a1430" stroke-width="1.5"/>
     </g></g></g>
     <path d="M130 223H332A16 16 0 0 1 332 255H130A16 16 0 0 1 115 243L105 237L114 236A16 16 0 0 1 130 223Z" fill="#fff"/>
-    <text x="232" y="244.5" font-size="14.5" text-anchor="middle" fill="#17132b">{{$number}} {{$says}}</text>
+    <text x="232" y="244.5" font-size="{{fit(14.5, 204, $number, $says)}}" text-anchor="middle" fill="#17132b">{{$number}} {{$says}}</text>
   </g>
 </svg>`,
 }

@@ -9,26 +9,31 @@ itself, so any drawing can be adjusted without opening its code.
 
 The drawing is an SVG with a `viewBox` and variables in double braces.
 
-| Write                                             | What comes out                                                                                                    |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `{{followers}}`                                   | The value. In text a number gets a thousands separator (`1,234`), in an attribute it stays plain                  |
-| `{{languages.1.name}}`                            | A field of an item of a list. The first is 1                                                                      |
-| `{{name\|16}}`                                    | At most 16 letters, with an ellipsis                                                                              |
-| `{{stars\|star\|stars}}`                          | The first word for exactly one, the second for any other number                                                   |
-| `{{i * 70 + 20}}`                                 | Math: `+ - * / %`, parentheses, `sqrt round min max`, and `width(text, size)`, the width of a text in Poppins     |
-| `{{#top 3}} … {{/top}}`                           | Repeats for the first 3 items. Inside: the item's fields, `i` (from 0), `n` (from 1) and `total`                  |
-| `{{#repeat 12}} … {{/repeat}}`                    | Repeats without a list                                                                                            |
-| `{{$sky "Sky color" = #67dcee}}`, then `{{$sky}}` | A setting. `#hex` is a color, a number is a number, `@followers` is a choice of variable, anything else is a text |
-| `{{#languages $many}}`                            | A setting as the limit of a list                                                                                  |
-| `var(--default-color-highlight)`                  | A color of the card's theme, in both styles                                                                       |
+| Write                                             | What comes out                                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `{{followers}}`                                   | The value. In text a number gets a thousands separator (`1,234`), in an attribute it stays plain                         |
+| `{{languages.1.name}}`                            | A field of an item of a list. The first is 1                                                                             |
+| `{{name\|16}}`                                    | At most 16 letters, with an ellipsis                                                                                     |
+| `{{stars\|star\|stars}}`                          | The first word for exactly one, the second for any other number                                                          |
+| `{{i * 70 + 20}}`                                 | Math: `+ - * / %`, parentheses, `sqrt round min max`, and `width(text, size)`, the width of a text in Poppins            |
+| `{{fit(20, 240, $title)}}`                        | 20, or the smaller size at which the text takes 240: a title written for `font-size`. More texts can follow, as one line |
+| `{{#top 3}} … {{/top}}`                           | Repeats for the first 3 items. Inside: the item's fields, `i` (from 0), `n` (from 1) and `total`                         |
+| `{{#repeat 12}} … {{/repeat}}`                    | Repeats without a list                                                                                                   |
+| `{{$sky "Sky color" = #67dcee}}`, then `{{$sky}}` | A setting. `#hex` is a color, a number is a number, `@followers` is a choice of variable, anything else is a text        |
+| `{{#languages $many}}`                            | A setting as the limit of a list                                                                                         |
+| `var(--default-color-highlight)`                  | A color of the card's theme, in both styles                                                                              |
 
 There is no "if": `opacity="{{max(0, percent - 99)}}"` shows something only on the largest
-item. A variable that does not exist draws nothing.
+item. Inside a block, `total` helps a short list: `{{(i - (total - 1) / 2) * 78 + 207}}` puts any
+number of items around the middle.
+
+A variable the account does not have draws nothing, and a `<text>` or `<tspan>` that has no data
+left is not drawn at all: `{{hours_total}} h total` never comes out as "h total".
 
 The height is `width × H / W` of the `viewBox`. A card of drawings only has exactly their
 size, without the 24px safety margin of the others. Next to any other section a drawing gets
-8px above and below. SVG text neither wraps nor shrinks, which is what `|16` is for. The font
-is Poppins in its four weights, in terminal cards too.
+8px above and below. SVG text neither wraps nor shrinks by itself, which is what `|16` and
+`fit` are for. The font is Poppins in its four weights, in terminal cards too.
 
 Inside a README a card is an `<img>`: animations run, `:hover` and links do not. This was
 measured in Chrome, Safari and Firefox.

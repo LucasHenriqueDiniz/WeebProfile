@@ -39,8 +39,8 @@ text { font-family: Poppins, sans-serif; }
 <rect x="24" y="12" width="367" height="52" rx="20" fill="{{$accent}}"/>
 <circle cx="54" cy="37" r="21" fill="#ffffff"/>
 <image href="{{avatar}}" x="36" y="19" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#ava)"/>
-<text x="207" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#241150">{{$title}}</text>
-<text x="207" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="#241150">{{name|22}}</text>
+<text x="207" y="38" text-anchor="middle" font-size="{{fit(21, 244, $title)}}" font-weight="700" fill="#241150">{{$title}}</text>
+<text x="207" y="56" text-anchor="middle" font-size="{{fit(13, 244, name)}}" font-weight="600" fill="#241150">{{name}}</text>
 <g fill="#ffffff">
 <circle class="blink" cx="342" cy="30" r="7"/>
 <circle class="blink late" cx="366" cy="30" r="7"/>
@@ -52,11 +52,16 @@ text { font-family: Poppins, sans-serif; }
 <rect x="32" y="76" width="351" height="162" rx="16" fill="{{$screen}}"/>
 <rect class="glow" x="40" y="80" width="335" height="14" rx="7" fill="#ffffff" opacity="0.1"/>
 
-{{#top 5}}
+{{#repeat 5}}
 <g transform="translate(0 {{i * 31 + 80}})">
 <rect x="38" y="0" width="339" height="29" rx="10" fill="#ffffff" fill-opacity="{{0.14 - i * 0.02}}"/>
 <circle cx="53" cy="14.5" r="10" fill="{{$accent}}"/>
 <text x="53" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#241150">{{n}}</text>
+</g>
+{{/repeat}}
+
+{{#top 5}}
+<g transform="translate(0 {{i * 31 + 80}})">
 <image href="{{cover}}" x="69" y="2" width="54" height="25" preserveAspectRatio="xMidYMid slice" clip-path="url(#cov)"/>
 <text x="131" y="19" font-size="13" font-weight="600" fill="#ffffff">{{name|19}}</text>
 <text x="368" y="19" text-anchor="end" font-size="13" font-weight="700" fill="#6ff7e8">{{hours}} h</text>
@@ -76,14 +81,14 @@ text { font-family: Poppins, sans-serif; }
 
 <g text-anchor="middle">
 <rect x="79" y="256" width="82" height="45" rx="14" fill="#6ff7e8"/>
-<text x="120" y="276" font-size="17" font-weight="700" fill="#241150">{{games_total}}</text>
+<text x="120" y="276" font-size="{{fit(17, 72, games_total)}}" font-weight="700" fill="#241150">{{games_total}}</text>
 <text x="120" y="293" font-size="13" font-weight="500" fill="#241150">{{games_total|game|games}}</text>
 <rect x="166" y="256" width="82" height="45" rx="14" fill="{{$accent}}"/>
-<text x="207" y="276" font-size="17" font-weight="700" fill="#241150">{{hours_total}}</text>
+<text x="207" y="276" font-size="{{fit(17, 72, hours_total)}}" font-weight="700" fill="#241150">{{hours_total}}</text>
 <text x="207" y="293" font-size="13" font-weight="500" fill="#241150">{{hours_total|hour|hours}}</text>
 <rect x="253" y="256" width="82" height="45" rx="14" fill="#c9b6ff"/>
-<text x="294" y="276" font-size="17" font-weight="700" fill="#241150">{{$extra}}</text>
-<text x="294" y="293" font-size="13" font-weight="500" fill="#241150">{{$extralabel}}</text>
+<text x="294" y="276" font-size="{{fit(17, 72, $extra)}}" font-weight="700" fill="#241150">{{$extra}}</text>
+<text x="294" y="293" font-size="{{fit(13, 74, $extralabel)}}" font-weight="500" fill="#241150">{{$extralabel}}</text>
 </g>
 
 <g transform="translate(365 268)">

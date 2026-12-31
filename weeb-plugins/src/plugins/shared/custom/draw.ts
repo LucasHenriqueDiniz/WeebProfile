@@ -1,4 +1,5 @@
 /** Template in, one safe `<svg>` out. */
+import { withoutBareTexts } from "./bare-texts"
 import type { RemovedPart } from "./css-filter"
 import { DrawingError, lineAt } from "./drawing-error"
 import { MAX_TEMPLATE_CHARS } from "./limits"
@@ -72,6 +73,7 @@ export function drawCustom(input: DrawInput): CustomDrawing {
   const filled = fillTemplate(parseTemplate(text), input.values, input.fields)
   const lineOf = (offset: number) => lineAt(text, filled.templateOffset(offset))
   const { root } = readSvg(filled.text, { lineOf })
+  withoutBareTexts(root, filled.written)
   const viewBox = viewBoxOf(root, lineOf(root.start))
   const height = Math.max(1, Math.round((width * viewBox[3]) / viewBox[2]))
   const images = input.remoteImages ? httpsValues(input.values, new Set(), 0) : new Set<string>()

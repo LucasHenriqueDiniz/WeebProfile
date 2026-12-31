@@ -1,6 +1,6 @@
 /** The template language: `{{values}}`, `{{#blocks}}…{{/}}` and `{{$fields}}`. Scanned by hand, so no text can stall it. */
 import { DrawingError, lineAt } from "./drawing-error"
-import { evaluate, type Expression, parseExpression, pathsOf } from "./expression"
+import { evaluate, type Expression, formatted, parseExpression, pathsOf } from "./expression"
 import {
   ESTIMATED_LIST_ITEMS,
   MAX_DEPTH,
@@ -295,17 +295,6 @@ function fieldValue(field: DrawingField, given: FieldValues, values: DrawingValu
   return firstCharacters(text, MAX_TEXT_FIELD_CHARS).join("")
 }
 
-const NUMBER_FORMAT = new Intl.NumberFormat("en-US")
-
-function formatted(value: unknown, inText: boolean): string {
-  if (typeof value === "string") return value
-  if (typeof value !== "number" || !Number.isFinite(value)) return ""
-  const hundredths = Math.round(value * 100) / 100
-  // Adding 0 turns -0 into 0
-  const rounded = (Number.isFinite(hundredths) ? hundredths : value) + 0
-  return inText ? NUMBER_FORMAT.format(rounded) : String(rounded)
-}
-
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }
 
 /** A value in CSS stays one value: it cannot end a declaration, a string, a rule or a comment. */
@@ -332,9 +321,17 @@ const LOOP_NAMES: Record<string, (frame: Frame) => number> = {
 
 const INDEX = /^\d+$/
 
+/** A place in what a reader reads where the person's data was asked for, and whether there was any. */
+export interface WrittenData {
+  at: number
+  found: boolean
+}
+
 export interface Filled {
   text: string
   missing: string[]
+  /** In the order of `text`. */
+  written: WrittenData[]
   /** Where in the template the character at this offset of `text` came from. */
   templateOffset(offset: number): number
 }
@@ -350,6 +347,9 @@ class Filling {
   private readonly segments: Segment[] = []
   private readonly frames: Frame[] = []
   private readonly missing = new Set<string>()
+  private readonly written: WrittenData[] = []
+  /** What a drawing sets by itself: colors, numbers and texts, but not a choice of data. */
+  private readonly settings = new Set<string>()
   private readonly context = new MarkupContext()
   private readonly fields = new Map<string, string | number | undefined>()
   private readonly images = new Map<string, boolean>()
@@ -364,7 +364,10 @@ class Filling {
     private readonly values: DrawingValues,
     given: FieldValues
   ) {
-    for (const field of template.fields) this.fields.set(`$${field.name}`, fieldValue(field, given, values))
+    for (const field of template.fields) {
+      this.fields.set(`$${field.name}`, fieldValue(field, given, values))
+      if (field.type !== "data") this.settings.add(`$${field.name}`)
+    }
   }
 
   run(): Filled {
@@ -373,6 +376,7 @@ class Filling {
     return {
       text: this.chunks.join(""),
       missing: [...this.missing],
+      written: this.written,
       templateOffset(offset: number): number {
         let low = 0
         let high = segments.length - 1
@@ -420,8 +424,10 @@ class Filling {
 
   private value(node: Extract<TemplateNode, { kind: "value" }>): void {
     const value = evaluate(node.expression, (path) => this.read(path, node.at))
-    const result = node.words ? node.words[Number(value) === 1 ? 0 : 1] : value
+    const word = value === undefined ? undefined : node.words?.[Number(value) === 1 ? 0 : 1]
+    const result = node.words ? word : value
     const where = this.context.where
+    if (where === "text") this.noteData(node.expression)
     let text = formatted(result, where === "text")
     if (node.cut !== undefined) text = cutTo(text, node.cut)
     if (where === "css" && typeof result === "string") text = withoutCssStructure(text)
@@ -430,6 +436,20 @@ class Filling {
       ? text.replaceAll(">", "]]>&gt;<![CDATA[")
       : text.replace(/[&<>"']/g, (c) => ESCAPES[c]!)
     this.write(escaped, isImage ? escaped.length : 0, node.at, false)
+  }
+
+  private noteData(expression: Expression): void {
+    const data = pathsOf(expression).filter((path) => !this.settings.has(path) && !this.isCounter(path))
+    if (data.length) this.written.push({ at: this.length, found: data.some((path) => this.has(path)) })
+  }
+
+  private isCounter(path: string): boolean {
+    return this.frames.length > 0 && Object.hasOwn(LOOP_NAMES, path)
+  }
+
+  private has(path: string): boolean {
+    const value = scalar(path.startsWith("$") ? this.fields.get(path) : this.lookup(path))
+    return value !== undefined && value !== ""
   }
 
   private isImage(text: string): boolean {
@@ -449,6 +469,7 @@ class Filling {
       const list = this.lookup(node.list)
       if (!Array.isArray(list)) {
         this.missing.add(node.list)
+        if (this.context.where === "text") this.written.push({ at: this.length, found: false })
         return
       }
       items = list

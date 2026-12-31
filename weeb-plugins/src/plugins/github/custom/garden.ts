@@ -31,15 +31,15 @@ export const garden: CustomDesign = {
 <circle cx="350" cy="118" r="11"/><circle cx="366" cy="112" r="15"/><rect x="338" y="115" width="50" height="14" rx="7"/>
 </g>
 
-<text x="22" y="38" font-size="21" font-weight="700" fill="#16324f">{{$title}}</text>
-<text x="22" y="59" font-size="13" font-weight="500" fill="#2c4a6b">{{name|22}}</text>
+<text x="22" y="38" font-size="{{fit(21, 236, $title)}}" font-weight="700" fill="#16324f">{{$title}}</text>
+<text x="22" y="59" font-size="{{fit(13, 236, name)}}" font-weight="500" fill="#2c4a6b">{{name}}</text>
 
 <rect x="270" y="17" width="127" height="50" rx="18" fill="#ffffff"/>
-<text x="333.5" y="40" font-size="20" font-weight="700" text-anchor="middle" fill="#16324f">{{$stat}}</text>
-<text x="333.5" y="57" font-size="13" font-weight="500" text-anchor="middle" fill="#4a617d">{{$statLabel}}</text>
+<text x="333.5" y="40" font-size="{{fit(20, 112, $stat)}}" font-weight="700" text-anchor="middle" fill="#16324f">{{$stat}}</text>
+<text x="333.5" y="57" font-size="{{fit(13, 112, $statLabel)}}" font-weight="500" text-anchor="middle" fill="#4a617d">{{$statLabel}}</text>
 
 {{#languages 5}}
-<g transform="translate({{i * 78 + 52}} 262)">
+<g transform="translate({{(i - (total - 1) / 2) * 78 + 207.5}} 262)">
 <g class="sway" style="animation-delay:-{{i * 1.3}}s">
 <rect x="-4" y="-{{min(154, 34 + sqrt(percent) * 12)}}" width="8" height="{{min(154, 34 + sqrt(percent) * 12)}}" rx="4" fill="#2f9e57"/>
 <ellipse cx="-11" cy="-20" rx="12" ry="6" fill="#45b96b" transform="rotate(30 -11 -20)"/>
@@ -58,8 +58,8 @@ export const garden: CustomDesign = {
 
 {{#languages 5}}
 <g text-anchor="middle" fill="#ffffff" font-size="13">
-<text x="{{i * 78 + 52}}" y="286" font-weight="600">{{name|9}}</text>
-<text x="{{i * 78 + 52}}" y="304" font-weight="400">{{round(percent * 10) / 10}}%</text>
+<text x="{{(i - (total - 1) / 2) * 78 + 207.5}}" y="286" font-weight="600">{{name|10}}</text>
+<text x="{{(i - (total - 1) / 2) * 78 + 207.5}}" y="304" font-weight="400">{{round(percent * 10) / 10}}%</text>
 </g>
 {{/languages}}
 

@@ -39,21 +39,25 @@ export const podium: CustomDesign = {
     <g transform="translate({{i * 67 % 410}} 0)"><rect class="confetti" width="8" height="13" rx="3" fill="hsl({{i * 83 % 360}} 95% 68%)" style="animation-delay:-{{i * 1.9}}s"/></g>
     {{/repeat}}
 
-    <text x="22" y="40" font-size="20" fill="#fff" style="text-anchor:start">{{$title}}</text>
+    <text x="22" y="40" font-size="{{fit(20, 268, $title)}}" fill="#fff" style="text-anchor:start">{{$title}}</text>
     <text x="393" y="40" font-size="14" fill="#d9ceff" style="text-anchor:end">{{hours_total}} h total</text>
 
-    {{#top 3}}
+    {{#repeat 3}}
     <g class="place{{n}}">
       <rect x="-60.5" width="121" height="160" rx="18"/>
       <rect x="-60.5" y="66" width="121" height="100" fill="#000" opacity=".08"/>
+    </g>
+    {{/repeat}}
+    {{#top 3}}
+    <g class="place{{n}}">
       <text y="37" font-size="25" fill="#1c0f57">{{hours}} h</text>
-      <text y="57" font-size="12.5" fill="#1c0f57">{{name|17}}</text>
+      <text y="57" font-size="12.5" fill="#1c0f57">{{name|16}}</text>
       <rect x="-60" y="-54" width="120" height="50" rx="12" fill="#fff"/>
       <image href="{{cover}}" x="-56" y="-50" width="112" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#cover)"/>
       <circle cx="-59" cy="-55" r="12" fill="#1c0f57" stroke="#fff" stroke-width="3"/><text x="-59" y="-50.5" font-size="13" fill="#fff">{{n}}</text>
     </g>
     {{/top}}
-    <path class="crown" d="M194 84L189 64L200 72L207.5 59L215 72L226 64L221 84Z" fill="#ffc61f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    {{#top 1}}<path class="crown" d="M194 84L189 64L200 72L207.5 59L215 72L226 64L221 84Z" fill="#ffc61f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>{{/top}}
   </g>
 </svg>`,
 }

@@ -32,11 +32,11 @@ export const clothesline: CustomDesign = {
     <path d="M-10 244Q70 178 170 222T330 204T430 228V280H-10Z" fill="#ff8fb4"/>
     <path d="M-10 234Q90 206 210 230T430 218V280H-10Z" fill="{{$hill}}"/>
 
-    <text x="22" y="40" font-size="20" fill="#8a1244">{{$title}}</text>
+    <text x="22" y="40" font-size="{{fit(20, 285, $title)}}" fill="#8a1244">{{$title}}</text>
     <path d="M-6 65Q207 95 421 65" fill="none" stroke="#8a1244" stroke-width="5" stroke-linecap="round"/>
 
     {{#favorites 5}}
-    <g transform="translate({{i * 78 + 51}} {{i * (4 - i) * 3.4 + 67}})"><g class="photo" style="animation-delay:-{{i * 1.1}}s">
+    <g transform="translate({{(i - (total - 1) / 2) * 78 + 207}} {{80.6 - (i - (total - 1) / 2) * (i - (total - 1) / 2) * 3.4}})"><g class="photo" style="animation-delay:-{{i * 1.1}}s">
       <rect x="-37" y="7" width="74" height="119" rx="11" fill="#fff"/>
       <image href="{{cover}}" x="-31" y="13" width="62" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#cover)"/>
       <text y="118" font-size="13.5" text-anchor="middle" fill="#8a1244">★ {{score}}</text>

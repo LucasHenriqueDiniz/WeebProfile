@@ -76,12 +76,12 @@ describe("MyAnimeList drawing values", () => {
 
   it("keeps a list item's own name over the person's, known or not", () => {
     const drawing = drawCustom({
-      text: '<svg viewBox="0 0 10 5"><text>{{#characters}}[{{name}}]{{/characters}}</text></svg>',
+      text: '<svg viewBox="0 0 10 5">{{#characters}}<g id="by{{name}}"/>{{/characters}}</svg>',
       values: values({ favorites: { characters: [{ name: undefined, image: null }] } } as never),
       scope: "c_x",
       width: 415,
     })
-    expect(drawing.svg).toContain("<text>[]</text>")
+    expect(drawing.svg).toContain('<g id="c_x__by"/>')
   })
 
   it.each([{}, { statistics: {} }, { favorites: {}, favorites_full: {}, last_updated: {} }])(

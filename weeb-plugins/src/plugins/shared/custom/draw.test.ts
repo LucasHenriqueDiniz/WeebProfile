@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { textWidth } from "../../../utils/text-lines"
 import { DrawingError } from "./drawing-error"
 import { draw, inside, wrap } from "./test-helpers"
 
@@ -77,7 +78,8 @@ describe("values", () => {
     expect(stars(1)).toBe("<text>1 star</text>")
     expect(stars(2)).toBe("<text>2 stars</text>")
     expect(stars(0)).toBe("<text>0 stars</text>")
-    expect(stars(undefined)).toBe("<text> stars</text>")
+    expect(stars(undefined)).toBe("")
+    expect(show("<text>{{year}}: {{gone|star|stars}}</text>")).toBe("<text>2007: </text>")
     expect(show("<text>{{followers - 1233|<b>|b}}{{followers|a|}}</text>")).toBe("<text>&lt;b&gt;</text>")
   })
 
@@ -101,11 +103,26 @@ describe("values", () => {
     expect(show('<g x="{{sqrt(-1)}}"/>')).toBe('<g x=""/>')
     const width = Number(/x="([\d.]+)"/.exec(show('<g x="{{width(langs.1.name, 10) + 1}}"/>'))![1])
     expect(width).toBeCloseTo(12.86, 2)
+    // As it is written: "1,234"
+    expect(show('<g x="{{width(followers, 10)}}"/>')).toBe('<g x="24.5"/>')
+  })
+
+  it("gives the size at which a text fits, never more than the one asked for", () => {
+    const size = (source: string, fields?: Record<string, string>) =>
+      Number(/x="([\d.]*)"/.exec(inside(`<g x="{{${source}}}"/>{{$title = Mine}}`, { values, fields }))![1])
+    expect(size("fit(20, 200, $title)")).toBe(20)
+    const long = "A title that nobody would call short"
+    const small = size("fit(20, 200, $title)", { title: long })
+    expect(small).toBeLessThan(20)
+    expect(textWidth(long, small, "poppins", 600)).toBeCloseTo(196, 0)
+    // Several texts are one line, with a space between
+    expect(size("fit(20, 60, followers, year)")).toBe(size("fit(20, 60, $title)", { title: "1,234 2007" }))
+    expect(size("fit(20, 200, nothing)")).toBe(20)
   })
 
   it("reads own properties only", () => {
     const body = "<text>{{constructor}}{{toString}}{{name.length}}{{langs.map}}{{__proto__.x}}{{langs.0.name}}</text>"
-    expect(show(body)).toBe("<text/>")
+    expect(show(body)).toBe("")
     expect(missingIn(body)).toEqual([
       "constructor",
       "toString",
@@ -118,12 +135,48 @@ describe("values", () => {
 
   it("reports what is missing and counts it as 0 in maths", () => {
     const body = '<text>{{nothing}}{{langs.9.name}}{{langs}}</text><g x="{{nothing + 2}}"/>{{#none}}<rect/>{{/none}}'
-    expect(show(body)).toBe('<text/><g x="2"/>')
+    expect(show(body)).toBe('<g x="2"/>')
     expect(missingIn(body)).toEqual(["nothing", "langs.9.name", "langs", "none"])
   })
 
   it("leaves braces that make no tag", () => {
     expect(show("<text>{ {{ a {x}</text>")).toBe("<text>{ {{ a {x}</text>")
+  })
+})
+
+/** "h total" with no hours before it says nothing. */
+describe("a text about data the account does not have", () => {
+  const account = { none: null, blank: "", zero: 0, name: "Zé", list: [{ a: 1 }, { a: null }], empty: [] }
+  const drawn = (body: string, fields?: Record<string, string | number>) => inside(body, { values: account, fields })
+
+  it.each([
+    "<text>{{none}} h total</text>",
+    "<text>★ {{blank|9}}</text>",
+    "<text>{{none}} {{none|game|games}}, {{gone}} left</text>",
+    "<text>{{none * 2 + 1}} points</text>",
+    "<text>{{$n = @none}} {{$label = contributions}}</text>",
+    "<text>Knows {{#gone 3}}{{a}}{{/gone}}</text>",
+    "<text><tspan>{{none}} h</tspan> in all</text>",
+    '<text x="{{zero}}">{{none}} h</text>',
+  ])("is not drawn: %s", (body) => {
+    expect(drawn(`<g>${body}</g>`)).toBe("<g/>")
+  })
+
+  it.each([
+    ["<text>{{zero}} h total</text>", "<text>0 h total</text>"],
+    ["<text>{{none}} by {{name}}</text>", "<text> by Zé</text>"],
+    ["<text>Hello</text>", "<text>Hello</text>"],
+    ["<text>{{$title = Mine}}</text>", "<text>Mine</text>"],
+    ["<text>Knows {{#empty}}{{a}}{{/empty}}</text>", "<text>Knows </text>"],
+    ["<text>{{name}}<tspan> · {{none}} h</tspan></text>", "<text>Zé</text>"],
+    ["{{none}}<text>a</text>{{none}}<text>b</text>{{none}}", "<text>a</text><text>b</text>"],
+    ["{{#list}}<text>{{n}}: {{a}}</text>{{/list}}", "<text>1: 1</text>"],
+  ])("is drawn when some of it is there, or it is about none: %s", (body, expected) => {
+    expect(drawn(body)).toBe(expected)
+  })
+
+  it("goes with its name still in the list of what is missing", () => {
+    expect(draw(wrap("<text>{{none}} h</text>"), { values: account }).missing).toEqual(["none"])
   })
 })
 

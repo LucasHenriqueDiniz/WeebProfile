@@ -58,15 +58,15 @@ export const city: CustomDesign = {
     <g transform="translate(368 50)"><circle class="moon" r="46" fill="#ffeeb0" opacity=".28"/><circle r="29" fill="#ffeeb0"/><g fill="#f3cf7e"><circle cx="-11" cy="-9" r="5.5"/><circle cx="12" cy="6" r="4"/><circle cx="-6" cy="13" r="3"/></g></g>
     <use class="cloud" href="#puff" y="92" opacity=".3" style="animation-delay:-14s"/><use class="cloud" href="#puff" y="118" opacity=".22" style="animation-delay:-44s"/>
 
-    <text x="20" y="45" font-size="29">{{$number}} {{$caption}}</text>
-    <text x="21" y="69" font-size="17" style="fill:#e6d2ff">{{$line}}</text>
+    <text x="20" y="45" font-size="{{fit(29, 306, $number, $caption)}}">{{$number}} {{$caption}}</text>
+    <text x="21" y="69" font-size="{{fit(17, 290, $line)}}" style="fill:#e6d2ff">{{$line}}</text>
 
     <g fill="#6a2a9c">{{#repeat 17}}<rect x="{{i * 26 - 8}}" y="{{130 + i * 43 % 58}}" width="23" height="150" rx="6"/>{{/repeat}}</g>
     <g fill="#43197a">{{#repeat 13}}<rect x="{{i * 34 - 14}}" y="{{164 + i * 29 % 40}}" width="30" height="120" rx="7"/>{{/repeat}}</g>
 
     <g class="plane" style="animation-delay:-11s"><g transform="translate(92 108)"><g class="shake">
       <path d="M46 0H66" stroke="#fff" stroke-width="2.5"/>
-      <g transform="translate(64 0)"><g class="banner"><rect y="-13" width="196" height="26" rx="8" fill="#ffd23f"/><path d="M196-13l12 13l-12 13Z" fill="#ffd23f"/><text x="98" y="5" font-size="13" text-anchor="middle" style="fill:#3a1470">{{$banner}}</text></g></g>
+      <g transform="translate(64 0)"><g class="banner"><rect y="-13" width="196" height="26" rx="8" fill="#ffd23f"/><path d="M196-13l12 13l-12 13Z" fill="#ffd23f"/><text x="98" y="5" font-size="{{fit(13, 184, $banner)}}" text-anchor="middle" style="fill:#3a1470">{{$banner}}</text></g></g>
       <path d="M44-3L52-17H40L30-6Z" fill="#ff6f9c"/><path d="M-2 0A22 12 0 0 1 20-12Q44-10 50 0Q44 9 20 10A22 11 0 0 1 -2 0Z" fill="#fff"/><path d="M12-9A14 9 0 0 1 24-12V-3H6Z" fill="#7fdcf2"/><path d="M16 2H36L30 15H22Z" fill="#ff6f9c"/>
       <g transform="translate(-4 0)"><ellipse class="propeller" rx="2.5" ry="14" fill="#ffd23f"/></g>
     </g></g></g>
@@ -154,15 +154,15 @@ export const city: CustomDesign = {
     <g transform="translate(758 62)"><circle class="moon" r="62" fill="#ffeeb0" opacity=".28"/><circle r="40" fill="#ffeeb0"/><g fill="#f3cf7e"><circle cx="-11" cy="-9" r="8"/><circle cx="12" cy="6" r="6"/><circle cx="-6" cy="17" r="4.5"/></g></g>
     <use class="cloud" href="#puff" y="112" opacity=".3" style="animation-delay:-14s"/><use class="cloud" href="#puff" y="138" opacity=".22" style="animation-delay:-44s"/>
 
-    <text x="30" y="66" font-size="52">{{$number}} {{$caption}}</text>
-    <text x="32" y="100" font-size="27" style="fill:#e6d2ff">{{$line}}</text>
+    <text x="30" y="66" font-size="{{fit(52, 650, $number, $caption)}}">{{$number}} {{$caption}}</text>
+    <text x="32" y="100" font-size="{{fit(27, 640, $line)}}" style="fill:#e6d2ff">{{$line}}</text>
 
     <g fill="#6a2a9c">{{#repeat 26}}<rect x="{{i * 33 - 8}}" y="{{156 + i * 43 % 58}}" width="29" height="150" rx="6"/>{{/repeat}}</g>
     <g fill="#43197a">{{#repeat 19}}<rect x="{{i * 45 - 14}}" y="{{190 + i * 29 % 40}}" width="39" height="120" rx="7"/>{{/repeat}}</g>
 
     <g class="plane" style="animation-delay:-10s"><g transform="translate(330 136)"><g class="shake">
       <path d="M46 0H66" stroke="#fff" stroke-width="2.5"/>
-      <g transform="translate(64 0)"><g class="banner"><rect y="-13" width="238" height="26" rx="8" fill="#ffd23f"/><path d="M238-13l12 13l-12 13Z" fill="#ffd23f"/><text x="119" y="5.6" font-size="16" text-anchor="middle" style="fill:#3a1470">{{$banner}}</text></g></g>
+      <g transform="translate(64 0)"><g class="banner"><rect y="-13" width="238" height="26" rx="8" fill="#ffd23f"/><path d="M238-13l12 13l-12 13Z" fill="#ffd23f"/><text x="119" y="5.6" font-size="{{fit(16, 224, $banner)}}" text-anchor="middle" style="fill:#3a1470">{{$banner}}</text></g></g>
       <path d="M44-3L52-17H40L30-6Z" fill="#ff6f9c"/><path d="M-2 0A22 12 0 0 1 20-12Q44-10 50 0Q44 9 20 10A22 11 0 0 1 -2 0Z" fill="#fff"/><path d="M12-9A14 9 0 0 1 24-12V-3H6Z" fill="#7fdcf2"/><path d="M16 2H36L30 15H22Z" fill="#ff6f9c"/>
       <g transform="translate(-4 0)"><ellipse class="propeller" rx="2.5" ry="14" fill="#ffd23f"/></g>
     </g></g></g>

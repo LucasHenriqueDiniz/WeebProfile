@@ -13,6 +13,7 @@ const ARITY = {
   min: [1, Infinity],
   max: [1, Infinity],
   width: [2, 2],
+  fit: [3, Infinity],
 } as const
 
 type FunctionName = keyof typeof ARITY
@@ -140,6 +141,27 @@ function apply(operator: Operator, a: number, b: number): number {
 }
 
 /** A bare path comes out as it was read; anything computed is a number. */
+const NUMBER_FORMAT = new Intl.NumberFormat("en-US")
+
+/** A value as it is written: a number has at most two decimals, and separators where it is read. */
+export function formatted(value: unknown, inText: boolean): string {
+  if (typeof value === "string") return value
+  if (typeof value !== "number" || !Number.isFinite(value)) return ""
+  const hundredths = Math.round(value * 100) / 100
+  // Adding 0 turns -0 into 0
+  const rounded = (Number.isFinite(hundredths) ? hundredths : value) + 0
+  return inText ? NUMBER_FORMAT.format(rounded) : String(rounded)
+}
+
+/** Poppins 700 over 600, the heaviest weight with a table of widths: 0.4% to 2% more in real titles. */
+const BOLD = 1.02
+
+/** The texts as one line, with a space between. */
+function lineWidth(texts: unknown[], size: number): number {
+  const line = texts.map((text) => formatted(text, true).slice(0, MAX_MEASURED_CHARS)).filter(Boolean)
+  return textWidth(line.join(" "), size, "poppins", 600)
+}
+
 export function evaluate(expression: Expression, read: (path: string) => unknown): unknown {
   switch (expression.kind) {
     case "number":
@@ -156,9 +178,11 @@ export function evaluate(expression: Expression, read: (path: string) => unknown
       )
     case "call": {
       const args = expression.args.map((arg) => evaluate(arg, read))
-      if (expression.fn === "width") {
-        const text = String(args[0] ?? "").slice(0, MAX_MEASURED_CHARS)
-        return textWidth(text, toNumber(args[1]), "poppins", 600)
+      if (expression.fn === "width") return lineWidth([args[0]], toNumber(args[1]))
+      if (expression.fn === "fit") {
+        const [size, room, ...texts] = args
+        const width = lineWidth(texts, toNumber(size)) * BOLD
+        return width > toNumber(room) ? (toNumber(size) * toNumber(room)) / width : toNumber(size)
       }
       return (Math[expression.fn] as (...values: number[]) => number)(...args.map(toNumber))
     }
