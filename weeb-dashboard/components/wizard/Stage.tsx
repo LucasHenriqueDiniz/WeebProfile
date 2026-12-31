@@ -77,7 +77,7 @@ export function Stage({ children, size, sections, yours, current, onPick, classN
       <header className="flex h-12 flex-none items-center md:h-[52px] gap-2 border-b-2 border-foreground bg-card pl-4 pr-1.5">
         <p className="min-w-0 flex-1 truncate text-[14px] text-muted-foreground">
           <span className="font-mono font-medium text-foreground">README.md</span>
-          <span className="max-md:sr-only"> · {t(yours ? "yours" : "sample")}</span>
+          <span className="max-md:sr-only"> · {t(yours && !empty ? "yours" : "sample")}</span>
         </p>
         <span className="hidden font-mono text-[13px] text-muted-foreground lg:inline">
           {width} px{!empty && Math.round(scale * 100) !== 100 && ` · ${Math.round(scale * 100)}%`}
