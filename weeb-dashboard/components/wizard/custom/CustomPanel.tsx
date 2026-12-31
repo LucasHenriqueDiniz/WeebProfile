@@ -153,8 +153,12 @@ export function CustomPanel({
     const current = now.custom_design === "own" && now.custom_svg?.trim() ? "own" : chosen
     if (id === current) return
     kept.current[current] = fieldsOf(now)
-    change({ custom_design: id, custom_svg: now.custom_svg, custom_fields: kept.current[id] ?? {} })
-    if (!editor.current.current?.error) editor.set(null)
+    // The card has one place for settings, and the design takes it: the person's drawing keeps its own in its text
+    const mine = current === "own" ? bakeFields(now.custom_svg!, fieldsOf(now)) : now.custom_svg
+    if (current === "own") kept.current.own = {}
+    change({ custom_design: id, custom_svg: mine, custom_fields: kept.current[id] ?? {} })
+    // Kept again, over the text as it is now
+    editor.set(editor.current.current?.error ? editor.current.current : null)
     forget()
   }
 
@@ -207,14 +211,34 @@ export function CustomPanel({
     change({ custom_design: latest.current.custom_design, custom_svg: latest.current.custom_svg, custom_fields: next })
     forget()
   }
+  const nameOf = (variable: string) => t(`names.${variable}`, { defaultValue: variable })
+  /** A text that only says which variable is shown ("contributions") goes along when another one is chosen. */
+  const withCaption = (given: FieldValues, field: DrawingField, value: string | number): FieldValues => {
+    const saying = (variable: string) => [variable.replace(/_/g, " "), nameOf(variable).toLowerCase()]
+    const before = saying(String(given[field.name] ?? field.value).slice(1))
+    const after = saying(String(value).slice(1))
+    return shownFields.reduce(
+      (next, each) => {
+        const at = each.type === "text" ? before.indexOf(String(given[each.name] ?? each.value)) : -1
+        return at < 0 ? next : withField(next, each, after[at]!)
+      },
+      withField(given, field, value)
+    )
+  }
   const setField = (field: DrawingField, value: string | number) => {
     editor.flush()
+    const given = fieldsOf(latest.current)
+    const next = field.type === "data" ? withCaption(given, field, value) : withField(given, field, value)
     // Code with a mistake is not stored: the setting goes into it too, or fixing it would lose the setting
     const typed = editor.current.current
     if (typed?.error && chosen === "own") {
-      editor.set({ ...typed, text: setFieldValue(typed.text, field.name, String(value)) })
+      const text = shownFields.reduce((written, { name, value: declared }) => {
+        const now = next[name] ?? declared
+        return now === (given[name] ?? declared) ? written : setFieldValue(written, name, String(now))
+      }, typed.text)
+      editor.set({ ...typed, text })
     } else if (typed) editor.set(null)
-    setFields(withField(fieldsOf(latest.current), field, value))
+    setFields(next)
   }
   const original = () => {
     editor.flush()
@@ -237,7 +261,7 @@ export function CustomPanel({
     () =>
       variables.single
         .filter((variable) => !variable.picture && !isPicture(values[variable.name]))
-        .map(({ name, today }) => ({ value: `@${name}`, label: `${name}: ${today ?? t("adjust.empty")}` })),
+        .map(({ name, today }) => ({ value: `@${name}`, label: `${nameOf(name)}: ${today ?? t("adjust.empty")}` })),
     // `t` is another function on every render; the language is what changes its words
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [variables, values, language]

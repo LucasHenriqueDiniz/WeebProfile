@@ -112,6 +112,32 @@ describe("the gallery", () => {
     expect(card).toMatchObject({ custom_design: "city", custom_fields: { sky: "#ff0000" } })
   })
 
+  it("writes the settings of the person's drawing into it when a design is picked", async () => {
+    vi.useFakeTimers()
+    await open({ custom_design: "own", custom_svg: MINE, custom_fields: { sky: "#abcdef", title: "Mine" } })
+    await press(tile("City"))
+    // Saved now, the drawing would be stored as it was left
+    expect(card).toMatchObject({ custom_design: "city", custom_fields: {} })
+    expect(card.custom_svg).toContain('{{$sky "Sky" = #abcdef}}')
+    expect(card.custom_svg).toContain('{{$title "Title" = Mine}}')
+    await press(tile("Your drawing"))
+    expect(colorInput("Sky").value).toBe("#abcdef")
+
+    // And code with a mistake is still found after that, and after the panel is left
+    await type(colorInput("Sky"), "#111111")
+    await press(button("See the code"))
+    await type(codeField(), "<svg>")
+    await wait()
+    await press(tile("City"))
+    const left = card
+    await act(async () => root.unmount())
+    root = createRoot(page)
+    await act(async () => root.render(<Card initial={left} props={{}} />))
+    await press(tile("Your drawing"))
+    await press(button("See the code"))
+    expect(codeField().value).toBe("<svg>")
+  })
+
   it("shows the person's drawing only when there is one", async () => {
     await open()
     expect(tile("Your drawing")).toBeUndefined()
@@ -140,10 +166,50 @@ describe("the settings", () => {
     const select = page.querySelector<HTMLElement>('[role="combobox"]')!
     await act(async () => void select.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
     const choice = [...document.querySelectorAll('[role="option"]')].find((each) =>
-      each.textContent?.startsWith("following: ")
+      each.textContent?.startsWith("Following: ")
     )!
     await act(async () => void choice.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
     expect(card.custom_fields).toEqual({ sky: "#abcdef", title: "My year", n: 6, what: "@following" })
+  })
+
+  const choose = async (label: string) => {
+    await act(
+      async () =>
+        void page
+          .querySelector('[role="combobox"]')!
+          .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+    )
+    const choice = [...document.querySelectorAll('[role="option"]')].find((each) =>
+      each.textContent?.startsWith(label)
+    )!
+    await act(async () => void choice.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
+  }
+
+  it("changes the text that only says which number is shown along with the number", async () => {
+    await open()
+    await choose("Pull requests: ")
+    expect(card.custom_fields).toEqual({ number: "@pull_requests", caption: "pull requests" })
+    await choose("Contributions: ")
+    expect(card.custom_fields).toEqual({})
+
+    // One of the person's own stays
+    await type(all<HTMLInputElement>('input[maxlength="200"]')[0]!, "all in 2026")
+    await choose("Followers: ")
+    expect(card.custom_fields).toEqual({ number: "@followers", caption: "all in 2026" })
+  })
+
+  it("does it in the reader's language too, and in code with a mistake", async () => {
+    vi.useFakeTimers()
+    await i18n.changeLanguage("pt")
+    const svg = MINE.replace("Hello", "seguidores")
+    await open({ custom_design: "own", custom_svg: svg })
+    await press(button("Ver o código"))
+    await type(page.querySelector("textarea")!, svg.replace("</svg>", "<g></svg>"))
+    await wait()
+    await choose("Estrelas: ")
+    expect(card.custom_fields).toEqual({ what: "@stars", title: "estrelas" })
+    expect(page.querySelector("textarea")!.value).toContain('{{$what "What" = @stars}}')
+    expect(page.querySelector("textarea")!.value).toContain('{{$title "Title" = estrelas}}')
   })
 
   it("does not store the declared value, and goes back to the original", async () => {

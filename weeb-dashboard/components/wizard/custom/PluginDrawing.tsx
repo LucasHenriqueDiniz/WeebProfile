@@ -95,9 +95,15 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
       width={415}
       scope={`c_${plugin}`}
       theme={theme}
-      language={new Intl.DisplayNames(["en"], { type: "language" }).of(i18n.language.split("-")[0]!) ?? "English"}
+      language={languageName(i18n.language)}
     />
   )
+}
+
+/** "Spanish": how the request for an AI calls the reader's language. The site's Portuguese is Brazil's. */
+const languageName = (code: string) => {
+  const language = code.split("-")[0]!
+  return new Intl.DisplayNames(["en"], { type: "language" }).of(language === "pt" ? "pt-BR" : language) ?? "English"
 }
 
 const NONE = {}

@@ -32,6 +32,20 @@ describe("the request for an AI", () => {
   })
 })
 
+describe("the names of what a drawing can write", () => {
+  it.each(PLUGINS)("are said in the three languages for %s", async (plugin) => {
+    const sample = await readSampleValues(plugin, { username: "octocat" })
+    const { items } = sourceOf(plugin)
+    const chosen = Object.keys(sample).filter((name) => !(name in items) && name !== "avatar")
+    expect(chosen.length).toBeGreaterThan(3)
+    for (const locale of [en, es, pt]) {
+      for (const name of chosen) {
+        expect((locale.wizard.custom.names as Record<string, string>)[name], name).toBeTruthy()
+      }
+    }
+  })
+})
+
 describe("the settings of the gallery's designs", () => {
   const designs = PLUGINS.flatMap((plugin) => sourceOf(plugin).designs)
 

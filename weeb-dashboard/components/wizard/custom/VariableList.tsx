@@ -64,7 +64,7 @@ function Chip({ onPress, children }: { onPress: () => void; children: React.Reac
       // The cursor stays in the code
       onMouseDown={(event) => event.preventDefault()}
       onClick={onPress}
-      className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl border-2 border-border bg-card px-2.5 text-[13px] hover:border-foreground"
+      className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl border-2 border-border bg-card px-2.5 text-[13px] hover:border-foreground md:min-h-9"
     >
       {children}
     </button>

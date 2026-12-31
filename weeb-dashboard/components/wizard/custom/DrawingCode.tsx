@@ -197,10 +197,13 @@ export function DrawingCode({
               )}
             />
           </div>
-          {/* Stuck to the foot of the column while it is below it, so it is seen without the page moving. */}
+          {/* Stuck to the foot of the column while it is below it, so it is seen without the page moving.
+              A little wider than the code, to cover its focus ring too. */}
           <div
             className={
-              problem ? "sticky bottom-0 z-10 space-y-2 border-t-2 border-border bg-background py-2" : "sr-only"
+              problem
+                ? "sticky bottom-0 z-10 -mx-1 space-y-2 border-t-2 border-border bg-background px-1 py-2"
+                : "sr-only"
             }
           >
             <div id={`${id}-problem`} role="status" className="space-y-1">

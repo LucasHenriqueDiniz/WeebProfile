@@ -103,6 +103,8 @@ The screen of the section in the editor, in `weeb-dashboard/components/wizard/cu
   plugin and read no store: everything comes by props, so another place with drawings can use them.
 - From the top: whose data, the gallery, the settings, the request for an AI and the code.
 - One press puts a design on the card. What was set in another one is kept while the panel is open.
+  The person's drawing takes its settings into its text when it is left (`bakeFields`), so a card
+  saved with a design on it does not lose them.
 - A pasted answer or an edited code is checked (`checkDrawing` and `drawCustom` with today's
   values) before it is stored. With a mistake the card keeps the last drawing that worked, and
   the text stays on the screen, also after the panel is closed.
@@ -111,7 +113,9 @@ The screen of the section in the editor, in `weeb-dashboard/components/wizard/cu
 - Pictures of drawings are `<img>`, standing still, with the font and the theme inside
   (`lib/custom/drawing-image.ts`). A drawing never goes into the page itself.
 - `lib/custom/ai-request.ts` writes what is copied for the AI. It holds only the variables.
-- A setting's name in a design of the gallery is `wizard.custom.designs.<design>.<setting>`.
+- A setting's name in a design of the gallery is `wizard.custom.designs.<design>.<setting>`, and a
+  variable's is `wizard.custom.names.<variable>`. A text setting that only says the name of the
+  variable shown goes along when another one is chosen.
 
 ## A drawing is a stranger's code
 

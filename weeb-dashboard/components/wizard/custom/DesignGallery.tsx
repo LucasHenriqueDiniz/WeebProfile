@@ -59,63 +59,66 @@ export function DesignGallery({
   }, [])
 
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-3">
-      {tiles.map((tile) => {
-        const on = tile.id === chosen
-        return (
-          <li key={tile.id}>
-            <button
-              ref={tile.id === "own" ? ownRef : undefined}
-              type="button"
-              aria-pressed={on}
-              onClick={() => onPick(tile.id)}
-              className={cn(
-                TILE_FRAME,
-                on ? "border-foreground shadow-ledge-sm" : "border-border hover:border-foreground"
-              )}
-            >
-              <span className="relative block aspect-[4/3] w-full bg-paper">
-                <Picture tile={tile} values={values} theme={theme} scope={scope} fonts={fonts} />
-                {on && (
-                  <span
-                    aria-hidden
-                    className="stick absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-[10px] border-2 border-foreground bg-cyan-400 text-[#14142b]"
-                  >
-                    <Check className="h-4 w-4" strokeWidth={3} />
-                  </span>
-                )}
-              </span>
-              <span
+    // Two to a row, three from 468px. The last one fills what is left of the row, or a row of its own.
+    <div className="[container-type:inline-size]">
+      <ul className="flex flex-wrap gap-3">
+        {tiles.map((tile) => {
+          const on = tile.id === chosen
+          return (
+            <li key={tile.id} className="w-[calc(50%-6px)] [@container(min-width:468px)]:w-[calc((100%-24px)/3)]">
+              <button
+                ref={tile.id === "own" ? ownRef : undefined}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onPick(tile.id)}
                 className={cn(
-                  "flex min-h-11 w-full flex-1 items-center border-t-2 px-3 py-1.5 text-[14px] font-extrabold leading-tight",
-                  on ? "border-foreground" : "border-border"
+                  TILE_FRAME,
+                  on ? "border-foreground shadow-ledge-sm" : "border-border hover:border-foreground"
                 )}
               >
-                {tile.name}
-              </span>
-            </button>
-          </li>
-        )
-      })}
-      <li className="col-span-full">
-        <button
-          type="button"
-          aria-expanded={asking}
-          aria-controls={askId}
-          onClick={onAsk}
-          className={cn(
-            "flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-foreground bg-card px-3 py-2 text-left hover:bg-accent",
-            asking && "bg-accent"
-          )}
-        >
-          <Sparkles aria-hidden className="h-6 w-6 flex-none" />
-          <span>
-            <span className="block text-[15px] font-extrabold leading-tight">{t("askAi")}</span>
-            <span className="block text-[13px] leading-snug text-muted-foreground">{t("askAiNote")}</span>
-          </span>
-        </button>
-      </li>
-    </ul>
+                <span className="relative block aspect-[4/3] w-full bg-paper">
+                  <Picture tile={tile} values={values} theme={theme} scope={scope} fonts={fonts} />
+                  {on && (
+                    <span
+                      aria-hidden
+                      className="stick absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-[10px] border-2 border-foreground bg-cyan-400 text-[#14142b]"
+                    >
+                      <Check className="h-4 w-4" strokeWidth={3} />
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    "flex min-h-11 w-full flex-1 items-center border-t-2 px-3 py-1.5 text-[14px] font-extrabold leading-tight",
+                    on ? "border-foreground" : "border-border"
+                  )}
+                >
+                  {tile.name}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+        <li className="min-w-[140px] flex-1 [container-type:inline-size]">
+          <button
+            type="button"
+            aria-expanded={asking}
+            aria-controls={askId}
+            onClick={onAsk}
+            className={cn(
+              "flex h-full min-h-14 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-foreground bg-card px-3 py-2 text-center hover:bg-accent [@container(min-width:220px)]:flex-row [@container(min-width:220px)]:gap-3 [@container(min-width:220px)]:text-left",
+              asking && "bg-accent"
+            )}
+          >
+            <Sparkles aria-hidden className="h-6 w-6 flex-none" />
+            <span>
+              <span className="block text-balance text-[15px] font-extrabold leading-tight">{t("askAi")}</span>
+              <span className="block text-[13px] leading-snug text-muted-foreground">{t("askAiNote")}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
   )
 }
 

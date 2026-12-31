@@ -765,6 +765,7 @@
       "missingTitle": "Needed before saving",
       "preview": "Card preview",
       "sample": "sample data",
+      "yours": "your data",
       "page": {
         "label": "GitHub page",
         "light": "GitHub in light mode",
@@ -801,6 +802,39 @@
         "empty": "empty",
         "image": "image"
       },
+      "names": {
+        "name": "Name",
+        "login": "Username",
+        "followers": "Followers",
+        "following": "Following",
+        "contributions": "Contributions",
+        "bio": "Bio",
+        "company": "Company",
+        "location": "Location",
+        "stars": "Stars",
+        "forks": "Forks",
+        "repos": "Repositories",
+        "commits": "Commits",
+        "pull_requests": "Pull requests",
+        "issues": "Issues",
+        "reviews": "Reviews",
+        "streak": "Days in a row",
+        "best_streak": "Most days in a row",
+        "anime_completed": "Anime completed",
+        "anime_watching": "Anime watching",
+        "anime_planned": "Anime to watch",
+        "episodes": "Episodes watched",
+        "days_watched": "Days of anime",
+        "anime_score": "Average anime score",
+        "manga_completed": "Manga completed",
+        "manga_reading": "Manga reading",
+        "chapters": "Chapters read",
+        "volumes": "Volumes read",
+        "manga_score": "Average manga score",
+        "games_total": "Games",
+        "hours_total": "Hours played",
+        "hours_recent": "Hours in the last 2 weeks"
+      },
       "ask": {
         "title": "Ask for a drawing of your own",
         "idea": "Say what you have in mind",
@@ -814,9 +848,9 @@
         "repair": "Copy the request to fix it",
         "repairNote": "Send it to the same AI and paste the new answer here.",
         "ideas": {
-          "github": "A garden: each language is a flower, taller the more I use it.",
-          "myanimelist": "A night train with my favorite anime in the windows.",
-          "steam": "An arcade cabinet with the high scores of my most played games."
+          "github": "A bakery: each language is a cake in the window, bigger the more I use it.",
+          "myanimelist": "A cinema with my favorite anime on the posters at the entrance.",
+          "steam": "A rocket for each game, taller the more hours I played."
         }
       },
       "code": {

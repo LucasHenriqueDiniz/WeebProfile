@@ -765,6 +765,7 @@
       "missingTitle": "Falta para guardar",
       "preview": "Vista previa de la tarjeta",
       "sample": "datos de ejemplo",
+      "yours": "tus datos",
       "page": {
         "label": "Página de GitHub",
         "light": "GitHub en tema claro",
@@ -801,6 +802,39 @@
         "empty": "vacío",
         "image": "imagen"
       },
+      "names": {
+        "name": "Nombre",
+        "login": "Usuario",
+        "followers": "Seguidores",
+        "following": "Siguiendo",
+        "contributions": "Contribuciones",
+        "bio": "Bio",
+        "company": "Empresa",
+        "location": "Lugar",
+        "stars": "Estrellas",
+        "forks": "Forks",
+        "repos": "Repositorios",
+        "commits": "Commits",
+        "pull_requests": "Pull requests",
+        "issues": "Issues",
+        "reviews": "Revisiones",
+        "streak": "Días seguidos",
+        "best_streak": "Récord de días seguidos",
+        "anime_completed": "Animes terminados",
+        "anime_watching": "Animes en curso",
+        "anime_planned": "Animes por ver",
+        "episodes": "Episodios vistos",
+        "days_watched": "Días de anime",
+        "anime_score": "Nota media de los animes",
+        "manga_completed": "Mangas terminados",
+        "manga_reading": "Mangas en curso",
+        "chapters": "Capítulos leídos",
+        "volumes": "Volúmenes leídos",
+        "manga_score": "Nota media de los mangas",
+        "games_total": "Juegos",
+        "hours_total": "Horas jugadas",
+        "hours_recent": "Horas en las últimas 2 semanas"
+      },
       "ask": {
         "title": "Pide un dibujo solo tuyo",
         "idea": "Cuenta tu idea",
@@ -814,9 +848,9 @@
         "repair": "Copiar el pedido de arreglo",
         "repairNote": "Envíalo a la misma IA y pega aquí la nueva respuesta.",
         "ideas": {
-          "github": "Un jardín: cada lenguaje es una flor, más alta cuanto más lo uso.",
-          "myanimelist": "Un tren de noche con mis animes favoritos en las ventanas.",
-          "steam": "Una máquina arcade con el marcador de mis juegos más jugados."
+          "github": "Una pastelería: cada lenguaje es una tarta en el escaparate, más grande cuanto más lo uso.",
+          "myanimelist": "Un cine con mis animes favoritos en los carteles de la entrada.",
+          "steam": "Un cohete por juego, más alto cuantas más horas he jugado."
         }
       },
       "code": {
