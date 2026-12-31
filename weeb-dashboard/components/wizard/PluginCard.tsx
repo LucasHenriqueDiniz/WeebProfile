@@ -8,7 +8,7 @@ import { SuspendedReason } from "@/components/plugins/SuspendedBadge"
 import { useTranslations } from "@/i18n/use-translations"
 import { CATEGORY_STYLE } from "@/lib/landing/category-style"
 import { getPluginIcon } from "@/lib/plugin-icons"
-import { SECTION_NOTICES } from "@/lib/plugins/suspended"
+import { isComingSoon, SECTION_NOTICES } from "@/lib/plugins/suspended"
 import { pluginMeta, usePluginText } from "@/lib/plugins/use-plugin-text"
 import { cn } from "@/lib/utils"
 import { PluginAccount, type PluginAccountProps } from "./PluginAccount"
@@ -65,6 +65,7 @@ export function PluginCard({
   const everySection = meta.sections.map((section) => section.id)
   const all = everySection.every((section) => onCard.includes(section))
   const name = pluginName(plugin)
+  const soon = isComingSoon(plugin)
 
   return (
     <div>
@@ -83,7 +84,7 @@ export function PluginCard({
           </div>
         </header>
 
-        <PluginAccount key={plugin} plugin={meta} {...account} />
+        {!soon && <PluginAccount key={plugin} plugin={meta} {...account} />}
 
         <section>
           <div className="mb-2.5 flex min-h-11 flex-wrap items-center justify-between gap-2">
@@ -93,7 +94,7 @@ export function PluginCard({
                 {t("onCardOf", { count: onCard.length, total: everySection.length })}
               </span>
             </h3>
-            {everySection.length > 1 && (
+            {everySection.length > 1 && !soon && (
               <button
                 type="button"
                 onClick={() =>

@@ -4,6 +4,16 @@ Usada pelo plugin `league_of_legends` (`weeb-plugins/src/plugins/league_of_legen
 
 A chave é da aplicação (`RIOT_API_KEY`, secret do Worker do gerador; o usuário não informa nada). Vai só no header `X-Riot-Token`: nunca na URL, em log ou em mensagem de erro.
 
+## Estado: "Em breve"
+
+A Riot proíbe produto público com chave de desenvolvimento ou pessoal ([portal](https://developer.riotgames.com/docs/portal)). Até sair a chave de produção, o plugin aparece no site como "Em breve" e nenhuma seção dele entra num card. O gerador de produção fica sem `RIOT_API_KEY`: não ponha nele uma das outras chaves para testar.
+
+Quando a chave de produção sair:
+
+1. `pnpm exec wrangler secret put RIOT_API_KEY`, em `svg-generator/`.
+2. Tirar `league_of_legends` de `SUSPENDED_PLUGINS` e de `COMING_SOON` (`weeb-dashboard/lib/plugins/suspended.ts`) e a razão dele nos três `translation.json`.
+3. Devolver o card à parede do login: `league_of_legends: "mastery"` em `scripts/build-live-cards.mjs`, rodar o script e pôr a altura em `lib/landing/wall.ts`.
+
 ## Endpoints
 
 | O que               | Caminho                                                                                                 | Host                                                         |

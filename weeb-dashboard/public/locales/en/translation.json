@@ -1434,8 +1434,10 @@
   },
   "pluginStatus": {
     "suspended": "Suspended",
+    "comingSoon": "Coming soon",
     "reasons": {
-      "anilist": "Suspended for now: AniList is refusing requests from our server. AniList cards will not generate until that is resolved."
+      "anilist": "Suspended for now: AniList is refusing requests from our server. AniList cards will not generate until that is resolved.",
+      "league_of_legends": "Coming soon: the sections are ready and waiting for Riot Games to approve our access to the game's data. Until then they cannot go on a card."
     },
     "notices": {
       "myanimelistActivity": {

@@ -39,7 +39,6 @@ const WALL = {
   stackoverflow: "tags_expertise",
   wakatime: "languages",
   wow_forever: "character",
-  league_of_legends: "mastery",
 }
 /** Widest side of each picture: twice what it takes on screen. */
 const PICTURE = 300

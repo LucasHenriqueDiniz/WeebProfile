@@ -226,8 +226,9 @@ function PluginRow({ plugin, workspace }: { plugin: string; workspace: PluginWor
           {Icon ? <Icon className="h-5 w-5" /> : null}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="truncate text-[15px] font-extrabold leading-tight">{pluginName(plugin)}</span>
+          {/* The badge goes under the name when both do not fit: it never cuts the name short. */}
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="max-w-full truncate text-[15px] font-extrabold leading-tight">{pluginName(plugin)}</span>
             <SuspendedBadge pluginId={plugin} />
           </span>
           <span
