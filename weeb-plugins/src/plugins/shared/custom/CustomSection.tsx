@@ -1,12 +1,7 @@
 import React from "react"
+import { DrawingBox } from "./DrawingBox"
 import type { DrawnSection } from "./source"
-
-/** The theme colors a drawing reads, by the names of the default style. */
-const THEME_COLORS = ["default", "highlight", "muted", "muted-light", "raw", "success", "surface", "background"]
-
-const TERMINAL_COLORS = Object.fromEntries(
-  THEME_COLORS.map((name) => [`--default-color-${name}`, `var(--terminal-color-${name})`])
-)
+import { TERMINAL_COLORS } from "./terminal-colors"
 
 interface CustomSectionProps {
   plugin: string
@@ -35,22 +30,8 @@ export function CustomSection({ plugin, drawing, style }: CustomSectionProps): R
         ...colors,
       }}
     >
-      <div
-        style={{
-          boxSizing: "border-box",
-          width: drawing.width,
-          height: drawing.height,
-          // The terminal body has 8px on each side, and the drawing goes from edge to edge
-          margin: terminal ? "0 -8px" : 0,
-          padding: 0,
-          overflow: "hidden",
-          isolation: "isolate",
-          position: "relative",
-          // What a drawing writes in without a font of its own, in the terminal too
-          fontFamily: "Poppins, sans-serif",
-        }}
-        dangerouslySetInnerHTML={{ __html: drawing.svg }}
-      />
+      {/* The terminal body has 8px on each side, and the drawing goes from edge to edge */}
+      <DrawingBox drawing={drawing} margin={terminal ? "0 -8px" : 0} />
     </section>
   )
 }

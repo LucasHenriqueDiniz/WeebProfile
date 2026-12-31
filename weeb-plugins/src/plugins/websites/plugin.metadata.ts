@@ -88,6 +88,8 @@ export const websitesPluginMetadata = {
             { value: "grid", label: "Grid (cards with a big thumbnail)" },
             { value: "list", label: "List (compact rows with favicon)" },
             { value: "featured", label: "Featured (first site highlighted, rest as a list)" },
+            { value: "banner", label: "Banner (a wide drawing for each site)" },
+            { value: "pill", label: "Pill (a small button for each site)" },
           ],
         },
         {

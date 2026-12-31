@@ -2773,6 +2773,16 @@ export const PLUGINS_METADATA = {
           }
         },
         {
+          key: "custom_svg_narrow",
+          label: "Your drawing for phones",
+          type: "drawing",
+          description: "Shown in a README on a narrow screen",
+          i18nKey: {
+            label: "plugins.github.sections.custom.config.custom_svg_narrow.label",
+            description: "plugins.github.sections.custom.config.custom_svg_narrow.description"
+          }
+        },
+        {
           key: "custom_fields",
           label: "Settings of the drawing",
           type: "drawing-fields",
@@ -5285,6 +5295,16 @@ export const PLUGINS_METADATA = {
           }
         },
         {
+          key: "custom_svg_narrow",
+          label: "Your drawing for phones",
+          type: "drawing",
+          description: "Shown in a README on a narrow screen",
+          i18nKey: {
+            label: "plugins.myanimelist.sections.custom.config.custom_svg_narrow.label",
+            description: "plugins.myanimelist.sections.custom.config.custom_svg_narrow.description"
+          }
+        },
+        {
           key: "custom_fields",
           label: "Settings of the drawing",
           type: "drawing-fields",
@@ -5726,6 +5746,16 @@ export const PLUGINS_METADATA = {
           i18nKey: {
             label: "plugins.steam.sections.custom.config.custom_svg.label",
             description: "plugins.steam.sections.custom.config.custom_svg.description"
+          }
+        },
+        {
+          key: "custom_svg_narrow",
+          label: "Your drawing for phones",
+          type: "drawing",
+          description: "Shown in a README on a narrow screen",
+          i18nKey: {
+            label: "plugins.steam.sections.custom.config.custom_svg_narrow.label",
+            description: "plugins.steam.sections.custom.config.custom_svg_narrow.description"
           }
         },
         {
@@ -6263,7 +6293,9 @@ export const PLUGINS_METADATA = {
           options: [
             { value: "grid", label: "Grid (cards with a big thumbnail)" },
             { value: "list", label: "List (compact rows with favicon)" },
-            { value: "featured", label: "Featured (first site highlighted, rest as a list)" }
+            { value: "featured", label: "Featured (first site highlighted, rest as a list)" },
+            { value: "banner", label: "Banner (a wide drawing for each site)" },
+            { value: "pill", label: "Pill (a small button for each site)" }
           ],
           i18nKey: {
             label: "plugins.websites.sections.websites.config.websites_variant.label",
@@ -6271,7 +6303,9 @@ export const PLUGINS_METADATA = {
             options: {
               "grid": "plugins.websites.sections.websites.config.websites_variant.options.grid",
               "list": "plugins.websites.sections.websites.config.websites_variant.options.list",
-              "featured": "plugins.websites.sections.websites.config.websites_variant.options.featured"
+              "featured": "plugins.websites.sections.websites.config.websites_variant.options.featured",
+              "banner": "plugins.websites.sections.websites.config.websites_variant.options.banner",
+              "pill": "plugins.websites.sections.websites.config.websites_variant.options.pill"
             }
           }
         },

@@ -1,6 +1,8 @@
 import React from "react"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
 import { Websites } from "./Websites"
+import { drawSites } from "../custom/draw"
+import { drawingStyleOf } from "../custom"
 import type { WebsitesConfig, WebsitesData } from "../types"
 
 interface RenderWebsitesProps {
@@ -40,8 +42,12 @@ export function RenderWebsites({
 
   const renderedSections = config.sections.map((section) => {
     switch (section) {
-      case "websites":
-        return <Websites key={section} data={data} config={sectionConfig} style={style} size={size} />
+      case "websites": {
+        const drawings = drawingStyleOf(sectionConfig.websites_variant) ? drawSites(config, data, size) : undefined
+        return (
+          <Websites key={section} data={data} config={sectionConfig} style={style} size={size} drawings={drawings} />
+        )
+      }
       default:
         return (
           <div key={section} className="text-muted">

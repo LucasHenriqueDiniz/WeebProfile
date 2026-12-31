@@ -14,7 +14,7 @@ vi.mock("../../../utils/image-to-base64", async (importOriginal) => ({
 import { fetchSiteMeta } from "./site-meta"
 import { urlToDataUriDirect } from "../../../utils/image-to-base64"
 
-const emptyMeta = { finalUrl: "", title: null, description: null, imageUrl: null, iconUrl: null }
+const emptyMeta = { finalUrl: "", title: null, description: null, imageUrl: null, iconUrl: null, themeColor: null }
 
 function config(items: unknown[], extra: Record<string, unknown> = {}): WebsitesConfig {
   return {

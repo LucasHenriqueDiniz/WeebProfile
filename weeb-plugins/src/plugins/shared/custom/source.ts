@@ -11,6 +11,7 @@ import {
   type FieldValues,
   type ListFields,
   parseTemplate,
+  type ReadDrawingUse,
 } from "./template"
 
 /** The section's id in a card's config and in each plugin's metadata. */
@@ -38,10 +39,13 @@ export interface CustomSource<TConfig, TData> {
 export interface CustomOptions {
   custom_design?: string
   custom_svg?: string
+  /** A second drawing of the person's, narrower, for a phone. */
+  custom_svg_narrow?: string
   custom_fields?: Record<string, unknown>
 }
 
-function fieldsOf(given: unknown): FieldValues {
+/** The settings the person gave a drawing, as far as they are a text or a number. */
+export function fieldsOf(given: unknown): FieldValues {
   if (given === null || typeof given !== "object" || Array.isArray(given)) return {}
   return Object.fromEntries(
     Object.entries(given).filter(
@@ -50,18 +54,50 @@ function fieldsOf(given: unknown): FieldValues {
   )
 }
 
+const written = (text: unknown): text is string => typeof text === "string" && text.trim() !== ""
+
+/** Whether the options ask for the person's own drawing: chosen, and drawn. */
+export const drawsOwn = (options: CustomOptions): boolean =>
+  options.custom_design === "own" && written(options.custom_svg)
+
 /** The drawing the options ask for. `own` without a drawing is the first design; an id that does not exist throws. */
 export function chosenDrawing(
   options: CustomOptions,
   designs: readonly CustomDesign[],
   size: "half" | "full"
 ): { text: string; fields: FieldValues } {
-  const { custom_design: id, custom_svg: own } = options
+  const { custom_design: id } = options
   const fields = fieldsOf(options.custom_fields)
-  if (id === "own" && typeof own === "string" && own.trim()) return { text: own, fields }
+  if (drawsOwn(options)) return { text: options.custom_svg!, fields }
   const design = !id || id === "own" ? designs[0]! : designs.find((each) => each.id === id)
   if (!design) throw new DrawingError("unknown_design", { detail: String(id) })
   return { text: (size === "full" && design.full) || design.half, fields }
+}
+
+/**
+ * What a phone is shown: the half card with the person's narrow drawing in place of their own.
+ * `narrower` says whether that is another drawing than the full card's, shown smaller.
+ */
+export function phoneDrawing<T extends CustomOptions>(
+  options: T,
+  designs: readonly CustomDesign[]
+): { options: T; narrower: boolean } {
+  if (drawsOwn(options)) {
+    const narrow = options.custom_svg_narrow
+    if (!written(narrow)) return { options, narrower: false }
+    return { options: { ...options, custom_svg: narrow }, narrower: true }
+  }
+  const design = chosenDrawing(options, designs, "half").text
+  return { options, narrower: design !== chosenDrawing(options, designs, "full").text }
+}
+
+/** What either of two drawings reads. */
+export function bothUses(a: ReadDrawingUse, b: ReadDrawingUse): ReadDrawingUse {
+  return {
+    names: new Set([...a.names, ...b.names]),
+    fields: (list) => new Set([...a.fields(list), ...b.fields(list)]),
+    items: (list) => Math.max(a.items(list), b.items(list)),
+  }
 }
 
 const GAP = 8
@@ -97,11 +133,19 @@ export function withCustomData<TConfig extends { sections?: string[] }, TData>(
   source: CustomSource<TConfig, TData>
 ): TConfig {
   if (!config.sections?.includes(CUSTOM_SECTION)) return config
-  const { text, fields } = chosenDrawing(config as CustomOptions, source.designs, sizeOf(config))
+  const size = sizeOf(config)
+  const { text, fields } = chosenDrawing(config as CustomOptions, source.designs, size)
   // Before any request: a drawing that cannot be read draws nothing whatever is fetched
   parseTemplate(templateText(text))
+  let use = drawingUse(text, fields, source.items)
+  // A full card gets a phone version too, from the same data. Its drawing is not parsed here:
+  // an error in it leaves out the phone version alone.
+  const phone = size === "full" ? phoneDrawing(config as CustomOptions, source.designs) : undefined
+  if (phone?.narrower) {
+    use = bothUses(use, drawingUse(chosenDrawing(phone.options, source.designs, "half").text, fields, source.items))
+  }
   const rest = { ...config, sections: config.sections.filter((section) => section !== CUSTOM_SECTION) }
-  return source.fetchConfig(rest as TConfig, drawingUse(text, fields, source.items))
+  return source.fetchConfig(rest as TConfig, use)
 }
 
 /** The most items of a list a drawing is given. */

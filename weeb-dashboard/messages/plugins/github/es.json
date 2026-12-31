@@ -124,6 +124,10 @@
         "custom_svg": {
           "description": "Un SVG en el que los nombres de tus datos, entre llaves dobles, se convierten en tus números.",
           "label": "Tu dibujo"
+        },
+        "custom_svg_narrow": {
+          "description": "Se muestra en el README en pantallas estrechas",
+          "label": "Tu dibujo para móvil"
         }
       },
       "description": "Tu propio dibujo, con tus datos en cada actualización",

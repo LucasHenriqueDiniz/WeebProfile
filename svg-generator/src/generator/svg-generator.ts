@@ -23,6 +23,8 @@ import { PLUGIN_ERROR_HEIGHT } from "../components/PluginError.js"
 import { createSvgContainer } from "../renderer/template-renderer.js"
 import { renderSvgMarkup } from "../renderer/svg-markup.js"
 import { renderTiles } from "./tiles.js"
+import { drawingCard } from "./drawing-card.js"
+import { drawingFile } from "./drawing-file.js"
 
 /**
  * Generates SVG from configuration
@@ -78,8 +80,10 @@ export async function generateSvg(config: SvgConfig): Promise<SvgGenerationResul
     animations: animationStep !== undefined ? { step: animationStep } : undefined,
   })
 
-  // 5. Render to string
-  const svg = renderSvgMarkup(svgElement)
+  // 5. Render to string. A card made only of drawings is their own file instead, which is
+  // the same picture without the card's stylesheet.
+  const drawings = drawingCard(config, height, pluginsConfig, pluginsData, pluginsErrors)
+  const svg = drawings ? await drawingFile(drawings.drawings, config) : renderSvgMarkup(svgElement)
 
   const result: any = {
     svg,
@@ -91,9 +95,16 @@ export async function generateSvg(config: SvgConfig): Promise<SvgGenerationResul
   // without `tiles` in the answer the dashboard keeps the ones it already has.
   if (config.tiles) {
     try {
-      result.tiles = renderTiles(config, pluginsConfig, pluginsData, pluginsErrors, cssDefs)
+      result.tiles = await renderTiles(config, pluginsConfig, pluginsData, pluginsErrors, cssDefs)
     } catch (error) {
       log.error("tiles.render_failed", { reason: error instanceof Error ? error.message : String(error) })
+    }
+    // The same for the phone version: without `narrow` the stored one is kept, null takes it out.
+    try {
+      const phone = drawings?.phone()
+      result.narrow = phone ? await drawingFile(phone, config) : null
+    } catch (error) {
+      log.error("narrow.render_failed", { reason: error instanceof Error ? error.message : String(error) })
     }
   }
 

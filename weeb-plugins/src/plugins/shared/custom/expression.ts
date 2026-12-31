@@ -1,5 +1,6 @@
 /** The maths inside `{{ }}`: parsed to a small tree and evaluated, never run as code. */
 import { textWidth } from "../../../utils/text-lines"
+import { ink } from "./color"
 import { MAX_EXPRESSION_CHARS, MAX_MEASURED_CHARS } from "./limits"
 
 type Operator = "+" | "-" | "*" | "/" | "%"
@@ -14,6 +15,7 @@ const ARITY = {
   max: [1, Infinity],
   width: [2, 2],
   fit: [3, Infinity],
+  ink: [1, 1],
 } as const
 
 type FunctionName = keyof typeof ARITY
@@ -178,6 +180,8 @@ export function evaluate(expression: Expression, read: (path: string) => unknown
       )
     case "call": {
       const args = expression.args.map((arg) => evaluate(arg, read))
+      // The one that gives a text: a color, not a number
+      if (expression.fn === "ink") return ink(args[0])
       if (expression.fn === "width") return lineWidth([args[0]], toNumber(args[1]))
       if (expression.fn === "fit") {
         const [size, room, ...texts] = args

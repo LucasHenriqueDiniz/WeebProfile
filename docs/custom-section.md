@@ -3,7 +3,8 @@
 A section of a plugin that draws an SVG of the person's own, filled with their data on every
 update. GitHub, MyAnimeList and Steam have it. It is made for someone who does not know SVG:
 there are ready designs to choose from, and the settings of a drawing come out of the drawing
-itself, so any drawing can be adjusted without opening its code.
+itself, so any drawing can be adjusted without opening its code. Websites draws with the same
+engine, one drawing for each site.
 
 ## Writing a drawing
 
@@ -20,12 +21,17 @@ The drawing is an SVG with a `viewBox` and variables in double braces.
 | `{{#top 3}} … {{/top}}`                           | Repeats for the first 3 items. Inside: the item's fields, `i` (from 0), `n` (from 1) and `total`                         |
 | `{{#repeat 12}} … {{/repeat}}`                    | Repeats without a list                                                                                                   |
 | `{{$sky "Sky color" = #67dcee}}`, then `{{$sky}}` | A setting. `#hex` is a color, a number is a number, `@followers` is a choice of variable, anything else is a text        |
+| `{{ink(color)}}`                                  | The color to write with on `color`: white where it reads (contrast of 3 or more), else nearly black                      |
 | `{{#languages $many}}`                            | A setting as the limit of a list                                                                                         |
 | `var(--default-color-highlight)`                  | A color of the card's theme, in both styles                                                                              |
 
 There is no "if": `opacity="{{max(0, percent - 99)}}"` shows something only on the largest
 item. Inside a block, `total` helps a short list: `{{(i - (total - 1) / 2) * 78 + 207}}` puts any
 number of items around the middle.
+
+A setting that starts as a variable (`{{$face = @icon}}`) takes three things from the person:
+another variable, a `#hex` color or an uploaded picture (raster, checked by its bytes).
+Anything else leaves the one the drawing declares.
 
 A variable the account does not have draws nothing, and a `<text>` or `<tspan>` that has no data
 left is not drawn at all: `{{hours_total}} h total` never comes out as "h total".
@@ -62,7 +68,55 @@ In `sectionConfigs.custom`:
 - `custom_design`: the id of a design, or `own`. An id is never reused and a design is never
   taken out, because the cards that use it would fail. Improving a design improves those cards.
 - `custom_svg`: the person's own drawing.
+- `custom_svg_narrow`: a second, narrower one of theirs, for phones. Read only along with `own`.
 - `custom_fields`: what they set, by the setting's name.
+
+## Websites: a drawing per site
+
+With `websites_variant` set to `banner` or `pill`, each site is a drawing. Each entry of
+`websites_items` takes `custom_design`, `custom_svg`, `custom_svg_narrow` and `custom_fields`,
+as above. Without them it gets the first design of the style: `window`, `shop` and `balloon` are
+banners, `button` and `arrow` are pills. The files are in `plugins/websites/custom/`.
+
+A drawing has the width of its `viewBox`, from 1 to 830. Its tile is exactly that size and the
+tile's layout is `drawing`. Inside the card the drawings go side by side, 8px apart, and one
+wider than the card is shrunk to it. An error says the domain of its site.
+
+| Variable                                | What it is                                                                             |
+| --------------------------------------- | -------------------------------------------------------------------------------------- |
+| `title`, `description`, `domain`, `url` | What the person wrote, else what the page says                                         |
+| `title_lines`, `description_lines`      | The text broken into lines (`text`): 2 of 16 letters, 3 of 24                          |
+| `title_rows`, `description_rows`        | How many lines there are                                                               |
+| `icon`, `image`                         | The site's icon and its picture, raster only. The picture never falls back to the icon |
+| `letter`                                | The first letter of the title, only when there is no icon                              |
+| `color`, `ink`                          | The page's `theme-color`, else one of eight fixed by the domain, and its `ink`         |
+
+Only what a site's drawings read is fetched.
+
+## A phone version
+
+A README column on a 390px screen is 308px wide, where a wide drawing gets small. A person's
+`custom_svg_narrow` is that site's tile `variants.narrow`.
+
+A card of drawings only, in `full`, also answers `narrow`: the same card in `half`, with each own
+drawing replaced by its `custom_svg_narrow` when it has one. A design with a `full` drawing of its
+own already counts as narrower in `half`. With nothing narrower, `narrow` is `null`, which takes
+the stored one out. When drawing it fails, it is left out of the answer and logged as
+`narrow.render_failed`.
+
+The README text that picks between the two (`<picture>`, `max-width: 1011px`) is written by the
+dashboard.
+
+## What a file carries
+
+A tile of a drawing, and a card made only of drawings, are a plain SVG
+(`svg-generator/src/generator/drawing-file.ts`): no `foreignObject` and none of the card's
+stylesheet. It carries the drawings, the Poppins faces of the weights their texts use
+(`font-weights.ts`) and, only when a drawing reads a theme color or `currentColor`, the theme's
+variables, with the same switch for dark pages as the card.
+
+A card stays a card with the terminal style, `customCss`, `animations`, a plugin that failed or
+any section that is not a drawing. Stacked drawings are each cut at their own box.
 
 ## Helpers for the editor
 
@@ -74,6 +128,8 @@ In `sectionConfigs.custom`:
 - `bakeFields(text, fields)` writes the settings into the drawing. What does not fit its field
   is left out. The result draws like the drawing with `fields` apart. The one exception: a
   choice of data the account does not have draws nothing, instead of the declared one.
+- `pictureFields(text, fields)` are the settings `bakeFields` leaves apart: uploaded pictures,
+  too long to be written in the text.
 - `findDrawing(answer)` takes the drawing out of what an AI answered, or gives `null`.
 - `drawingTags(text)` says where each `{{ }}` is and whether it is a value, a block or a field.
 

@@ -13,6 +13,8 @@ import { RenderWebsites } from "./components/RenderWebsites"
 import { WEBSITE_TILE_WIDTH, WebsiteTile, websiteTileHeight } from "./components/WebsiteTile"
 import { safeHref } from "../../utils/external-link"
 import { fetchWebsitesData } from "./services/fetchData"
+import { drawingStyleOf } from "./custom"
+import { cardWidthOf, drawingRows, drawSites } from "./custom/draw"
 
 export const websitesPlugin: Plugin<PluginConfig & WebsitesConfig, PluginData & WebsitesData> = {
   name: "websites",
@@ -32,6 +34,14 @@ export const websitesPlugin: Plugin<PluginConfig & WebsitesConfig, PluginData & 
   tiles: (config, data) => {
     if (!config.sections?.includes("websites")) return []
     const ne = (config as WebsitesConfig).nonEssential || {}
+    if (drawingStyleOf(ne.websites_variant)) {
+      const drawings = drawSites(config as WebsitesConfig, data as WebsitesData, (config as { size?: unknown }).size)
+      return drawings.flatMap(({ site, drawing, narrow }) => {
+        const href = safeHref(site.url)
+        if (!href) return []
+        return [{ href, title: site.title, layout: "drawing" as const, drawing, ...(narrow ? { narrow } : {}) }]
+      })
+    }
     const style = ((config as any).style || "default") as "default" | "terminal"
     const options = {
       showThumbnail: ne.websites_show_thumbnail !== false,
@@ -63,6 +73,18 @@ export const websitesPlugin: Plugin<PluginConfig & WebsitesConfig, PluginData & 
     const read = <T,>(key: string, fallback: T): T => {
       const value = ne[key] !== undefined ? ne[key] : (config as Record<string, unknown>)[key]
       return value === undefined ? fallback : (value as T)
+    }
+
+    // The drawings have their own sizes: the rows the card lays them in, under the title, or
+    // under the command line (24px) over the terminal body's padding (8px).
+    if (drawingStyleOf(read("websites_variant", "grid"))) {
+      const sites = drawSites(config as WebsitesConfig, websitesData, size)
+      const rows = drawingRows(
+        sites.map((each) => each.shown),
+        cardWidthOf(size)
+      ).height
+      if ((config as { style?: string }).style === "terminal") return 32 + rows
+      return (read<boolean>("websites_hide_title", false) ? 0 : 40 + 10) + rows
     }
 
     // Measured 18/11/2026 in Chrome 158, Firefox 150 and WebKit 26.4 (`audit:heights`);

@@ -2,6 +2,7 @@
  * Tipos do Plugin Websites
  */
 
+import type { CustomOptions } from "../shared/custom/source"
 import type { BasePluginConfig, NonEssentialPluginConfig } from "../shared/types/base"
 
 /**
@@ -12,8 +13,11 @@ import type { BasePluginConfig, NonEssentialPluginConfig } from "../shared/types
  */
 export type WebsiteImageSource = "auto" | "screenshot" | "custom"
 
-/** Um item cru, como o usuário cadastrou no wizard (object-array). */
-export interface WebsiteConfigItem {
+/**
+ * Um item cru, como o usuário cadastrou no wizard (object-array). The `custom_…` keys are the
+ * site's own drawing, for the banner and pill styles.
+ */
+export interface WebsiteConfigItem extends CustomOptions {
   url: string
   title?: string
   description?: string
@@ -31,9 +35,13 @@ export interface WebsiteEntry {
   thumbnail: string | null
   /** Data URI do favicon, usado pela variante compacta. */
   favicon: string | null
+  /** For a drawing: the site's icon at a larger size. */
+  icon?: string | null
+  /** For a drawing: the page's theme color, #rrggbb. */
+  color?: string | null
 }
 
-export type WebsitesVariant = "grid" | "list" | "featured"
+export type WebsitesVariant = "grid" | "list" | "featured" | "banner" | "pill"
 
 export interface WebsitesNonEssentialConfig extends NonEssentialPluginConfig {
   websites_items?: WebsiteConfigItem[]

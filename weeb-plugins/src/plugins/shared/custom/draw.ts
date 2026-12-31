@@ -2,6 +2,7 @@
 import { withoutBareTexts } from "./bare-texts"
 import type { RemovedPart } from "./css-filter"
 import { DrawingError, lineAt } from "./drawing-error"
+import { fontWeights } from "./font-weights"
 import { MAX_TEMPLATE_CHARS } from "./limits"
 import { encodeAttribute, filterDrawing } from "./svg-filter"
 import { readSvg } from "./svg-reader"
@@ -14,8 +15,8 @@ export interface DrawInput {
   fields?: FieldValues
   /** Keeps this drawing's ids, classes and animations apart from the rest of the card: "c_github". */
   scope: string
-  /** Width in px the drawing is shown at. Height follows the viewBox. */
-  width: number
+  /** Width in px the drawing is shown at, the viewBox's own without it. Height follows the viewBox. */
+  width?: number
   /** The editor draws sample data whose images are https addresses. Only an address that is one of `values` passes. */
   remoteImages?: boolean
 }
@@ -26,6 +27,10 @@ export interface CustomDrawing {
   height: number
   missing: string[]
   removed: RemovedPart[]
+  /** Which of Poppins' weights its texts write in. */
+  weights: number[]
+  /** Whether it reads a color of the card: a `--default-color-…` variable or `currentColor`. */
+  usesTheme: boolean
 }
 
 /** U+E000 is what `checkDrawing` blanks `{{ }}` with, so no drawing may hold it. */
@@ -61,13 +66,19 @@ const NOT_XML = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\ufff
 const reducedMotion = (scope: string) =>
   `<style>@media (prefers-reduced-motion:reduce){.${scope},.${scope} *{animation:none!important}}</style>`
 
+/** The widest a drawing of its own size comes out: a full card. */
+const MAX_NATURAL_WIDTH = 830
+
+const THEME_READ = /--default-color-|currentcolor/i
+
 /** A name in the card is the scope, two underscores and the author's name: no two scopes can give the same one. */
 const SCOPE = /^c(?:_[a-z0-9]+)+$/
 
 export function drawCustom(input: DrawInput): CustomDrawing {
-  const { scope, width } = input
+  const { scope, width: asked } = input
   if (!SCOPE.test(scope)) throw new Error("A drawing's scope is like c_github: c, then words, one _ before each")
-  if (!Number.isFinite(width) || width <= 0) throw new Error("A drawing's width is a number above 0")
+  if (asked !== undefined && (!Number.isFinite(asked) || asked <= 0))
+    throw new Error("A drawing's width is a number above 0")
 
   const text = templateText(input.text)
   const filled = fillTemplate(parseTemplate(text), input.values, input.fields)
@@ -75,6 +86,7 @@ export function drawCustom(input: DrawInput): CustomDrawing {
   const { root } = readSvg(filled.text, { lineOf })
   withoutBareTexts(root, filled.written)
   const viewBox = viewBoxOf(root, lineOf(root.start))
+  const width = asked ?? Math.min(MAX_NATURAL_WIDTH, Math.max(1, Math.round(viewBox[2])))
   const height = Math.max(1, Math.round((width * viewBox[3]) / viewBox[2]))
   const images = input.remoteImages ? httpsValues(input.values, new Set(), 0) : new Set<string>()
   const filtered = filterDrawing(root, { scope, images })
@@ -93,5 +105,14 @@ export function drawCustom(input: DrawInput): CustomDrawing {
   ]
   const head = attributes.map(([name, value]) => ` ${name}="${encodeAttribute(value)}"`).join("")
   const svg = `<svg${head}>${filtered.content}${reducedMotion(scope)}</svg>`.replace(NOT_XML, "")
-  return { svg, width, height, missing: filled.missing, removed: filtered.removed }
+  return {
+    svg,
+    width,
+    height,
+    missing: filled.missing,
+    removed: filtered.removed,
+    // Without the rule just added, so that it is never one element over the limit it was read with
+    weights: fontWeights(`<svg${head}>${filtered.content}</svg>`.replace(NOT_XML, "")),
+    usesTheme: THEME_READ.test(svg),
+  }
 }

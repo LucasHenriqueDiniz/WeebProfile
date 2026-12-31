@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { bakeFields, drawingTags, findDrawing, setFieldValue } from "./edit"
+import { bakeFields, drawingTags, findDrawing, pictureFields, setFieldValue } from "./edit"
 import { drawingFields, type FieldValues } from "./template"
 import { draw } from "./test-helpers"
 
@@ -92,6 +92,23 @@ describe("bakeFields", () => {
       ["Título", "text", "99"],
       ["Show", "data", "@stars"],
     ])
+  })
+
+  it("writes a color in place of a variable, and leaves an uploaded picture apart", () => {
+    const site = svg(
+      '{{$color "Cor" = @color}}{{$photo "Foto" = @image}}<image href="{{$photo}}"/><path fill="{{$color}}"/>'
+    )
+    const picture =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    const given = { color: "#ff0000", photo: picture, other: picture }
+    const baked = bakeFields(site, given)
+    expect(baked).toBe(site.replace("@color", "#ff0000"))
+    expect(pictureFields(site, given)).toEqual({ photo: picture })
+    const drawn = draw(baked, { values: { color: "#00ff00" }, fields: pictureFields(site, given) }).svg
+    expect(drawn).toBe(draw(site, { values: { color: "#00ff00" }, fields: given }).svg)
+    expect(drawn).toContain(picture)
+    // A text setting that starts with "data:" is a text
+    expect(pictureFields(svg("{{$a = x}}"), { a: picture })).toEqual({})
   })
 
   it("writes into the first of two declarations", () => {

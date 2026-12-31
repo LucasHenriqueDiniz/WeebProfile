@@ -119,7 +119,8 @@ describe("withCustomData", () => {
     }
     withCustomData({ sections: ["custom"] }, two)
     withCustomData({ sections: ["custom"], size: "full" }, two)
-    expect(names).toEqual([["followers"], ["stars"]])
+    // A full card asks for its phone version too
+    expect(names).toEqual([["followers"], ["stars", "followers"]])
   })
 })
 
