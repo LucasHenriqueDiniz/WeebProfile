@@ -1,6 +1,6 @@
 import type { CustomDesign } from "../../shared/custom/source"
 
-/** One fish per language, as large as its share of the code. */
+/** One fish per language, larger the larger its share of the code, as far as its place lets it. */
 export const aquarium: CustomDesign = {
   id: "aquarium",
   name: "Aquarium",
@@ -15,9 +15,9 @@ export const aquarium: CustomDesign = {
   -->
   <style>
     text { font-family: Poppins, sans-serif; font-weight: 700 }
-    .p1 { transform: translate(108px, 122px) }  .p2 { transform: translate(282px, 100px) }
-    .p3 { transform: translate(368px, 138px) }  .p4 { transform: translate(213px, 178px) }
-    .p5 { transform: translate(301px, 183px) }
+    .p1 { transform: translate(100px, 122px) }  .p2 { transform: translate(262px, 98px) }
+    .p3 { transform: translate(366px, 138px) }  .p4 { transform: translate(203px, 180px) }
+    .p5 { transform: translate(291px, 184px) }
     .p3 .share, .p4 .share, .p5 .share { display: none }
     .swim { animation: swim 5s ease-in-out infinite alternate }
     .weed { animation: weed 4s ease-in-out infinite alternate }
@@ -60,8 +60,8 @@ export const aquarium: CustomDesign = {
     <text x="22" y="50" font-size="{{fit(20, 370, $title)}}" fill="#083a5e">{{$title}}</text>
 
     {{#languages min($fish, 5)}}
-    <g transform="translate({{max(0, 2 - total) * 105}} 0)"><g class="p{{n}}"><g class="swim" style="animation-delay:-{{i * 1.3}}s">
-      <g transform="scale({{min(percent / 45 + 0.68, 1.9)}})">
+    <g transform="translate({{max(0, 3 - total) * 45}} 0)"><g class="p{{n}}"><g class="swim" style="animation-delay:-{{i * 1.3}}s">
+      <g transform="scale({{min(percent / 50 + 0.66, 0.9 + max(0, 2 - i) * 0.32 + max(0, 1 - i) * 0.36)}})">
         <use href="#fish" fill="#fff" stroke="#fff" stroke-width="6"/>
         <use href="#fish" fill="{{color}}"/>
         <ellipse cx="-3" cy="9" rx="21" ry="8" fill="#fff" opacity=".28"/>
@@ -73,8 +73,8 @@ export const aquarium: CustomDesign = {
     {{/languages}}
     <!-- The names again from the first, so that no fish swims over one -->
     {{#languages min($fish, 5)}}
-    <g transform="translate({{max(0, 2 - total) * 105}} 0)"><g class="p{{n}}"><g class="swim" style="animation-delay:-{{i * 1.3}}s">
-      <text y="{{min(percent * 0.47 + 32, 33 + max(0, 4 - n) * 25, 58)}}" font-size="13" text-anchor="middle" fill="#083a5e" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{{name|12}}<tspan class="share"> {{percent}}%</tspan></text>
+    <g transform="translate({{max(0, 3 - total) * 45}} 0)"><g class="p{{n}}"><g class="swim" style="animation-delay:-{{i * 1.3}}s">
+      <text y="{{min(percent * 0.48 + 31, 34 + max(0, 2 - i) * 10 + max(0, 1 - i) * 4)}}" font-size="13" text-anchor="middle" fill="#083a5e" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{{name|12}}<tspan class="share"> {{percent}}%</tspan></text>
     </g></g></g>
     {{/languages}}
 
