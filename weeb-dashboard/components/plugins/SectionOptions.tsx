@@ -7,6 +7,7 @@ import {
   ImageIcon,
   ListChecks,
   ListOrdered,
+  PenTool,
   ToggleRight,
   Type,
   type LucideIcon,
@@ -22,6 +23,7 @@ const KIND_ICON: Record<OptionView["kind"], LucideIcon> = {
   text: Type,
   list: ListOrdered,
   image: ImageIcon,
+  drawing: PenTool,
 }
 
 /** The right-hand side of a row: what the option takes and where it starts. */
@@ -43,6 +45,8 @@ function OptionHint({ option }: { option: OptionView }) {
       return <>{option.maxItems ? t("upTo", { count: option.maxItems }) : t("list")}</>
     case "image":
       return <>{t("image")}</>
+    case "drawing":
+      return <>{t("drawing")}</>
     case "choice":
       return null
   }

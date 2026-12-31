@@ -51,6 +51,8 @@ A altura do SVG é calculada **estaticamente** somando o `calculateHeight()` de 
 
 Para medir: `pnpm --filter @weeb/svg-generator audit:heights -- --plugin=<nome> --variants --engine=all`. O `--variants` passa por cada opção que muda a altura (boolean invertido, cada valor de select, número no mínimo e no máximo), o `--engine=all` mede em Chrome, Firefox e WebKit e compara com o mais alto, e `--data-variants=<módulo>` troca o mock (mais itens, sem imagem). O teste da seção copia as linhas do `--json` para um `section-heights.test.ts` que chama `wrongHeights` (`plugins/shared/measured-heights.ts`). Linha de texto em terminal precisa de `line-height` fixo: só com `sm-text` (font-size) o Firefox desenhava 17px onde o Chrome desenha 16. A auditoria de 18/11/2026, seção por seção, antes e depois, está em [`docs/section-heights-audit.md`](../section-heights-audit.md).
 
+**Seção Custom (opcional):** deixa a pessoa desenhar o card com um SVG próprio e as variáveis do plugin. O passo a passo está em [`docs/custom-section.md`](../custom-section.md#adding-it-to-another-plugin).
+
 ### 6. Regenerar o metadata centralizado
 
 ```bash

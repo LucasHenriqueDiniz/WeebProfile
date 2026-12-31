@@ -1,0 +1,146 @@
+/**
+ * The "Custom" section of a plugin: which drawing the options ask for, what the plugin fetches
+ * for it and how it is drawn. No React here: the save routes and the editor read it too.
+ */
+import { type CustomDrawing, drawCustom, templateText } from "./draw"
+import { DrawingError } from "./drawing-error"
+import {
+  type DrawingUse,
+  drawingUse,
+  type DrawingValues,
+  type FieldValues,
+  type ListFields,
+  parseTemplate,
+} from "./template"
+
+/** The section's id in a card's config and in each plugin's metadata. */
+export const CUSTOM_SECTION = "custom"
+
+export interface CustomDesign {
+  /** Kept in people's cards: it never changes, and a design is never taken out. */
+  id: string
+  name: string
+  /** 415 wide. Also what a full card draws, twice as large, when there is no `full`. */
+  half: string
+  full?: string
+}
+
+export interface CustomSource<TConfig, TData> {
+  /** What a drawing can write. Only what the plugin already fetches, and never anything of essentialConfig. */
+  values: (config: TConfig, data: TData) => DrawingValues
+  /** What the items of each of its lists have. */
+  items: ListFields
+  /** The config fetchData needs for a drawing: the sections its data comes from, and how many items. */
+  fetchConfig: <T extends TConfig>(config: T, use: DrawingUse) => T
+  designs: readonly CustomDesign[]
+}
+
+export interface CustomOptions {
+  custom_design?: string
+  custom_svg?: string
+  custom_fields?: Record<string, unknown>
+}
+
+function fieldsOf(given: unknown): FieldValues {
+  if (given === null || typeof given !== "object" || Array.isArray(given)) return {}
+  return Object.fromEntries(
+    Object.entries(given).filter(
+      (entry): entry is [string, string | number] => typeof entry[1] === "string" || Number.isFinite(entry[1])
+    )
+  )
+}
+
+/** The drawing the options ask for. `own` without a drawing is the first design; an id that does not exist throws. */
+export function chosenDrawing(
+  options: CustomOptions,
+  designs: readonly CustomDesign[],
+  size: "half" | "full"
+): { text: string; fields: FieldValues } {
+  const { custom_design: id, custom_svg: own } = options
+  const fields = fieldsOf(options.custom_fields)
+  if (id === "own" && typeof own === "string" && own.trim()) return { text: own, fields }
+  const design = !id || id === "own" ? designs[0]! : designs.find((each) => each.id === id)
+  if (!design) throw new DrawingError("unknown_design", { detail: String(id) })
+  return { text: (size === "full" && design.full) || design.half, fields }
+}
+
+const GAP = 8
+
+/**
+ * The space above and below the drawings of a card, put in the config of each of its plugins:
+ * none in a card of drawings only, which has exactly their size.
+ */
+export function drawingGap(
+  plugins: Iterable<{ enabled?: boolean; sections?: readonly string[] } | null | undefined>
+): number {
+  const sections = [...plugins].flatMap((plugin) => (plugin?.enabled && plugin.sections) || [])
+  return sections.length > 0 && sections.every((section) => section === CUSTOM_SECTION) ? 0 : GAP
+}
+
+/** What of the card changes the section, besides its options. The generator and the editor's preview set the last two. */
+type CardConfig = CustomOptions & { size?: unknown; previewImages?: unknown; drawingGap?: unknown }
+
+const sizeOf = (config: object): "half" | "full" => ((config as CardConfig).size === "full" ? "full" : "half")
+
+/** The config for fetchData. Without a Custom section it is the same object. */
+export function withCustomData<TConfig extends { sections?: string[] }, TData>(
+  config: TConfig,
+  source: CustomSource<TConfig, TData>
+): TConfig {
+  if (!config.sections?.includes(CUSTOM_SECTION)) return config
+  const { text, fields } = chosenDrawing(config as CustomOptions, source.designs, sizeOf(config))
+  // Before any request: a drawing that cannot be read draws nothing whatever is fetched
+  parseTemplate(templateText(text))
+  const rest = { ...config, sections: config.sections.filter((section) => section !== CUSTOM_SECTION) }
+  return source.fetchConfig(rest as TConfig, drawingUse(text, fields, source.items))
+}
+
+/** The most items of a list a drawing is given. */
+export const MAX_DRAWN_ITEMS = 10
+
+/**
+ * How many items fetchData should bring for a list: what the drawing draws, or the limit of the
+ * card's own section of that list when the card shows it (`ownLimit`) and it is larger.
+ */
+export function itemsToFetch(drawnItems: number, ownLimit?: number): number {
+  return Math.max(Math.min(drawnItems, MAX_DRAWN_ITEMS), ownLimit ?? 0)
+}
+
+/** The drawing as it goes into the card. */
+export interface DrawnSection extends CustomDrawing {
+  /** Space above and below it. */
+  gap: number
+  /** What the section takes in the card. */
+  sectionHeight: number
+}
+
+const drawn = new WeakMap<object, { key: string; drawing: DrawnSection }>()
+
+/** The drawing of this card, drawn once per data object (render and calculateHeight both ask for it). */
+export function customDrawing<TConfig extends object, TData>(
+  plugin: string,
+  source: CustomSource<TConfig, TData>,
+  config: TConfig & { size?: unknown },
+  data: TData
+): DrawnSection {
+  const size = sizeOf(config)
+  const { text, fields } = chosenDrawing(config as CustomOptions, source.designs, size)
+  const { previewImages, drawingGap: gap } = config as CardConfig
+  const remoteImages = previewImages === true
+  const space = typeof gap === "number" ? gap : 0
+  const memo = data !== null && typeof data === "object" ? (data as object) : undefined
+  const key = JSON.stringify([plugin, size, remoteImages, space, fields, text])
+  const known = memo && drawn.get(memo)
+  if (known && known.key === key) return known.drawing
+  const custom = drawCustom({
+    text,
+    fields,
+    values: source.values(config, data),
+    scope: `c_${plugin}`,
+    width: size === "full" ? 830 : 415,
+    remoteImages,
+  })
+  const drawing = { ...custom, gap: space, sectionHeight: custom.height + 2 * space }
+  if (memo) drawn.set(memo, { key, drawing })
+  return drawing
+}

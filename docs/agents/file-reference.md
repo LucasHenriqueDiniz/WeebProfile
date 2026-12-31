@@ -9,6 +9,8 @@
 | Temas visuais                              | `weeb-plugins/src/themes/themes.ts`                      |
 | Lógica de geração SVG                      | `svg-generator/src/generator/svg-generator.ts`           |
 | Renderização React → SVG                   | `svg-generator/src/renderer/react-renderer.tsx`          |
+| Seção Custom: motor, filtro e limites      | `weeb-plugins/src/plugins/shared/custom/`                |
+| Seção Custom: variáveis e desenhos prontos | `weeb-plugins/src/plugins/{name}/custom/`                |
 | Card reduzido no Safari                    | `svg-generator/src/renderer/safari-scaling.ts`           |
 | Acesso ao D1 (svg-generator)               | `svg-generator/src/db/essential-configs.ts`              |
 | Worker entry point do gerador              | `svg-generator/src/worker.ts`                            |

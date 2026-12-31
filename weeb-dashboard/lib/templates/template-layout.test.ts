@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { templateForViewer, templateLayout, templateUiLayout } from "./template-layout"
+import { MAX_TEMPLATE_CHARS } from "@weeb/weeb-plugins/custom"
+import { templateLayout, templateUiLayout } from "./template-layout"
 
 describe("templateLayout", () => {
   it("keeps sections and closed-choice options, drops identity and typed content", () => {
@@ -86,6 +87,46 @@ describe("templateLayout", () => {
     expect(templateLayout(null)).toEqual({})
     expect(templateLayout(["github"])).toEqual({})
   })
+  const custom = (options: Record<string, unknown>) =>
+    templateLayout({
+      github: { enabled: true, sections: ["custom"], sectionConfigs: { custom: options } },
+    }).github.sectionConfigs.custom
+
+  it("shares a drawing up to the engine's limit, which is what it is for", () => {
+    const drawing = "x".repeat(MAX_TEMPLATE_CHARS)
+    expect(custom({ custom_design: "own", custom_svg: drawing })).toEqual({ custom_design: "own", custom_svg: drawing })
+    for (const custom_svg of [drawing + "x", 1, ["<svg/>"], null]) {
+      expect(custom({ custom_design: "own", custom_svg })).toEqual({ custom_design: "own" })
+    }
+  })
+
+  it("keeps with the author a drawing the section does not show", () => {
+    for (const custom_design of ["city", "no-such-design", undefined]) {
+      const shared = custom_design === "city" ? { custom_design } : undefined
+      expect(custom({ custom_design, custom_svg: "<svg/>" })).toEqual(shared)
+    }
+  })
+
+  it("shares the numbers and colors of a drawing's settings, not the typed text nor the data it names", () => {
+    const fields = {
+      size: 12,
+      short: "#abc",
+      alpha: "#67dcee80",
+      who: "@followers",
+      title: "Author's title",
+      mail: "@author.dev",
+      color: "#author",
+      digits: "12",
+      endless: Infinity,
+      nested: { a: 1 },
+    }
+    expect(custom({ custom_fields: fields })).toEqual({
+      custom_fields: { size: 12, short: "#abc", alpha: "#67dcee80" },
+    })
+    for (const custom_fields of [{ title: "Author's title" }, {}, "x", [1], null]) {
+      expect(custom({ custom_design: "own", custom_fields })).toEqual({ custom_design: "own" })
+    }
+  })
 })
 
 describe("templateUiLayout", () => {
@@ -108,41 +149,5 @@ describe("templateUiLayout", () => {
       fontFamily: "inter",
       customThemeColors: { "--default-color-highlight": "#ff00aa" },
     })
-  })
-})
-
-describe("templateForViewer", () => {
-  const row = {
-    id: "t1",
-    userId: "user_author",
-    svgId: "svg-1",
-    name: "Mine",
-    pluginsConfig: { github: { enabled: true, username: "author", sections: ["profile"] } },
-    uiConfig: { terminalHeaderText: "author@home:~" },
-  }
-
-  it("returns the row whole to its owner", () => {
-    expect(templateForViewer(row, "user_author")).toBe(row)
-  })
-
-  it("returns only the layout to anyone else, signed in or not", () => {
-    for (const viewer of [null, "user_other"]) {
-      expect(templateForViewer(row, viewer)).toEqual({
-        id: "t1",
-        name: "Mine",
-        customCss: null,
-        pluginsConfig: { github: { enabled: true, sections: ["profile"], sectionConfigs: {} } },
-        uiConfig: {},
-      })
-    }
-  })
-
-  it("shares the CSS that needs nothing from elsewhere, and leaves any other with its author", () => {
-    const own = { ...row, customCss: "#svg-main { border-radius: 12px }" }
-    const remote = { ...row, customCss: "#svg-main { background: url(https://example.com/a.png) }" }
-
-    expect(templateForViewer(own, null).customCss).toBe(own.customCss)
-    expect(templateForViewer(remote, null).customCss).toBeNull()
-    expect(templateForViewer(remote, "user_author").customCss).toBe(remote.customCss)
   })
 })

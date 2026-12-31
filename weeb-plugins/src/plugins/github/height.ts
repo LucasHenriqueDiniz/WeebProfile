@@ -32,6 +32,7 @@ import {
   SUMMARY_STRIP_HEIGHT,
   SUMMARY_TILE_HEIGHT,
 } from "./components/CodeHabitsVariants"
+import { withoutIgnoredLanguages } from "./languages"
 
 type Size = "half" | "full"
 
@@ -115,10 +116,7 @@ export function profileHeight(gh: GithubData, size: Size, isTerminal: boolean): 
 }
 
 export function favoriteLanguagesHeight(cfg: GithubConfig, languages: GithubData["languages"], isTerminal: boolean) {
-  const ignored = cfg.favorite_languages_ignore_languages
-    ? cfg.favorite_languages_ignore_languages.split(",").map((lang) => lang.trim().toLowerCase())
-    : []
-  const shown = (languages ?? []).filter((lang) => !ignored.includes(lang.name.toLowerCase())).length
+  const shown = withoutIgnoredLanguages(languages ?? [], cfg.favorite_languages_ignore_languages).length
   if (shown === 0) return 0
   const n = Math.min(shown, cfg.favorite_languages_max_languages ?? 10)
   // The bar, then one row per language, `gap-1` apart: 20px rows under a 20px text bar in

@@ -79,3 +79,17 @@ export function getFontsForStyle(styleName: string): string[] {
   }
   return []
 }
+
+/**
+ * The fonts of a card: its style's, plus Poppins in a terminal card with a custom section,
+ * whose drawing writes in it too.
+ */
+export function getFontsForCard(
+  styleName: string,
+  plugins?: Record<string, { enabled?: boolean; sections?: string[] } | undefined>
+): string[] {
+  const drawings =
+    styleName === "terminal" &&
+    Object.values(plugins ?? {}).some((plugin) => plugin?.enabled && plugin.sections?.includes("custom"))
+  return [...getFontsForStyle(styleName), ...(drawings ? getFontsForStyle("default") : [])]
+}

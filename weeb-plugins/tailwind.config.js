@@ -6,6 +6,10 @@ export default {
     "!./src/**/previews/**",
     "!./src/**/*.svg",
     "!./src/styles/**/*.css", // Exclude CSS files themselves
+    // The custom drawing engine is not markup of a card, and its lists of names ("fixed",
+    // "filter", "table"…) would each become a utility in the CSS of every card
+    "!./src/plugins/shared/custom/**",
+    "!./src/plugins/*/custom/**",
   ],
   theme: {
     extend: {},

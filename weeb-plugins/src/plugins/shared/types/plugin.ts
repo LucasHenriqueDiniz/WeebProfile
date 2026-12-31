@@ -5,6 +5,7 @@
  */
 
 import type React from "react"
+import type { CustomSource } from "../custom/source"
 import type { BasePluginConfig, EssentialPluginConfig } from "./base"
 import type { PluginData } from "../../../types/index"
 
@@ -74,6 +75,9 @@ export interface Plugin<TConfig extends BasePluginConfig = BasePluginConfig, TDa
    * Função opcional para validar configuração
    */
   validate?: (config: TConfig) => ValidationResult
+
+  /** The "Custom" section: a drawing filled with this plugin's data (see shared/custom). */
+  custom?: CustomSource<TConfig, TData>
 
   /**
    * CSS opcional específico do plugin

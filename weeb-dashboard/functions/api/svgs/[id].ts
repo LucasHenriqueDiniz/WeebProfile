@@ -1,6 +1,7 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../_shared/auth"
 import { getAuthUserId, unauthorized, notFound, badRequest, serverError } from "../_shared/auth"
+import { checkDrawings } from "../_shared/custom-drawings"
 import { getDb } from "../_shared/db"
 import { deleteSvgFromR2 } from "../_shared/storage"
 import { svgs } from "../../../lib/db/schema"
@@ -62,6 +63,9 @@ export const onRequestPut: PagesFunction<CloudflareEnv> = async ({ request, env,
     const entityTypeError = assertPluginsMatchEntityType(nextEntityType, nextPluginsConfig)
     if (entityTypeError) return badRequest(entityTypeError)
 
+    const drawings = body.pluginsConfig !== undefined ? checkDrawings(body.pluginsConfig) : undefined
+    if (drawings && !drawings.ok) return drawings.response
+
     // The wizard sends the name on every save, regenerated from the plugins, so it is
     // checked against the user's other SVGs each time, never against this one.
     let nextName = existingSvg.name
@@ -88,7 +92,7 @@ export const onRequestPut: PagesFunction<CloudflareEnv> = async ({ request, env,
         theme: body.theme !== undefined ? body.theme : existingSvg.theme,
         customCss: body.customCss !== undefined ? body.customCss : existingSvg.customCss,
         pluginsOrder: body.pluginsOrder !== undefined ? body.pluginsOrder || null : existingSvg.pluginsOrder,
-        pluginsConfig: nextPluginsConfig,
+        pluginsConfig: drawings ? drawings.pluginsConfig : nextPluginsConfig,
         uiConfig: body.uiConfig !== undefined ? body.uiConfig : existingSvg.uiConfig,
         isPaused: body.isPaused !== undefined ? body.isPaused : existingSvg.isPaused,
       })

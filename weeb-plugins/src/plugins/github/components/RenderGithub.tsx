@@ -1,5 +1,9 @@
 import React from "react"
+import { CustomSection } from "../../shared/custom/CustomSection"
+import { customDrawing } from "../../shared/custom/source"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
+import { cardData } from "../card-data"
+import { githubCustom } from "../custom"
 import type { GithubConfig, GithubData } from "../types"
 import { GithubActivity } from "./Activity"
 import { GithubCalendar } from "./Calendar"
@@ -44,6 +48,7 @@ export function RenderGithub({
   }
 
   const sections = config.sections
+  const card = cardData(config, data)
 
   // Renderizar cada seção solicitada
   const renderedSections = sections.map((section) => {
@@ -106,7 +111,7 @@ export function RenderGithub({
       case "gists":
         return <GithubGists key="gists" data={data.gists} config={config} style={style} size={size} />
       case "stargazers":
-        return <GithubStargazers key="stargazers" data={data.stargazers} config={config} style={style} size={size} />
+        return <GithubStargazers key="stargazers" data={card.stargazers} config={config} style={style} size={size} />
       case "top_repositories":
         return (
           <GithubTopRepositories
@@ -125,7 +130,7 @@ export function RenderGithub({
             config={config}
             style={style}
             size={size}
-            activity={data.activity}
+            activity={card.activity}
           />
         )
       case "recent_activity":
@@ -178,6 +183,15 @@ export function RenderGithub({
             config={config}
             style={style}
             size={size}
+          />
+        )
+      case "custom":
+        return (
+          <CustomSection
+            key="custom"
+            plugin="github"
+            drawing={customDrawing("github", githubCustom, { ...config, size }, data)}
+            style={style}
           />
         )
       default:

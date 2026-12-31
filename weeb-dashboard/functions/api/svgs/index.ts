@@ -1,6 +1,7 @@
 import type { PagesFunction } from "@cloudflare/workers-types"
 import type { CloudflareEnv } from "../_shared/auth"
 import { getAuthUserId, unauthorized, badRequest, serverError } from "../_shared/auth"
+import { checkDrawings } from "../_shared/custom-drawings"
 import { getDb } from "../_shared/db"
 import { svgs } from "../../../lib/db/schema"
 import { eq } from "drizzle-orm"
@@ -8,7 +9,7 @@ import { assertPluginsMatchEntityType } from "../_shared/artifact-types"
 import { parseBody, svgCreateSchema } from "../_shared/validation"
 import { uniqueSvgName } from "../_shared/svg-name"
 import { MAX_SVGS_FREE_TIER } from "../../../lib/config/plan"
-import { withoutUploadedImages } from "../../../lib/utils/uploaded-images"
+import { withoutLargeContent } from "../../../lib/utils/large-content"
 
 function setTerminalConfigs(
   uiConfig: Record<string, any>,
@@ -31,8 +32,8 @@ function setTerminalConfigs(
 }
 
 /**
- * GET /api/svgs - List user SVGs, without the images uploaded into each (GET
- * /api/svgs/[id] has them)
+ * GET /api/svgs - List user SVGs, without the images uploaded into each and their
+ * drawings (GET /api/svgs/[id] has them)
  */
 export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env }) => {
   try {
@@ -43,7 +44,7 @@ export const onRequestGet: PagesFunction<CloudflareEnv> = async ({ request, env 
     const userSvgs = await db.select().from(svgs).where(eq(svgs.userId, userId))
 
     return Response.json({
-      svgs: userSvgs.map((svg) => ({ ...svg, pluginsConfig: withoutUploadedImages(svg.pluginsConfig) })),
+      svgs: userSvgs.map((svg) => ({ ...svg, pluginsConfig: withoutLargeContent(svg.pluginsConfig) })),
     })
   } catch (e) {
     return serverError(e)
@@ -81,6 +82,9 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
 
     const entityTypeError = assertPluginsMatchEntityType(entityType, pluginsConfig)
     if (entityTypeError) return badRequest(entityTypeError)
+
+    const drawings = checkDrawings(pluginsConfig)
+    if (!drawings.ok) return drawings.response
 
     const db = getDb(env)
 
@@ -131,7 +135,7 @@ export const onRequestPost: PagesFunction<CloudflareEnv> = async ({ request, env
         entityType,
         artifactType,
         variant,
-        pluginsConfig,
+        pluginsConfig: drawings.pluginsConfig,
         uiConfig: finalUiConfig,
         style,
         size,

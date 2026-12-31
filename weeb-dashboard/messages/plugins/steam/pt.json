@@ -9,6 +9,27 @@
     }
   },
   "sections": {
+    "custom": {
+      "config": {
+        "custom_design": {
+          "label": "Desenho",
+          "options": {
+            "arcade": "Fliperama",
+            "own": "Meu próprio desenho",
+            "podium": "Pódio"
+          }
+        },
+        "custom_fields": {
+          "label": "Ajustes do desenho"
+        },
+        "custom_svg": {
+          "description": "Um SVG em que os nomes dos seus dados, entre chaves duplas, viram os seus números.",
+          "label": "Seu desenho"
+        }
+      },
+      "description": "Seu próprio desenho, com os seus dados a cada atualização",
+      "name": "Personalizado"
+    },
     "recent_games": {
       "config": {
         "recent_games_hide_title": {

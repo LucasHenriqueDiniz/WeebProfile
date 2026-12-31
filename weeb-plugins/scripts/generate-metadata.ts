@@ -24,6 +24,18 @@ const DASHBOARD_MESSAGES_DIR = path.join(__dirname, "../../weeb-dashboard/messag
 const PLUGINS_I18N_DIR = path.join(DASHBOARD_MESSAGES_DIR, "plugins")
 const I18N_REQUEST_FILE = path.join(__dirname, "../../weeb-dashboard/i18n/request.ts")
 
+const OPTION_TYPES = [
+  "number",
+  "boolean",
+  "string",
+  "select",
+  "array",
+  "object-array",
+  "image",
+  "drawing",
+  "drawing-fields",
+]
+
 /**
  * Descobre automaticamente os plugins disponíveis
  * Procura por diretórios que contêm plugin.metadata.ts
@@ -81,7 +93,16 @@ interface PluginMetadataPartial {
     configOptions?: Array<{
       key: string
       label: string
-      type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image"
+      type:
+        | "number"
+        | "boolean"
+        | "string"
+        | "select"
+        | "array"
+        | "object-array"
+        | "image"
+        | "drawing"
+        | "drawing-fields"
       defaultValue?: any
       min?: number
       max?: number
@@ -183,12 +204,9 @@ function validateMetadata(metadata: PluginMetadataPartial, pluginName: string): 
           if (!opt.label) {
             errors.push(`sections[${index}].configOptions[${optIndex}]: missing label`)
           }
-          if (
-            !opt.type ||
-            !["number", "boolean", "string", "select", "array", "object-array", "image"].includes(opt.type)
-          ) {
+          if (!opt.type || !OPTION_TYPES.includes(opt.type)) {
             errors.push(
-              `sections[${index}].configOptions[${optIndex}]: invalid type. Must be 'number', 'boolean', 'string', 'select', 'array', 'object-array' or 'image'`
+              `sections[${index}].configOptions[${optIndex}]: invalid type. Must be one of ${OPTION_TYPES.join(", ")}`
             )
           }
 
@@ -688,7 +706,16 @@ interface EnrichedMetadata extends PluginMetadataPartial {
     configOptions?: Array<{
       key: string
       label: string
-      type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image"
+      type:
+        | "number"
+        | "boolean"
+        | "string"
+        | "select"
+        | "array"
+        | "object-array"
+        | "image"
+        | "drawing"
+        | "drawing-fields"
       defaultValue?: any
       min?: number
       max?: number
@@ -896,7 +923,7 @@ export interface ObjectArrayItemField {
 export interface SectionConfigOption {
   key: string
   label: string
-  type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image"
+  type: "number" | "boolean" | "string" | "select" | "array" | "object-array" | "image" | "drawing" | "drawing-fields"
   defaultValue?: any
   min?: number
   max?: number

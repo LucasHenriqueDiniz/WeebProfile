@@ -1,5 +1,8 @@
 import React from "react"
+import { CustomSection } from "../../shared/custom/CustomSection"
+import { customDrawing } from "../../shared/custom/source"
 import { RenderBasedOnStyle } from "../../../templates/RenderBasedOnStyle"
+import { myAnimeListCustom } from "../custom"
 import type { MyAnimeListConfig, MyAnimeListData } from "../types"
 import { FavoritesList } from "./FavoritesList"
 import { LastUpdates } from "./LastUpdates"
@@ -133,6 +136,15 @@ export function RenderMyAnimeList({
             style={style}
             size={size}
             listStyle={config.character_favorites_list_style || "simple"}
+          />
+        )
+      case "custom":
+        return (
+          <CustomSection
+            key="custom"
+            plugin="myanimelist"
+            drawing={customDrawing("myanimelist", myAnimeListCustom, { ...config, size }, data)}
+            style={style}
           />
         )
       default:

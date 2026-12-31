@@ -7,6 +7,7 @@
 import React from "react"
 import { renderToString } from "react-dom/server"
 import { log } from "../utils/log.js"
+import { drawingGap } from "@weeb/weeb-plugins/custom"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
 import { AnimationsProvider, animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import type { SvgConfig } from "../types/index.js"
@@ -66,6 +67,7 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
   // Include style and size for plugins to use
   // Fully dynamic - iterates over all available plugins
   const pluginsConfig: Record<string, any> = {}
+  const gap = drawingGap(Object.values(config.plugins))
 
   for (const [pluginName, pluginConfig] of Object.entries(config.plugins)) {
     if (pluginConfig) {
@@ -77,6 +79,9 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
         hideTerminalEmojis: config.hideTerminalEmojis,
         ...flattenedConfig,
         enabled: pluginConfig.enabled,
+        // The editor's preview alone lets a drawing load https images: a stored card never does
+        previewImages: false,
+        drawingGap: gap,
       }
     }
   }
