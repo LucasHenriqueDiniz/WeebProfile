@@ -7,8 +7,8 @@ import type { LeagueOfLegendsData, LolMatch, LolMastery } from "./types"
 /**
  * Height of every League of Legends section against what the browsers draw.
  *
- * `MEASURED` is what Chrome, Firefox and WebKit (Playwright) drew on 30/12/2026, measured by
- * `pnpm --filter @weeb/svg-generator audit:heights -- --plugin=league_of_legends --variants
+ * `MEASURED` is what Chrome, Firefox and WebKit (Playwright) drew on 30/12/2026 (the terminal's podium rows again on
+ * 31/12), measured by `pnpm --filter @weeb/svg-generator audit:heights -- --plugin=league_of_legends --variants
  * --engine=all --data-variants=<VARIANTS>`: each section alone and all seven in one card, with
  * every option that changes the height and the mock changed as `VARIANTS` says. 628 cases, all
  * exact in the three engines. The server option is left out: it changes nothing in the mock.
@@ -121,9 +121,9 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [["mastery"], "default", "full", "mock", { mastery_hide_title: true }, [200, 200, 200]],
   [["mastery"], "terminal", "full", "mock", { mastery_hide_title: true }, [120, 120, 120]],
   [["mastery"], "default", "half", "mock", { mastery_style: "podium" }, [278, 278, 278]],
-  [["mastery"], "terminal", "half", "mock", { mastery_style: "podium" }, [100, 100, 100]],
+  [["mastery"], "terminal", "half", "mock", { mastery_style: "podium" }, [120, 120, 120]],
   [["mastery"], "default", "full", "mock", { mastery_style: "podium" }, [318, 318, 318]],
-  [["mastery"], "terminal", "full", "mock", { mastery_style: "podium" }, [100, 100, 100]],
+  [["mastery"], "terminal", "full", "mock", { mastery_style: "podium" }, [120, 120, 120]],
   [["mastery"], "default", "half", "mock", { mastery_style: "list" }, [296, 296, 296]],
   [["mastery"], "terminal", "half", "mock", { mastery_style: "list" }, [120, 120, 120]],
   [["mastery"], "default", "full", "mock", { mastery_style: "list" }, [168, 168, 168]],
@@ -177,9 +177,9 @@ const MEASURED: Array<MeasuredCase<keyof typeof VARIANTS>> = [
   [["best_champions"], "default", "full", "mock", { best_champions_hide_title: true }, [216, 216, 216]],
   [["best_champions"], "terminal", "full", "mock", { best_champions_hide_title: true }, [120, 120, 120]],
   [["best_champions"], "default", "half", "mock", { best_champions_style: "podium" }, [278, 278, 278]],
-  [["best_champions"], "terminal", "half", "mock", { best_champions_style: "podium" }, [100, 100, 100]],
+  [["best_champions"], "terminal", "half", "mock", { best_champions_style: "podium" }, [120, 120, 120]],
   [["best_champions"], "default", "full", "mock", { best_champions_style: "podium" }, [318, 318, 318]],
-  [["best_champions"], "terminal", "full", "mock", { best_champions_style: "podium" }, [100, 100, 100]],
+  [["best_champions"], "terminal", "full", "mock", { best_champions_style: "podium" }, [120, 120, 120]],
   [["best_champions"], "default", "half", "mock", { best_champions_style: "list" }, [296, 296, 296]],
   [["best_champions"], "terminal", "half", "mock", { best_champions_style: "list" }, [120, 120, 120]],
   [["best_champions"], "default", "full", "mock", { best_champions_style: "list" }, [168, 168, 168]],

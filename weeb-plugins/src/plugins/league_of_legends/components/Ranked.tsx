@@ -6,7 +6,7 @@ import { useItemCascade } from "../../../templates/animations"
 import { artKey } from "../art-keys"
 import { GAP, QUEUES, rankedHeight } from "../layout"
 import type { ResolvedOptions, Size } from "../options"
-import { QUEUE_LABEL, ROLE_LABEL, hasLpBar, lpText, tierName, winRateOf } from "../terminal-lines"
+import { QUEUE_LABEL, ROLE_LABEL, hasLpBar, lpText, queueName, tierName, winRateOf } from "../terminal-lines"
 import type { LeagueOfLegendsData, LolRank } from "../types"
 import { FORM_LENGTH, rankIn, rankedView, type RankedView } from "../views"
 import {
@@ -302,7 +302,7 @@ function Pills({ data, options, view, size = 13 }: PillsProps) {
   return (
     <>
       {options.ranked.showLevel && data.level !== null && <Pill size={size}>Level {data.level}</Pill>}
-      <Pill size={size}>{QUEUE_LABEL[view.queue]}</Pill>
+      <Pill size={size}>{queueName(view)}</Pill>
       {view.role && <Pill size={size}>{ROLE_LABEL[view.role]}</Pill>}
       {view.rank?.hotStreak && (
         <Pill size={size} background={LOSS_FILL} color="#ffffff">

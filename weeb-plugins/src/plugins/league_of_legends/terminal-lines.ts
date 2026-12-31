@@ -3,7 +3,7 @@
 import type { ResolvedOptions } from "./options"
 import { PLATFORM_NAMES } from "./services/platforms"
 import type { LeagueOfLegendsData, LolMatch, LolRank, RankQueue } from "./types"
-import { rankIn, rankedView } from "./views"
+import { rankIn, rankedView, type RankedView } from "./views"
 
 export interface TerminalLine {
   label: string
@@ -20,6 +20,9 @@ export interface TerminalLine {
 export const QUEUE_LABEL: Record<RankQueue, string> = { solo: "Solo/Duo", flex: "Flex" }
 
 export const ROLE_LABEL = { TOP: "Top", JUNGLE: "Jungle", MIDDLE: "Mid", BOTTOM: "Bot", UTILITY: "Support" } as const
+
+/** The queue the rank section names: "Ranked" when its dots are of every ranked game. */
+export const queueName = (view: RankedView): string => (view.listed === "ranked" ? "Ranked" : QUEUE_LABEL[view.queue])
 
 const TITLE_CASE = (tier: string) => tier[0] + tier.slice(1).toLowerCase()
 
@@ -57,7 +60,7 @@ export function rankedLines(data: LeagueOfLegendsData, options: ResolvedOptions)
   const { rank } = view
   return [
     ...who,
-    { label: "Queue", value: QUEUE_LABEL[view.queue] },
+    { label: "Queue", value: queueName(view) },
     { label: "Rank", value: tierName(rank) },
     ...(rank
       ? [

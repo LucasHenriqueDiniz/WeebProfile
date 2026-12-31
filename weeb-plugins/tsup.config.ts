@@ -5,6 +5,7 @@ export default defineConfig({
     index: "src/index.ts",
     "plugins/index": "src/plugins/index.ts",
     "plugins/metadata": "src/plugins/metadata.ts",
+    "plugins/flatten-config": "src/plugins/flatten-config.ts",
     "plugins/manager": "src/plugins/manager.ts",
     "plugins/tags": "src/plugins/tags.ts",
     "styles/index": "src/styles/index.ts",

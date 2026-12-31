@@ -32,7 +32,7 @@ describe.each([
     { pat: "ghp_x" },
   ],
   ["listenbrainz", { enabled: true, sections: ["recent_tracks", "statistics"], username: "someone" }, {}],
-  ["league_of_legends", { enabled: true, sections: ["mastery"], riot_id: "Someone#BR1" }, { apikey: "k" }],
+  ["league_of_legends", { enabled: true, sections: ["mastery"], riot_id: "Someone#BR1" }, { apiKey: "k" }],
 ])("%s", (name, config, secrets) => {
   it("puts a signal on every upstream request", async () => {
     await plugin(name)

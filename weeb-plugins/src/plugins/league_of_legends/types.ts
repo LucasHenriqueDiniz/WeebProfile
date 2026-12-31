@@ -168,7 +168,7 @@ export interface LeagueOfLegendsData {
   mastery: LolMastery[]
   /** Every match read, newest first. Custom games and remakes never get here. */
   matches: LolMatch[]
-  /** Per queue filter, the matches of its list as indexes into `matches`, newest first. */
+  /** Per queue filter, its list newest first: indexes into `matches`, -1 for a match left out. */
   lists: Partial<Record<QueueFilter, number[]>>
   /** Champion art and item icons the card draws, by `artKey` (art-keys.ts). */
   images: Record<string, string>

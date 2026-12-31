@@ -27,7 +27,11 @@ Imagens, nomes de campeões e itens vêm do [Data Dragon](https://developer.riot
 | Desenvolvimento e pessoal | 20 por segundo e 100 a cada 2 minutos            |
 | Produção                  | 500 a cada 10 segundos e 30000 a cada 10 minutos |
 
-Um card pede só o que as seções ligadas desenham. As partidas não são guardadas entre gerações: um card que olha 50 partidas faz cerca de 55 chamadas, então com chave pessoal cabem poucos cards por vez. Um 429 espera o `Retry-After` até 20 s por card; depois disso a geração falha e o card anterior do usuário fica.
+Um card pede só o que as seções ligadas desenham. As partidas não são guardadas entre gerações: um card que olha 50 partidas faz cerca de 60 chamadas, então com chave pessoal cabem poucos cards por vez. Cada seção pede alguns ids a mais (`idsFor`), porque os remakes são descartados, e conta só a sua janela: ligar outra seção não muda o resultado.
+
+O limite é da chave, não do card: o `Retry-After` de um 429 pausa aquele host para todos os cards do isolate. Cada card espera até 20 s no total; além disso falha na hora, sem chamar a Riot, e o card anterior do usuário fica.
+
+Dados e imagens têm 50 s no total (o dashboard desiste aos 60 s), e a Riot sozinha, 45 s. As imagens recebem o que sobrar; a que não chega fica de fora do card.
 
 ## Regras da Riot seguidas aqui
 

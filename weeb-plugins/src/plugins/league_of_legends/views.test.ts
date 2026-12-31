@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { resolveOptions } from "./options"
 import type { LolMatch, LolRank } from "./types"
-import { averages, bestChampions, formQueue, shownQueue } from "./views"
+import { mockBase } from "./services/mock-data"
+import { averages, bestChampions, bestRows, formQueue, masteryRows, shownQueue } from "./views"
 
 const game = (champion: string, win: boolean, over: Partial<LolMatch> = {}): LolMatch => ({
   champion: { id: champion, name: champion },
@@ -101,5 +102,39 @@ describe("resolveOptions", () => {
     expect(options.stats.matches).toBe(20)
     expect(options.roles.queue).toBe("ranked")
     expect(options.best.minGames).toBe(3)
+  })
+})
+
+describe("order by win rate", () => {
+  it("follows the exact rate, not the rounded one", () => {
+    // 4 of 7 is 57.1% and 17 of 30 is 56.7%: both read "57%".
+    const games = (champion: string, wins: number, total: number) =>
+      Array.from({ length: total }, (_, i) => game(champion, i < wins))
+    const list = bestChampions([...games("Jinx", 17, 30), ...games("Ahri", 4, 7)], "winrate", 2)
+    expect(names(list)).toEqual(["Ahri", "Jinx"])
+    expect(list.map((c) => Math.round(c.winRate))).toEqual([57, 57])
+  })
+})
+
+describe("podium", () => {
+  const data = mockBase()
+  const rows = (style: string) => {
+    const options = resolveOptions({
+      style,
+      mastery_style: "podium",
+      mastery_max: 6,
+      best_champions_style: "podium",
+      best_champions_max: 6,
+      best_champions_min_games: 1,
+    } as never)
+    return [masteryRows(data, options).length, bestRows(data, options).length]
+  }
+
+  it("shows three in the default style", () => {
+    expect(rows("default")).toEqual([3, 3])
+  })
+
+  it("does not exist in the terminal: the person's maximum counts there", () => {
+    expect(rows("terminal")).toEqual([6, 6])
   })
 })

@@ -18,6 +18,10 @@
       "types": "./dist/plugins/metadata.d.ts",
       "default": "./dist/plugins/metadata.js"
     },
+    "./plugins/flatten-config": {
+      "types": "./dist/plugins/flatten-config.d.ts",
+      "default": "./dist/plugins/flatten-config.js"
+    },
     "./plugins/manager": {
       "types": "./dist/plugins/manager.d.ts",
       "default": "./dist/plugins/manager.js"

@@ -287,19 +287,20 @@
 /* Plugin: league_of_legends */
 
 @media (prefers-reduced-motion: no-preference) {
-  #svg-main .weeb-anim .lol-pan {
-    animation: lol-pan 14s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  #svg-main .weeb-anim .lol-zoom {
+    transform-origin: 50% 100%;
+    animation: lol-zoom 14s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
   }
   #svg-main .weeb-anim .lol-float {
     animation: lol-float 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
   }
 }
-@keyframes lol-pan {
+@keyframes lol-zoom {
   from {
-    transform: translateX(0);
+    transform: scale(1);
   }
   to {
-    transform: translateX(-22px);
+    transform: scale(1.09);
   }
 }
 @keyframes lol-float {

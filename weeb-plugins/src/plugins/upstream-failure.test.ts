@@ -54,7 +54,7 @@ const cases = [
     provider: "League of Legends",
     run: () =>
       fetchLeagueOfLegendsData({ riot_id: "Someone#BR1", sections: ["mastery"] } as never, false, {
-        apikey: "app-key",
+        apiKey: "app-key",
       }),
   },
 ]

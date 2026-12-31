@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { LeagueOfLegendsConfig } from "../types"
 import { clearDdragonMemory } from "./ddragon"
 import { fetchLeagueOfLegendsData } from "./fetchData"
+import { clearRiotPauses } from "./riot"
+import { resolveOptions } from "../options"
+import { historyRows, lastMatch, matchesOf } from "../views"
 
 const KEY = "RGAPI-test-key"
 const PUUID = "puuid-of-the-player"
@@ -91,7 +94,7 @@ function stubRiot(world: World = {}, custom?: Answer) {
       if (path.includes("/champion-mastery/")) {
         return Response.json(world.mastery ?? [{ championId: 103, championLevel: 28, championPoints: 412000 }])
       }
-      if (path.endsWith("/ids")) return Response.json(ids)
+      if (path.endsWith("/ids")) return Response.json(ids.slice(0, Number(url.searchParams.get("count"))))
       if (path.includes("/match/v5/matches/")) {
         const id = path.split("/").pop()!
         return Response.json(world.matches?.[id] ?? match())
@@ -105,7 +108,7 @@ function stubRiot(world: World = {}, custom?: Answer) {
 const riotCalls = (calls: ReturnType<typeof stubRiot>) =>
   calls.filter((call) => call.url.hostname.endsWith(".api.riotgames.com"))
 
-const load = (config: Record<string, unknown> = {}, essential: Record<string, string> | undefined = { apikey: KEY }) =>
+const load = (config: Record<string, unknown> = {}, essential: Record<string, string> | undefined = { apiKey: KEY }) =>
   fetchLeagueOfLegendsData(
     { riot_id: "Poro Snacks#BR1", sections: ALL, ...config } as LeagueOfLegendsConfig,
     false,
@@ -122,6 +125,7 @@ const failure = async (promise: Promise<unknown>): Promise<string> =>
 
 beforeEach(() => {
   clearDdragonMemory()
+  clearRiotPauses()
   vi.spyOn(console, "warn").mockImplementation(() => {})
 })
 afterEach(() => {
@@ -194,7 +198,7 @@ describe("requests", () => {
     const calls = stubRiot()
     await load({ sections: ["stats", "roles", "best_champions", "match_history"], region: "br1", stats_matches: "50" })
     const lists = riotCalls(calls).filter((c) => c.url.pathname.endsWith("/ids"))
-    expect(lists.map((c) => c.url.search)).toEqual(["?count=50&type=ranked"])
+    expect(lists.map((c) => c.url.search)).toEqual(["?count=53&type=ranked"])
     expect(riotCalls(calls).filter((c) => /\/matches\/M\d$/.test(c.url.pathname))).toHaveLength(2)
   })
 
@@ -223,7 +227,7 @@ describe("matches", () => {
     })
     const data = await load({ sections: ["match_history"] })
     expect(data.matches.map((m) => m.kills)).toEqual([8])
-    expect(data.lists.ranked).toEqual([0])
+    expect(data.lists.ranked).toEqual([-1, -1, -1, 0])
   })
 
   it("reads the duration in seconds, or in milliseconds without an end time", async () => {
@@ -372,5 +376,124 @@ describe("errors", () => {
     expect(await failure(load({ sections: ["mastery", "last_match", "stats"] }))).toBe(
       "League of Legends: nothing to show for Poro Snacks#BR1: no games in the chosen queues and no champion mastery."
     )
+  })
+})
+
+/** M1 to M30, newest first, the kills saying which; `remakes` of them from the start. */
+const history = (remakes: number) => {
+  const ids = Array.from({ length: 30 }, (_, i) => `M${i + 1}`)
+  const matches = Object.fromEntries(
+    ids.map((id, i) => [
+      id,
+      match({ gameEndTimestamp: ENDED - i * 1000 }, { kills: i + 1, gameEndedInEarlySurrender: i < remakes }),
+    ])
+  )
+  return { ids, matches }
+}
+
+describe("remakes", () => {
+  it.each(["stats", "roles", "best_champions"])("still counts 10 games for %s", async (section) => {
+    stubRiot(history(3))
+    const data = await load({ sections: [section], region: "br1", [`${section}_matches`]: "10" })
+    expect(matchesOf(data, "ranked", 10).map((m) => m.kills)).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+  })
+
+  it.each([0, 2, 5])("gives a section the same games with others on (%i remakes)", async (remakes) => {
+    const shown = async (sections: string[]) => {
+      stubRiot(history(remakes))
+      const config = { sections, region: "br1", stats_matches: "50" }
+      const data = await load(config)
+      const options = resolveOptions(config as LeagueOfLegendsConfig)
+      return {
+        history: historyRows(data, options).map((m) => m.kills),
+        last: lastMatch(data, options)?.kills,
+      }
+    }
+    expect(await shown(["match_history", "last_match"])).toEqual(await shown(["match_history", "last_match", "stats"]))
+  })
+})
+
+describe("the terminal's podium", () => {
+  it("reads as many champions as the person asked for", async () => {
+    const calls = stubRiot()
+    await load({ sections: ["mastery"], region: "br1", style: "terminal", mastery_style: "podium", mastery_max: 7 })
+    expect(riotCalls(calls).find((c) => c.url.pathname.includes("/champion-mastery/"))!.url.search).toBe("?count=7")
+  })
+})
+
+describe("time", () => {
+  /** A clock the test can push forward, and the time each signal was given. */
+  const clock = () => {
+    const now = Date.now.bind(Date)
+    let skew = 0
+    vi.spyOn(Date, "now").mockImplementation(() => now() + skew)
+    return (ms: number) => {
+      skew += ms
+    }
+  }
+  const isImage = (url: URL) => url.pathname.includes("/img/")
+
+  /** An image server that answers only when the request is given up. */
+  const hang = (seen: URL[]) => {
+    const real = globalThis.fetch
+    vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+      const url = new URL(input)
+      if (!isImage(url)) return real(input, init)
+      seen.push(url)
+      return new Promise<Response>((_, reject) => {
+        init!.signal!.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")))
+      })
+    })
+  }
+
+  it("gives the images only what is left of the card's 50 s", async () => {
+    const advance = clock()
+    stubRiot({}, (url) => {
+      if (url.pathname.includes("/champion-mastery/")) advance(49_700)
+      return undefined
+    })
+    const images: URL[] = []
+    hang(images)
+    const data = await load({ sections: ["mastery"], region: "br1" })
+    expect(images.length).toBeGreaterThan(0)
+    expect(data.images).toEqual({})
+    expect(data.mastery).toHaveLength(1)
+  }, 5_000)
+
+  it("asks for no image once the time is up", async () => {
+    const advance = clock()
+    stubRiot({}, (url) => {
+      if (url.pathname.includes("/champion-mastery/")) advance(51_000)
+      return undefined
+    })
+    const images: URL[] = []
+    hang(images)
+    const data = await load({ sections: ["mastery"], region: "br1" })
+    expect(images).toEqual([])
+    expect(data.images).toEqual({})
+  }, 5_000)
+
+  it("keeps Data Dragon's version and champion list inside them too", async () => {
+    const advance = clock()
+    const given: number[] = []
+    const timeout = AbortSignal.timeout.bind(AbortSignal)
+    const signals = new WeakMap<AbortSignal, number>()
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      const signal = timeout(ms)
+      signals.set(signal, ms)
+      return signal
+    })
+    stubRiot({}, (url) => {
+      if (url.pathname.includes("/accounts/")) advance(44_700)
+      return undefined
+    })
+    const real = globalThis.fetch
+    vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+      if (input.includes("versions.json") || input.includes("champion.json")) given.push(signals.get(init!.signal!)!)
+      return real(input, init)
+    })
+    await load({ sections: ["mastery"], region: "br1" })
+    expect(given).toHaveLength(2)
+    for (const ms of given) expect(ms).toBeLessThanOrEqual(5_300)
   })
 })

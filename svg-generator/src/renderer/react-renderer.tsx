@@ -8,6 +8,7 @@ import React from "react"
 import { renderToString } from "react-dom/server"
 import { log } from "../utils/log.js"
 import { PluginManager } from "@weeb/weeb-plugins/plugins"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { AnimationsProvider, animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import type { SvgConfig } from "../types/index.js"
 import { PluginError } from "../components/PluginError.js"
@@ -34,34 +35,6 @@ export interface RenderPluginsResult {
 export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsResult> {
   const pluginManager = PluginManager.getInstance()
 
-  // Helper function to flatten sectionConfigs
-  // Flattening sectionConfigs: sectionConfigs[sectionId][optionKey] -> optionKey (root level)
-  // Ex: sectionConfigs.exercises.exercises_max -> exercises_max
-  function flattenSectionConfigs(pluginConfig: any): any {
-    if (!pluginConfig?.sectionConfigs) {
-      return pluginConfig
-    }
-
-    const { sectionConfigs, fields, ...rest } = pluginConfig
-    const flattened: any = { ...rest }
-
-    // Flattening sectionConfigs: sectionConfigs[sectionId][optionKey] -> optionKey
-    if (sectionConfigs && typeof sectionConfigs === "object") {
-      Object.values(sectionConfigs).forEach((sectionConfig: any) => {
-        if (sectionConfig && typeof sectionConfig === "object") {
-          Object.assign(flattened, sectionConfig)
-        }
-      })
-    }
-
-    // Add fields also at root level
-    if (fields && typeof fields === "object") {
-      Object.assign(flattened, fields)
-    }
-
-    return flattened
-  }
-
   // Prepare plugin configuration in format expected by PluginManager
   // Include style and size for plugins to use
   // Fully dynamic - iterates over all available plugins
@@ -70,7 +43,7 @@ export async function renderPlugins(config: SvgConfig): Promise<RenderPluginsRes
   for (const [pluginName, pluginConfig] of Object.entries(config.plugins)) {
     if (pluginConfig) {
       // CRITICAL: Flattening sectionConfigs before passing to plugins
-      const flattenedConfig = flattenSectionConfigs(pluginConfig)
+      const flattenedConfig = flattenSectionConfigs(pluginName, pluginConfig)
       pluginsConfig[pluginName] = {
         style: config.style,
         size: config.size,

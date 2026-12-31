@@ -53,16 +53,20 @@ export const masteryEntries = (data: LeagueOfLegendsData, rows: LeagueOfLegendsD
 }
 
 export const bestEntries = (rows: BestChampion[]): ChampionEntry[] =>
-  rows.map((row) => ({
-    champion: row.champion,
-    medal: `${row.winRate}%`,
-    plain: row.winRate < 50,
-    lines: [`${row.wins}W ${row.games - row.wins}L`, `${row.kda.toFixed(1)} KDA`],
-    value: `${row.winRate}%`,
-    detail: `${row.wins}W ${row.games - row.wins}L · ${row.kda.toFixed(1)} KDA`,
-    short: `${row.wins}W ${row.games - row.wins}L · ${row.kda.toFixed(1)} KDA`,
-    share: row.winRate / 100,
-  }))
+  rows.map((row) => {
+    const winRate = Math.round(row.winRate)
+    const record = `${row.wins}W ${row.games - row.wins}L`
+    return {
+      champion: row.champion,
+      medal: `${winRate}%`,
+      plain: winRate < 50,
+      lines: [record, `${row.kda.toFixed(1)} KDA`],
+      value: `${winRate}%`,
+      detail: `${record} · ${row.kda.toFixed(1)} KDA`,
+      short: `${record} · ${row.kda.toFixed(1)} KDA`,
+      share: winRate / 100,
+    }
+  })
 
 const medal = (entry: ChampionEntry, size: number): React.CSSProperties => ({
   display: "inline-flex",

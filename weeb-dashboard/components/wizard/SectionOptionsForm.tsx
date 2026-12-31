@@ -4,7 +4,7 @@ import { useState } from "react"
 import { ExternalLink, HelpCircle, Plus, X } from "lucide-react"
 import {
   getSectionConfigOptions,
-  type PLUGINS_METADATA,
+  PLUGINS_METADATA,
   type SectionConfigOption,
 } from "@weeb/weeb-plugins/plugins/metadata"
 import { alongside, Later } from "@/components/loading/Later"
@@ -19,6 +19,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useTranslations } from "@/i18n/use-translations"
 import { titleOptionOf } from "@/lib/plugins/catalog"
 import { usePluginI18n } from "@/lib/plugins/i18n-helper"
+import { publicRequiredFields } from "@/lib/plugins/required-fields"
 import { translateItemFields } from "@/lib/plugins/item-fields-i18n"
 import { cn } from "@/lib/utils"
 import type { ObjectArrayItem, ObjectArrayItemField } from "./ObjectArrayInput"
@@ -31,8 +32,12 @@ const fieldWaiting = <div className="h-[108px] animate-pulse rounded-xl bg-muted
 type Config = Record<string, any>
 type Option = SectionConfigOption & { helpUrl?: string }
 
-const optionsOf = (plugin: string, section: string) =>
-  getSectionConfigOptions(plugin as keyof typeof PLUGINS_METADATA, section) as Option[]
+/** A section's options, without the account's own fields: those are asked for once, above the sections. */
+export const optionsOf = (plugin: string, section: string): Option[] => {
+  const name = plugin as keyof typeof PLUGINS_METADATA
+  const account = publicRequiredFields(PLUGINS_METADATA[name] ?? {})
+  return (getSectionConfigOptions(name, section) as Option[]).filter((option) => !account.includes(option.key))
+}
 
 /** Whether a section lets the person change anything. */
 export const hasOptions = (plugin: string, section: string): boolean => optionsOf(plugin, section).length > 0

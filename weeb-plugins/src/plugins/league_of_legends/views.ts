@@ -7,6 +7,7 @@ import type { ResolvedOptions } from "./options"
 import {
   ROLES,
   type BestSort,
+  type ChampionStyle,
   type LeagueOfLegendsData,
   type LolChampion,
   type LolMatch,
@@ -16,12 +17,16 @@ import {
   type Role,
 } from "./types"
 
-/** The latest `limit` matches of a queue's list. */
+/** Ids read for `limit` matches: some are spare, for the remakes left out. */
+export const idsFor = (limit: number): number => Math.max(5, limit + 3)
+
+/** The latest `limit` matches of a queue's list, from the first `idsFor(limit)` of it. */
 export function matchesOf(data: LeagueOfLegendsData, queue: QueueFilter, limit: number): LolMatch[] {
   return (data.lists[queue] ?? [])
-    .slice(0, limit)
+    .slice(0, idsFor(limit))
     .map((index) => data.matches[index])
     .filter((match): match is LolMatch => match !== undefined)
+    .slice(0, limit)
 }
 
 export const rankIn = (ranks: LolRank[], queue: RankQueue): LolRank | null =>
@@ -47,6 +52,8 @@ export const FORM_LENGTH = 10
 export interface RankedView {
   queue: RankQueue
   rank: LolRank | null
+  /** The list the dots and the lane come from. */
+  listed: QueueFilter
   /** The latest results, oldest first, so the last dot is the last game. */
   form: boolean[]
   /** The lane played most in those games. */
@@ -61,14 +68,14 @@ function mostPlayed(matches: LolMatch[]): Role | null {
 
 export function rankedView(data: LeagueOfLegendsData, options: ResolvedOptions): RankedView {
   const queue = shownQueue(data.ranks, options.ranked.queue)
+  const listed = formQueue(data.ranks, options.ranked.queue)
   // The two queues side by side have no room for one queue's games.
   const recent =
-    options.ranked.showForm && options.ranked.style !== "queues"
-      ? matchesOf(data, formQueue(data.ranks, options.ranked.queue), FORM_LENGTH)
-      : []
+    options.ranked.showForm && options.ranked.style !== "queues" ? matchesOf(data, listed, FORM_LENGTH) : []
   return {
     queue,
     rank: rankIn(data.ranks, queue),
+    listed,
     form: recent.map((match) => match.win).reverse(),
     role: mostPlayed(recent),
   }
@@ -78,7 +85,7 @@ export interface BestChampion {
   champion: LolChampion
   games: number
   wins: number
-  /** 0 to 100. */
+  /** 0 to 100, exact: rounded where it is written. */
   winRate: number
   kda: number
 }
@@ -114,7 +121,7 @@ export function bestChampions(matches: LolMatch[], sort: BestSort, minGames: num
     champion,
     games,
     wins,
-    winRate: Math.round((100 * wins) / games),
+    winRate: (100 * wins) / games,
     kda: kdaRatio(k, d, a),
   }))
   const most = Math.max(0, ...all.map((c) => c.games))
@@ -125,12 +132,16 @@ export function bestChampions(matches: LolMatch[], sort: BestSort, minGames: num
   })
 }
 
+/** A podium holds three. The terminal has no podium, so there the person's maximum counts. */
+export const shownCount = (options: ResolvedOptions, { style, max }: { style: ChampionStyle; max: number }): number =>
+  style === "podium" && options.style !== "terminal" ? 3 : max
+
 export const masteryRows = (data: LeagueOfLegendsData, options: ResolvedOptions) =>
-  data.mastery.slice(0, options.mastery.style === "podium" ? 3 : options.mastery.max)
+  data.mastery.slice(0, shownCount(options, options.mastery))
 
 export function bestRows(data: LeagueOfLegendsData, options: ResolvedOptions): BestChampion[] {
-  const { queue, matches, sort, minGames, style, max } = options.best
-  return bestChampions(matchesOf(data, queue, matches), sort, minGames).slice(0, style === "podium" ? 3 : max)
+  const { queue, matches, sort, minGames } = options.best
+  return bestChampions(matchesOf(data, queue, matches), sort, minGames).slice(0, shownCount(options, options.best))
 }
 
 export const lastMatch = (data: LeagueOfLegendsData, options: ResolvedOptions): LolMatch | null =>

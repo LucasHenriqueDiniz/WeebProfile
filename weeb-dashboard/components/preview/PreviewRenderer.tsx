@@ -1,6 +1,7 @@
 "use client"
 
 import { useMockPluginData } from "@/hooks/useMockPluginData"
+import { flattenSectionConfigs } from "@weeb/weeb-plugins/plugins/flatten-config"
 import { PluginManager } from "@weeb/weeb-plugins/plugins/manager"
 import { animationBaseStyle, animationTimeline } from "@weeb/weeb-plugins/templates"
 import { AnimatePresence, motion } from "framer-motion"
@@ -42,35 +43,6 @@ interface PreviewRendererProps {
 }
 
 /**
- * Achatamento de sectionConfigs para o formato esperado pelos plugins
- * Transforma sectionConfigs[sectionId][optionKey] em optionKey no nível raiz
- */
-function flattenSectionConfigs(pluginConfig: any): any {
-  if (!pluginConfig?.sectionConfigs) {
-    return pluginConfig
-  }
-
-  const { sectionConfigs, fields, ...rest } = pluginConfig
-  const flattened: any = { ...rest }
-
-  // Achatamento de sectionConfigs: sectionConfigs[sectionId][optionKey] -> optionKey
-  if (sectionConfigs && typeof sectionConfigs === "object") {
-    Object.values(sectionConfigs).forEach((sectionConfig: any) => {
-      if (sectionConfig && typeof sectionConfig === "object") {
-        Object.assign(flattened, sectionConfig)
-      }
-    })
-  }
-
-  // Adicionar fields também no nível raiz
-  if (fields && typeof fields === "object") {
-    Object.assign(flattened, fields)
-  }
-
-  return flattened
-}
-
-/**
  * Componente que renderiza plugins usando componentes React locais
  */
 export function PreviewRenderer({
@@ -96,7 +68,7 @@ export function PreviewRenderer({
   animationsReplayKey = 0,
 }: PreviewRendererProps) {
   const animate = animations && !previewMode
-  const { data, loading } = useMockPluginData({ plugins })
+  const { data, loading } = useMockPluginData({ plugins, style })
 
   // Calcular largura: usar propWidth se fornecido, senão baseado no size
   const width = propWidth ?? (size === "half" ? 415 : 830)
@@ -111,7 +83,7 @@ export function PreviewRenderer({
     for (const [pluginName, pluginConfig] of Object.entries(plugins)) {
       if (pluginConfig?.enabled && pluginConfig.sections && pluginConfig.sections.length > 0) {
         // Achatamento de sectionConfigs para o formato esperado pelos plugins
-        const flattenedConfig = flattenSectionConfigs(pluginConfig)
+        const flattenedConfig = flattenSectionConfigs(pluginName, pluginConfig)
         configs[pluginName] = {
           style,
           size,

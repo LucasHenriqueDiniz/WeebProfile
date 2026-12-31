@@ -46,10 +46,13 @@ function remember(key: string, value: string): void {
   }
 }
 
-async function json<T>(path: string, what: string): Promise<T> {
+/** What one request may take: what is left of the card's time, up to TIMEOUT_MS. */
+const timeLeft = (deadline: number): number => Math.min(TIMEOUT_MS, deadline - Date.now())
+
+async function json<T>(path: string, what: string, deadline: number): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${BASE}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+    response = await fetch(`${BASE}${path}`, { signal: AbortSignal.timeout(Math.max(0, timeLeft(deadline))) })
   } catch {
     throw new Error(`League of Legends: Data Dragon could not be reached for the ${what}.`)
   }
@@ -57,8 +60,8 @@ async function json<T>(path: string, what: string): Promise<T> {
   return (await response.json()) as T
 }
 
-export async function latestVersion(): Promise<string> {
-  const versions = await json<string[]>("/api/versions.json", "game version")
+export async function latestVersion(deadline = Infinity): Promise<string> {
+  const versions = await json<string[]>("/api/versions.json", "game version", deadline)
   const version = versions[0]
   if (!version) throw new Error("League of Legends: Data Dragon lists no game version.")
   return version
@@ -71,7 +74,7 @@ interface ChampionFile {
   data: Record<string, { key: string; id: string; name: string }>
 }
 
-export async function championMap(version: string): Promise<ChampionMap> {
+export async function championMap(version: string, deadline = Infinity): Promise<ChampionMap> {
   if (champions?.version === version) return champions.byKey
   const cacheKey = `league_of_legends/champions/${version}`
   let byKey: ChampionMap | null = null
@@ -84,7 +87,8 @@ export async function championMap(version: string): Promise<ChampionMap> {
     }
   }
   if (!byKey) {
-    const file = await json<ChampionFile>(`/cdn/${version}/data/en_US/champion.json`, "champion list")
+    const path = `/cdn/${version}/data/en_US/champion.json`
+    const file = await json<ChampionFile>(path, "champion list", deadline)
     byKey = Object.fromEntries(Object.values(file.data).map(({ key, id, name }) => [key, { id, name }]))
     await pluginCachePut(cacheKey, JSON.stringify(byKey))
   }
@@ -120,12 +124,14 @@ export const imageUrl = (kind: ArtKind | "profileicon", id: string | number, ver
 
 /**
  * An image as a data URI, or null: a card is drawn without a picture rather than not
- * drawn. A failure is not kept, so it is tried again next time.
+ * drawn. A failure is not kept, so it is tried again next time. After the card's
+ * deadline only a picture already kept is given.
  */
 export async function ddragonImage(
   kind: ArtKind | "profileicon",
   id: string | number,
-  version: string
+  version: string,
+  deadline = Infinity
 ): Promise<string | null> {
   const key = `league_of_legends/img${imagePath(kind, id, version)}`
   const inMemory = memory.get(key)
@@ -135,9 +141,11 @@ export async function ddragonImage(
     remember(key, cached)
     return cached
   }
+  const timeout = timeLeft(deadline)
+  if (timeout <= 0) return null
   const dataUri = await embedImageOrNull(imageUrl(kind, id, version), {
     maxBytes: MAX_BYTES[kind],
-    timeout: TIMEOUT_MS,
+    timeout,
     context: `league_of_legends/${kind}`,
   })
   if (!dataUri) return null

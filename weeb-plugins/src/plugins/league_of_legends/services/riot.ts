@@ -3,15 +3,24 @@
  * URL, a log or an error message), and errors name the part that failed, not the URL,
  * which carries the PUUID.
  *
- * Limits: 10 s per request and 45 s for the whole card. A 429 waits for its Retry-After
- * while the card's waits add up to 20 s at most; a 5xx or a network failure is tried once
- * more.
+ * Limits: 10 s per request and 45 s for the whole card. A 5xx or a network failure is
+ * tried once more.
+ *
+ * A 429 is the key's limit, not the card's: its Retry-After pauses that host for every
+ * card on the isolate. A card waits a pause out while its own waits add up to 20 s at
+ * most; past that it fails at once, without asking Riot.
  */
 
 const REQUEST_TIMEOUT_MS = 10_000
 const TOTAL_TIMEOUT_MS = 45_000
 const WAIT_BUDGET_MS = 20_000
 const RETRY_DELAY_MS = 500
+
+/** Until when Riot asked each key and host to be left alone. */
+const pauses = new Map<string, number>()
+
+/** Test hook: the pauses outlive a test otherwise. */
+export const clearRiotPauses = (): void => pauses.clear()
 
 export class RiotNotFoundError extends Error {
   constructor(what: string) {
@@ -36,27 +45,30 @@ const failure = (what: string, reason: string): Error =>
 
 export function createRiotClient(apiKey: string): RiotClient {
   const deadline = Date.now() + TOTAL_TIMEOUT_MS
-  // One pause for every request of the card: requests that hit the limit together wait together.
-  let pausedUntil = 0
+  // What the card has waited, and until when: requests waiting together count once.
+  let coveredUntil = 0
   let waited = 0
 
-  const pause = (ms: number): boolean => {
-    const now = Date.now()
-    const until = now + ms
-    const added = until - Math.max(now, pausedUntil)
+  /** Counts the wait until `until` against the card's: false when it does not fit. */
+  const afford = (until: number): boolean => {
+    const added = until - Math.max(Date.now(), coveredUntil)
     if (added > 0) {
       if (waited + added > WAIT_BUDGET_MS || until >= deadline) return false
       waited += added
-      pausedUntil = until
+      coveredUntil = until
     }
     return true
   }
 
   async function get<T>(host: string, path: string, what: string): Promise<T> {
+    const limit = `${apiKey} ${host}`
     let retried = false
     let limited = false
     for (;;) {
-      while (pausedUntil > Date.now()) await sleep(pausedUntil - Date.now())
+      for (let until = pauses.get(limit) ?? 0; until > Date.now(); until = pauses.get(limit) ?? 0) {
+        if (!afford(until)) throw failure(what, "is rate limited (HTTP 429)")
+        await sleep(until - Date.now())
+      }
       const left = deadline - Date.now()
       if (left <= 0) throw failure(what, "took too long (45 s for the card)")
 
@@ -93,9 +105,8 @@ export function createRiotClient(apiKey: string): RiotClient {
         const seconds = Number(header)
         const wait = header && Number.isFinite(seconds) ? Math.max(1, seconds) : limited ? Number.NaN : 1
         limited = true
-        if (!Number.isFinite(wait) || !pause(wait * 1000)) {
-          throw failure(what, "is rate limited (HTTP 429)")
-        }
+        if (!Number.isFinite(wait)) throw failure(what, "is rate limited (HTTP 429)")
+        pauses.set(limit, Math.max(pauses.get(limit) ?? 0, Date.now() + wait * 1000))
         continue
       }
       if (status !== undefined && status < 500) throw failure(what, `refused the request (HTTP ${status})`)

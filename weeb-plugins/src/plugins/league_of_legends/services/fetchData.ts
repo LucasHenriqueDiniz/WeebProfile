@@ -20,7 +20,7 @@ import {
   type Tier,
   TIERS,
 } from "../types"
-import { FORM_LENGTH, formQueue, masteryRows } from "../views"
+import { FORM_LENGTH, formQueue, idsFor, masteryRows, shownCount } from "../views"
 import { championMap, championOf, ddragonImage, findChampion, latestVersion, type ChampionMap } from "./ddragon"
 import { wantedImages, wantsProfileIcon } from "./images"
 import { inFilter, listQuery, mapMatch, type MatchResponse } from "./matches"
@@ -31,9 +31,8 @@ import { RiotNotFoundError, createRiotClient, inBatches, type RiotClient } from 
 
 /** Match details and images read at a time. */
 const AT_A_TIME = 8
-/** Extra ids asked for where remakes, which are left out, would leave a list short. */
-const SPARE = 3
-const LAST_MATCH_IDS = 5
+/** One deadline for the card's data and pictures: the dashboard gives up at 60 s. */
+const CARD_TIMEOUT_MS = 50_000
 
 interface AccountResponse {
   puuid: string
@@ -115,14 +114,14 @@ export function wantedLists(
   ranks: LolRank[]
 ): Map<QueueFilter, number> {
   const lists = new Map<QueueFilter, number>()
-  const want = (queue: QueueFilter, count: number) => lists.set(queue, Math.max(count, lists.get(queue) ?? 0))
+  const want = (queue: QueueFilter, count: number) => lists.set(queue, Math.max(idsFor(count), lists.get(queue) ?? 0))
   for (const section of sections) {
     if (section === "ranked" && options.ranked.showForm && options.ranked.style !== "queues") {
-      want(formQueue(ranks, options.ranked.queue), FORM_LENGTH + SPARE)
+      want(formQueue(ranks, options.ranked.queue), FORM_LENGTH)
     }
     if (section === "best_champions") want(options.best.queue, options.best.matches)
-    if (section === "last_match") want(options.lastMatch.queue, LAST_MATCH_IDS)
-    if (section === "match_history") want(options.history.queue, options.history.max + SPARE)
+    if (section === "last_match") want(options.lastMatch.queue, 1)
+    if (section === "match_history") want(options.history.queue, options.history.max)
     if (section === "stats") want(options.stats.queue, options.stats.matches)
     if (section === "roles") want(options.roles.queue, options.roles.matches)
   }
@@ -156,11 +155,14 @@ async function readMatches(
   return {
     matches: kept.map((entry) => entry.match),
     lists: Object.fromEntries(
+      // A match left out keeps its place as -1: a section reads the same ids of the list
+      // however long another section made it.
       lists.map(({ filter, ids: listed }) => [
         filter,
-        listed
-          .map((id) => index.get(id))
-          .filter((i): i is number => i !== undefined && inFilter(kept[i]!.match, filter)),
+        listed.map((id) => {
+          const i = index.get(id)
+          return i !== undefined && inFilter(kept[i]!.match, filter) ? i : -1
+        }),
       ])
     ),
   }
@@ -177,13 +179,14 @@ export async function fetchLeagueOfLegendsData(
     (SECTION_IDS as readonly string[]).includes(id)
   )
   if (dev || previewMode) return mockData(options, sections, { embed: !previewMode })
+  const deadline = Date.now() + CARD_TIMEOUT_MS
 
   const riotId = parseRiotId(config.riot_id ?? config.nonEssential?.riot_id)
   const chosen = toPlatform(config.region ?? config.nonEssential?.region)
 
   // The generator fills this from its own key (RIOT_API_KEY): it identifies the
-  // application, not the user. Lowercase, as the renderer passes keys it does not map.
-  const apiKey = essentialConfig?.apikey
+  // application, not the user. The renderer turns the row's "apikey" into `apiKey`.
+  const apiKey = essentialConfig?.apiKey
   if (!apiKey) throw new Error("League of Legends is unavailable: the server has no Riot API key configured.")
   const riot = createRiotClient(apiKey)
 
@@ -221,18 +224,15 @@ export async function fetchLeagueOfLegendsData(
     has("ranked")
       ? riot.get<LeagueEntry[]>(platform, `/lol/league/v4/entries/by-puuid/${puuid}`, "rank")
       : ([] as LeagueEntry[]),
-    latestVersion(),
+    latestVersion(deadline),
   ])
-  const champions = await championMap(version)
+  const champions = await championMap(version, deadline)
   const ranks = mapRanks(entries)
 
   // The banner's art: the champion typed, or the one with the most mastery.
   const banner = has("ranked") && options.style === "default" && options.ranked.style === "banner"
   const typed: LolChampion | null = banner ? findChampion(champions, options.ranked.champion) : null
-  const masteryCount = Math.max(
-    has("mastery") ? (options.mastery.style === "podium" ? 3 : options.mastery.max) : 0,
-    banner && !typed ? 1 : 0
-  )
+  const masteryCount = Math.max(has("mastery") ? shownCount(options, options.mastery) : 0, banner && !typed ? 1 : 0)
   const [masteryList, matches] = await Promise.all([
     masteryCount > 0
       ? orElse(
@@ -276,10 +276,10 @@ export async function fetchLeagueOfLegendsData(
   const profileIcon = wantsProfileIcon(options, sections) ? summoner?.profileIconId : undefined
   const [, icon] = await Promise.all([
     inBatches(wantedImages(data, options, sections), AT_A_TIME, async ([kind, id]) => {
-      const src = await ddragonImage(kind, id, version)
+      const src = await ddragonImage(kind, id, version, deadline)
       if (src) data.images[artKey(kind, id)] = src
     }),
-    profileIcon === undefined ? null : ddragonImage("profileicon", profileIcon, version),
+    profileIcon === undefined ? null : ddragonImage("profileicon", profileIcon, version, deadline),
   ])
   data.profileIcon = icon
   if (has("ranked") && options.style === "default") {
