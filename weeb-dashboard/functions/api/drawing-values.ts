@@ -18,7 +18,7 @@ import { postToGenerator } from "./_shared/svg-generation"
 export const MAX_CONFIG_CHARS = 50_000
 
 const hasCustomSection = (plugin: string): boolean =>
-  Object.hasOwn(PLUGINS_METADATA, plugin) &&
+  Object.prototype.hasOwnProperty.call(PLUGINS_METADATA, plugin) &&
   PLUGINS_METADATA[plugin as keyof typeof PLUGINS_METADATA].sections.some(({ id }) => id === CUSTOM_SECTION)
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
