@@ -42,6 +42,8 @@ export interface CustomOptions {
   /** A second drawing of the person's, narrower, for a phone. */
   custom_svg_narrow?: string
   custom_fields?: Record<string, unknown>
+  /** The settings of the person's drawing, while the card shows a design: the editor's, never drawn. */
+  custom_own_fields?: Record<string, unknown>
 }
 
 /** The settings the person gave a drawing, as far as they are a text or a number. */

@@ -109,6 +109,8 @@ export function usePluginWorkspace({ card }: { card?: string } = {}) {
   )
 
   return {
+    /** Which card: what no card stores is remembered under it. */
+    card: card ?? "new",
     // Data
     plugins,
     pluginsOrder,

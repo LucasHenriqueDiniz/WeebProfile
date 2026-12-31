@@ -142,19 +142,20 @@ describe("the gallery", () => {
     expect(card).toMatchObject({ custom_design: "city", custom_fields: { sky: "#ff0000" } })
   })
 
-  it("writes the settings of the person's drawing into it when a design is picked", async () => {
+  it("keeps the settings of the person's drawing apart while a design is shown", async () => {
     vi.useFakeTimers()
-    await open({ custom_design: "own", custom_svg: MINE, custom_fields: { sky: "#abcdef", title: "Mine" } })
+    const settings = { sky: "#abcdef", title: "Mine" }
+    await open({ custom_design: "own", custom_svg: MINE, custom_fields: settings })
     await press(tile("City"))
-    // Saved now, the drawing would be stored as it was left
-    expect(card).toMatchObject({ custom_design: "city", custom_fields: {} })
-    expect(card.custom_svg).toContain('{{$sky "Sky" = #abcdef}}')
-    expect(card.custom_svg).toContain('{{$title "Title" = Mine}}')
+    // Saved now, the card has them, and nothing was written into the drawing
+    expect(card).toMatchObject({ custom_design: "city", custom_fields: {}, custom_own_fields: settings })
+    expect(card.custom_svg).toBe(MINE)
     await press(tile("Your drawing"))
+    expect(card.custom_fields).toEqual(settings)
+    expect(card.custom_own_fields).toBeUndefined()
     expect(colorInput("Sky").value).toBe("#abcdef")
 
     // And code with a mistake is still found after that, and after the panel is left
-    await type(colorInput("Sky"), "#111111")
     await press(button("See the code"))
     await type(codeField(), "<svg>")
     await wait()
@@ -166,6 +167,12 @@ describe("the gallery", () => {
     await press(tile("Your drawing"))
     await press(button("See the code"))
     expect(codeField().value).toBe("<svg>")
+  })
+
+  it("has no key for a drawing of the person's without settings", async () => {
+    await open({ custom_design: "own", custom_svg: MINE })
+    await press(tile("City"))
+    expect(card.custom_own_fields).toBeUndefined()
   })
 
   it("shows the person's drawing only when there is one", async () => {
@@ -715,7 +722,7 @@ describe("the phone version", () => {
     expect(card.custom_svg_narrow).toBe(stored)
   })
 
-  it("gets the settings written in it too, on leaving the drawing and on typing", async () => {
+  it("gets the settings written in it too on typing, and is left alone by leaving", async () => {
     vi.useFakeTimers()
     const narrow = MINE.replace("0 0 415 200", "0 0 308 300")
     const initial = { custom_design: "own", custom_svg: MINE, custom_svg_narrow: narrow }
@@ -725,8 +732,133 @@ describe("the phone version", () => {
     await wait()
     expect(card.custom_svg_narrow).toContain('{{$sky "Sky" = #abcdef}}')
 
+    const typed = card
     await type(colorInput("Sky"), "#111111")
     await press(tile("City"))
-    for (const each of [card.custom_svg, card.custom_svg_narrow]) expect(each).toContain('{{$sky "Sky" = #111111}}')
+    expect(card.custom_svg).toBe(typed.custom_svg)
+    expect(card.custom_svg_narrow).toBe(typed.custom_svg_narrow)
+  })
+
+  it("keeps a broken answer through closing the block", async () => {
+    await start()
+    const broken = '<svg viewBox="0 0 308 300"><g></svg>'
+    await type(answerField(), broken)
+    await press(button("Close the phone version"))
+    await press(button("Phone version"))
+    expect(answerField().value).toBe(broken)
+    expect(said()).toContain("The drawing came with a mistake.")
+  })
+
+  it("tries the answer with the settings it will be drawn with", async () => {
+    const desktop = '<svg viewBox="0 0 415 100"><text>{{$many "Rows" = 5}}</text></svg>'
+    const narrow =
+      '<svg viewBox="0 0 308 100"><text>{{$many "Rows" = 5}}</text>{{#repeat $many}}{{#repeat $many}}<circle r="1"/>{{/repeat}}{{/repeat}}</svg>'
+    await start({ custom_design: "own", custom_svg: desktop, custom_fields: { many: 50 } })
+    await type(answerField(), narrow)
+    expect(said()).toContain("The drawing came with a mistake.")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe("what the card shows is changed while something else waits", () => {
+  const WHOLE = '<svg viewBox="0 0 415 100"><rect width="40" height="40" fill="{{$tint "Tint" = #abc}}"/></svg>'
+  const plain = [{ id: "gallery", name: "Gallery", picture: WHOLE, code: WHOLE }]
+
+  it("keeps code with a mistake through a setting of a design", async () => {
+    vi.useFakeTimers()
+    await open({ custom_design: "own", custom_svg: MINE }, { designs: plain })
+    await press(button("See the code"))
+    await type(codeField(), "<svg>")
+    await wait()
+    await press(tile("Gallery"))
+    await type(colorInput("Tint"), "#123456")
+    await press(tile("Your drawing"))
+    expect(codeField().value).toBe("<svg>")
+  })
+
+  const lateUpload = async () => {
+    const { prepareImage } = await import("@/lib/utils/prepare-picture")
+    let finish!: (data: string) => void
+    vi.mocked(prepareImage).mockImplementationOnce(() => new Promise((done) => (finish = done)))
+    await choosePicture()
+    return () => act(async () => finish(UPLOADED))
+  }
+
+  it("puts a late upload of the person's drawing in its own settings", async () => {
+    await open({ custom_design: "own", custom_svg: FACED }, faced())
+    const finish = await lateUpload()
+    await press(tile("Other"))
+    await finish()
+    expect(card).toMatchObject({ custom_design: "other", custom_fields: {}, custom_own_fields: { face: UPLOADED } })
+    await press(tile("Your drawing"))
+    expect(card.custom_fields).toEqual({ face: UPLOADED })
+  })
+
+  it("puts a late upload of a design in that design", async () => {
+    await open({}, faced())
+    const finish = await lateUpload()
+    await press(tile("Other"))
+    await finish()
+    expect(card.custom_fields).toEqual({})
+    await press(tile("Faced"))
+    expect(card.custom_fields).toEqual({ face: UPLOADED })
+  })
+})
+
+describe("the person's drawing and the card's colors and pictures", () => {
+  const own = { custom_design: "own", custom_svg: FACED, custom_fields: { face: UPLOADED, tint: "#ff0000" } }
+
+  it("keeps an uploaded picture through a saved card, with no field for it in the design", async () => {
+    const gallery = '<svg viewBox="0 0 415 100"><rect width="40" height="40"/></svg>'
+    const props = { ...faced(), designs: [{ id: "gallery", name: "Gallery", picture: gallery, code: gallery }] }
+    await open(own, props)
+    await press(tile("Gallery"))
+    const saved = JSON.parse(JSON.stringify(card))
+    await act(async () => root.unmount())
+    root = createRoot(page)
+    await act(async () => root.render(<Card initial={saved} props={props} />))
+    await press(tile("Your drawing"))
+    expect(card.custom_fields).toEqual(own.custom_fields)
+  })
+
+  it("follows what was chosen for the card while a design was shown", async () => {
+    await open(own, faced())
+    await press(tile("Other"))
+    await type(colorInput("Back"), "#00ff00")
+    await press(tile("Your drawing"))
+    expect(card.custom_fields).toEqual({ face: UPLOADED, tint: "#00ff00" })
+  })
+
+  it("has them given to an AI's answer too, and only them, and undo brings all back", async () => {
+    await open(own, faced())
+    await type(colorInput("Paint"), "#111111")
+    const before = card.custom_fields
+    await press(all("button[aria-controls]")[0]!)
+    await type(answerField(), FACED.replace('width="40"', 'width="50"'))
+    expect(card.custom_fields).toEqual({ face: UPLOADED, tint: "#ff0000" })
+    await press(button("Undo"))
+    expect(card.custom_fields).toEqual(before)
+  })
+
+  it("forgets the settings kept apart when another drawing takes its place", async () => {
+    await open(own, faced())
+    await press(tile("Other"))
+    const kept = card.custom_own_fields
+    await press(all("button[aria-controls]")[0]!)
+    await type(answerField(), '<svg viewBox="0 0 415 200"></svg>')
+    expect(card.custom_own_fields).toBeUndefined()
+    await press(button("Undo"))
+    expect(card.custom_own_fields).toEqual(kept)
+  })
+
+  it("takes the focus to the start of a copy", async () => {
+    await open({}, faced())
+    await press(button("See the code"))
+    const copy = button("Make a copy")
+    copy.focus()
+    await press(copy)
+    expect(document.activeElement).toBe(codeField())
+    expect(codeField().selectionStart).toBe(0)
+    expect(codeField().selectionEnd).toBe(0)
   })
 })

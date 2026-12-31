@@ -70,12 +70,14 @@ In `sectionConfigs.custom`:
 - `custom_svg`: the person's own drawing.
 - `custom_svg_narrow`: a second, narrower one of theirs, for phones. Read only along with `own`.
 - `custom_fields`: what they set, by the setting's name.
+- `custom_own_fields`: the settings of their drawing while the card shows a design. Only the
+  editor reads it. The check on save treats it like `custom_fields`.
 
 ## Websites: a drawing per site
 
 With `websites_variant` set to `banner` or `pill`, each site is a drawing. Each entry of
-`websites_items` takes `custom_design`, `custom_svg`, `custom_svg_narrow` and `custom_fields`,
-as above. Without them it gets the first design of the style: `window`, `shop` and `balloon` are
+`websites_items` takes `custom_design`, `custom_svg`, `custom_svg_narrow`, `custom_fields` and
+`custom_own_fields`, as above. Without them it gets the first design of the style: `window`, `shop` and `balloon` are
 banners, `button` and `arrow` are pills. The files are in `plugins/websites/custom/`.
 
 A drawing has the width of its `viewBox`, from 1 to 830. Its tile is exactly that size and the
@@ -183,8 +185,8 @@ The screen of a drawing in the editor, in `weeb-dashboard/components/wizard/cust
 - From the top: whose data, the gallery, the settings, the request for an AI, the code and the
   phone version.
 - One press puts a design on the card. What was set in another one is kept while the panel is open.
-  The person's drawing takes its settings into its text when it is left (`bakeFields`), so a card
-  saved with a design on it does not lose them.
+  The settings of the person's drawing go to `custom_own_fields` and come back with it, so a card
+  saved with a design on it does not lose them. Their text is not rewritten.
 - A pasted answer or an edited code is checked (`checkDrawing` and `drawCustom` with today's
   values) before it is stored. With a mistake the card keeps the last drawing that worked, and
   the text stays on the screen, also after the panel is closed.
@@ -207,8 +209,7 @@ A setting that starts as a variable holding a color or a picture (`{{$color "Col
 - They are the card's and not the design's: the next drawing gets what the one left had for the
   same variable.
 - A picture never goes into the text. It stays in `custom_fields` (`pictureFields`).
-- A color goes into the person's own text when they leave it, and from then on is a color of
-  that drawing.
+- A color stays in `custom_fields` too. Only copying a design's code writes it into the text.
 
 ### The phone version in the panel
 
@@ -222,7 +223,7 @@ out.
 
 With Banner or Pill, each site with an address has its drawing on top of its fields, and a button
 that opens the panel: the designs of the card's style first, then the other's. It reads and writes
-the four `custom_` keys of that item only. While the page is read the drawing shows what is known.
+the `custom_` keys of that item only. While the page is read the drawing shows what is known.
 
 ## A drawing is a stranger's code
 

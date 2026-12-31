@@ -65,7 +65,13 @@ export function requestKey(plugin: string, config: Config): string {
 
 /** The config without the drawing and its settings, which the data does not depend on. */
 function withoutDrawing(config: Config): Record<string, unknown> {
-  const { custom_svg: _svg, custom_fields: _fields, sectionConfigs, ...rest } = config as Record<string, any>
+  const {
+    custom_svg: _svg,
+    custom_fields: _fields,
+    custom_own_fields: _own,
+    sectionConfigs,
+    ...rest
+  } = config as Record<string, any>
   const { custom: _custom, ...others } = sectionConfigs ?? {}
   return { ...rest, ...(sectionConfigs ? { sectionConfigs: others } : {}) }
 }

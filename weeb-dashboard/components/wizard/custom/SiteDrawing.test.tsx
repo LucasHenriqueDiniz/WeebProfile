@@ -53,15 +53,23 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-function Form({ initial }: { initial: Config }) {
+function Form({ initial, id }: { initial: Config; id?: string }) {
   const [config, setConfig] = useState(initial)
   card = config
-  return <SectionOptionsForm plugin="websites" section="websites" sectionConfig={config} onConfigChange={setConfig} />
+  return (
+    <SectionOptionsForm
+      plugin="websites"
+      section="websites"
+      card={id}
+      sectionConfig={config}
+      onConfigChange={setConfig}
+    />
+  )
 }
 
-const open = async (items: Site[], config: Config = {}) => {
+const open = async (items: Site[], config: Config = {}, id?: string) => {
   await act(async () => {
-    root.render(<Form initial={{ websites_variant: "banner", websites_items: items, ...config }} />)
+    root.render(<Form id={id} initial={{ websites_variant: "banner", websites_items: items, ...config }} />)
   })
   await act(async () => loadSitePages(items as never))
   await act(() => vi.waitFor(() => expect(page.querySelector('input[type="text"]')).toBeTruthy()))
@@ -220,6 +228,84 @@ describe("the drawing of a site", () => {
     await press(button("Try again"))
     expect(apiPost).toHaveBeenCalledTimes(2)
     expect(page.textContent).not.toContain("could not be read")
+  })
+})
+
+describe("the sites a card leaves out", () => {
+  const REPEATED = "This address is already on the list. The card shows each site once."
+  const BEYOND = "The card shows only the first 1 sites."
+
+  it("says an address is repeated, and draws it once", async () => {
+    await open([ALPHA, { url: "alpha.dev/", title: "Different" }, BETA])
+    expect(page.textContent).toContain(REPEATED)
+    expect(pictures()).toHaveLength(2)
+    expect(panels()).toHaveLength(2)
+  })
+
+  it("says a site is past the maximum, counted as the card counts, and still draws it", async () => {
+    await open([{ url: "https://" }, ALPHA, { ...ALPHA }, BETA], { websites_max: 1 })
+    expect(page.textContent!.split(BEYOND)).toHaveLength(2)
+    expect(pictures()).toHaveLength(2)
+    expect(panel("Beta")).toBeTruthy()
+  })
+
+  it("says neither in the other styles", async () => {
+    await open([ALPHA, ALPHA, BETA], { websites_variant: "grid", websites_max: 1 })
+    expect(page.textContent).not.toContain(REPEATED)
+    expect(page.textContent).not.toContain(BEYOND)
+  })
+})
+
+describe("an old list with an item that is not one", () => {
+  it("leaves it out and edits the others", async () => {
+    await open([null as never, ALPHA], { websites_variant: "grid" })
+    expect(all<HTMLInputElement>('input[type="text"]')[1]!.value).toBe("Alpha")
+    await type(all<HTMLInputElement>('input[type="text"]')[1]!, "First")
+    expect(sites()).toEqual([{ ...ALPHA, title: "First" }])
+  })
+})
+
+describe("what is kept of a site's panel", () => {
+  it("is of one card only", async () => {
+    const own = '<svg viewBox="0 0 415 100"><text>Mine</text></svg>'
+    const items = [{ ...ALPHA, custom_design: "own", custom_svg: own }]
+    const field = () => page.querySelector<HTMLTextAreaElement>('textarea[aria-label="Code of the drawing"]')!
+    const show = async (id: string) => {
+      await open(items, {}, id)
+      await press(panel("Alpha"))
+      await press(button("See the code"))
+    }
+    const leave = async () => {
+      await act(async () => root.unmount())
+      root = createRoot(page)
+    }
+    await show("first")
+    vi.useFakeTimers()
+    await type(field(), "<svg>")
+    await act(async () => void vi.advanceTimersByTime(300))
+    vi.useRealTimers()
+    await leave()
+    await show("second")
+    expect(field().value).toBe(own)
+    await leave()
+    await show("first")
+    expect(field().value).toBe("<svg>")
+  })
+
+  it("has the settings of the person's drawing apart in its item while a design is shown", async () => {
+    const own = '<svg viewBox="0 0 415 100"><rect fill="{{$tint "Tint" = #abc}}"/></svg>'
+    await open([{ ...ALPHA, custom_design: "own", custom_svg: own, custom_fields: { tint: "#123456" } }, BETA])
+    await press(panel("Alpha"))
+    await press(tile("Balloon"))
+    expect(sites()[0]).toEqual({
+      ...ALPHA,
+      custom_design: "balloon",
+      custom_svg: own,
+      custom_own_fields: { tint: "#123456" },
+    })
+    await press(tile("Your drawing"))
+    expect(sites()[0]).toEqual({ ...ALPHA, custom_design: "own", custom_svg: own, custom_fields: { tint: "#123456" } })
+    expect(sites()[1]).toEqual(BETA)
   })
 })
 

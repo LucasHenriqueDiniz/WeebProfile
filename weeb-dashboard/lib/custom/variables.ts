@@ -89,7 +89,12 @@ export interface Unwritten {
  * an empty text is not missing, and shows nothing all the same.
  */
 export function unwritten(
-  { missing, reads }: { missing: string[]; reads: ReadonlySet<string> },
+  /** `declared` is what the drawing asks for with no setting given; `reads`, with today's. */
+  {
+    missing,
+    reads,
+    declared = reads,
+  }: { missing: string[]; reads: ReadonlySet<string>; declared?: ReadonlySet<string> },
   { sample, values, items }: { sample: DrawingValues; values: DrawingValues; items: ListFields },
   /** The values are the person's own: with sample data nothing is said about their account. */
   theirs: boolean
@@ -105,9 +110,10 @@ export function unwritten(
   // Before the sample arrives nothing is known, so nothing is called unknown
   if (Object.keys(sample).length === 0) return undefined
   const head = (path: string) => path.split(".")[0]!
-  // A site's letter is written in its icon's place: one of the two is always empty, and nothing lacks
+  // A drawing that reads a site's icon and its letter writes one in the other's place: nothing lacks
+  const pair = declared.has("icon") && declared.has("letter")
   const replaced = (name: string) =>
-    (name === "letter" && !isEmpty(values.icon)) || (name === "icon" && !isEmpty(values.letter))
+    pair && ((name === "letter" && !isEmpty(values.icon)) || (name === "icon" && !isEmpty(values.letter)))
   const unknown = missing.find((path) => !known.has(head(path)))
   if (unknown) return { kind: "unknown", name: unknown }
   if (!theirs) return undefined

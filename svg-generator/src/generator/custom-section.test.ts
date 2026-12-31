@@ -77,6 +77,15 @@ describe("generateSvg with a drawing", () => {
     expect([...github].filter((name) => steam.has(name))).toEqual([])
   })
 
+  it("draws the same with the settings kept apart for the person's drawing", async () => {
+    const options = { custom_design: "aquarium" }
+    const [without, with_] = await Promise.all([
+      card({ github: custom(options) }),
+      card({ github: custom({ ...options, custom_svg: "<svg/>", custom_own_fields: { water: "#ff0000" } }) }),
+    ])
+    expect(with_.svg).toBe(without.svg)
+  })
+
   it("reports a drawing with an error, with its line", async () => {
     const { _debug } = await card({ github: own('<svg viewBox="0 0 415 100">\n<g>\n{{1 +}}\n</g></svg>') })
     expect(_debug.pluginsErrors.github).toBe("Custom drawing, line 3: cannot read {{1 +}}")

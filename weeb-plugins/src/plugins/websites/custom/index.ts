@@ -57,7 +57,8 @@ export function siteNeeds(options: CustomOptions, style: DrawingStyle) {
     description: reads("description", "description_lines", "description_rows"),
     color: reads("color", "ink"),
     image: reads("image"),
-    icon: reads("icon"),
+    // The letter is written where there is no icon, which only fetching it tells
+    icon: reads("icon", "letter"),
   }
 }
 

@@ -165,3 +165,15 @@ describe("templateUiLayout", () => {
     })
   })
 })
+
+describe("the settings kept apart for the author's drawing", () => {
+  it("never go with a template", () => {
+    const layout = templateLayout({
+      github: {
+        sections: ["custom"],
+        sectionConfigs: { custom: { custom_design: "city", custom_own_fields: { title: "Mine", sky: "#000" } } },
+      },
+    })
+    expect(layout.github!.sectionConfigs.custom).toEqual({ custom_design: "city" })
+  })
+})

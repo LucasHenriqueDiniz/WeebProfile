@@ -265,6 +265,15 @@ describe("the card of drawings of sites", () => {
     expect(html).toContain("Websites")
   })
 
+  it("gives the drawings the card's colors in the terminal", () => {
+    const banners = (style: string) =>
+      renderToStaticMarkup(
+        React.createElement(React.Fragment, null, plugin.render(cardConfig(items, { style }), dataOf(...sites)))
+      )
+    expect(banners("terminal")).toContain("--default-color-highlight:var(--terminal-color-highlight)")
+    expect(banners("default")).not.toContain("--default-color-highlight:")
+  })
+
   it("keeps the command line on top in the terminal", () => {
     const html = renderToStaticMarkup(
       React.createElement(
@@ -375,9 +384,14 @@ describe("what is fetched for a site", () => {
   })
 
   it("is not the page when the person typed what is read", async () => {
-    const typed = { title: "Typed", description: "Also typed", ...drawing("{{title}} {{description}} {{letter}}") }
+    const typed = { title: "Typed", description: "Also typed", ...drawing("{{title}} {{description}}") }
     const found = await fetched(typed)
     expect([found.pages, found.images, found.site.title]).toEqual([0, [], "Typed"])
+  })
+
+  it("is the icon for a drawing that only writes the letter in its place", async () => {
+    const found = await fetched({ title: "Typed", ...drawing("<text>{{letter}}</text>") })
+    expect([found.pages, found.images, found.site.icon]).toEqual([1, [page.iconUrl], PICTURE])
   })
 
   it("is not what the person's own color and picture replace", async () => {

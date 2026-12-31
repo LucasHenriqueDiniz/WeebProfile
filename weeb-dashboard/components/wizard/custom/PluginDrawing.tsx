@@ -114,7 +114,7 @@ export function PluginDrawing({ workspace, plugin }: { workspace: PluginWorkspac
       }
       width={415}
       scope={`c_${plugin}`}
-      memory={`c_${plugin}`}
+      memory={`${workspace.card}:c_${plugin}`}
       phone={size === "full"}
       theme={theme}
     />

@@ -38,6 +38,7 @@ export function PhoneVersion(props: PhoneVersionProps) {
   const t = useTranslations("wizard.custom")
   const id = useId()
   const [open, setOpen] = useState(false)
+  const [opened, setOpened] = useState(false)
   /** The version just taken out, and of which drawing. */
   const [taken, setTaken] = useState<{ own: string; narrow: string }>()
   const undo = !narrow && taken?.own === own ? taken.narrow : undefined
@@ -58,49 +59,55 @@ export function PhoneVersion(props: PhoneVersionProps) {
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((was) => !was)}
+        onClick={() => {
+          setOpen((was) => !was)
+          setOpened(true)
+        }}
         className={BUTTON_SECONDARY_SM}
       >
         <Smartphone aria-hidden className="h-4 w-4" />
         {open ? t("phone.hide") : t("phone.show")}
       </button>
-      {open && (
-        <div id={id} className="space-y-3">
-          <Shown {...props} />
-          <div className={undo === undefined ? "sr-only" : "flex flex-wrap items-center gap-x-3 gap-y-1"}>
-            <p role="status" className="text-[14px] leading-snug">
-              {undo === undefined ? "" : t("phone.removed")}
-            </p>
-            {undo !== undefined && (
+      {/* Closed, it still holds what was pasted */}
+      <div id={id} hidden={!open}>
+        {opened && (
+          <div className="space-y-3">
+            <Shown {...props} />
+            <div className={undo === undefined ? "sr-only" : "flex flex-wrap items-center gap-x-3 gap-y-1"}>
+              <p role="status" className="text-[14px] leading-snug">
+                {undo === undefined ? "" : t("phone.removed")}
+              </p>
+              {undo !== undefined && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTaken(undefined)
+                    props.onNarrow(undo)
+                  }}
+                  className={BUTTON_SECONDARY_SM}
+                >
+                  {t("status.undo")}
+                </button>
+              )}
+            </div>
+            {narrow ? (
               <button
                 type="button"
                 onClick={() => {
-                  setTaken(undefined)
-                  props.onNarrow(undo)
+                  setTaken({ own, narrow })
+                  props.onNarrow(undefined)
                 }}
                 className={BUTTON_SECONDARY_SM}
               >
-                {t("status.undo")}
+                <Trash2 aria-hidden className="h-4 w-4" />
+                {t("phone.remove")}
               </button>
+            ) : (
+              <Ask {...props} />
             )}
           </div>
-          {narrow ? (
-            <button
-              type="button"
-              onClick={() => {
-                setTaken({ own, narrow })
-                props.onNarrow(undefined)
-              }}
-              className={BUTTON_SECONDARY_SM}
-            >
-              <Trash2 aria-hidden className="h-4 w-4" />
-              {t("phone.remove")}
-            </button>
-          ) : (
-            <Ask {...props} />
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }
@@ -129,7 +136,7 @@ function Shown({ own, narrow, fields, pictureValues, theme, scope }: PhoneVersio
   )
 }
 
-function Ask({ text, values, scope, onNarrow, onRemoved }: PhoneVersionProps) {
+function Ask({ text, fields, values, scope, onNarrow, onRemoved }: PhoneVersionProps) {
   const t = useTranslations("wizard.custom.phone")
   const sent = useMemo(() => withoutPictures(text), [text])
 
@@ -142,7 +149,7 @@ function Ask({ text, values, scope, onNarrow, onRemoved }: PhoneVersionProps) {
         </Step>
         <PasteStep
           number={2}
-          tryIt={(answer) => tryDrawing(sent.restore(answer), { values, scope, width: PHONE })}
+          tryIt={(answer) => tryDrawing(sent.restore(answer), { values, fields, scope, width: PHONE })}
           onDrawing={(drawing) => {
             onNarrow(drawing.text)
             onRemoved(drawing)

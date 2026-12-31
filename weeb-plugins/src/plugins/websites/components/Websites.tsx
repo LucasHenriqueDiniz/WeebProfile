@@ -51,7 +51,7 @@ export function Websites({
   )
 
   if (drawings) {
-    const rows = <DrawingRows sites={drawings} width={cardWidthOf(size)} />
+    const rows = <DrawingRows sites={drawings} width={cardWidthOf(size)} style={style} />
     return (
       <section id="websites-showcase">
         <RenderBasedOnStyle

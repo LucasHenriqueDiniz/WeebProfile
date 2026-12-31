@@ -88,7 +88,10 @@ describe("the person's values", () => {
 
   it("are sent without the drawing and its settings", async () => {
     const sectionConfigs = { custom: { custom_svg: "<svg/>", custom_design: "own" }, activity: { activity_max: 2 } }
-    loadDrawingValues("github", config("octocat", { sectionConfigs, custom_svg: "<svg/>", custom_fields: { a: 1 } }))
+    loadDrawingValues(
+      "github",
+      config("octocat", { sectionConfigs, custom_svg: "<svg/>", custom_fields: { a: 1 }, custom_own_fields: { a: 2 } })
+    )
     await made(1)
     expect(calls[0]!.body).toEqual({
       plugin: "github",

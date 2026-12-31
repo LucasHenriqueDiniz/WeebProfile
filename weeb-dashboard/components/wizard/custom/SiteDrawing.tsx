@@ -51,6 +51,8 @@ const SAMPLE = {
 type Item = Record<string, unknown>
 
 interface SiteDrawingProps {
+  /** Which card the sites are of. */
+  card: string
   /** A site with an address. */
   item: Item
   index: number
@@ -62,7 +64,7 @@ interface SiteDrawingProps {
 }
 
 /** The drawing of one site on top of its fields, and the panel that changes it. */
-export function SiteDrawing({ item, index, items, config, change }: SiteDrawingProps) {
+export function SiteDrawing({ card, item, index, items, config, change }: SiteDrawingProps) {
   const t = useTranslations("wizard.custom")
   const { i18n } = useTranslation()
   const id = useId()
@@ -82,6 +84,7 @@ export function SiteDrawing({ item, index, items, config, change }: SiteDrawingP
     custom_svg: item.custom_svg as CustomOptions["custom_svg"],
     custom_svg_narrow: item.custom_svg_narrow as CustomOptions["custom_svg_narrow"],
     custom_fields: item.custom_fields as CustomOptions["custom_fields"],
+    custom_own_fields: item.custom_own_fields as CustomOptions["custom_own_fields"],
   }
   // As the card draws the site: typed over what the page says over the domain
   const switches = JSON.stringify(cardOptions(config as Parameters<typeof cardOptions>[0]))
@@ -178,7 +181,7 @@ export function SiteDrawing({ item, index, items, config, change }: SiteDrawingP
               idea={t(`ask.ideas.${kind}`)}
               request={(idea) => siteRequest({ kind, values, idea, language: languageName(i18n.language) })}
               scope={scope}
-              memory={`websites:${address}`}
+              memory={`${card}:websites:${address}`}
               phone
               theme={theme}
             />

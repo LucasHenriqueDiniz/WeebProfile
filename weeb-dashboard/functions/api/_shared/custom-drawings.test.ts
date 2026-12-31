@@ -119,6 +119,9 @@ describe("checkDrawings", () => {
     ["custom_fields", { sky: null }],
     ["custom_fields", { sky: {} }],
     ["custom_fields", { sky: Infinity }],
+    ["custom_own_fields", "sky"],
+    ["custom_own_fields", { sky: true }],
+    ["custom_own_fields", { ["n".repeat(61)]: 1 }],
     ["custom_design", 1],
     ["custom_design", {}],
     ["custom_design", "d".repeat(61)],
@@ -148,6 +151,15 @@ describe("checkDrawings", () => {
     data.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
     return `data:image/png;base64,${data.toString("base64")}`
   }
+  it("counts the pictures kept apart for the person's drawing in the card's size", async () => {
+    const items = Array.from({ length: 24 }, (_, i) => ({
+      url: `https://s${i}.dev`,
+      custom_own_fields: { face: png(79_000) },
+    }))
+    const body = await refused({ websites: { sections: ["websites"], websites_items: items } })
+    expect((body as { code?: string }).code).toBe("CARD_TOO_LARGE")
+  })
+
   const websites = (items: unknown[]) => ({
     websites: { enabled: true, sections: ["websites"], websites_items: items },
   })

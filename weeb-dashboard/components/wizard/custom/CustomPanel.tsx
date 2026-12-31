@@ -79,6 +79,9 @@ interface Snapshot {
 }
 
 const fieldsOf = (options: CustomOptions): FieldValues => (options.custom_fields ?? {}) as FieldValues
+const ownFieldsOf = (options: CustomOptions): FieldValues => (options.custom_own_fields ?? {}) as FieldValues
+/** Nothing set leaves the key out. */
+const stored = (fields: FieldValues): FieldValues | undefined => (Object.keys(fields).length ? fields : undefined)
 
 /** The drawings of one place of the card: pick one, adjust it, ask for one or write it. */
 export function CustomPanel({
@@ -119,13 +122,14 @@ export function CustomPanel({
   const [yoursNow, setYoursNow] = useState(false)
   const [before, setBefore] = useState<Snapshot>()
   const [focusOwn, setFocusOwn] = useState(0)
-  /** What was set in each drawing, for coming back to it. */
+  /** What was set in each design, for coming back to it. */
   const kept = useRef<Record<string, FieldValues>>({})
   const ownTile = useRef<HTMLButtonElement>(null)
 
   const own = options.custom_svg?.trim() ? options.custom_svg : undefined
-  const wanted = options.custom_design
-  const chosen = wanted === "own" && own ? "own" : wanted && wanted !== "own" ? wanted : designs[0]!.id
+  const chosenOf = ({ custom_design: wanted, custom_svg }: CustomOptions) =>
+    wanted === "own" && custom_svg?.trim() ? "own" : wanted && wanted !== "own" ? wanted : designs[0]!.id
+  const chosen = chosenOf(options)
   const design = designs.find((each) => each.id === chosen)
   const source = chosen === "own" ? own : design?.code
   const fields = fieldsOf(options)
@@ -173,11 +177,11 @@ export function CustomPanel({
     })
 
   /**
-   * The settings a drawing gets when it is picked: what is kept of it, with the colors and pictures
-   * of the one being left, which are the card's and not the design's.
+   * The settings a drawing gets in place of another one: its own, with the colors and pictures of
+   * the one being left, which are the card's and not the design's.
    */
-  const settingsFor = (text: string | undefined, id: string, left: string | undefined, given: FieldValues) => {
-    const next = { ...kept.current[id] }
+  const settingsFor = (text: string | undefined, own: FieldValues, left: string | undefined, given: FieldValues) => {
+    const next = { ...own }
     const leaving = ownSettings(left)
     for (const [field, { variable }] of ownSettings(text)) {
       const same = leaving.filter(([, setting]) => setting.variable === variable)
@@ -191,24 +195,24 @@ export function CustomPanel({
 
   const textOf = (id: string, mine: string | undefined) =>
     id === "own" ? mine : designs.find((each) => each.id === id)?.code
+  const keptOf = (id: string) => (id === "own" ? ownFieldsOf(latest.current) : (kept.current[id] ?? {}))
+  /** What the card shows now, which a late upload or a pasted answer may not have been rendered with. */
+  const shown = () => chosenOf(latest.current)
 
   const pick = (id: string) => {
     editor.flush()
     const now = latest.current
-    const current = now.custom_design === "own" && now.custom_svg?.trim() ? "own" : chosen
+    const current = shown()
     if (id === current) return
     const given = fieldsOf(now)
-    const left = textOf(current, now.custom_svg)
-    // The card has one place for settings, and the design takes it: the person's drawing keeps its own in its text
+    const next = settingsFor(textOf(id, now.custom_svg), keptOf(id), textOf(current, now.custom_svg), given)
+    // The person's drawing outlives the panel, so its settings are stored; a design's are only remembered
     const leaving = current === "own"
-    const mine = leaving ? bakeFields(now.custom_svg!, given) : now.custom_svg
-    const narrow = leaving ? narrowWith(given) : now.custom_svg_narrow
-    kept.current[current] = leaving ? pictureFields(now.custom_svg!, given) : given
+    if (!leaving) kept.current[current] = given
     change({
       custom_design: id,
-      custom_svg: mine,
-      custom_svg_narrow: narrow,
-      custom_fields: settingsFor(textOf(id, mine), id, left, given),
+      custom_fields: next,
+      custom_own_fields: leaving ? stored(given) : id === "own" ? undefined : now.custom_own_fields,
     })
     // Kept again, over the text as it is now
     editor.set(editor.current.current?.error ? editor.current.current : null)
@@ -225,13 +229,19 @@ export function CustomPanel({
         custom_svg: now.custom_svg,
         custom_svg_narrow: now.custom_svg_narrow,
         custom_fields: now.custom_fields,
+        custom_own_fields: now.custom_own_fields,
       },
       draft: editor.current.current?.error ? editor.current.current : null,
     }
-    kept.current[chosen] = fieldsOf(now)
-    delete kept.current.own
-    // The phone version was of the drawing that goes
-    change({ custom_design: "own", custom_svg: text, custom_svg_narrow: undefined, custom_fields: settings })
+    if (shown() !== "own") kept.current[chosen] = fieldsOf(now)
+    // The phone version and the settings kept apart were of the drawing that goes
+    change({
+      custom_design: "own",
+      custom_svg: text,
+      custom_svg_narrow: undefined,
+      custom_fields: settings,
+      custom_own_fields: undefined,
+    })
     editor.set(null)
     setRemoved(removed)
     setYoursNow(true)
@@ -239,7 +249,10 @@ export function CustomPanel({
   }
 
   const fromAi = (drawing: TriedDrawing) => {
-    setBefore(replace(drawing, {}))
+    editor.flush()
+    const now = latest.current
+    const settings = settingsFor(drawing.text, {}, textOf(shown(), now.custom_svg), fieldsOf(now))
+    setBefore(replace(drawing, settings))
     setAsking(false)
     setFocusOwn((count) => count + 1)
   }
@@ -292,8 +305,15 @@ export function CustomPanel({
       withField(given, field, value)
     )
   }
+  /** `chosen` is the drawing the setting was rendered for: an upload may end after another was picked. */
   const setField = (field: DrawingField, value: string | number) => {
     editor.flush()
+    if (shown() !== chosen) {
+      const next = withField(keptOf(chosen), field, value)
+      if (chosen === "own") change({ custom_own_fields: stored(next) })
+      else kept.current[chosen] = next
+      return
+    }
     const given = fieldsOf(latest.current)
     // Only a choice of which variable to show has a text that says it
     const choosing =
@@ -310,7 +330,7 @@ export function CustomPanel({
         return now === before || uploaded ? written : setFieldValue(written, name, String(now))
       }, typed.text)
       editor.set({ ...typed, text })
-    } else if (typed) editor.set(null)
+    } else if (typed && !typed.error) editor.set(null)
     setFields(next)
   }
   const original = () => {
@@ -319,11 +339,15 @@ export function CustomPanel({
     setFields({})
   }
 
-  const drawn = useMemo((): { read?: { missing: string[]; reads: ReadonlySet<string> }; error?: unknown } => {
+  const drawn = useMemo((): {
+    read?: { missing: string[]; reads: ReadonlySet<string>; declared: ReadonlySet<string> }
+    error?: unknown
+  } => {
     try {
       if (source === undefined) throw new DrawingError("unknown_design", { detail: chosen })
       const { missing } = drawCustom({ text: source, fields, values, scope, width })
-      return { read: { missing, reads: drawingUse(source, fields, items).names } }
+      const reads = drawingUse(source, fields, items).names
+      return { read: { missing, reads, declared: drawingUse(source, {}, items).names } }
     } catch (error) {
       return { error }
     }
@@ -347,7 +371,7 @@ export function CustomPanel({
   const shownOwn = Object.fromEntries(ownSettings(source).map(([field, setting]) => [field.name, setting]))
   /** Each picture of the gallery shows what picking it would give. */
   const tileFields = (id: string, text: string | undefined) =>
-    id === chosen ? fields : settingsFor(text, id, source, fields)
+    id === chosen ? fields : settingsFor(text, keptOf(id), source, fields)
 
   const tiles: Tile[] = designs.map(({ id, name, picture, code }) => ({
     id,

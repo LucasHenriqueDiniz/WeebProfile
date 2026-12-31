@@ -9,6 +9,7 @@ import es from "@/public/locales/es/translation.json"
 import pt from "@/public/locales/pt/translation.json"
 import { aiRequest, withoutPictures } from "./ai-request"
 import { drawingImage } from "./drawing-image"
+import { unwritten } from "./variables"
 
 const PLUGINS = ["github", "myanimelist", "steam"]
 /** A site with everything a drawing can read. */
@@ -41,6 +42,42 @@ describe("the request for an AI", () => {
     for (const fields of Object.values(items)) for (const field of fields) expect(request).toContain(field)
     expect(request).not.toContain("data:")
     expect(request).toContain("labels in Spanish")
+  })
+})
+
+describe("the request before the sample arrives", () => {
+  it.each(PLUGINS)("is still one for %s", (plugin) => {
+    const request = aiRequest({
+      plugin,
+      values: {},
+      items: sourceOf(plugin).items,
+      idea: "A boat",
+      width: 415,
+      language: "English",
+    })
+    expect(request).toContain("My idea: A boat")
+    expect(request).not.toContain("undefined")
+  })
+})
+
+describe("an empty letter or icon of a site", () => {
+  const about = (values: Record<string, string>, reads: string[], declared = reads) =>
+    unwritten(
+      { missing: reads.filter((name) => !values[name]), reads: new Set(reads), declared: new Set(declared) },
+      { sample: { icon: "data:image/png;base64,AAAA", letter: "M" }, values, items: {} },
+      true
+    )?.name
+
+  it("is not said when the drawing reads both, as one is written for the other", () => {
+    expect(about({ icon: "data:image/png;base64,AAAA" }, ["icon", "letter"])).toBeUndefined()
+    expect(about({ letter: "M" }, ["icon", "letter"])).toBeUndefined()
+    // An uploaded picture takes the variable's place, and the drawing still writes one for the other
+    expect(about({ icon: "data:image/png;base64,AAAA" }, ["letter"], ["icon", "letter"])).toBeUndefined()
+  })
+
+  it("is said when the drawing reads only the empty one", () => {
+    expect(about({ icon: "data:image/png;base64,AAAA" }, ["letter"])).toBe("letter")
+    expect(about({ letter: "M" }, ["icon"])).toBe("icon")
   })
 })
 

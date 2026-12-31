@@ -41,7 +41,8 @@ export function aiRequest({ plugin, values, items, idea, width, language }: AiRe
   const list = lists.find(({ length }) => length > 2) ?? lists.find(({ length }) => length > 0) ?? lists[0]!
   const text = list.fields.find((field) => typeof list.first[field] === "string") ?? list.fields[0]!
   const amount = list.fields.find((field) => typeof list.first[field] === "number") ?? "n"
-  const number = (single.find(([, value]) => typeof value === "number") ?? single[0]!)[0]
+  // Before the sample arrives there is no variable to name
+  const number = (single.find(([, value]) => typeof value === "number") ?? single[0])?.[0] ?? amount
   const picture =
     lists.flatMap(({ fields, first }) => fields.filter((field) => isPicture(first[field])))[0] ??
     single.find(([, value]) => isPicture(value))?.[0]

@@ -46,7 +46,8 @@ export function editorSite(
   const read = options.autofill ? page : {}
   const { source, uploaded, address } = pictureChoice(item)
   const own = source === "custom" ? uploaded : null
-  const fetched = options.autofill || source !== "auto" ? page.image : undefined
+  const fetched =
+    options.autofill || source === "screenshot" || (source === "custom" && address) ? page.image : undefined
   const texts = siteTexts(url, item, read, options.showDescription)
   return {
     site: {

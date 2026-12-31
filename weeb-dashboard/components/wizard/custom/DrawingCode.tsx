@@ -81,6 +81,7 @@ export function DrawingCode({
   /** Where the cursor was last; none while the code was never touched. */
   const caret = useRef<[number, number] | undefined>(undefined)
   const nextCaret = useRef<number | undefined>(undefined)
+  const copying = useRef(false)
   const spans = useMemo(() => (open ? colored(text) : null), [open, text])
 
   const follow = () => {
@@ -124,6 +125,13 @@ export function DrawingCode({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
 
+  // The button that copied goes away, and the code is what the person came to change
+  useLayoutEffect(() => {
+    if (!copying.current || copy) return
+    copying.current = false
+    putCaret(0)
+  })
+
   useEffect(() => {
     if (!open || !goTo) return
     field.current?.scrollIntoView?.({ block: "center" })
@@ -145,7 +153,10 @@ export function DrawingCode({
               <p className="text-[14px] leading-snug">{t("code.galleryNote")}</p>
               <button
                 type="button"
-                onClick={copy.onCopy}
+                onClick={() => {
+                  copying.current = true
+                  copy.onCopy()
+                }}
                 className={cn(BUTTON_SECONDARY_SM, "h-auto min-h-11 whitespace-normal py-1.5 text-left")}
               >
                 <Copy aria-hidden className="h-4 w-4 flex-none" />

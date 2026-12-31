@@ -9,7 +9,7 @@ import {
 
 /**
  * What may be stored of a plugin's drawings: `custom_svg`, `custom_svg_narrow` (the phone
- * version), `custom_fields` and `custom_design`, in its Custom section or in an item of a list
+ * version), `custom_fields`, `custom_own_fields` and `custom_design`, in its Custom section or in an item of a list
  * (a website with a drawing of its own). The filter runs again every time a card is drawn (the
  * engine), so this is what keeps the stored row clean and tells the person what is wrong before
  * it is saved.
@@ -27,6 +27,8 @@ const MAX_NAME_CHARS = 60
 const MAX_CARD_BYTES = 1_900_000
 
 const DRAWING_KEYS = ["custom_svg", "custom_svg_narrow"]
+/** The settings of what is shown, and of the person's drawing while a design is. */
+const FIELD_KEYS = ["custom_fields", "custom_own_fields"]
 
 class WrongValue extends Error {}
 
@@ -83,14 +85,15 @@ function checkDrawingText(options: Record<string, unknown>, key: string): string
 
 function checkOptions(options: unknown): unknown {
   if (!isRecord(options)) return options
-  const { custom_fields: fields, custom_design: design } = options
+  const { custom_design: design } = options
 
   if (design != null && !(typeof design === "string" && design.length <= MAX_NAME_CHARS)) {
     throw new WrongValue(`custom_design must be a text of up to ${MAX_NAME_CHARS} characters`)
   }
-  if (fields != null && !areFields(fields)) {
+  for (const key of FIELD_KEYS) {
+    if (options[key] == null || areFields(options[key])) continue
     throw new WrongValue(
-      `custom_fields must hold up to ${MAX_FIELDS} settings: names of up to ${MAX_NAME_CHARS} characters, ` +
+      `${key} must hold up to ${MAX_FIELDS} settings: names of up to ${MAX_NAME_CHARS} characters, ` +
         `each a number, a picture or a text of up to ${MAX_TEXT_FIELD_CHARS}`
     )
   }
@@ -143,7 +146,7 @@ function holdsDrawing(value: unknown): boolean {
   if (typeof value !== "object" || value === null) return false
   return Object.entries(value).some(([key, member]) => {
     if (DRAWING_KEYS.includes(key)) return typeof member === "string" && member.trim() !== ""
-    if (key === "custom_fields" && isRecord(member)) return Object.values(member).some(isPicture)
+    if (FIELD_KEYS.includes(key) && isRecord(member)) return Object.values(member).some(isPicture)
     return holdsDrawing(member)
   })
 }

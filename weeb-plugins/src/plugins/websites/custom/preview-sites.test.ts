@@ -100,6 +100,22 @@ describe("the person's sites in the editor", () => {
     expect(pictureOf({ image: "https://one.dev/me.png", image_source: "custom" })).toBe(PICTURE)
   })
 
+  it("show without autofill only the picture the card will have", () => {
+    const pictureOf = (more: Record<string, unknown>) =>
+      drawSites(
+        config([item("one.dev", more)], { previewSites: { "https://one.dev/": page }, websites_autofill: false }),
+        data(),
+        "half"
+      )[0]!.site.thumbnail
+    // Its own image was picked and none given: the card has nothing
+    expect(pictureOf({ image_source: "custom" })).toBeNull()
+    expect(pictureOf({ image_source: "custom", image: "not an address" })).toBeNull()
+    expect(pictureOf({})).toBeNull()
+    expect(pictureOf({ image_source: "screenshot" })).toBe(PICTURE)
+    expect(pictureOf({ image_source: "custom", image: "https://one.dev/me.png" })).toBe(PICTURE)
+    expect(pictureOf({ image_source: "custom", image: UPLOADED })).toBe(UPLOADED)
+  })
+
   it("follow the card's switches", () => {
     const [drawn] = drawSites(
       config([item("one.dev", { image: UPLOADED, image_source: "custom" })], {

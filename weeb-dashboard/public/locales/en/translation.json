@@ -1006,7 +1006,9 @@
           "balloon": "Balloon",
           "button": "Button",
           "arrow": "Arrow"
-        }
+        },
+        "repeated": "This address is already on the list. The card shows each site once.",
+        "beyond": "The card shows only the first {{max}} sites. To change it, use \"Maximum websites\"."
       }
     }
   },

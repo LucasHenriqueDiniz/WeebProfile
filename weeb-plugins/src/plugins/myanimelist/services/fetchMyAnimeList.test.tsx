@@ -203,6 +203,14 @@ describe("a drawing of an account without a copy of its favorites", () => {
   })
 
   it.each([
+    ["rate limited", refused("RATE_LIMITED", 429), "RATE_LIMITED"],
+    ["unavailable", refused("UPSTREAM_ERROR", 503), "UPSTREAM_ERROR"],
+  ])("does not publish half an answer when one list is %s", async (_, mangalist, reason) => {
+    fakeJikanEdge({ favorites: botChallenge, animelist: list([["Seen", 8]]), mangalist })
+    await expect(fetchDrawing(["anime_favorites", "manga_favorites"])).rejects.toThrow(reason)
+  })
+
+  it.each([
     ["the list is private", { favorites: botChallenge, animelist: refused("PRIVATE_PROFILE", 403) }, "PRIVATE_PROFILE"],
     ["the favorites failed some other way", { favorites: refused("UPSTREAM_ERROR", 400) }, "UPSTREAM_ERROR"],
   ])("fails when %s", async (_, routes, reason) => {

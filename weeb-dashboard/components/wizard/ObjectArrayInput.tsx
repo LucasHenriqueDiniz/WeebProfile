@@ -66,7 +66,8 @@ export function ObjectArrayInput({
 }: ObjectArrayInputProps) {
   const tPlugins = useTranslations("wizard.plugins")
   const t = useTranslations("wizard.objectArray")
-  const items = Array.isArray(value) ? value : []
+  // An old card may hold something that is not an item
+  const items = Array.isArray(value) ? value.filter((item) => typeof item === "object" && item !== null) : []
   const atLimit = maxItems !== undefined && items.length >= maxItems
 
   // What the list is now, for who writes after a change and before it comes back

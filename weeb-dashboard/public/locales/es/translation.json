@@ -1006,7 +1006,9 @@
           "balloon": "Globo",
           "button": "Botón",
           "arrow": "Flecha"
-        }
+        },
+        "repeated": "Esta dirección ya está en la lista. La tarjeta muestra cada sitio una vez.",
+        "beyond": "La tarjeta muestra solo los {{max}} primeros sitios. Para cambiarlo, usa \"Máximo de sitios web\"."
       }
     }
   },
