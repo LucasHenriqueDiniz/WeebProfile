@@ -9,6 +9,7 @@ import {
   MAX_FILL_STEPS,
   MAX_FILLED_CHARS,
   MAX_FILLED_CHARS_WITH_IMAGES,
+  MAX_LIST_ITEMS,
   MAX_READ_CHARS,
   MAX_REPEATS,
   MAX_TEXT_FIELD_CHARS,
@@ -597,8 +598,7 @@ export function checkRepeats(template: Template, given: FieldValues): void {
       const supposed = isList ? ESTIMATED_LIST_ITEMS : 1
       const limit = node.limit ? (constantLimit(node.limit, fields, given) ?? supposed) : supposed
       if (!isLimit(limit)) throw new DrawingError("bad_limit", at())
-      // The limit of a list is not how many items it has
-      const inside = times * Math.floor(isList ? Math.min(limit, supposed) : limit)
+      const inside = times * Math.floor(isList ? Math.min(limit, MAX_LIST_ITEMS) : limit)
       total += inside
       if (total > MAX_REPEATS) throw new DrawingError("too_many_repeats", at())
       walk(node.body, inside)
