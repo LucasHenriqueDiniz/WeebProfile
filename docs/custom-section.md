@@ -95,6 +95,24 @@ The editor draws with sample data. For drawings it draws with the person's own v
 
 The demonstration answers the route with the sample's values and draws the drawing itself.
 
+## The panel
+
+The screen of the section in the editor, in `weeb-dashboard/components/wizard/custom/`.
+
+- `PluginDrawing` reads the plugin and the stores. `CustomPanel` and what is under it know no
+  plugin and read no store: everything comes by props, so another place with drawings can use them.
+- From the top: whose data, the gallery, the settings, the request for an AI and the code.
+- One press puts a design on the card. What was set in another one is kept while the panel is open.
+- A pasted answer or an edited code is checked (`checkDrawing` and `drawCustom` with today's
+  values) before it is stored. With a mistake the card keeps the last drawing that worked, and
+  the text stays on the screen, also after the panel is closed.
+- A design's code can only be read. A copy of it, with its settings written in, is the person's
+  drawing. A pasted answer and a copy can be undone once.
+- Pictures of drawings are `<img>`, standing still, with the font and the theme inside
+  (`lib/custom/drawing-image.ts`). A drawing never goes into the page itself.
+- `lib/custom/ai-request.ts` writes what is copied for the AI. It holds only the variables.
+- A setting's name in a design of the gallery is `wizard.custom.designs.<design>.<setting>`.
+
 ## A drawing is a stranger's code
 
 A public template hands its author's drawing to whoever uses it, so a drawing is treated as

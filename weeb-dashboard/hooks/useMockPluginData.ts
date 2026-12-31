@@ -61,7 +61,9 @@ export function useMockPluginData({ plugins }: UseMockPluginDataProps): {
         enabledPlugins[pluginName] = pluginConfig
       }
     }
-    return JSON.stringify(enabledPlugins)
+    // A drawing's settings change nothing of the data. Read anew for each of them, the card
+    // would stand still for as long as a color is being dragged.
+    return JSON.stringify(enabledPlugins, (key, value) => (key === "custom_fields" ? undefined : value))
   }, [plugins])
 
   useEffect(() => {

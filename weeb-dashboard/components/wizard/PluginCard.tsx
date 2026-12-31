@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { ChevronLeft, Trash2 } from "lucide-react"
+import { CUSTOM_SECTION } from "@weeb/weeb-plugins/custom"
 import { BUTTON_SECONDARY_SM, CHIP, TILE } from "@/components/landing/sticker"
 import { SuspendedReason } from "@/components/plugins/SuspendedBadge"
 import { useTranslations } from "@/i18n/use-translations"
@@ -38,6 +39,10 @@ export function BackLink({ onClick, children }: { onClick: () => void; children:
     </button>
   )
 }
+
+/** The person's own drawing is the first of the stickers; the metadata keeps it last. */
+const customFirst = <Section extends { id: string }>(sections: readonly Section[]) =>
+  [...sections].sort((a, b) => Number(b.id === CUSTOM_SECTION) - Number(a.id === CUSTOM_SECTION))
 
 /** One plugin's page in the editor: whose data it shows and which of its sections go on the card. */
 export function PluginCard({
@@ -101,7 +106,7 @@ export function PluginCard({
             )}
           </div>
           <ul className={STICKER_GRID}>
-            {meta.sections.flatMap((section) => {
+            {customFirst(meta.sections).flatMap((section) => {
               const notice = SECTION_NOTICES[plugin]?.[section.id]
               return [
                 notice && (
@@ -115,7 +120,11 @@ export function PluginCard({
                   section={section.id}
                   style={style}
                   onCard={onCard.includes(section.id)}
-                  onToggle={() => onToggleSection(plugin, section.id)}
+                  onToggle={() => {
+                    onToggleSection(plugin, section.id)
+                    // A drawing is chosen as it is added
+                    if (section.id === CUSTOM_SECTION && !onCard.includes(section.id)) onOpenSection(section.id)
+                  }}
                   onAdjust={hasOptions(plugin, section.id) ? () => onOpenSection(section.id) : undefined}
                 />,
               ]

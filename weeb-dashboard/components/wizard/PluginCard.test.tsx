@@ -95,3 +95,36 @@ describe("the key field of a plugin that is off", () => {
     await act(async () => root.unmount())
   })
 })
+
+describe("the Custom section", () => {
+  afterEach(() => void vi.unstubAllGlobals())
+
+  it("is the first of the stickers", () => {
+    const page = document.createElement("div")
+    page.innerHTML = renderToStaticMarkup(<PluginCard {...props("github")} />)
+    expect(page.querySelector("li button")!.getAttribute("aria-label")).toContain("Custom")
+  })
+
+  it("opens its panel as it is added, and only then", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+    const onToggleSection = vi.fn()
+    const onOpenSection = vi.fn()
+    const page = document.createElement("div")
+    const root = createRoot(page)
+    const card = { ...props("github"), onToggleSection, onOpenSection }
+    const custom = () => page.querySelector<HTMLElement>("li button")!
+
+    await act(async () => root.render(<PluginCard {...card} />))
+    await act(async () => custom().click())
+    expect(onToggleSection).toHaveBeenLastCalledWith("github", "custom")
+    expect(onOpenSection.mock.calls).toEqual([["custom"]])
+
+    await act(async () =>
+      root.render(<PluginCard {...card} state={{ ...card.state, enabled: true, sections: ["custom"] }} />)
+    )
+    await act(async () => custom().click())
+    expect(onToggleSection).toHaveBeenCalledTimes(2)
+    expect(onOpenSection).toHaveBeenCalledTimes(1)
+    await act(async () => root.unmount())
+  })
+})

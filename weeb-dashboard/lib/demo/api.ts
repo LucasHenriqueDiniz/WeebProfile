@@ -154,7 +154,8 @@ export function demoApi(
         return null
       // The person of the demonstration has no accounts: theirs are the sample's
       case "drawing-values":
-        return json({ values: await readSampleValues(data.plugin, data.config) })
+        // Pictures embedded, as the route answers them
+        return json({ values: await readSampleValues(data.plugin, data.config, { embedded: true }) })
       case "profile": {
         for (const [plugin, values] of Object.entries((data.essentialConfigs ?? {}) as Keys)) {
           for (const key of Object.keys(values)) (keys[plugin] ??= {})[key] = new Date().toISOString()

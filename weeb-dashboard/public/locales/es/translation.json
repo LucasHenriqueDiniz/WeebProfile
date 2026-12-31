@@ -778,6 +778,141 @@
       "stageEmptyHint": "Añade una sección y aparece al momento.",
       "keyRefused": "Esta clave fue rechazada: venció o fue revocada. Crea otra y guárdala aquí.",
       "repositoryCard": "Hacer una tarjeta de repositorio"
+    },
+    "custom": {
+      "whose": {
+        "ready": "Con tus datos de hoy",
+        "loading": "Buscando tus datos…",
+        "sample": "Con datos de ejemplo",
+        "needAccount": "Con datos de ejemplo, hasta que completes tu cuenta",
+        "goToAccount": "Completar",
+        "failed": "Con datos de ejemplo: ahora no se pudieron leer los tuyos",
+        "again": "Intentar de nuevo"
+      },
+      "gallery": {
+        "title": "Elige un dibujo",
+        "yours": "Tu dibujo",
+        "askAi": "Pedir a una IA",
+        "askAiNote": "con tu idea"
+      },
+      "adjust": {
+        "title": "Cambia los colores y los textos",
+        "original": "Volver al original",
+        "empty": "vacío",
+        "image": "imagen"
+      },
+      "ask": {
+        "title": "Pide un dibujo solo tuyo",
+        "idea": "Cuenta tu idea",
+        "copy": "Copiar el pedido",
+        "copied": "Copiado",
+        "copyFailed": "Copia el texto de abajo",
+        "copyNote": "Pégalo en la IA que usas: ChatGPT, Claude, Gemini u otra. El pedido lleva tus variables con los valores de hoy.",
+        "paste": "Pega la respuesta aquí",
+        "noDrawing": "Todavía no encuentro el dibujo: empieza con <svg> y termina con </svg>.",
+        "broken": "El dibujo vino con un error.",
+        "repair": "Copiar el pedido de arreglo",
+        "repairNote": "Envíalo a la misma IA y pega aquí la nueva respuesta.",
+        "ideas": {
+          "github": "Un jardín: cada lenguaje es una flor, más alta cuanto más lo uso.",
+          "myanimelist": "Un tren de noche con mis animes favoritos en las ventanas.",
+          "steam": "Una máquina arcade con el marcador de mis juegos más jugados."
+        }
+      },
+      "code": {
+        "show": "Ver el código",
+        "hide": "Cerrar el código",
+        "label": "Código del dibujo",
+        "galleryNote": "Este dibujo es de la galería. Para cambiar el código, haz una copia: se convierte en tu dibujo.",
+        "copy": "Hacer una copia",
+        "replace": "Cambiar mi dibujo por esta copia",
+        "variables": "Lo que puedes usar",
+        "variablesNote": "Toca un nombre para ponerlo en el código.",
+        "goToLine": "Ir a la línea {{line}}"
+      },
+      "status": {
+        "yoursNow": "Este es tu dibujo ahora.",
+        "undo": "Deshacer",
+        "removed": "Quité del dibujo lo que no puede ir en un README: {{parts}}.",
+        "kept": "La tarjeta sigue con el último dibujo que funcionó.",
+        "unknown": "{{name}} no existe en {{plugin}}: esa parte no aparece.",
+        "absent": "{{name}} está vacío en tu cuenta: esa parte no aparece."
+      },
+      "errors": {
+        "line": "Línea {{line}}: {{message}}",
+        "not_svg": "El dibujo tiene que empezar con <svg> y terminar con </svg>.",
+        "no_viewbox": "Falta el tamaño en <svg>. Ejemplo: viewBox=\"0 0 415 200\".",
+        "too_tall": "El dibujo es demasiado alto: como máximo, 5 veces su ancho.",
+        "bad_tag": "No se entiende esta parte: {{detail}} Mira si falta cerrar comillas o un signo de mayor.",
+        "unclosed_tag": "{{detail}} se abrió y no se cerró.",
+        "unopened_tag": "{{detail}} cierra algo que no se abrió.",
+        "unclosed_block": "{{detail}} se abrió y no se cerró.",
+        "unopened_block": "{{detail}} cierra algo que no se abrió.",
+        "bad_expression": "No se entiende {{detail}}.",
+        "bad_limit": "En {{detail}}, la cantidad tiene que ser un número de 0 en adelante.",
+        "too_long": "El dibujo pasó de 250 mil letras. Casi siempre es una imagen grande dentro de él.",
+        "too_deep": "El dibujo tiene demasiados grupos, uno dentro de otro.",
+        "too_many_fields": "El dibujo tiene demasiados ajustes: el máximo es 40.",
+        "too_many_repeats": "{{detail}} repite demasiado: como máximo, 2 mil veces en todo el dibujo.",
+        "too_many_shapes": "El dibujo tiene demasiadas formas para que el navegador las pinte.",
+        "too_large": "Con tus datos, el dibujo queda demasiado grande.",
+        "unknown_design": "Este dibujo ya no está en la galería. Elige otro."
+      },
+      "designs": {
+        "city": {
+          "sky": "Cielo",
+          "car": "Coche",
+          "number": "Número grande",
+          "caption": "Texto del número",
+          "line": "Segunda línea",
+          "banner": "Cartel del avión"
+        },
+        "aquarium": {
+          "water": "Agua",
+          "sand": "Arena",
+          "fish": "Peces, hasta 5",
+          "title": "Título",
+          "number": "Lo que cuenta el pulpo",
+          "says": "Lo que dice"
+        },
+        "garden": {
+          "sky": "Cielo",
+          "grass": "Césped",
+          "bee": "Abeja",
+          "title": "Título",
+          "stat": "Número grande",
+          "statLabel": "Texto del número"
+        },
+        "clothesline": {
+          "sky": "Cielo",
+          "hill": "Colina",
+          "pegs": "Pinzas",
+          "title": "Título"
+        },
+        "train": {
+          "sky": "Cielo",
+          "glow": "Luz de las ventanas",
+          "train": "Tren",
+          "title": "Título",
+          "count": "Número grande",
+          "label": "Texto del número"
+        },
+        "podium": {
+          "stage": "Escenario",
+          "first": "Primer lugar",
+          "second": "Segundo lugar",
+          "third": "Tercer lugar",
+          "title": "Título"
+        },
+        "arcade": {
+          "cabinet": "Máquina",
+          "accent": "Letrero",
+          "screen": "Pantalla",
+          "title": "Texto del letrero",
+          "extra": "Tercer número",
+          "extralabel": "Texto del tercer número"
+        }
+      }
     }
   },
   "templatesPage": {
